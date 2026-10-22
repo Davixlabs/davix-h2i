@@ -1,0 +1,208 @@
+/* The tab bar of the Media Library sidebar is the same sub-tab strip as the plugin's own screens (core/davix-subtabs.css): one line that scrolls
+   sideways at every width, the same scrollbar, the active tab joined to the panel below and brought to the middle of the view (core/drawer.js).
+   This file is that stylesheet with its scope changed to the sidebar (it opens on the Media Library and the editor, which are not plugin screens)
+   and the brand colours swapped like the rest of the plugin (see docs/architecture.md). Make it again from core/davix-subtabs.css if that changes. */
+
+/* ── Strip ───────────────────────────────────────────────────── */
+
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs,
+#davix-h2i-modal .davix-admin-subtab-strip,
+#davix-h2i-modal .davix-email-subtabs,
+#davix-h2i-modal .davix-style-subtabs,
+#davix-h2i-modal .davix-asst-subtabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  margin: 0 0 20px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--davix-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--davix-surface-5, #4b5563) var(--davix-surface-1, #12151b) !important;
+}
+/* A plugin may keep a strip in the page but show only the one for the active section / tab. */
+#davix-h2i-modal .davix-admin-subtab-strip:not(.is-active):not([data-subtab-group]) {
+  display: none !important;
+}
+#davix-h2i-modal .davix-subtabs-wrap.davix-section--hidden,
+#davix-h2i-modal .davix-email-subtabs-wrap.davix-section--hidden {
+  display: none !important;
+}
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::before,
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::after {
+  display: none !important;
+}
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar { height: 8px; }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b); }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-thumb {
+  background: var(--davix-surface-5, #4b5563);
+  border-radius: 999px;
+  border: 2px solid var(--davix-surface-1, #12151b);
+}
+
+/* ── Tabs ────────────────────────────────────────────────────── */
+
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs > .nav-tab,
+#davix-h2i-modal .davix-admin-subtab-strip > .davix-admin-nav-item,
+#davix-h2i-modal .davix-email-subtabs > .nav-tab,
+#davix-h2i-modal .davix-style-subtabs > a,
+#davix-h2i-modal .davix-asst-subtabs > a {
+  display: block !important;
+  flex: 0 0 auto !important;
+  float: none !important;
+  box-sizing: content-box !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 0 0 0.5em !important;
+  padding: 8px 14px !important;
+  gap: 0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-bottom: 0 !important;
+  border-radius: var(--davix-radius-sm, 6px) var(--davix-radius-sm, 6px) 0 0 !important;
+  box-shadow: none !important;
+  color: var(--davix-text-secondary, #9ca3af) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.71428571 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: all var(--davix-ease, 0.15s ease) !important;
+}
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs > .nav-tab:hover,
+#davix-h2i-modal .davix-admin-subtab-strip > .davix-admin-nav-item:hover,
+#davix-h2i-modal .davix-email-subtabs > .nav-tab:hover,
+#davix-h2i-modal .davix-style-subtabs > a:hover,
+#davix-h2i-modal .davix-asst-subtabs > a:hover {
+  background: rgba(255, 100, 180, 0.06) !important;
+  border-color: transparent !important;
+  color: #ff64b4 !important;
+  text-decoration: none !important;
+}
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs > .nav-tab:focus-visible,
+#davix-h2i-modal .davix-admin-subtab-strip > .davix-admin-nav-item:focus-visible,
+#davix-h2i-modal .davix-email-subtabs > .nav-tab:focus-visible,
+#davix-h2i-modal .davix-style-subtabs > a:focus-visible,
+#davix-h2i-modal .davix-asst-subtabs > a:focus-visible {
+  outline: 2px solid #ff64b4 !important;
+  outline-offset: -2px !important;
+}
+
+/* Active tab: joined to the panel below */
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs > .nav-tab.nav-tab-active,
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs > .nav-tab.is-active,
+#davix-h2i-modal .davix-admin-subtab-strip > .davix-admin-nav-item.is-active,
+#davix-h2i-modal .davix-email-subtabs > .nav-tab.nav-tab-active,
+#davix-h2i-modal .davix-email-subtabs > .nav-tab.is-active,
+#davix-h2i-modal .davix-style-subtabs > a.is-active,
+#davix-h2i-modal .davix-style-subtabs > a.nav-tab-active,
+#davix-h2i-modal .davix-asst-subtabs > a.is-active,
+#davix-h2i-modal .davix-asst-subtabs > a.nav-tab-active {
+  margin-bottom: -1px !important;
+  background: var(--davix-surface-2, #1a1f28) !important;
+  border-color: var(--davix-border, rgba(255, 255, 255, 0.08)) var(--davix-border, rgba(255, 255, 255, 0.08)) var(--davix-surface-2, #1a1f28) !important;
+  border-bottom: 0 !important;
+  color: #ff64b4 !important;
+  font-weight: 600 !important;
+}
+
+/* Icons inside a strip tab (a few plugins add one): sub-tabs are text-only */
+#davix-h2i-modal .davix-admin-subtab-strip > .davix-admin-nav-item > .dashicons,
+#davix-h2i-modal .davix-style-subtabs > a > .dashicons,
+#davix-h2i-modal .davix-asst-subtabs > a > .dashicons {
+  display: none !important;
+}
+#davix-h2i-modal .davix-admin-subtab-strip > .davix-admin-nav-item > .davix-admin-nav-label {
+  display: inline !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+}
+
+@media (pointer: coarse) {
+  /* Touch browsers draw thin overlay scrollbars that hide themselves; draw the same visible
+     track, rounded thumb and end arrows as the desktop/tablet scrollbar instead. */
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs,
+#davix-h2i-modal .davix-admin-subtab-strip,
+#davix-h2i-modal .davix-email-subtabs,
+#davix-h2i-modal .davix-style-subtabs,
+#davix-h2i-modal .davix-asst-subtabs {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar { height: 10px !important; width: 10px !important; background: var(--davix-surface-1, #12151b) !important; }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-track,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b) !important; }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-thumb,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-thumb {
+    background: var(--davix-surface-5, #4b5563) !important;
+    border: 2px solid var(--davix-surface-1, #12151b) !important;
+    border-radius: 999px !important;
+  }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:single-button,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-button:single-button,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-button:single-button,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-button:single-button,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-button:single-button {
+    display: block !important;
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--davix-surface-1, #12151b) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 6px 6px !important;
+  }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:decrement,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:decrement,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-button:horizontal:decrement,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-button:horizontal:decrement,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M4.5 .5 1.5 3l3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E") !important; }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:increment,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:increment,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-button:horizontal:increment,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-button:horizontal:increment,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M1.5 .5 4.5 3l-3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E") !important; }
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:start:increment,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+#davix-h2i-modal .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:end:decrement,
+#davix-h2i-modal .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:end:decrement,
+#davix-h2i-modal .davix-email-subtabs::-webkit-scrollbar-button:horizontal:end:decrement,
+#davix-h2i-modal .davix-style-subtabs::-webkit-scrollbar-button:horizontal:end:decrement,
+#davix-h2i-modal .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:end:decrement { display: none !important; width: 0 !important; }
+}

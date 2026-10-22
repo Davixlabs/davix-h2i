@@ -67,9 +67,6 @@
 @media (max-width: 1200px) { .dvs-drawer { width: 80% !important; } }
 @media (max-width: 782px) {
   .dvs-drawer { width: 100% !important; max-width: 100% !important; min-width: 0 !important; }
-  .dvs-drawer-tabs { flex-wrap: nowrap !important; overflow-x: auto !important; scrollbar-width: none !important; }
-  .dvs-drawer-tabs::-webkit-scrollbar { display: none; }
-  .dvs-drawer-tab { flex-shrink: 0 !important; padding: 8px 12px !important; }
 }
 @media (max-width: 480px) {
   .dvs-drawer-header { padding: 12px 16px !important; }
@@ -346,8 +343,8 @@ body.dvs-drawer-open { overflow: hidden; }
 
 /* The WordPress media window the plugin opens itself (to choose a logo or another file) must sit in front of the sidebar. Any other media window,
    such as the attachment details of the Media Library, stays behind the sidebar that is opened from it (the class is set by Dvx.frontFrame). */
-body.dvx-media-front .media-modal { z-index: calc(var(--dvs-z-modal, 166900) + 100) !important; }
-body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvs-z-modal, 166900) + 90) !important; }
+body.dvx-media-front .media-modal { z-index: var(--dvx-front-z, calc(var(--dvs-z-modal, 166900) + 100)) !important; }
+body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvx-front-z, calc(var(--dvs-z-modal, 166900) + 100)) - 10) !important; }
 
 /* ── Forms inside the sidebar (Render, Convert, More image tools, AI ...): every setting sits in its own rounded container with even spacing ── */
 #davix-h2i-modal .dvs-drawer-body .davix-h2i-tab-section,
@@ -405,3 +402,11 @@ body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvs-z-modal, 16
   border-radius: 10px;
 }
 #davix-h2i-modal .dvs-drawer-body .davix-h2i-field-group:last-child { margin-bottom: 0; }
+
+@media (max-width: 600px) {
+  #davix-h2i-modal .dvs-drawer-body table.form-table tr,
+  #davix-h2i-modal .dvs-drawer-body .davix-h2i-field-group { padding: 10px 10px !important; border-radius: 8px !important; }
+  #davix-h2i-modal .dvs-drawer-body table.form-table > tbody,
+  #davix-h2i-modal .dvs-drawer-body .davix-h2i-tab-section { gap: 8px !important; }
+  #davix-h2i-modal .dvs-drawer-body .davix-h2i-card { padding-left: 10px !important; padding-right: 10px !important; }
+}

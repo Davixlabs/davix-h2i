@@ -141,3 +141,39 @@
   --davix-h2i-focus: #ff64b4;
 }
 
+
+/* The Davix plugins use the same token names (--dvs-blue ...). Where another Davix plugin's tokens load later on the same screen, the plugin's own surfaces
+   would take that plugin's (unswapped) colours, so the brand colours are set again, more specifically, on everything this plugin draws: its screens,
+   the Media Library sidebar and the buttons it adds to the attachment window. Keep this block equal to the brand lines of :root above. */
+html body .davix-admin,
+html body .davix-h2i-theme,
+html body #davix-h2i-modal,
+html body .dvx-brand-btn,
+html body .dvx-below-image,
+html body .dvs-select-menu {
+  --dvs-blue:             #ff64b4;
+  --dvs-blue-light:       #ffc9e5;
+  --dvs-blue-dark:        #fc0082;
+  --dvs-pink:             #4da3ff;
+  --dvs-pink-light:       #b3d7ff;
+  --dvs-pink-dark:        #006fe6;
+  --dvs-shadow-blue:      rgba(252, 0, 130, 0.67);
+  --dvs-shadow-pink:      rgba(0, 111, 230, 0.67);
+  --dvs-border-blue:      rgba(255, 100, 180, 0.20);
+  --dvs-border-pink:      rgba(77, 163, 255, 0.18);
+  --dvs-shadow-glow-blue: 0 0 0 2px rgba(255, 100, 180, 0.35);
+  --dvs-shadow-glow-pink: 0 0 0 2px rgba(77, 163, 255, 0.30);
+  --dvs-text-link:        #ff64b4;
+  --dvs-info:             #ff64b4;
+  --dvs-info-soft:        rgba(255, 100, 180, 0.10);
+  /* the names the other Davix plugins' shared stylesheets read (--davix-*, --dvs-primary): inside this plugin they follow the swap too */
+  --davix-blue:           #ff64b4;
+  --davix-blue-light:     #ffc9e5;
+  --davix-blue-dark:      #fc0082;
+  --davix-pink:           #4da3ff;
+  --davix-pink-light:     #b3d7ff;
+  --davix-pink-dark:      #006fe6;
+  --davix-border-blue:    rgba(255, 100, 180, 0.20);
+  --dvs-primary:          #ff64b4;
+  --dvs-primary-strong:   #fc0082;
+}

@@ -117,7 +117,7 @@ final class Drawer {
                 </div>
                 <button type="button" class="dvs-drawer-close davix-h2i-close" data-dvx-drawer-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>">&times;</button>
             </div>
-            <div class="dvs-drawer-tabs davix-h2i-modal-tabs" data-dvx-drawer-tabs></div>
+            <div class="nav-tab-wrapper wp-clearfix davix-page-subtabs dvs-drawer-tabs davix-h2i-modal-tabs" data-dvx-drawer-tabs role="tablist"></div>
             <div class="dvs-drawer-body davix-h2i-modal-body" data-dvx-drawer-body>
                 <?php
                 foreach ( $this->context->drawer_tabs() as $tab ) {

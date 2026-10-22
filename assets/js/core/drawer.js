@@ -43,11 +43,29 @@
         return tabs;
     }
 
+    /** The active tab is brought to the middle of the bar when the bar scrolls sideways (same as the plugin's sub-tab strips). */
+    function centerActiveTab(smooth) {
+        var active = tabsBox && tabsBox.querySelector('.is-active');
+        if (!active || tabsBox.scrollWidth <= tabsBox.clientWidth + 1) { return; }
+        var s = tabsBox.getBoundingClientRect();
+        var a = active.getBoundingClientRect();
+        var delta = (a.left + a.width / 2) - (s.left + s.width / 2);
+        var target = Math.max(0, Math.min(tabsBox.scrollWidth - tabsBox.clientWidth, tabsBox.scrollLeft + delta));
+        if (smooth && tabsBox.scrollTo) { tabsBox.scrollTo({ left: target, behavior: 'smooth' }); } else { tabsBox.scrollLeft = target; }
+    }
+    window.addEventListener('resize', function () { centerActiveTab(false); });
+
     function selectTab(tab) {
         activeTab = tab;
         extraSel = {};
         actionOp = '';
-        Dvx.qsa('.dvs-drawer-tab', tabsBox).forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === tab.id); });
+        Dvx.qsa('.dvs-drawer-tab', tabsBox).forEach(function (b) {
+            var on = b.getAttribute('data-tab') === tab.id;
+            b.classList.toggle('is-active', on);
+            b.classList.toggle('nav-tab-active', on);
+            b.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        centerActiveTab(true);
         panel.innerHTML = '';
         runBtn.disabled = false;
         costEl.textContent = '';
@@ -114,6 +132,26 @@
 
     function title(id) { return (infos.filter(function (i) { return i.id === id; })[0] || {}).title || ('#' + id); }
 
+    /** The sidebar goes in front of whatever window is open when it opens (the Media Library window, another plugin's dialog), whatever z-index that window has. */
+    function raise() {
+        // directly under the body, so no container of the page (with its own z-index or transform) can keep it behind a window
+        if (drawer.parentNode !== document.body) { document.body.appendChild(backdrop); document.body.appendChild(drawer); }
+        var top = 0;
+        Dvx.qsa('.media-modal, .media-modal-backdrop, .media-frame, [role="dialog"], .ui-dialog, .elementor-lightbox, .components-modal__screen-overlay').forEach(function (el) {
+            if (el === drawer || drawer.contains(el) || el === backdrop || !el.offsetParent && getComputedStyle(el).position !== 'fixed') { return; }
+            var cs = window.getComputedStyle(el);
+            if (cs.display === 'none' || cs.visibility === 'hidden') { return; }
+            var z = parseInt(cs.zIndex, 10);
+            if (z > top) { top = z; }
+        });
+        var base = Math.min(2147483000, Math.max(166900, top + 20));
+        drawer.style.setProperty('z-index', String(base), 'important');
+        backdrop.style.setProperty('z-index', String(base - 5), 'important');
+        // a list of the sidebar, and a Media Library window the sidebar itself opens, must be in front of it
+        document.body.style.setProperty('--dvx-menu-z', String(Math.max(200000, base + 50)));
+        document.body.style.setProperty('--dvx-front-z', String(base + 100));
+    }
+
     function open(list) {
         ids = list.map(Number).filter(Boolean);
         if (!ids.length) { return; }
@@ -121,13 +159,14 @@
         panel.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
         drawer.hidden = false; backdrop.hidden = false;
         requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
+        raise();
         document.body.classList.add('dvs-drawer-open');
         Dvx.api('media/info', { query: { ids: ids.join(',') } }).then(function (res) {
             infos = res.items;
             ids = infos.map(function (i) { return i.id; });
             var tabs = buildTabs();
             if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Nothing here fits these files.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
-            tabsBox.innerHTML = tabs.map(function (t) { return '<button type="button" class="dvs-drawer-tab davix-h2i-tab-btn" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>'; }).join('');
+            tabsBox.innerHTML = tabs.map(function (t) { return '<button type="button" role="tab" class="nav-tab dvs-drawer-tab davix-h2i-tab-btn" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>'; }).join('');
             tabsBox.onclick = function (e) {
                 var b = e.target.closest('[data-tab]');
                 if (!b) { return; }

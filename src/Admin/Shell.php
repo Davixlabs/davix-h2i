@@ -143,9 +143,8 @@ final class Shell {
                     <?php if ( $plan && ! empty( $plan['name'] ) ) : ?>
                         <span class="dvs-badge dvs-badge--info davix-admin-header-plan"><?php echo esc_html( $plan['name'] ); ?></span>
                     <?php endif; ?>
-                    <a class="davix-admin-header-link" href="<?php echo esc_url( 'https://h2i.davixlabs.io/docs/wordpress-plugin/' ); ?>" target="_blank" rel="noopener noreferrer">
+                    <a class="davix-admin-header-link davix-admin-header-link--icon-only" href="<?php echo esc_url( 'https://h2i.davixlabs.io/docs/wordpress-plugin/' ); ?>" target="_blank" rel="noopener noreferrer" title="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>" aria-label="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>">
                         <span class="dashicons dashicons-book" aria-hidden="true"></span>
-                        <?php esc_html_e( 'Docs', 'davix-h2i' ); ?>
                     </a>
                 </div>
             </header>

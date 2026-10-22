@@ -174,5 +174,5 @@
 /* The same list is also styled by the other Davix plugins (Davix AI Engine, Snippets ...), whose copy puts it at z-index 100050 on pages where they are
    active, which is under the Media Library sidebar (166900). While the sidebar is open, a list is always in front of it. */
 html body.dvs-drawer-open .dvs-select-menu:not([hidden]) {
-  z-index: 200000 !important;
+  z-index: var(--dvx-menu-z, 200000) !important;
 }

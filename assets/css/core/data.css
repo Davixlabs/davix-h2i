@@ -276,3 +276,11 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
 @media (prefers-reduced-motion: reduce) {
   #davix-h2i-admin.is-navigating .davix-admin-header::after { animation: none; width: 100%; }
 }
+
+/* Small screens: the sidebar of the Media Library gives its width to the fields. */
+@media (max-width: 600px) {
+  #davix-h2i-modal [data-dvx-drawer-panel] { padding: 12px 8px 4px !important; }
+  #davix-h2i-modal .dvs-drawer-header { padding: 10px 12px !important; }
+  #davix-h2i-modal .dvs-drawer-footer { padding: 10px 12px !important; }
+  #davix-h2i-modal .dvx-results { padding-left: 8px; padding-right: 8px; }
+}
