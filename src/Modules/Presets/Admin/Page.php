@@ -2,7 +2,9 @@
 
 namespace DavixWP\Modules\Presets\Admin;
 
+use DavixWP\Admin\Shell;
 use DavixWP\Admin\Ui;
+use DavixWP\Core\AutoRules;
 use DavixWP\Modules\Presets\Applier;
 use DavixWP\Modules\Presets\Catalog;
 
@@ -22,12 +24,21 @@ final class Page {
             echo '<div>';
             Ui::card_open( $preset['label'] );
             echo '<p><span class="dashicons ' . esc_attr( $preset['icon'] ) . '" aria-hidden="true"></span> ' . esc_html( $preset['description'] ) . '</p>';
-            echo '<div class="dvx-toolbar">';
+            // what the setup does, rule by rule, so it is clear what "On" means
+            echo '<ul class="dvx-checklist">';
+            foreach ( $preset['rules'] as $rule ) {
+                $action = AutoRules::action( $rule['action'] );
+                echo '<li><span class="dashicons dashicons-yes" aria-hidden="true"></span> ' . esc_html( $action && ! empty( $action['label'] ) ? $action['label'] : $rule['action'] ) . '</li>';
+            }
+            echo '</ul>';
+            echo '<div class="dvx-toolbar" data-ps-card="' . esc_attr( $id ) . '">';
             if ( ! $ok ) {
                 /* translators: %s: plugin name */
                 echo Ui::badge( sprintf( __( 'Needs %s', 'davix-h2i' ), $preset['requires'] ), 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput
             } elseif ( $active ) {
-                echo Ui::badge( __( 'On', 'davix-h2i' ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput
+                echo Ui::badge( __( 'On for every new upload', 'davix-h2i' ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput
+                echo '<button type="button" class="dvs-btn" data-ps-remove="' . esc_attr( $id ) . '">' . esc_html__( 'Turn off', 'davix-h2i' ) . '</button>';
+                echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'automatic' ) ) . '">' . esc_html__( 'See the rules', 'davix-h2i' ) . '</a>';
             } else {
                 echo '<button type="button" class="dvs-save-button" data-ps-apply="' . esc_attr( $id ) . '">' . esc_html__( 'Set it up', 'davix-h2i' ) . '</button>';
             }

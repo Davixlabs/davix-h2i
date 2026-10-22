@@ -1,20 +1,24 @@
-/* Quick setup: "Set it up" applies a preset and shows it as On. */
+/* Quick setup: "Set it up" puts a few automatic rules in place, "Turn off" switches them off again. The page is shown again so every card tells the truth. */
 (function () {
     'use strict';
 
+    function call(btn, path, done) {
+        btn.disabled = true;
+        Dvx.api(path, { method: 'POST' }).then(function () {
+            Dvx.toast(done, 'success');
+            window.setTimeout(function () { window.location.reload(); }, 700);
+        }).catch(function (err) {
+            Dvx.toast(err.message, 'error');
+            btn.disabled = false;
+        });
+    }
+
     Dvx.ready(function () {
         Dvx.on(document, 'click', '[data-ps-apply]', function (e, btn) {
-            btn.disabled = true;
-            Dvx.api('presets/' + btn.getAttribute('data-ps-apply') + '/apply', { method: 'POST' }).then(function () {
-                Dvx.toast('Done. It is on for every new upload.', 'success');
-                var tag = document.createElement('span');
-                tag.className = 'dvs-badge dvs-badge--success';
-                tag.textContent = 'On';
-                btn.parentNode.replaceChild(tag, btn);
-            }).catch(function (err) {
-                Dvx.toast(err.message, 'error');
-                btn.disabled = false;
-            });
+            call(btn, 'presets/' + btn.getAttribute('data-ps-apply') + '/apply', 'Done. It is on for every new upload.');
+        });
+        Dvx.on(document, 'click', '[data-ps-remove]', function (e, btn) {
+            call(btn, 'presets/' + btn.getAttribute('data-ps-remove') + '/remove', 'Turned off. Nothing is deleted: the rules are still on the Automatic screen.');
         });
     });
 })();
