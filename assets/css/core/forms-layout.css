@@ -415,3 +415,15 @@ html body .davix-h2i-settings-table td, html body .davix-h2i-settings-table th, 
 .dvx-cost-pill { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; color: var(--dvs-text-secondary); background: var(--dvs-surface-4); vertical-align: middle; }
 .dvx-cost-line { margin-top: 6px; }
 .dvs-drawer-footer .davix-h2i-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+
+/* No hover colour on the rows of a form (another Davix plugin's shared stylesheet tints every table row blue on hover). Rows you can click keep their feedback. */
+html body .davix-h2i-settings-screen table tbody tr:not(.dvx-row-click):hover,
+html body .davix-h2i-settings-screen table tbody tr:not(.dvx-row-click):hover > td,
+html body .davix-h2i-settings-screen table tbody tr:not(.dvx-row-click):hover > th,
+html body #davix-h2i-modal table tbody tr:not(.dvx-row-click):hover,
+html body #davix-h2i-modal table tbody tr:not(.dvx-row-click):hover > td,
+html body #davix-h2i-modal table tbody tr:not(.dvx-row-click):hover > th,
+html body .dvx-side-drawer table tbody tr:not(.dvx-row-click):hover,
+html body .dvx-side-drawer table tbody tr:not(.dvx-row-click):hover > td,
+html body .dvx-side-drawer table tbody tr:not(.dvx-row-click):hover > th { background: transparent !important; box-shadow: none !important; }
+html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:hover > td, html body .form-table td:hover, html body .form-table th:hover { background-color: transparent !important; }
