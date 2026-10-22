@@ -167,6 +167,35 @@ final class OpPanel {
         echo '</div>';
     }
 
+    /**
+     * The parts of the contract's description of a parameter the form behaves by: the range, the colour pattern, dependsOn and requiredWhen.
+     * A property of a group is looked up inside the group, and its conditions name its sibling properties.
+     *
+     * @return array|null
+     */
+    private static function param_meta( $key, array $spec ) {
+        if ( ! self::$meta ) {
+            return null;
+        }
+        $raw = null;
+        if ( isset( $spec['object'] ) ) {
+            $parent = isset( self::$meta['fields'][ $spec['object'] ] ) ? self::$meta['fields'][ $spec['object'] ] : null;
+            foreach ( $parent && ! empty( $parent['properties'] ) ? $parent['properties'] : array() as $prop ) {
+                if ( isset( $spec['key'] ) && $prop['name'] === $spec['key'] ) {
+                    $raw = $prop;
+                }
+            }
+        } elseif ( isset( self::$meta['fields'][ $key ] ) ) {
+            $raw = self::$meta['fields'][ $key ];
+        }
+        if ( ! $raw ) {
+            return null;
+        }
+        $out = array_intersect_key( $raw, array_flip( array( 'type', 'minimum', 'maximum', 'pattern', 'format', 'dependsOn', 'requiredWhen', 'required', 'default' ) ) );
+        $out['name'] = $raw['name'];
+        return $out;
+    }
+
     /** The contract's own description of the action's parameters, for the beginner forms (the same data Studio draws them from). @var array|null */
     private static $meta = null;
 
@@ -199,6 +228,11 @@ final class OpPanel {
             if ( 'json' === $spec['type'] && self::$meta && isset( self::$meta['fields'][ $key ] ) ) {
                 $raw    = self::$meta['fields'][ $key ];
                 $attrs .= ' data-spec="' . esc_attr( wp_json_encode( array( 'op' => array( 'id' => self::$meta['id'], 'actions' => 'operations' === $key ? self::$meta['actions'] : null ), 'def' => $raw ) ) ) . '"';
+            }
+            // what the control needs to behave like Studio's: a slider for a bounded number, a colour picker, fields that only show when another one has a value
+            $pmeta = self::param_meta( $key, $spec );
+            if ( $pmeta ) {
+                $attrs .= ' data-pmeta="' . esc_attr( wp_json_encode( $pmeta ) ) . '"';
             }
             if ( $advanced || 'switch' === $spec['type'] ) {
                 $attrs .= ' data-pdefault="' . esc_attr( null === $spec['default'] ? '' : ( is_scalar( $spec['default'] ) ? (string) ( true === $spec['default'] ? 'true' : ( false === $spec['default'] ? 'false' : $spec['default'] ) ) : wp_json_encode( $spec['default'] ) ) ) . '"';

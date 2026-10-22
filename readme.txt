@@ -87,6 +87,8 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 * New: Metadata for images, PDFs and documents. The file is read first, you see every tag, change or remove tags or whole groups, or pick a ready-made clean-up, and only then is the file made and shown for review.
 * New: the Image tab has two ways to work: One action (all of its settings) or Several steps (the chips, or one of your saved pipelines as a preset). More chip settings: encoder options, resize anchor, every effect and filter, padding per side, auto-rotate, trim, color space.
 * New: the Davix H2I button in the post editor (and on products) opens the same sidebar with the tools for the post: Write (SEO text, summary, titles, grammar, translation; each text is put where you choose), Images, Product and Create.
+* New: action forms behave like Studio's: a slider beside every number with a range, a colour swatch with the colour picker, fields that only show when another option asks for them, the red star on required options, a "reset" link beside a changed option, and a { } menu of variables for file names, PDF headers and footers.
+* Fixed: every menu and popover (dropdowns, site variables, hints) opens fully inside the visible screen, below its button when it fits and above when there is more room, never under the admin bar or the plugin header.
 * Fixed: PDFs made for visitors by the live PDF button were stored in a folder the web server refuses to serve.
 * New: Quick setup. One click sets up the most useful automatic rules.
 * New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.

@@ -33,6 +33,7 @@
             var type = el.getAttribute('data-ptype');
             if (type === 'switch' && el.type === 'hidden') { return; }
             if (el.type === 'hidden') { return; }
+            if (el.closest('[data-dep-hidden]')) { return; }   // a field that does not apply right now is not sent
             var v = typed(el);
             if (v === undefined) { return; }
             if (el.hasAttribute('data-pdefault') && isDefault(el, v)) { return; }
