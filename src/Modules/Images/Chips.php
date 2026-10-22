@@ -25,6 +25,10 @@ final class Chips {
                     array( 'name' => 'maxSizeKB', 'label' => __( 'Largest size (KB)', 'davix-h2i' ), 'type' => 'number', 'placeholder' => '300' ),
                     array( 'name' => 'colorSpace', 'label' => __( 'Color space', 'davix-h2i' ), 'type' => 'select', 'options' => array( '' => __( 'Automatic', 'davix-h2i' ), 'srgb' => 'sRGB', 'grayscale' => __( 'Grayscale', 'davix-h2i' ) ) ),
                     array( 'name' => 'keepMetadata', 'label' => __( 'Keep metadata', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'progressive', 'label' => __( 'Progressive (JPEG, PNG)', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'lossless', 'label' => __( 'Lossless (WebP, AVIF)', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'effort', 'label' => __( 'Encoder effort', 'davix-h2i' ), 'type' => 'number', 'min' => 0, 'max' => 10, 'placeholder' => '4' ),
+                    array( 'name' => 'chromaSubsampling', 'label' => __( 'JPEG chroma subsampling', 'davix-h2i' ), 'type' => 'select', 'options' => array( '' => __( 'Automatic', 'davix-h2i' ), '4:4:4' => '4:4:4', '4:2:0' => '4:2:0' ) ),
                 ),
             ),
             'format'     => array(
@@ -32,6 +36,7 @@ final class Chips {
                 'fields' => array(
                     array( 'name' => 'format', 'label' => __( 'Format', 'davix-h2i' ), 'type' => 'select', 'options' => self::FORMATS ),
                     array( 'name' => 'quality', 'label' => __( 'Quality (1-100)', 'davix-h2i' ), 'type' => 'number', 'min' => 1, 'max' => 100, 'placeholder' => '82' ),
+                    array( 'name' => 'lossless', 'label' => __( 'Lossless (WebP, AVIF)', 'davix-h2i' ), 'type' => 'switch' ),
                 ),
             ),
             'resize'     => array(
@@ -41,6 +46,7 @@ final class Chips {
                     array( 'name' => 'height', 'label' => __( 'Height', 'davix-h2i' ), 'type' => 'number', 'min' => 1, 'placeholder' => '' ),
                     array( 'name' => 'fit', 'label' => __( 'Resize mode', 'davix-h2i' ), 'type' => 'select', 'options' => $fit ),
                     array( 'name' => 'enlarge', 'label' => __( 'Allow enlarging', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'gravity', 'label' => __( 'Anchor when cropping or padding', 'davix-h2i' ), 'type' => 'select', 'options' => array( '' => __( 'Center', 'davix-h2i' ), 'north' => 'North', 'northeast' => 'North-east', 'east' => 'East', 'southeast' => 'South-east', 'south' => 'South', 'southwest' => 'South-west', 'west' => 'West', 'northwest' => 'North-west', 'entropy' => __( 'Most detail', 'davix-h2i' ), 'attention' => __( 'Most interesting part', 'davix-h2i' ) ) ),
                 ),
             ),
             'crop'       => array(
@@ -69,12 +75,32 @@ final class Chips {
                     array( 'name' => 'contrast', 'label' => __( 'Contrast (1 = normal)', 'davix-h2i' ), 'type' => 'number', 'step' => '0.1', 'min' => 0, 'max' => 2 ),
                     array( 'name' => 'grayscale', 'label' => __( 'Grayscale', 'davix-h2i' ), 'type' => 'switch' ),
                     array( 'name' => 'sepia', 'label' => __( 'Sepia', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'hue', 'label' => __( 'Hue shift (degrees)', 'davix-h2i' ), 'type' => 'number', 'step' => '1' ),
+                    array( 'name' => 'gamma', 'label' => __( 'Gamma', 'davix-h2i' ), 'type' => 'number', 'step' => '0.1', 'min' => 1, 'max' => 3 ),
+                    array( 'name' => 'exposure', 'label' => __( 'Exposure (stops)', 'davix-h2i' ), 'type' => 'number', 'step' => '0.1' ),
+                    array( 'name' => 'threshold', 'label' => __( 'Black and white threshold (0-255)', 'davix-h2i' ), 'type' => 'number', 'min' => 0, 'max' => 255 ),
+                    array( 'name' => 'tint', 'label' => __( 'Tint color', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '#ff9900' ),
+                    array( 'name' => 'negate', 'label' => __( 'Invert colors', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'median', 'label' => __( 'Smooth noise (median window)', 'davix-h2i' ), 'type' => 'number', 'min' => 1 ),
+                    array( 'name' => 'noise', 'label' => __( 'Film grain (1-100)', 'davix-h2i' ), 'type' => 'number', 'min' => 1, 'max' => 100 ),
+                    array( 'name' => 'vignette', 'label' => __( 'Vignette (0-1)', 'davix-h2i' ), 'type' => 'number', 'step' => '0.05', 'min' => 0, 'max' => 1 ),
+                    array( 'name' => 'vignetteColor', 'label' => __( 'Vignette color', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '#000000' ),
+                    array( 'name' => 'pixelate', 'label' => __( 'Pixelate (block size)', 'davix-h2i' ), 'type' => 'number', 'min' => 1 ),
+                    array( 'name' => 'posterize', 'label' => __( 'Posterize (color levels)', 'davix-h2i' ), 'type' => 'number', 'min' => 2, 'max' => 256 ),
+                    array( 'name' => 'duotoneShadow', 'label' => __( 'Duotone: shadows', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '#000000' ),
+                    array( 'name' => 'duotoneHighlight', 'label' => __( 'Duotone: highlights', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '#ffffff' ),
+                    array( 'name' => 'emboss', 'label' => __( 'Emboss', 'davix-h2i' ), 'type' => 'switch' ),
+                    array( 'name' => 'edgeDetect', 'label' => __( 'Edge detection', 'davix-h2i' ), 'type' => 'switch' ),
                 ),
             ),
             'padding'    => array(
                 'label'  => __( 'Padding', 'davix-h2i' ),
                 'fields' => array(
                     array( 'name' => 'all', 'label' => __( 'All sides', 'davix-h2i' ), 'type' => 'number', 'min' => 0 ),
+                    array( 'name' => 'top', 'label' => __( 'Top', 'davix-h2i' ), 'type' => 'number', 'min' => 0 ),
+                    array( 'name' => 'right', 'label' => __( 'Right', 'davix-h2i' ), 'type' => 'number', 'min' => 0 ),
+                    array( 'name' => 'bottom', 'label' => __( 'Bottom', 'davix-h2i' ), 'type' => 'number', 'min' => 0 ),
+                    array( 'name' => 'left', 'label' => __( 'Left', 'davix-h2i' ), 'type' => 'number', 'min' => 0 ),
                     array( 'name' => 'color', 'label' => __( 'Color', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '#ffffff' ),
                 ),
             ),
@@ -91,6 +117,22 @@ final class Chips {
                 'fields' => array(
                     array( 'name' => 'color', 'label' => __( 'Color', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '#ffffff' ),
                     array( 'name' => 'blur', 'label' => __( 'Blur', 'davix-h2i' ), 'type' => 'number', 'step' => '0.1', 'min' => 0 ),
+                ),
+            ),
+            'orient'     => array(
+                'label'  => __( 'Auto-rotate (from the camera)', 'davix-h2i' ),
+                'fields' => array(),
+            ),
+            'trim'       => array(
+                'label'  => __( 'Trim borders', 'davix-h2i' ),
+                'fields' => array(
+                    array( 'name' => 'trimThreshold', 'label' => __( 'How different the border must be (1-255)', 'davix-h2i' ), 'type' => 'number', 'min' => 1, 'max' => 255, 'placeholder' => '10' ),
+                ),
+            ),
+            'colorspace' => array(
+                'label'  => __( 'Color space', 'davix-h2i' ),
+                'fields' => array(
+                    array( 'name' => 'value', 'label' => __( 'Color space', 'davix-h2i' ), 'type' => 'select', 'options' => array( 'srgb' => 'sRGB', 'grayscale' => __( 'Grayscale', 'davix-h2i' ), 'cmyk' => 'CMYK' ) ),
                 ),
             ),
             'privacy'    => array(
@@ -189,6 +231,15 @@ final class Chips {
             $f    = $get( $chip );
             switch ( $chip ) {
                 case 'smart':
+                    // The encoder settings only exist on the full Optimize endpoint; the smart one picks them itself.
+                    $encoder = array_intersect_key( $f, array_flip( array( 'progressive', 'lossless', 'effort', 'chromaSubsampling' ) ) );
+                    if ( $encoder ) {
+                        $p = array_diff_key( $f, array( 'maxSizeKB' => 1 ) );
+                        if ( isset( $f['maxSizeKB'] ) ) {
+                            $p['targetSizeKB'] = $f['maxSizeKB'];
+                        }
+                        return array( 'operation' => 'images.optimize', 'params' => $p );
+                    }
                     return array( 'operation' => 'images.auto-optimize', 'params' => $f );
                 case 'format':
                     $p = array( 'output_format' => isset( $f['format'] ) ? $f['format'] : 'webp' );
@@ -198,7 +249,7 @@ final class Chips {
                     return array( 'operation' => 'images.convert', 'params' => $p );
                 case 'resize':
                     $p = array();
-                    foreach ( array( 'width', 'height', 'enlarge' ) as $k ) {
+                    foreach ( array( 'width', 'height', 'enlarge', 'gravity' ) as $k ) {
                         if ( isset( $f[ $k ] ) ) {
                             $p[ $k ] = $f[ $k ];
                         }
@@ -280,7 +331,7 @@ final class Chips {
                 if ( isset( $f['maxSizeKB'] ) ) {
                     $s['targetSizeKB'] = $f['maxSizeKB'];
                 }
-                foreach ( array( 'colorSpace', 'keepMetadata' ) as $k ) {
+                foreach ( array( 'colorSpace', 'keepMetadata', 'progressive', 'lossless', 'effort', 'chromaSubsampling' ) as $k ) {
                     if ( isset( $f[ $k ] ) ) {
                         $s[ $k ] = $f[ $k ];
                     }
@@ -288,7 +339,7 @@ final class Chips {
                 return array( $s );
             case 'format':
                 $s = array( 'op' => 'optimize' );
-                foreach ( array( 'format', 'quality' ) as $k ) {
+                foreach ( array( 'format', 'quality', 'lossless' ) as $k ) {
                     if ( isset( $f[ $k ] ) ) {
                         $s[ $k ] = $f[ $k ];
                     }
@@ -308,7 +359,13 @@ final class Chips {
                 }
                 return $out;
             case 'effects':
-                return $f ? array( array_merge( array( 'op' => 'enhance' ), $f ) ) : array();
+                return self::effect_steps( $f );
+            case 'orient':
+                return array( array( 'op' => 'autoOrient' ) );
+            case 'trim':
+                return array( array_merge( array( 'op' => 'trim', 'trim' => true ), $f ) );
+            case 'colorspace':
+                return isset( $f['value'] ) ? array( array( 'op' => 'colorSpace', 'value' => $f['value'] ) ) : array();
             case 'padding':
                 return array( array_merge( array( 'op' => 'padding' ), $f ) );
             case 'frame':
@@ -321,10 +378,46 @@ final class Chips {
         return array();
     }
 
+    /** The effects chip is several pipeline steps: the adjustments in one "enhance", and each filter as a step of its own. */
+    private static function effect_steps( array $f ) {
+        $filters = array(
+            'noise'      => array( 'noise' => 'amount' ),
+            'vignette'   => array( 'vignette' => 'intensity', 'vignetteColor' => 'color' ),
+            'pixelate'   => array( 'pixelate' => 'pixelSize' ),
+            'posterize'  => array( 'posterize' => 'levels' ),
+            'duotone'    => array( 'duotoneShadow' => 'shadowColor', 'duotoneHighlight' => 'highlightColor' ),
+            'emboss'     => array( 'emboss' => '' ),
+            'edgeDetect' => array( 'edgeDetect' => '' ),
+        );
+        $enhance = $f;
+        $filter_steps = array();
+        foreach ( $filters as $op => $map ) {
+            $step = array( 'op' => $op );
+            $used = false;
+            foreach ( $map as $key => $param ) {
+                if ( isset( $f[ $key ] ) ) {
+                    $used = true;
+                    if ( '' !== $param ) {
+                        $step[ $param ] = $f[ $key ];
+                    }
+                }
+                unset( $enhance[ $key ] );
+            }
+            if ( $used ) {
+                $filter_steps[] = $step;
+            }
+        }
+        $out = array();
+        if ( $enhance ) {
+            $out[] = array_merge( array( 'op' => 'enhance' ), $enhance );
+        }
+        return array_merge( $out, $filter_steps );
+    }
+
     /** Drops empty values and turns numeric strings and "1"/"0" into numbers and booleans. */
     private static function clean( array $fields ) {
         $out   = array();
-        $bools = array( 'strip_gps', 'keepMetadata', 'enlarge', 'grayscale', 'sepia', 'tile', 'italic' );
+        $bools = array( 'strip_gps', 'keepMetadata', 'enlarge', 'grayscale', 'sepia', 'tile', 'italic', 'progressive', 'lossless', 'negate', 'emboss', 'edgeDetect' );
         foreach ( $fields as $k => $v ) {
             if ( '' === $v || null === $v ) {
                 continue;

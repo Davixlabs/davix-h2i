@@ -154,7 +154,7 @@ final class Assets {
                     'noFiles'    => __( 'Choose at least one file first.', 'davix-h2i' ),
                     'chooseFiles' => __( 'Choose from Media Library', 'davix-h2i' ),
                     'units'      => __( 'units', 'davix-h2i' ),
-                    'createWithAi' => __( 'Create with AI', 'davix-h2i' ),
+                    'createWithAi' => __( 'Generate', 'davix-h2i' ),
                 ),
             ) )
         );

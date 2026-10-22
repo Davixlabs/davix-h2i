@@ -76,6 +76,8 @@ final class RenderModule extends Module {
             },
         ) );
         // The Media Library sidebar: use the chosen image inside your template ({selected_image_url}).
+        // "Generate": a Render tab with a chart, HTML to image and HTML to PDF to choose from.
+        $c->add_drawer_tab( array( 'id' => 'render-new', 'label' => __( 'Render', 'davix-h2i' ), 'order' => 61, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'create' => array( 'render.chart', 'render.html-to-image', 'render.html-to-pdf' ) ) );
         $c->add_drawer_tab( array( 'id' => 'render', 'label' => __( 'Render', 'davix-h2i' ), 'order' => 60, 'kind' => 'ops', 'any' => true, 'mimes' => array( 'image/' ), 'operations' => array( 'render.html-to-image' ) ) );
         $c->add_auto_action( array(
             'id' => 'render.social-card', 'operation' => 'render.html-to-image', 'label' => __( 'Social card for a published post', 'davix-h2i' ),

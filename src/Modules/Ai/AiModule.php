@@ -85,8 +85,8 @@ final class AiModule extends Module {
 
         // The Media Library sidebar: every AI action that fits the chosen files.
         $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.product', 'ai.enhancement.upscale' ) ),
-            // "Create with AI" (next to "Add Media File") opens this same tab with nothing chosen: the list is what can be made from scratch.
-            'create' => array( 'ai.generation.generate', 'images.qr', 'render.chart' ) ) );
+            // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab is the AI image.
+            'create' => array( 'ai.generation.generate' ) ) );
 
         $c->add_cli( 'alt-text', Cli\AltTextCommand::class );
         $c->add_assets(

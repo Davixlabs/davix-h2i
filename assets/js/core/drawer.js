@@ -178,9 +178,9 @@
         } catch (e) { /* the list is only refreshed when the window offers it */ }
     }
 
-    /** "Create with AI": a button next to "Add Media File" on the Media Library page, and in the toolbar of the Media Library window. */
+    /** "Generate": a button next to "Add Media File" on the Media Library page, and in the toolbar of the Media Library window. */
     function addCreateButtons() {
-        var words = (Dvx.i18n && Dvx.i18n.createWithAi) || 'Create with AI';
+        var words = (Dvx.i18n && Dvx.i18n.createWithAi) || 'Generate';
         var logo = (window.DavixH2I && DavixH2I.logoBlack) ? '<img src="' + DavixH2I.logoBlack + '" alt="" />' : '';
         var make = function (cls) {
             var b = document.createElement('button');
