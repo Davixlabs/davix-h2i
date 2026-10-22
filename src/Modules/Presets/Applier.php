@@ -13,8 +13,13 @@ final class Applier {
 
     /** Is this rule already among the saved ones? Same action, and for the chip rule the same chips. */
     private static function has( array $rules, array $want ) {
-        foreach ( $rules as $rule ) {
-            if ( $rule['action'] !== $want['action'] || empty( $rule['enabled'] ) ) {
+        return null !== self::find( $rules, $want, true );
+    }
+
+    /** The key of the saved rule that is the same as $want (a switched-off one too, unless $enabled_only). */
+    private static function find( array $rules, array $want, $enabled_only = false ) {
+        foreach ( $rules as $key => $rule ) {
+            if ( $rule['action'] !== $want['action'] || ( $enabled_only && empty( $rule['enabled'] ) ) ) {
                 continue;
             }
             if ( 'images.chips' === $want['action'] ) {
@@ -26,9 +31,9 @@ final class Applier {
                     continue;
                 }
             }
-            return true;
+            return $key;
         }
-        return false;
+        return null;
     }
 
     /** True when every rule of the preset is in place. */
@@ -82,6 +87,13 @@ final class Applier {
             }
             if ( ! AutoRules::action( $want['action'] ) ) {
                 return new \WP_Error( 'davix_h2i_preset', __( 'A part of this setup is not available with your plan.', 'davix-h2i' ), array( 'status' => 400 ) );
+            }
+            // a rule this setup switched off earlier is switched on again, not added a second time
+            $old = self::find( $rules, $want );
+            if ( null !== $old ) {
+                $rules[ $old ]['enabled'] = true;
+                $added++;
+                continue;
             }
             $rule            = $want;
             $rule['id']      = AutoRules::new_id();

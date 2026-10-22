@@ -162,6 +162,9 @@ dvx_ok( ! in_array( $ids[0], Scope::next( $item, 'todo', 0, 1000 ), true ) && in
 dvx_ok( count( Scope::next( $item, 'all', $ids[1], 1000 ) ) === count( array_filter( Scope::next( $item, 'all', 0, 1000 ), function ( $x ) use ( $ids ) { return $x > $ids[1]; } ) ), 'bulk: the walk continues after the last id' );
 dvx_ok( count( Scope::next( $item, 'all', 0, 2 ) ) === 2, 'bulk: a chunk never exceeds its limit' );
 $alt = $bulk['alt'];
+foreach ( $ids as $one ) {
+    delete_post_meta( $one, '_wp_attachment_image_alt' );   // another plugin on the site may have filled it from the file name
+}
 update_post_meta( $ids[2], '_wp_attachment_image_alt', 'has alt' );
 dvx_ok( ! in_array( $ids[2], Scope::next( $alt, 'todo', 0, 5000 ), true ) && in_array( $ids[3], Scope::next( $alt, 'todo', 0, 5000 ), true ), 'bulk: alt text "todo" is the images without alt text' );
 $plan = Plans::start( 'optimize', array( 'scope' => 'recent', 'mode' => 'copy' ) );
@@ -189,6 +192,11 @@ $rules = AutoRules::rules();
 $rules[0]['enabled'] = false;
 AutoRules::save( $rules );
 dvx_ok( ! Applier::active( $presets['speed'] ), 'setup: a rule you switched off means the preset is not on' );
+$r = Applier::apply( 'speed' );
+dvx_ok( 1 === $r['added'] && 2 === count( AutoRules::rules() ) && Applier::active( $presets['speed'] ), 'setup: a rule that was switched off is switched on again, not added twice' );
+$r = Applier::remove( 'speed' );
+dvx_ok( 2 === $r['off'] && 2 === count( AutoRules::rules() ) && ! Applier::active( $presets['speed'] ), 'setup: turning it off switches its rules off and keeps them' );
+dvx_ok( is_wp_error( Applier::remove( 'nope' ) ), 'setup: turning off an unknown setup is refused' );
 AutoRules::save( array() );
 dvx_ok( is_wp_error( Applier::apply( 'nope' ) ), 'setup: an unknown preset is refused' );
 dvx_ok( class_exists( 'WooCommerce' ) || is_wp_error( Applier::apply( 'store' ) ), 'setup: the store setup needs WooCommerce' );

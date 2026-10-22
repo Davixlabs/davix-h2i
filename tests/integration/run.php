@@ -246,7 +246,8 @@ $o = Executor::run( array( 'operation' => 'images.optimize', 'object_id' => $id,
 dvx_ok( $o['ok'] && $o['attachment_ids'][0] !== $id && 'attachment' === get_post_type( $o['attachment_ids'][0] ), 'copy mode creates a new media item' );
 dvx_ok( (int) get_post_meta( $o['attachment_ids'][0], '_davix_h2i_source', true ) === $id, 'the copy remembers its source' );
 
-// text results
+// text results (another plugin on the site may give an upload an alt text from its file name; the test starts with none)
+delete_post_meta( $id, '_wp_attachment_image_alt' );
 $fake->answers['ai.content.alt-text'] = array( 200, array( 'result' => array( 'alt_text' => 'A colorful abstract picture', 'long_description' => 'Many colored circles.' ) ) );
 Options::update( 'ai', array( 'apply' => array( 'policy' => 'empty' ) ) );
 $o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'tab' ) );

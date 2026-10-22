@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class RenderModule extends Module {
 
     const DEFAULT_HTML = '<div class="card"><div class="site">{site_name}</div><h1>{post_title}</h1><p>{post_excerpt}</p></div>';
-    const DEFAULT_CSS  = 'body{margin:0;font-family:system-ui,sans-serif}.card{width:100%;height:100%;box-sizing:border-box;padding:64px;background:linear-gradient(135deg,#0b0d10,#1e242e);color:#fff;display:flex;flex-direction:column;justify-content:center}.site{color:#4da3ff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{font-size:64px;margin:16px 0}p{font-size:28px;color:#9ca3af;margin:0}';
+    const DEFAULT_CSS  = 'body{margin:0;font-family:system-ui,sans-serif}.card{width:100%;min-height:100vh;box-sizing:border-box;padding:64px;background:linear-gradient(135deg,#0b0d10,#1e242e);color:#fff;display:flex;flex-direction:column;justify-content:center}.site{color:#4da3ff;font-weight:700;letter-spacing:.08em;text-transform:uppercase}h1{font-size:64px;margin:16px 0}p{font-size:28px;color:#9ca3af;margin:0}';
 
     public function register( Context $c ) {
         Options::register(

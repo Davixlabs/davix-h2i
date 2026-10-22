@@ -64,3 +64,19 @@ html body td:has(> .dvx-pfw) .pfw-bar > span:empty { display: none; }
 html body td:has(> .dvx-pfw) .pfw-bar > .pfw-note { flex: 1 1 100%; }
 html body td:has(> .dvx-pfw) > .dvx-pfw > .pfw > :not(.pfw-bar) { flex: 0 0 100%; min-width: 0; max-width: 100%; }
 html body td:has(> .dvx-pfw) > :not(.davix-h2i-field-header):not(.dvx-pfw) { flex: 0 0 100%; }
+
+/* inside the sidebar and the editor drawers the generic "every input is full width" rules are stronger: keep the slider a slider */
+html body #davix-h2i-modal .dvx-range, html body .dvx-side-drawer .dvx-range { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; }
+html body #davix-h2i-modal .dvx-range input[type=range], html body .dvx-side-drawer .dvx-range input[type=range] {
+  -webkit-appearance: none !important; appearance: none !important; flex: 1 1 auto !important; width: auto !important; min-width: 80px !important; height: 24px !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+html body #davix-h2i-modal .dvx-range input[type=number], html body .dvx-side-drawer .dvx-range input[type=number] { flex: none !important; width: 84px !important; min-width: 0 !important; }
+html body #davix-h2i-modal .dvx-range input[type=range]::-webkit-slider-runnable-track, html body .dvx-side-drawer .dvx-range input[type=range]::-webkit-slider-runnable-track {
+  height: 6px; border-radius: 99px; background: linear-gradient(to right, var(--dvs-accent, #e0457b) var(--dvx-fill, 0%), var(--dvs-surface-5, #333) var(--dvx-fill, 0%)) !important;
+}
+html body #davix-h2i-modal .dvx-range input[type=range]::-webkit-slider-thumb, html body .dvx-side-drawer .dvx-range input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: #fff !important; border: 2px solid var(--dvs-accent, #e0457b) !important; box-shadow: 0 1px 4px rgba(0, 0, 0, .35);
+}
+html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-range input[type=number] { flex: none !important; width: 84px !important; max-width: 84px !important; min-width: 0 !important; }
+html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-range input[type=range] { flex: 1 1 auto !important; width: auto !important; min-width: 80px !important; }
+html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-color > input[type=text] { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; }

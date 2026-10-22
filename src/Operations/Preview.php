@@ -67,7 +67,7 @@ final class Preview {
             $dim = 0 === strpos( $mime, 'image/' ) ? @getimagesize( $path ) : false; // phpcs:ignore WordPress.PHP.NoSilencedErrors
             $files[] = array(
                 'path'   => $path,
-                'name'   => $name ? $name : 'file-' . $i . '.' . $ext,
+                'name'   => $name ? $name : self::fallback_name( $req, $i, count( $urls ), $ext ),
                 'mime'   => $mime,
                 'size'   => (int) filesize( $path ),
                 'url'    => trailingslashit( $root['url'] ) . $token . '/file-' . $i . '.' . $ext,
@@ -79,6 +79,13 @@ final class Preview {
         $manifest = array( 'token' => $token, 'time' => time(), 'user_id' => get_current_user_id(), 'req' => self::clean_req( $req ), 'details' => $details, 'files' => $files );
         file_put_contents( $folder . '/manifest.json', wp_json_encode( $manifest ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions
         return $manifest;
+    }
+
+    /** A readable name for a result the service did not name: "html-to-pdf-2026-10-22.pdf" (with -2, -3 when there are several). */
+    private static function fallback_name( array $req, $i, $count, $ext ) {
+        $op   = isset( $req['operation'] ) ? (string) $req['operation'] : 'file';
+        $base = sanitize_file_name( substr( $op, (int) strrpos( $op, '.' ) + ( false === strrpos( $op, '.' ) ? 0 : 1 ) ) );
+        return ( '' === $base ? 'file' : $base ) . '-' . gmdate( 'Y-m-d' ) . ( $count > 1 ? '-' . ( $i + 1 ) : '' ) . '.' . $ext;
     }
 
     /** The request, without anything that must not be replayed (the queue's private keys, job ids). */
