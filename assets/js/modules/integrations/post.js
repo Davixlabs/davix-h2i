@@ -9,12 +9,14 @@
     var esc = Dvx.esc;
     var cfg = window.DavixH2I || {};
     var ctxCache = null;
+    var embed = cfg.embed || null; // inside a page builder's frame: the post lives on the server, not in an editor of this page
 
-    function isBlock() { return document.body.classList.contains('block-editor-page') && window.wp && wp.data && wp.data.select('core/editor') && wp.data.select('core/editor').getCurrentPostId; }
+    function isBlock() { return !embed && document.body.classList.contains('block-editor-page') && window.wp && wp.data && wp.data.select('core/editor') && wp.data.select('core/editor').getCurrentPostId; }
     function field(id) { return document.getElementById(id); }
     function fire(el) { el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); }
 
     function postId() {
+        if (embed) { return embed.postId; }
         if (isBlock()) { return wp.data.select('core/editor').getCurrentPostId(); }
         var f = field('post_ID');
         return f ? parseInt(f.value, 10) || 0 : 0;
@@ -27,11 +29,13 @@
     }
 
     function currentTitle() {
+        if (embed) { return ''; }
         if (isBlock()) { return wp.data.select('core/editor').getEditedPostAttribute('title') || ''; }
         return (field('title') || {}).value || '';
     }
 
     function currentText() {
+        if (embed) { return ''; }
         var html = '';
         if (isBlock()) { html = wp.data.select('core/editor').getEditedPostContent() || ''; }
         else if (window.tinyMCE && tinyMCE.get('content') && !tinyMCE.get('content').isHidden()) { html = tinyMCE.get('content').getContent(); }
@@ -40,6 +44,7 @@
     }
 
     function currentExcerpt() {
+        if (embed) { return (ctxCache && ctxCache.excerpt) || ''; }
         if (isBlock()) { return wp.data.select('core/editor').getEditedPostAttribute('excerpt') || ''; }
         var ed = window.tinyMCE && tinyMCE.get('excerpt');
         return stripHtml(ed && !ed.isHidden() ? ed.getContent() : (field('excerpt') || {}).value || '');
@@ -75,10 +80,20 @@
             'ai.documents.correct': { corrected_text: withSeo(['content']) },
             'ai.content.product-description': { name: withSeo(['title']), short_description: withSeo(['short_description']), long_description: withSeo(['description']) }
         };
-        return map[op] || {};
+        var found = map[op] || {};
+        if (embed) {
+            // a builder's page text is not one field: nothing can be replaced as a whole
+            Object.keys(found).forEach(function (k) { found[k] = found[k].filter(function (x) { return x.id !== 'content'; }); });
+        }
+        return found;
     }
 
     function apply(target, value, ctx) {
+        if (embed) {
+            var fields = {};
+            fields[target] = value;
+            return Dvx.api('integrations/post/apply', { method: 'POST', body: { post_id: ctx.id, fields: fields } });
+        }
         switch (target) {
             case 'title':
                 if (isBlock()) { wp.data.dispatch('core/editor').editPost({ title: value }); } else { var t = field('title'); if (t) { t.value = value; fire(t); } }
@@ -123,7 +138,7 @@
             return Dvx.api('integrations/seo/apply', { method: 'POST', body: Object.assign({ post_id: ctx.id }, seo) });
         }).then(function () {
             var editorChange = picks.some(function (p) { return p.target.indexOf('seo_') !== 0; });
-            return { ok: true, message: 'Used for: ' + done.join(', ') + '.' + (editorChange ? ' Update the post to keep it.' : ''), outputs: [] };
+            return { ok: true, message: 'Used for: ' + done.join(', ') + '.' + (editorChange && !embed ? ' Update the post to keep it.' : ''), outputs: [] };
         }).catch(function (err) { return { ok: false, message: err.message, outputs: [] }; });
     }
 
@@ -143,7 +158,7 @@
         if (!id) { return Promise.reject(new Error('Save the post first, so there is something to work on.')); }
         return Dvx.api('integrations/post/context', { query: { post_id: id } }).then(function (c) {
             c.title = currentTitle() || c.title;
-            c.text = currentText();
+            c.text = embed ? c.text : currentText();
             ctxCache = c;
             return c;
         });
@@ -155,11 +170,14 @@
     window.DvxPost.open = openSidebar;
 
     // ------------------------------------------------------------------ the button in the header (block editor) or next to "Add Media" (classic editor)
-    function logo() { return cfg.logo ? '<img src="' + esc(cfg.logo) + '" alt="" width="22" height="22" />' : ''; }
+    /** The black logo on the buttons with words; the coloured one in the header of the editors. */
+    function logo(coloured) { var src = coloured ? (cfg.logo || cfg.logoBlack) : (cfg.logoBlack || cfg.logo); return src ? '<img src="' + esc(src) + '" alt="" width="22" height="22" />' : ''; }
 
     function addButtons() {
+        if (embed) { return; }
         if (isBlock()) {
             if (document.querySelector('.dvx-header-btn')) { return; }
+            // first in the settings of the header, just before the preview button
             var bar = document.querySelector('.editor-header__settings, .edit-post-header__settings');
             if (!bar) { return; }
             var b = document.createElement('button');
@@ -167,11 +185,11 @@
             b.className = 'components-button has-icon dvx-header-btn';
             b.setAttribute('aria-label', 'Davix H2I');
             b.setAttribute('title', 'Davix H2I');
-            b.innerHTML = logo();
+            b.innerHTML = logo(true);
             b.addEventListener('click', function () { openSidebar(); });
-            var pinned = bar.querySelector('.interface-pinned-items');
-            if (pinned) { bar.insertBefore(b, pinned); } else { bar.appendChild(b); }
-        } else {
+            bar.insertBefore(b, bar.firstChild);
+        } else if (!document.body.classList.contains('post-type-product')) {
+            // a product has its own box with the button, so there it is not repeated next to "Add Media"
             var media = document.getElementById('wp-content-media-buttons');
             if (media && !media.querySelector('.dvx-classic-btn')) {
                 var c = document.createElement('button');

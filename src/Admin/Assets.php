@@ -66,6 +66,9 @@ final class Assets {
                 $screens[] = 'editor';
             }
         }
+        if ( Embed::SCREEN === $hook ) {
+            $screens = array( 'drawer', 'embed' );
+        }
         if ( ! $screens ) {
             return;
         }

@@ -28,3 +28,9 @@
 .dvx-wpvars__item:hover, .dvx-wpvars__item:focus-visible { background: var(--dvs-surface-5); outline: none; }
 .dvx-wpvars__item span { color: var(--dvs-text-secondary); }
 .davix-h2i-field-header { display: flex; align-items: center; }
+
+/* The variables box and each variable are stacked and as wide as the form: the settings screen's label-column grid must not squeeze them */
+html body .davix-h2i-settings-screen .davix-h2i-field-group.dvx-vars,
+html body .davix-h2i-settings-screen .davix-h2i-field-group.dvx-var { display: flex !important; flex-direction: column !important; align-items: stretch !important; max-width: none !important; }
+html body .dvx-vars .dvx-var .davix-h2i-input,
+html body .davix-h2i-settings-screen .dvx-vars .dvx-var .davix-h2i-input { width: 100% !important; max-width: none !important; box-sizing: border-box; }

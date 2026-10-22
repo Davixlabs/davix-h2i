@@ -61,12 +61,16 @@ final class OpPanel {
         echo '<div data-dvx-run data-source="' . esc_attr( $args['source'] ) . '" data-bulk="' . ( $args['bulk'] ? '1' : '0' ) . '">';
         echo '<div class="dvx-run">';
 
-        Ui::card_open( __( '1. Action', 'davix-h2i' ) );
-        echo '<select class="davix-h2i-select" data-op-select><option value="">' . esc_html__( 'Choose an action…', 'davix-h2i' ) . '</option>';
+        // One action only: there is nothing to choose, so the list is left out (it stays hidden as the carrier of the choice) and the steps are numbered from the files.
+        $single = 1 === count( $defs );
+        if ( ! $single ) {
+            Ui::card_open( __( '1. Action', 'davix-h2i' ) );
+        }
+        echo '<div' . ( $single ? ' hidden' : '' ) . '><select class="davix-h2i-select" data-op-select><option value="">' . esc_html__( 'Choose an action…', 'davix-h2i' ) . '</option>';
         foreach ( $defs as $id => $def ) {
             echo '<option value="' . esc_attr( $id ) . '"' . selected( $id, $selected, false ) . '>' . esc_html( $def['label'] ) . '</option>';
         }
-        echo '</select><p class="description" data-op-desc></p>';
+        echo '</select></div><p class="description" data-op-desc>' . ( ! $single && $selected && ! empty( $defs[ $selected ]['description'] ) ? esc_html( $defs[ $selected ]['description'] ) : '' ) . '</p>';
         // The buttons stay as hidden carriers of each action's state, cost and plan lock; the dropdown drives them.
         echo '<div class="dvx-op-grid" hidden>';
         foreach ( $defs as $id => $def ) {
@@ -77,12 +81,14 @@ final class OpPanel {
             echo '</button>';
         }
         echo '</div>';
-        Ui::card_close();
+        if ( ! $single ) {
+            Ui::card_close();
+        }
 
         // Files and options appear only once an action is chosen.
         if ( $needs_files ) {
             echo '<div data-dvx-needs-op hidden>';
-            Ui::card_open( __( '2. Files', 'davix-h2i' ), __( 'Choose files from your Media Library.', 'davix-h2i' ) );
+            Ui::card_open( $single ? __( '1. Files', 'davix-h2i' ) : __( '2. Files', 'davix-h2i' ), __( 'Choose files from your Media Library.', 'davix-h2i' ) );
             echo '<div class="dvx-toolbar"><button type="button" class="dvs-btn" data-dvx-pick>' . esc_html__( 'Choose from Media Library', 'davix-h2i' ) . '</button>';
             if ( $args['bulk'] ) {
                 echo '<select class="davix-h2i-select" data-dvx-scope><option value="">' . esc_html__( 'Or pick by rule…', 'davix-h2i' ) . '</option>'
@@ -97,7 +103,7 @@ final class OpPanel {
         }
 
         echo '<div data-dvx-needs-op hidden>';
-        Ui::card_open( $needs_files ? __( '3. Options', 'davix-h2i' ) : __( '2. Options', 'davix-h2i' ) );
+        Ui::card_open( $needs_files ? ( $single ? __( '2. Options', 'davix-h2i' ) : __( '3. Options', 'davix-h2i' ) ) : ( $single ? __( 'Options', 'davix-h2i' ) : __( '2. Options', 'davix-h2i' ) ) );
         echo '<p class="description" data-dvx-no-op>' . esc_html__( 'Choose an action to see its options.', 'davix-h2i' ) . '</p>';
         foreach ( $defs as $id => $def ) {
             self::render_form( $def );

@@ -77,6 +77,8 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 * New: PDF button, two ways. Stored: you press Generate and the button always downloads that file. Live: the PDF is made when a visitor presses the button (signed, rate limited, and reused until the page changes, for 24 hours, or never).
 * New: Posts, Pages and Products lists get two bulk actions: write alt text for the images of the ticked items, and make those images smaller. They run in the background.
 * New: a Davix H2I button on the toolbar of Image, Cover and Media & Text blocks opens the sidebar for that picture.
+* New: Bricks and Elementor get the Davix H2I button in their own bars, with the same sidebar as the block editor: SEO title and description, summary, title ideas, social post, fix grammar, translate, the page's images and Create. The words are read from the page the builder made.
+* Changed: the block editor's Davix H2I button sits just before the preview button; a product has one Davix H2I button (in its own box) and the buttons with words use the black logo; an action list with only one action is no longer shown; the table editor and the variable fields have proper spacing and width.
 * New: the editor's SEO suggestion can be saved straight into Yoast SEO, Rank Math or Davix SEO.
 * New: WooCommerce product screen: the AI looks at the product photo and suggests a short and a long description; you choose what to use.
 * New: More image tools now has every setting of Optimize, Convert, Resize and Crop/rotate/effects.

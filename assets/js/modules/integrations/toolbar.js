@@ -20,7 +20,7 @@
                 el(BlockEdit, props),
                 el(wp.blockEditor.BlockControls, { group: 'other' },
                     el(wp.components.ToolbarButton, {
-                        icon: cfg.logo ? el('img', { src: cfg.logo, alt: '', style: { width: 20, height: 20 } }) : 'images-alt2',
+                        icon: (cfg.logoBlack || cfg.logo) ? el('img', { src: cfg.logoBlack || cfg.logo, alt: '', style: { width: 20, height: 20 } }) : 'images-alt2',
                         label: __('Edit with Davix H2I', 'davix-h2i'),
                         onClick: function () { if (window.DvxDrawer) { window.DvxDrawer.open([id]); } }
                     })));

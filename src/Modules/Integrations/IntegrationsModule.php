@@ -4,6 +4,8 @@ namespace DavixWP\Modules\Integrations;
 
 use DavixWP\Core\Context;
 use DavixWP\Core\Module;
+use DavixWP\Modules\Integrations\Builders\Bricks;
+use DavixWP\Modules\Integrations\Builders\Elementor;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Rest\Routes;
 use DavixWP\Modules\Integrations\Seo\Seo;
@@ -27,8 +29,12 @@ final class IntegrationsModule extends Module {
             echo '<div data-dvx-post-product></div>';
         } ) );
         $c->add_drawer_tab( array( 'id' => 'post-make', 'label' => __( 'Create', 'davix-h2i' ), 'order' => 4, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array( 'render.html-to-image', 'render.html-to-pdf', 'images.qr', 'ai.generation.generate' ) ) );
-        $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post' ), 'deps' => array(), 'screens' => array( 'editor' ) ) );
+        $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post' ), 'deps' => array(), 'screens' => array( 'editor', 'embed' ) ) );
         $c->add_assets( 'davix-h2i-toolbar', array( 'css' => array(), 'js' => array( 'modules/integrations/toolbar' ), 'deps' => array( 'wp-hooks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-compose', 'wp-i18n' ), 'screens' => array( 'editor' ) ) );
+        // inside the sidebar's frame over a page builder, and the button in the builders' own bars
+        $c->add_assets( 'davix-h2i-embed', array( 'css' => array(), 'js' => array( 'modules/integrations/embed' ), 'deps' => array( 'davix-h2i-post-0' ), 'screens' => array( 'embed' ) ) );
+        Bricks::hooks();
+        Elementor::hooks();
         ListActions::hooks();
         MetaBox::hooks();
         add_filter( 'davix_h2i_js_config', array( Seo::class, 'js_config' ) );

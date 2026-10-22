@@ -3,6 +3,7 @@
 namespace DavixWP\Modules\Integrations\Rest;
 
 use DavixWP\Admin\Shell;
+use DavixWP\Modules\Integrations\Posts\Builder;
 use DavixWP\Modules\Integrations\Posts\Images;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Seo\Seo;
@@ -20,6 +21,7 @@ final class Routes {
         Api::route( '/integrations/woo/describe', 'POST', array( $this, 'describe' ) );
         Api::route( '/integrations/post/context', 'GET', array( $this, 'post_context' ) );
         Api::route( '/integrations/post/bulk', 'POST', array( $this, 'post_bulk' ) );
+        Api::route( '/integrations/post/apply', 'POST', array( $this, 'post_apply' ) );
     }
 
     /** What the post sidebar shows: the post, its images, whether it is a product, and the SEO plugin that is in use. */
@@ -34,8 +36,12 @@ final class Routes {
             $thumb    = wp_get_attachment_image_url( $id, 'thumbnail' );
             $images[] = array( 'id' => $id, 'title' => get_the_title( $id ), 'thumb' => $thumb ? $thumb : wp_get_attachment_url( $id ), 'alt' => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ), 'featured' => (int) get_post_thumbnail_id( $post ) === $id );
         }
-        $seo = Seo::detect();
+        $seo     = Seo::detect();
+        $builder = Builder::of( $post_id );
         return array(
+            'builder' => $builder,
+            'text'    => $builder ? Builder::text( $post_id ) : '',
+            'excerpt' => $post->post_excerpt,
             'id'      => $post_id,
             'type'    => $post->post_type,
             'title'   => get_the_title( $post ),
@@ -43,6 +49,36 @@ final class Routes {
             'images'  => $images,
             'seo'     => $seo ? array( 'id' => $seo['id'], 'label' => $seo['label'] ) : null,
         );
+    }
+
+    /** Puts texts into the post's own fields, for the page builders (the block editor changes them in the editor and saves them with the post). */
+    public function post_apply( \WP_REST_Request $r ) {
+        $post_id = (int) $r->get_param( 'post_id' );
+        if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
+        }
+        $fields = (array) $r->get_param( 'fields' );
+        $update = array( 'ID' => $post_id );
+        if ( isset( $fields['title'] ) ) {
+            $update['post_title'] = sanitize_text_field( (string) $fields['title'] );
+        }
+        if ( isset( $fields['excerpt'] ) || isset( $fields['short_description'] ) ) {
+            $update['post_excerpt'] = wp_kses_post( (string) ( isset( $fields['excerpt'] ) ? $fields['excerpt'] : $fields['short_description'] ) );
+        }
+        if ( isset( $fields['slug'] ) ) {
+            $update['post_name'] = sanitize_title( (string) $fields['slug'] );
+        }
+        if ( isset( $fields['description'] ) && 'product' === get_post_type( $post_id ) ) {
+            $update['post_content'] = wp_kses_post( (string) $fields['description'] );
+        }
+        if ( count( $update ) < 2 ) {
+            return array( 'ok' => true );
+        }
+        $done = wp_update_post( $update, true );
+        if ( is_wp_error( $done ) ) {
+            return Api::error( $done->get_error_message(), 400 );
+        }
+        return array( 'ok' => true );
     }
 
     /** Alt text or smaller files for the images of this post, in the background. */

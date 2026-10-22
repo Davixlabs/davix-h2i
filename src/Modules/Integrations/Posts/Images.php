@@ -34,6 +34,7 @@ final class Images {
         if ( preg_match_all( '/"(?:id|ids)":\s*\[?(\d+)/', $content, $m ) ) {
             $ids = array_merge( $ids, array_map( 'intval', $m[1] ) );
         }
+        $ids = array_merge( $ids, Builder::image_ids( $post->ID ) );
         $gallery = (string) get_post_meta( $post->ID, '_product_image_gallery', true );
         if ( '' !== $gallery ) {
             $ids = array_merge( $ids, array_map( 'intval', explode( ',', $gallery ) ) );

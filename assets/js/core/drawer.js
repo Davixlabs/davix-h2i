@@ -320,6 +320,7 @@
         drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
         document.body.classList.remove('dvs-drawer-open');
         setTimeout(function () { drawer.hidden = true; backdrop.hidden = true; }, 280);
+        document.dispatchEvent(new CustomEvent('dvx:drawer-closed'));
     }
 
     /** The body shows only the result (nothing of the options), and the footer offers Save or Retry. */

@@ -2,6 +2,7 @@
 
 namespace DavixWP\Modules\Integrations\Woo;
 
+use DavixWP\Admin\Assets;
 use DavixWP\Admin\Shell;
 use DavixWP\Capabilities\CapabilityGate;
 
@@ -27,7 +28,7 @@ final class MetaBox {
         ?>
         <div class="dvw-woo">
             <p class="description"><?php esc_html_e( 'Everything Davix H2I can do for this product: descriptions from the photos, alt text and smaller photos, a card image, SEO text.', 'davix-h2i' ); ?></p>
-            <p><button type="button" class="button dvx-brand-btn" data-dvx-open-post="post-product"><span><?php esc_html_e( 'Open the Davix H2I sidebar', 'davix-h2i' ); ?></span></button></p>
+            <p><button type="button" class="button dvx-brand-btn" data-dvx-open-post="post-product"><img src="<?php echo esc_url( Assets::url( 'image/logo/davix-h2i-logo-monochrome-black-transparent.svg' ) ); ?>" alt="" /><span>Davix H2I</span></button></p>
         </div>
         <?php
     }

@@ -61,7 +61,7 @@ final class Drawer {
 
     private function on_screen() {
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-        return $screen && in_array( $screen->base, array( 'upload', 'post' ), true );
+        return $screen && ( in_array( $screen->base, array( 'upload', 'post' ), true ) || Embed::SCREEN === $screen->id );
     }
 
     public function attachment_field( $fields, $post ) {

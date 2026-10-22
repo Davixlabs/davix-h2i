@@ -63,6 +63,7 @@ final class Plugin {
         $assets = new Assets( $this->context );
         $assets->hooks();
         ( new \DavixWP\Admin\Drawer( $this->context ) )->hooks();
+        ( new \DavixWP\Admin\Embed( $this->context ) )->hooks();
     }
 
     /** Loads every module (init, priority 0). Their commands for WP-CLI are added here too, once they are known. */
