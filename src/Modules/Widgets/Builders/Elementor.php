@@ -39,13 +39,13 @@ final class Elementor {
     }
 
     public static function editor_styles() {
-        wp_enqueue_style( 'davix-h2i-widgets-editor', DAVIX_H2I_URL . 'assets/css/widgets/editor.css', array(), DAVIX_H2I_VERSION );
+        wp_enqueue_style( 'davix-h2i-widgets-editor', DAVIX_H2I_URL . 'assets/css/widgets/editor.css', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/css/widgets/editor.css' ) );
     }
 
     public static function editor_assets() {
-        wp_enqueue_script( 'davix-h2i-widgets-core', DAVIX_H2I_URL . 'assets/js/widgets/widgets-core.js', array(), DAVIX_H2I_VERSION, true );
+        wp_enqueue_script( 'davix-h2i-widgets-core', DAVIX_H2I_URL . 'assets/js/widgets/widgets-core.js', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/widgets-core.js' ), true );
         wp_add_inline_script( 'davix-h2i-widgets-core', 'window.DavixWidgetsData = ' . wp_json_encode( Data::localized() ) . ';', 'before' );
-        wp_enqueue_script( 'davix-h2i-elementor', DAVIX_H2I_URL . 'assets/js/widgets/elementor.js', array( 'davix-h2i-widgets-core', 'jquery' ), DAVIX_H2I_VERSION, true );
+        wp_enqueue_script( 'davix-h2i-elementor', DAVIX_H2I_URL . 'assets/js/widgets/elementor.js', array( 'davix-h2i-widgets-core', 'jquery' ), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/elementor.js' ), true );
     }
 
     /** What Elementor stores for a setting, turned into what the widget code expects (switch = yes/empty, media = array with an id). */

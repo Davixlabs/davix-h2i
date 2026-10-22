@@ -41,6 +41,12 @@ final class Data {
         );
     }
 
+    /** The version of an asset: the time of its file, so a changed script or style is never served from an old cache. */
+    public static function ver( $relative ) {
+        $file = DAVIX_H2I_DIR . ltrim( $relative, '/' );
+        return is_file( $file ) ? DAVIX_H2I_VERSION . '.' . filemtime( $file ) : DAVIX_H2I_VERSION;
+    }
+
     /** The block / builder attribute type of a field. */
     public static function attribute_type( array $f ) {
         switch ( isset( $f['type'] ) ? $f['type'] : 'text' ) {

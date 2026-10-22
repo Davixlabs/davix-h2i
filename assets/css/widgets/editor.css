@@ -34,3 +34,10 @@
 .dvw-canvas__title { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; margin-bottom: 8px; }
 .dvw-canvas__hint { font-size: 12px; opacity: 0.75; margin-top: 6px; }
 .dvw-canvas.is-stale { border-color: rgba(240, 160, 0, 0.8); }
+
+/* Page builders restyle buttons, labels and checkboxes inside their panels: keep the panel looking the same everywhere */
+.dvw-panel .dvw-button { color: #0b0d10 !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; width: 100%; }
+.dvw-panel .dvw-replace { font-weight: 400; line-height: 1.4; }
+.dvw-panel .dvw-replace input[type="checkbox"] { flex: 0 0 auto; width: 16px !important; height: 16px !important; min-width: 16px; margin: 2px 0 0; }
+.dvw-panel .dvw-replace span { font-weight: 400; font-size: 12px; }
+.dvw-panel .dvw-status, .dvw-panel .dvw-cost, .dvw-panel .dvw-note { font-size: 12px; line-height: 1.4; }

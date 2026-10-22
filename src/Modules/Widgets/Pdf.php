@@ -49,7 +49,7 @@ final class Pdf {
         $name = '' !== $s['filename'] ? sanitize_file_name( $s['filename'] ) : sanitize_file_name( get_the_title( $post_id ) );
         $name = ( '' !== $name ? $name : 'page' ) . '.pdf';
         if ( 'live' === $s['mode'] ) {
-            wp_enqueue_script( 'davix-h2i-pdf', DAVIX_H2I_URL . 'assets/js/widgets/pdf-front.js', array(), DAVIX_H2I_VERSION, true );
+            wp_enqueue_script( 'davix-h2i-pdf', DAVIX_H2I_URL . 'assets/js/widgets/pdf-front.js', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/pdf-front.js' ), true );
             wp_localize_script( 'davix-h2i-pdf', 'DavixPdf', array( 'rest' => esc_url_raw( rest_url( 'davix-h2i/v2/widgets/pdf-live' ) ), 'error' => __( 'The PDF could not be made now. Please try again later.', 'davix-h2i' ), 'making' => __( 'Making your PDF…', 'davix-h2i' ) ) );
             $b = self::bundle( $s, $post_id );
             return '<div class="' . esc_attr( $class ) . '" style="' . esc_attr( $style ) . '"><button type="button" class="davix-pdf__button" data-davix-pdf data-post="' . (int) $post_id . '" data-keep="' . esc_attr( $s['keep'] ) . '" data-name="' . esc_attr( $name ) . '" data-payload="' . esc_attr( $b['payload'] ) . '" data-sig="' . esc_attr( $b['sig'] ) . '">' . $icon . '<span>' . esc_html( $s['label'] ) . '</span></button><span class="davix-pdf__status" role="status" aria-live="polite"></span></div>';

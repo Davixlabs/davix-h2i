@@ -34,10 +34,10 @@ final class Bricks {
         if ( ! function_exists( 'bricks_is_builder_main' ) || ! bricks_is_builder_main() ) {
             return;
         }
-        wp_enqueue_style( 'davix-h2i-widgets-editor', DAVIX_H2I_URL . 'assets/css/widgets/editor.css', array(), DAVIX_H2I_VERSION );
-        wp_enqueue_script( 'davix-h2i-widgets-core', DAVIX_H2I_URL . 'assets/js/widgets/widgets-core.js', array(), DAVIX_H2I_VERSION, true );
+        wp_enqueue_style( 'davix-h2i-widgets-editor', DAVIX_H2I_URL . 'assets/css/widgets/editor.css', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/css/widgets/editor.css' ) );
+        wp_enqueue_script( 'davix-h2i-widgets-core', DAVIX_H2I_URL . 'assets/js/widgets/widgets-core.js', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/widgets-core.js' ), true );
         wp_add_inline_script( 'davix-h2i-widgets-core', 'window.DavixWidgetsData = ' . wp_json_encode( Data::localized() ) . ';', 'before' );
-        wp_enqueue_script( 'davix-h2i-bricks', DAVIX_H2I_URL . 'assets/js/widgets/bricks.js', array( 'davix-h2i-widgets-core', 'bricks-builder' ), DAVIX_H2I_VERSION, true );
+        wp_enqueue_script( 'davix-h2i-bricks', DAVIX_H2I_URL . 'assets/js/widgets/bricks.js', array( 'davix-h2i-widgets-core', 'bricks-builder' ), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/bricks.js' ), true );
     }
 
     /** What Bricks stores for a setting, turned into what the widget code expects. */

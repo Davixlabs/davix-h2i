@@ -60,7 +60,7 @@ final class Render {
 
     public static function assets() {
         if ( ! wp_style_is( 'davix-h2i-widgets', 'enqueued' ) ) {
-            wp_enqueue_style( 'davix-h2i-widgets', DAVIX_H2I_URL . 'assets/css/widgets/widgets.css', array(), DAVIX_H2I_VERSION );
+            wp_enqueue_style( 'davix-h2i-widgets', DAVIX_H2I_URL . 'assets/css/widgets/widgets.css', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/css/widgets/widgets.css' ) );
         }
     }
 }

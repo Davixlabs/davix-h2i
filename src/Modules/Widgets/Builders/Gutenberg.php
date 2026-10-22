@@ -50,9 +50,9 @@ final class Gutenberg {
     }
 
     public static function editor_assets() {
-        wp_enqueue_style( 'davix-h2i-widgets-editor', DAVIX_H2I_URL . 'assets/css/widgets/editor.css', array(), DAVIX_H2I_VERSION );
-        wp_enqueue_script( 'davix-h2i-widgets-core', DAVIX_H2I_URL . 'assets/js/widgets/widgets-core.js', array(), DAVIX_H2I_VERSION, true );
+        wp_enqueue_style( 'davix-h2i-widgets-editor', DAVIX_H2I_URL . 'assets/css/widgets/editor.css', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/css/widgets/editor.css' ) );
+        wp_enqueue_script( 'davix-h2i-widgets-core', DAVIX_H2I_URL . 'assets/js/widgets/widgets-core.js', array(), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/widgets-core.js' ), true );
         wp_add_inline_script( 'davix-h2i-widgets-core', 'window.DavixWidgetsData = ' . wp_json_encode( Data::localized() ) . ';', 'before' );
-        wp_enqueue_script( 'davix-h2i-blocks', DAVIX_H2I_URL . 'assets/js/widgets/blocks.js', array( 'davix-h2i-widgets-core', 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-i18n' ), DAVIX_H2I_VERSION, true );
+        wp_enqueue_script( 'davix-h2i-blocks', DAVIX_H2I_URL . 'assets/js/widgets/blocks.js', array( 'davix-h2i-widgets-core', 'wp-blocks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-data', 'wp-i18n' ), \DavixWP\Modules\Widgets\Data::ver( 'assets/js/widgets/blocks.js' ), true );
     }
 }
