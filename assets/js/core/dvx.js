@@ -22,6 +22,7 @@
             });
             if (q.length) { url += (url.indexOf('?') > -1 ? '&' : '?') + q.join('&'); }
         }
+        if (method !== 'GET') { document.dispatchEvent(new Event('dvx:mutated')); }
         var init = { method: method, credentials: 'same-origin', headers: { 'X-WP-Nonce': C.nonce, 'Accept': 'application/json' } };
         if (options.body !== undefined) {
             init.headers['Content-Type'] = 'application/json';
@@ -77,9 +78,52 @@
         });
     }
 
-    function ready(fn) {
-        if (document.readyState !== 'loading') { fn(); } else { document.addEventListener('DOMContentLoaded', fn); }
+    /* ---- Screens that change without a page load -------------------------------------------------------------------
+       The plugin's tabs are swapped in place (core/spa.js). Every function given to Dvx.ready is kept and run again after each swap, on the new
+       content, so a script never has to know about it. What such a function attaches outside the swapped content (to the document, the window, the
+       shell) is remembered and removed before the next run, so nothing is ever attached twice. A script that must run only once uses Dvx.boot.
+       Dvx.gen() is a number that grows with every swap: a polling loop stops when it is no longer the one it started with. */
+    var readyFns = [];
+    var generation = 0;
+    var recording = false;
+    var attached = [];
+    var nativeAdd = EventTarget.prototype.addEventListener;
+    var nativeRemove = EventTarget.prototype.removeEventListener;
+
+    EventTarget.prototype.addEventListener = function (type, handler, options) {
+        if (recording && handler) {
+            var holder = document.querySelector('.davix-admin-content');
+            if (!(this.nodeType === 1 && holder && holder.contains(this))) { attached.push([this, type, handler, options]); }
+        }
+        return nativeAdd.call(this, type, handler, options);
+    };
+
+    function whenDomReady(fn) {
+        if (document.readyState !== 'loading') { fn(); } else { nativeAdd.call(document, 'DOMContentLoaded', fn); }
     }
+
+    function runOne(fn) {
+        recording = true;
+        try { fn(); } catch (e) { if (window.console) { window.console.error(e); } } finally { recording = false; }
+    }
+
+    function ready(fn) {
+        readyFns.push(fn);
+        whenDomReady(function () { runOne(fn); });
+    }
+
+    function boot(fn) {
+        whenDomReady(fn);
+    }
+
+    /** After the content was replaced: undo what the last run attached outside it, then run every ready function again. */
+    function rerun(skip) {
+        attached.splice(0).forEach(function (a) { nativeRemove.call(a[0], a[1], a[2], a[3]); });
+        generation++;
+        readyFns.slice().forEach(function (fn) { if (!skip || skip.indexOf(fn) < 0) { runOne(fn); } });
+    }
+
+    function gen() { return generation; }
 
     function qs(sel, root) { return (root || document).querySelector(sel); }
     function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -206,6 +250,10 @@
         bytes: bytes,
         on: on,
         ready: ready,
+        boot: boot,
+        rerun: rerun,
+        gen: gen,
+        fns: function () { return readyFns.slice(); },
         qs: qs,
         qsa: qsa,
         formData: formData

@@ -44,6 +44,12 @@ A module registers the same action in up to three places: the **Media Library si
 - **Bulk** walks the library in id order with one indexed query (`Scope`), keeps a plan per run (`Plans`: what, which files, how far) and feeds the queue in chunks with a cap on what waits; the queue's minute tick keeps plans moving.
 - **Presets** apply ready-made rule lists through `AutoRules::save`. **Notify** listens to `davix_h2i_queue_paused`, `davix_h2i_limits_loaded`, `davix_h2i_bulk_done` and `davix_h2i_operation_finished` and sends email, a notice and signed webhooks.
 
+## The shell: the same in every Davix plugin, and no page loads between screens
+
+- **Sidebar and sub-tabs** use the shared stylesheets `assets/css/core/davix-shell.css` and `davix-subtabs.css`, copied byte for byte from the Davix AI Engine (the reference; change them in every plugin or in none). Wide screens: full sidebar or icon rail with the hamburger (remembered). 783-960 px: icon rail, the hamburger opens the full sidebar. 782 px and below: a horizontal, scrollable tab bar whose active tab is brought to the middle, as in the sub-tab strips (`core/tabs.js`). The Work / Manage / Account labels are this plugin's own addition (`core/data.css`).
+- **Opening a tab or sub-tab does not reload the page** (`core/spa.js`). The next screen is fetched (and fetched ahead: when the pointer or a finger comes near a link, and, once the page is quiet, every screen of the sidebar one at a time), its content replaces the current one, the address and history are updated, and the CSS and JS files that screen needs are loaded the first time. Back and forward work. Anything unexpected falls back to a normal page load.
+- **Scripts need no code for this.** Every function given to `Dvx.ready` is kept and runs again after each swap, on the new content; what it attached outside the content (document, window, shell) is removed first, so nothing is attached twice. A script that must run once uses `Dvx.boot`. A polling loop compares `Dvx.gen()` with the value it started with and stops when it changed. Saving or running anything (`Dvx.api` with a non-GET method) empties the cache of fetched screens.
+
 ## One request, end to end
 
 1. A screen, the drawer, an upload hook, a bulk run or WP-CLI asks `Operations\Executor` to run an operation for an attachment.

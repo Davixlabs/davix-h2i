@@ -48,6 +48,10 @@ Every action shows its own options and, under **More options**, everything else 
 
 A rule says: *when a new file of this kind is uploaded, do this*. Press **New rule** on the Automatic tab, choose what to do, which file types, the smallest file, and whether the result replaces the file or is saved as a copy. Click a rule to change it. Rules run in the background after the upload is saved; an upload never waits.
 
+## Moving around
+
+Tabs and sub-tabs open instantly, without reloading the page, and the browser's back and forward buttons work. On a phone the tabs are a bar you scroll sideways: the tab you are on is kept in the middle. On a tablet the sidebar is a narrow rail that the menu button opens; on a computer the menu button folds and unfolds the sidebar, and it remembers your choice.
+
 ## Quick setup
 
 Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying a setup never changes a rule you made yourself, and applying it twice adds nothing.

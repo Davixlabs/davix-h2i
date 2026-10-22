@@ -1,0 +1,228 @@
+/* ================================================================
+   DAVIX — UNIFIED SUB-TABS
+   ----------------------------------------------------------------
+   CANONICAL FILE. Byte-identical in every Davix plugin (AI Engine,
+   Creator, Forms, Reply, SEO, Snippets). The reference design is
+   Davix SEO's sub-tab row: a WordPress-style tab strip on the dark
+   shell, one row that scrolls sideways instead of wrapping, the
+   active tab joined to the panel below it.
+
+   Every sub-tab strip in every plugin must use one of the strip
+   classes below; new strips should use the SEO markup
+       <nav class="nav-tab-wrapper wp-clearfix davix-page-subtabs">
+         <a class="nav-tab nav-tab-active">…</a><a class="nav-tab">…</a>
+       </nav>
+   Change the look here, in all six copies (a regression test
+   compares them), never in a plugin's own stylesheet.
+
+   Strip containers   .davix-page-subtabs · .davix-admin-subtab-strip
+                      .davix-email-subtabs · .davix-style-subtabs
+                      .davix-asst-subtabs
+   Tabs               .nav-tab · .davix-admin-nav-item (inside a strip)
+                      .davix-style-subtab · .davix-asst-subtab · .davix-email-subtab
+   Active tab         .nav-tab-active · .is-active
+   ================================================================ */
+
+/* ── Strip ───────────────────────────────────────────────────── */
+
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  margin: 0 0 20px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--davix-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-size: 13px !important;
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--davix-surface-5, #4b5563) var(--davix-surface-1, #12151b) !important;
+}
+/* A plugin may keep a strip in the page but show only the one for the active section / tab. */
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip:not(.is-active):not([data-subtab-group]) {
+  display: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-subtabs-wrap.davix-section--hidden,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs-wrap.davix-section--hidden {
+  display: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::before,
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::after {
+  display: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar { height: 8px; }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b); }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-thumb {
+  background: var(--davix-surface-5, #4b5563);
+  border-radius: 999px;
+  border: 2px solid var(--davix-surface-1, #12151b);
+}
+
+/* ── Tabs ────────────────────────────────────────────────────── */
+
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a {
+  display: block !important;
+  flex: 0 0 auto !important;
+  float: none !important;
+  box-sizing: content-box !important;
+  width: auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  margin: 0 0 0 0.5em !important;
+  padding: 8px 14px !important;
+  gap: 0 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  border-bottom: 0 !important;
+  border-radius: var(--davix-radius-sm, 6px) var(--davix-radius-sm, 6px) 0 0 !important;
+  box-shadow: none !important;
+  color: var(--davix-text-secondary, #9ca3af) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.71428571 !important;
+  text-decoration: none !important;
+  text-shadow: none !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: all var(--davix-ease, 0.15s ease) !important;
+}
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab:hover,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item:hover,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab:hover,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a:hover,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a:hover {
+  background: rgba(77, 163, 255, 0.06) !important;
+  border-color: transparent !important;
+  color: var(--davix-blue, #4da3ff) !important;
+  text-decoration: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a:focus-visible {
+  outline: 2px solid var(--davix-blue, #4da3ff) !important;
+  outline-offset: -2px !important;
+}
+
+/* Active tab: joined to the panel below */
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab.nav-tab-active,
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab.nav-tab-active,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a.nav-tab-active,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a.nav-tab-active {
+  margin-bottom: -1px !important;
+  background: var(--davix-surface-2, #1a1f28) !important;
+  border-color: var(--davix-border, rgba(255, 255, 255, 0.08)) var(--davix-border, rgba(255, 255, 255, 0.08)) var(--davix-surface-2, #1a1f28) !important;
+  border-bottom: 0 !important;
+  color: var(--davix-blue, #4da3ff) !important;
+  font-weight: 600 !important;
+}
+
+/* Icons inside a strip tab (a few plugins add one): sub-tabs are text-only */
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item > .dashicons,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a > .dashicons,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a > .dashicons {
+  display: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item > .davix-admin-nav-label {
+  display: inline !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  opacity: 1 !important;
+  overflow: visible !important;
+}
+
+@media (pointer: coarse) {
+  /* Touch browsers draw thin overlay scrollbars that hide themselves; draw the same visible
+     track, rounded thumb and end arrows as the desktop/tablet scrollbar instead. */
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar { height: 10px !important; width: 10px !important; background: var(--davix-surface-1, #12151b) !important; }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-track,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b) !important; }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-thumb,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-thumb {
+    background: var(--davix-surface-5, #4b5563) !important;
+    border: 2px solid var(--davix-surface-1, #12151b) !important;
+    border-radius: 999px !important;
+  }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:single-button,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-button:single-button,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-button:single-button,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-button:single-button,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-button:single-button {
+    display: block !important;
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--davix-surface-1, #12151b) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 6px 6px !important;
+  }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-button:horizontal:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-button:horizontal:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M4.5 .5 1.5 3l3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E") !important; }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:increment,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:increment,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-button:horizontal:increment,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-button:horizontal:increment,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M1.5 .5 4.5 3l-3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E") !important; }
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:start:increment,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:start:increment,
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs::-webkit-scrollbar-button:horizontal:end:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip::-webkit-scrollbar-button:horizontal:end:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs::-webkit-scrollbar-button:horizontal:end:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs::-webkit-scrollbar-button:horizontal:end:decrement,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs::-webkit-scrollbar-button:horizontal:end:decrement { display: none !important; width: 0 !important; }
+}

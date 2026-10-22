@@ -150,11 +150,13 @@ final class Shell {
                 </div>
             </header>
             <div class="davix-admin-body">
-                <aside class="davix-admin-sidebar" id="davix-h2i-sidebar">
+                <nav class="davix-admin-sidebar" id="davix-h2i-sidebar" aria-label="<?php esc_attr_e( 'Davix H2I navigation', 'davix-h2i' ); ?>">
                     <div class="davix-admin-sidebar-head">
-                        <button type="button" class="davix-admin-sidebar-toggle" aria-label="<?php esc_attr_e( 'Toggle sidebar', 'davix-h2i' ); ?>"><span class="dashicons dashicons-menu"></span></button>
+                        <button type="button" class="davix-admin-sidebar-toggle" id="davix-h2i-sidebar-toggle" aria-label="<?php esc_attr_e( 'Toggle sidebar', 'davix-h2i' ); ?>" title="<?php esc_attr_e( 'Toggle sidebar', 'davix-h2i' ); ?>" data-label-collapse="<?php esc_attr_e( 'Collapse sidebar', 'davix-h2i' ); ?>" data-label-expand="<?php esc_attr_e( 'Expand sidebar', 'davix-h2i' ); ?>">
+                            <span class="dashicons dashicons-menu-alt3" aria-hidden="true"></span>
+                        </button>
                     </div>
-                    <nav class="davix-admin-nav" aria-label="<?php esc_attr_e( 'Davix H2I', 'davix-h2i' ); ?>">
+                    <ul class="davix-admin-nav davix-admin-nav-tabs" role="tablist">
                         <?php
                         $last_group = '';
                         foreach ( $tabs as $id => $item ) {
@@ -163,20 +165,21 @@ final class Shell {
                             }
                             if ( $item['group'] !== $last_group ) {
                                 $last_group = $item['group'];
-                                echo '<div class="davix-admin-nav-group">' . esc_html( isset( $groups[ $last_group ] ) ? $groups[ $last_group ] : '' ) . '</div>';
+                                echo '<li class="davix-admin-nav-group" role="presentation">' . esc_html( isset( $groups[ $last_group ] ) ? $groups[ $last_group ] : '' ) . '</li>';
                             }
                             printf(
-                                '<a class="davix-admin-nav-item %1$s" data-tab="%2$s" href="%3$s"><span class="dashicons %4$s"></span><span class="davix-admin-nav-label">%5$s</span></a>',
+                                '<li role="presentation"><a class="davix-admin-nav-item %1$s" role="tab" aria-selected="%6$s" data-tab="%2$s" href="%3$s"><span class="davix-admin-nav-icon dashicons %4$s" aria-hidden="true"></span><span class="davix-admin-nav-label">%5$s</span></a></li>',
                                 $id === $tab ? 'is-active' : '',
                                 esc_attr( $id ),
                                 esc_url( self::url( $id ) ),
                                 esc_attr( $item['icon'] ),
-                                esc_html( $item['label'] )
+                                esc_html( $item['label'] ),
+                                $id === $tab ? 'true' : 'false'
                             );
                         }
                         ?>
-                    </nav>
-                </aside>
+                    </ul>
+                </nav>
                 <main class="davix-admin-content">
                     <div class="wrap davix-h2i-settings-screen davix-h2i-settings davix-h2i-theme davix-h2i-settings-container" data-davix-h2i-scope="settings">
                         <h1 class="davix-h2i-visually-hidden"><?php echo esc_html( $current['label'] ); ?></h1>
@@ -216,7 +219,7 @@ final class Shell {
         } else {
             $subtabs_bar = count( $subtabs ) > 1;
         }
-        echo $subtabs_bar ? '<nav class="davix-h2i-subtabs nav-tab-wrapper davix-h2i-settings-tabs" aria-label="' . esc_attr( $tab['label'] ) . '">' : '';
+        echo $subtabs_bar ? '<nav class="nav-tab-wrapper wp-clearfix davix-page-subtabs" aria-label="' . esc_attr( $tab['label'] ) . '">' : '';
         foreach ( $subtabs_bar ? $subtabs : array() as $id => $sub ) {
             $state = $this->subtab_state( $sub );
             printf(

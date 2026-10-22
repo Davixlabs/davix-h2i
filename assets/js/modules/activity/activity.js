@@ -10,6 +10,7 @@
             var statusSel = Dvx.qs('[data-ac-status]', root);
             var stats = Dvx.qsa('.dvx-stat__value', root);
             var timer;
+            var myGen = Dvx.gen();
 
             var load = function () {
                 Dvx.api('jobs', { query: { status: statusSel.value, per_page: 50 } }).then(function (res) {
@@ -31,7 +32,7 @@
                     var paused = Dvx.qs('[data-ac-paused]', root);
                     if (paused) { paused.classList.toggle('dvx-hidden', !res.paused); }
                 });
-                timer = setTimeout(load, 6000);
+                if (myGen === Dvx.gen()) { timer = setTimeout(load, 6000); }
             };
             statusSel.addEventListener('change', function () { clearTimeout(timer); load(); });
             Dvx.on(document, 'click', '[data-cancel]', function (e, b) { Dvx.api('jobs/cancel', { method: 'POST', body: { id: Number(b.getAttribute('data-cancel')) } }).then(function () { clearTimeout(timer); load(); }); });

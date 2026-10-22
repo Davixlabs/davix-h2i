@@ -1,17 +1,22 @@
 /* Components added in 2.0 on top of the original design: sidebar groups, stat cards, progress bars, data tables, filters.
    Built only from the existing --dvs-* tokens so they sit naturally next to the original panels and cards. */
 
-.davix-admin-nav-group {
-  padding: 14px 14px 4px;
-  font-size: var(--dvs-text-xs);
+/* Group labels (Work, Manage, Account) between the sidebar items. The shared shell styles every list item of the sidebar, so these win by
+   being one class more specific. They show only in the full-width sidebar: not in the icon rail and not in the phone tab bar. */
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav > li.davix-admin-nav-group {
+  padding: 14px 14px 2px !important;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--dvs-text-muted);
+  color: rgba(179, 215, 255, 0.4);
 }
-.davix-admin-sidebar.is-collapsed .davix-admin-nav-group { display: none; }
-@media (max-width: 960px) {
-  .davix-admin-nav-group { display: none; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav > li.davix-admin-nav-group { display: none !important; }
+@media (min-width: 783px) and (max-width: 960px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav > li.davix-admin-nav-group { display: none !important; }
+}
+@media (max-width: 782px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav > li.davix-admin-nav-group { display: none !important; }
 }
 
 .dvx-stats {
@@ -253,3 +258,21 @@
 .dvx-thumb--none { display: flex; align-items: center; justify-content: center; color: var(--dvs-text-muted); }
 .dvx-thumb--none .dashicons { width: 20px; height: 20px; font-size: 20px; }
 .dvx-detail .dvx-output-gone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 96px; min-height: 96px; padding: 8px; box-sizing: border-box; text-align: center; font-size: var(--dvs-text-xs); color: var(--dvs-text-muted); border: 1px dashed var(--dvs-border); border-radius: var(--dvs-radius); }
+
+/* Opening a screen without a page load: a thin bar at the top and a softened content while the next screen is on its way. */
+#davix-h2i-admin.is-navigating .davix-admin-content { opacity: 0.55; transition: opacity 0.15s ease; pointer-events: none; }
+#davix-h2i-admin.is-navigating .davix-admin-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 40%;
+  background: linear-gradient(90deg, var(--davix-blue, #4da3ff), var(--davix-pink, #fc0082));
+  animation: dvx-nav-bar 0.9s ease-in-out infinite;
+}
+#davix-h2i-admin .davix-admin-header { position: relative; }
+@keyframes dvx-nav-bar { 0% { transform: translateX(-100%); } 100% { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) {
+  #davix-h2i-admin.is-navigating .davix-admin-header::after { animation: none; width: 100%; }
+}

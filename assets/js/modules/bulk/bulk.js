@@ -19,6 +19,7 @@
         var elRuns = Dvx.qs('[data-bk-runs]', root);
         var previewTimer = 0;
         var pollTimer = 0;
+        var myGen = Dvx.gen();
         var fits = false;
         var count = 0;
 
@@ -105,7 +106,7 @@
         function schedule(data) {
             clearTimeout(pollTimer);
             var list = active(data.plans || []);
-            if (!list.length) { return; }
+            if (!list.length || myGen !== Dvx.gen()) { return; }
             pollTimer = setTimeout(function () {
                 Promise.all(list.map(function (p) { return Dvx.api('bulk-plans/' + p.id + '/advance', { method: 'POST' }).catch(function () {}); })).then(load);
             }, 3000);

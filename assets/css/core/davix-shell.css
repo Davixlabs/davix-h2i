@@ -1,0 +1,610 @@
+/* ================================================================
+   DAVIX — UNIFIED ADMIN SHELL (sidebar, hamburger, responsive nav)
+   ----------------------------------------------------------------
+   CANONICAL FILE. This file is byte-identical in every Davix plugin
+   (AI Engine, Creator, Forms, Reply, SEO, Snippets). The reference
+   design is Davix SEO's sidebar. Do not edit one copy: change it in
+   all six (a regression test compares them).
+
+   Widths
+     > 960px   expanded sidebar (240px) or collapsed icon rail (72px),
+               chosen with the hamburger and remembered.
+     783-960   icon rail (72px) by default; the hamburger opens the
+               full sidebar and closes it again.
+     <= 782px  horizontal, scrollable tab bar (no hamburger).
+
+   Markup it styles (same in every plugin):
+     .davix-admin-sidebar > .davix-admin-sidebar-head > .davix-admin-sidebar-toggle
+     .davix-admin-sidebar > .davix-admin-nav > [li >] a.davix-admin-nav-item
+         > .dashicons + .davix-admin-nav-label
+   Classes set by the shared script: .is-collapsed (desktop),
+   .is-expanded (tablet).
+
+   The selectors are deliberately specific and !important so the
+   result is the same whatever each plugin's older shell rules say.
+   Everything is scoped to .davix-admin-sidebar: the sub-tab strips that
+   reuse the .davix-admin-nav-item class inside the page content are
+   styled by davix-subtabs.css, never by this file.
+   ================================================================ */
+
+/* ── Sidebar container ───────────────────────────────────────── */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar {
+  flex: 0 0 240px !important;
+  width: 240px !important;
+  min-width: 240px !important;
+  background: var(--davix-black, #0b0d10) !important;
+  border-right: 1px solid rgba(77, 163, 255, 0.08) !important;
+  align-self: stretch !important;
+  box-sizing: content-box !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+  display: flex !important;
+  flex-direction: column !important;
+  transition: flex-basis 0.2s ease, width 0.2s ease;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar { width: 3px; height: 3px; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-track { background: transparent; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.08); border-radius: 3px; }
+
+/* ── Sidebar head + hamburger ────────────────────────────────── */
+
+/* Expanded sidebar: the hamburger sits on the right. In the icon rail (collapsed on desktop, default on tablet)
+   it is centred exactly over the icons below it (rules further down). */
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  padding: 10px 12px !important;
+  border-bottom: 1px solid rgba(77, 163, 255, 0.06) !important;
+  flex-shrink: 0 !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle {
+  width: 36px !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  background: transparent !important;
+  color: rgba(179, 215, 255, 0.45) !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: all var(--davix-ease, 0.15s ease) !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle:hover {
+  background: rgba(77, 163, 255, 0.08) !important;
+  border-color: rgba(77, 163, 255, 0.18) !important;
+  color: #4da3ff !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle:focus-visible {
+  outline: 2px solid var(--davix-blue, #4da3ff) !important;
+  outline-offset: 1px !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle .dashicons {
+  font-size: 16px !important;
+  width: 16px !important;
+  height: 16px !important;
+}
+
+/* ── Nav list (div or ul) ─────────────────────────────────────── */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+  padding: 16px 14px !important;
+  margin: 0 !important;
+  align-items: stretch !important;
+  flex: 1 !important;
+  list-style: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav > li {
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+/* ── Nav items ────────────────────────────────────────────────── */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item {
+  display: flex !important;
+  align-items: center !important;
+  box-sizing: border-box !important;
+  min-height: 42px !important;
+  height: 42px !important;
+  width: 100% !important;
+  padding: 0 14px !important;
+  gap: 12px !important;
+  border: 1px solid transparent !important;
+  border-left: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  color: rgba(179, 215, 255, 0.65) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  cursor: pointer !important;
+  box-shadow: none !important;
+  transition: all var(--davix-ease, 0.15s ease) !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item:hover {
+  background: rgba(77, 163, 255, 0.06) !important;
+  border-color: rgba(77, 163, 255, 0.10) !important;
+  color: #b3d7ff !important;
+  text-decoration: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.active {
+  background: linear-gradient(135deg, rgba(77, 163, 255, 0.12), rgba(252, 0, 130, 0.05)) !important;
+  border-color: rgba(77, 163, 255, 0.20) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 #4da3ff, 0 4px 16px rgba(0, 111, 230, 0.08) !important;
+  text-decoration: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item:focus-visible {
+  outline: 2px solid var(--davix-blue, #4da3ff) !important;
+  outline-offset: 1px !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item .dashicons {
+  font-size: 18px !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+  color: inherit !important;
+  opacity: 0.7;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item:hover .dashicons,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active .dashicons,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.active .dashicons {
+  opacity: 1;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-label {
+  display: inline !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  opacity: 1;
+  width: auto;
+}
+
+/* ── Desktop collapsed rail (> 960px, hamburger) ──────────────── */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed {
+  flex-basis: 72px !important;
+  width: 72px !important;
+  min-width: 72px !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-sidebar-head {
+  justify-content: center !important;
+  padding: 10px 0 !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-sidebar-toggle .dashicons {
+  transform: rotate(180deg);
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav {
+  padding: 14px 8px !important;
+  align-items: center !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item {
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  border-radius: 12px !important;
+  gap: 0 !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.active {
+  box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.20), 0 4px 12px rgba(0, 111, 230, 0.10) !important;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-label {
+  display: none !important;
+}
+
+/* ── Tablet 783-960px: icon rail, hamburger opens the full sidebar ─ */
+
+@media (min-width: 783px) and (max-width: 960px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) {
+    flex-basis: 72px !important;
+    width: 72px !important;
+    min-width: 72px !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-sidebar-head {
+    justify-content: center !important;
+    padding: 10px 0 !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-sidebar-toggle .dashicons {
+    transform: rotate(180deg);
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav {
+    padding: 14px 8px !important;
+    align-items: center !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav-item {
+    width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    padding: 0 !important;
+    justify-content: center !important;
+    border-radius: 12px !important;
+    gap: 0 !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav-item.is-active,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav-item.active {
+    box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.20), 0 4px 12px rgba(0, 111, 230, 0.10) !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav-label {
+    display: none !important;
+  }
+  /* the stored desktop collapse never applies here: expanded/rail is decided by .is-expanded only */
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-expanded {
+    flex-basis: 240px !important;
+    width: 240px !important;
+    min-width: 240px !important;
+  }
+}
+
+/* ── Content gutter (same in every plugin) ───────────────────── */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-content {
+  padding: var(--davix-sp-5, 20px) var(--davix-sp-6, 24px) !important;
+}
+@media (max-width: 900px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-content { padding: var(--davix-sp-4, 16px) !important; }
+}
+
+/* ── Mobile <= 782px: horizontal, scrollable tab bar (no hamburger) ─ */
+
+@media (max-width: 782px) {
+  html body[class*="-admin-page"],
+  html body[class*="-admin-page"] #wpwrap,
+  html body[class*="-admin-page"] #wpcontent,
+  html body[class*="-admin-page"] #wpbody,
+  html body[class*="-admin-page"] #wpbody-content,
+  html body[class*="-admin-page"] .wrap {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  html body[class*="-admin-page"] .davix-admin { margin-left: 0 !important; height: auto !important; overflow: visible !important; }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-header {
+    padding: var(--davix-sp-2, 8px) var(--davix-sp-4, 16px) !important;
+    flex-wrap: wrap !important;
+    gap: var(--davix-sp-2, 8px) !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-header-subtitle { display: none !important; }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-body {
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-expanded {
+    flex: 0 0 auto !important;
+    flex-basis: auto !important;
+    width: 100% !important;
+    min-width: 100% !important;
+    height: auto !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(77, 163, 255, 0.06) !important;
+    padding: var(--davix-sp-1, 4px) 0 !important;
+    overflow-x: auto !important;
+    overflow-y: visible !important;
+    flex-direction: row !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-head { display: none !important; }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav {
+    flex-direction: row !important;
+    padding: 0 var(--davix-sp-2, 8px) !important;
+    gap: 0 !important;
+    align-items: stretch !important;
+    flex: 0 0 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav > li { flex-shrink: 0 !important; }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    gap: 6px !important;
+    font-size: 13px !important;
+    justify-content: flex-start !important;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.active,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.is-active {
+    border-bottom-color: var(--davix-blue, #4da3ff) !important;
+    box-shadow: none !important;
+    background: rgba(77, 163, 255, 0.06) !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-label,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-label {
+    display: inline !important;
+    opacity: 1 !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-content {
+    height: auto !important;
+    overflow-y: visible !important;
+    padding: var(--davix-sp-4, 16px) var(--davix-sp-3, 12px) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-header-version { display: none !important; }
+}
+@media (max-width: 480px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-header-info { max-width: calc(100vw - 120px) !important; }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-content { padding: var(--davix-sp-2, 8px) !important; }
+}
+@media (max-width: 360px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item { padding: 6px 10px !important; font-size: 12px !important; }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-header-title { font-size: 14px !important; }
+}
+
+/* ── Plugin logo as a nav icon (AI Engine Help page lists one tab per plugin) ─ */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item > img.davix-admin-nav-logo {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  object-fit: contain !important;
+  opacity: 0.8;
+}
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item:hover > img.davix-admin-nav-logo,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active > img.davix-admin-nav-logo {
+  opacity: 1;
+}
+
+/* ── Help page (same markup + look in every plugin; see each plugin's help class) ─ */
+
+html body[class*="-admin-page"] .davix-admin .davix-help {
+  display: block;
+  max-width: 980px;
+  color: var(--davix-text-primary, #e4e8ee);
+  font-size: 13px;
+  line-height: 1.6;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 0 0 20px;
+  padding: 20px;
+  background: var(--davix-surface-2, #1a1f28);
+  border: 1px solid var(--davix-border, rgba(255, 255, 255, 0.08));
+  border-radius: 10px;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-hero img {
+  flex: 0 0 auto;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-hero h2 {
+  margin: 0 0 2px;
+  padding: 0;
+  color: var(--davix-text-heading, #f1f4f8);
+  font-size: 20px;
+  line-height: 1.3;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-hero p {
+  margin: 4px 0 0;
+  color: var(--davix-text-secondary, #9ca3af);
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-hero .davix-help-version {
+  margin: 0;
+  color: var(--davix-text-muted, #8b93a1);
+  font-size: 12px;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 18px;
+  background: var(--davix-surface-2, #1a1f28);
+  border: 1px solid var(--davix-border, rgba(255, 255, 255, 0.08));
+  border-radius: 10px;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-card--wide {
+  grid-column: 1 / -1;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-card h3 {
+  margin: 0 0 8px;
+  padding: 0;
+  color: var(--davix-text-heading, #f1f4f8);
+  font-size: 14px;
+  font-weight: 600;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-card ul,
+html body[class*="-admin-page"] .davix-admin .davix-help-card ol {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--davix-text-secondary, #9ca3af);
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-card ul { list-style: disc; }
+html body[class*="-admin-page"] .davix-admin .davix-help-card ol { list-style: decimal; }
+html body[class*="-admin-page"] .davix-admin .davix-help-card li { margin: 0 0 6px; }
+html body[class*="-admin-page"] .davix-admin .davix-help-card li strong { color: var(--davix-text-primary, #e4e8ee); }
+html body[class*="-admin-page"] .davix-admin .davix-help-card code {
+  padding: 1px 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+  color: var(--davix-text-primary, #e4e8ee);
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-links a {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid var(--davix-border, rgba(255, 255, 255, 0.08));
+  border-radius: 6px;
+  color: var(--davix-blue, #4da3ff);
+  text-decoration: none;
+}
+html body[class*="-admin-page"] .davix-admin .davix-help-links a:hover {
+  background: rgba(77, 163, 255, 0.08);
+}
+@media (max-width: 600px) {
+  html body[class*="-admin-page"] .davix-admin .davix-help-hero { flex-direction: column; align-items: flex-start; }
+  html body[class*="-admin-page"] .davix-admin .davix-help-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Rounded containers: a header that paints its own background follows the container's corners ──
+   Several plugins keep the panel's overflow visible (sticky headers, dropdowns), so a header with a
+   background would otherwise show square corners outside the container's rounded border. */
+
+html body[class*="-admin-page"] .davix-admin .dvs-panel-shell > .dvs-panel-header:first-child,
+html body[class*="-admin-page"] .davix-admin .dvs-panel > .dvs-panel-header:first-child,
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card > .dvs-settings-card-head:first-child {
+  border-top-left-radius: inherit !important;
+  border-top-right-radius: inherit !important;
+}
+
+/* ── Mother / child containers and their titles: one design, AI Engine is the source of truth ──
+   Mother container = .dvs-panel-shell (title bar .dvs-panel-header, title .dvs-panel-title)
+   Child container  = .dvs-settings-card (title bar .dvs-settings-card-head, title h3, body .dvs-settings-card-body)
+   Older per-plugin rules (blue-tinted borders, heavier shadows, 14/20px paddings, blue card titles) lose to these. */
+
+html body[class*="-admin-page"] .davix-admin .dvs-panel-shell,
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card {
+  background-color: #161a22 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 10px !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+}
+html body[class*="-admin-page"] .davix-admin .dvs-panel-shell > .dvs-panel-header,
+html body[class*="-admin-page"] .davix-admin .dvs-panel > .dvs-panel-header-main {
+  padding: 12px !important;
+  background-color: #1a1f28 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card > .dvs-settings-card-head {
+  padding: 12px 20px !important;
+  background-color: #1a1f28 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card > .dvs-settings-card-body {
+  padding: 16px !important;
+}
+
+/* Titles */
+html body[class*="-admin-page"] .davix-admin .dvs-panel-header .dvs-panel-title,
+html body[class*="-admin-page"] .davix-admin .dvs-panel-title {
+  margin: 0 !important;
+  color: var(--davix-text-heading, #f1f4f8) !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.3 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card-head > h1,
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card-head > h2,
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card-head > h3,
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card-head > h4,
+html body[class*="-admin-page"] .davix-admin .dvs-settings-card-head > h5,
+html body[class*="-admin-page"] .davix-admin .davix-seo-card-header > h3 {
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--davix-text-heading, #f1f4f8) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+
+/* One short line under a mother-container title (davix-panel-desc.js) */
+html body[class*="-admin-page"] .davix-admin .davix-panel-title-block {
+  min-width: 0;
+}
+html body[class*="-admin-page"] .davix-admin .dvs-panel-header .davix-panel-title-block > p,
+html body[class*="-admin-page"] .davix-admin .davix-panel-desc {
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  color: var(--davix-text-primary, #e4e8ee) !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.5 !important;
+  letter-spacing: normal !important;
+  text-transform: none !important;
+}
+
+/* The page wrapper behind the app has no visible shape; some plugins gave it a 26px radius that
+   the square app corners then ignored. Keep it square so no corner can mismatch. */
+html body[class*="-admin-page"] .wrap.davix-settings-screen {
+  border-radius: 0 !important;
+}
+
+/* Phone bar: same scrollbar colours as the sub-tab strips */
+@media (max-width: 782px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar {
+    scrollbar-width: thin !important;
+    scrollbar-color: var(--davix-surface-5, #4b5563) var(--davix-surface-1, #12151b) !important;
+  }
+}
+
+@media (max-width: 782px) and (pointer: coarse) {
+  /* Touch browsers draw thin overlay scrollbars that hide themselves; draw the same visible
+     track, rounded thumb and end arrows as the desktop/tablet scrollbar instead. */
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar {
+    scrollbar-width: auto !important;
+    scrollbar-color: auto !important;
+  }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar { height: 10px !important; width: 10px !important; background: var(--davix-surface-1, #12151b) !important; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b) !important; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-thumb {
+    background: var(--davix-surface-5, #4b5563) !important;
+    border: 2px solid var(--davix-surface-1, #12151b) !important;
+    border-radius: 999px !important;
+  }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-button:single-button {
+    display: block !important;
+    width: 10px !important;
+    height: 10px !important;
+    background-color: var(--davix-surface-1, #12151b) !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: 6px 6px !important;
+  }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M4.5 .5 1.5 3l3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E") !important; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M1.5 .5 4.5 3l-3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E") !important; }
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-button:horizontal:start:increment,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar::-webkit-scrollbar-button:horizontal:end:decrement { display: none !important; width: 0 !important; }
+}

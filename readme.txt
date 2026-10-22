@@ -77,6 +77,7 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 * New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.
 * New: WebP and AVIF delivery. Modern copies are made for every image and size, kept next to the originals and served with a picture element. Also a rule for new uploads and a Bulk run for existing images.
 * New: Notifications. A dashboard notice and an email when your plan is nearly used up, an email when the background work pauses or a bulk run finishes, and signed webhooks.
+* New: tabs and sub-tabs open instantly without reloading the page; the sidebar, hamburger and phone tab bar now behave exactly like the other Davix plugins.
 * Changed: all automatic rules are now on one Automatic tab (the Images, PDF and H2I Render tabs only held rules).
 * Changed: the queue handles up to 20 files a minute by default (200 at most), and the plan check follows the endpoint an action uses.
 * Fixed: uninstalling removes every setting and the modern copies, on every site of a network.
