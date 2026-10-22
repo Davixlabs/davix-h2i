@@ -55,3 +55,11 @@ html body #davix-h2i-modal.dvs-drawer.is-reviewing .davix-h2i-modal-tabs,
   .dvx-rv-stage { max-height: 44vh; }
   .dvx-rv-tools .dvx-rv-tool { flex: 1 1 auto; }
 }
+
+/* a two-way switch (the Image tab: one action / several steps) */
+.dvx-seg { display: inline-flex; background: var(--dvs-surface-1); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); padding: 3px; margin-bottom: var(--dvs-sp-3, 12px); max-width: 100%; }
+.dvx-seg__btn { appearance: none; border: 0; background: transparent; color: var(--dvs-text-secondary); font-weight: 600; font-size: 13px; padding: 8px 14px; border-radius: var(--dvs-radius-sm, 6px); cursor: pointer; white-space: nowrap; }
+.dvx-seg__btn:hover { color: var(--dvs-text-primary); }
+.dvx-seg__btn.is-active { background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #4da3ff)); color: #0b0d10; }
+.dvx-seg + .description { margin-top: 0; }
+[data-img-single][hidden], [data-img-pipeline][hidden] { display: none !important; }

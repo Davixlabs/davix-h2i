@@ -63,16 +63,6 @@ final class ImagesModule extends Module {
                 'render' => array( ImageTab::class, 'render' ),
             )
         );
-        $c->add_drawer_tab(
-            array(
-                'id'         => 'image-tools',
-                'label'      => __( 'More image tools', 'davix-h2i' ),
-                'order'      => 11,
-                'kind'       => 'ops',
-                'mimes'      => array( 'image/' ),
-                'operations' => array( 'images.optimize', 'images.convert', 'images.resize', 'images.transform', 'images.metadata-edit', 'images.remove-background', 'images.variants' ),
-            )
-        );
         $c->add_assets(
             'davix-h2i-images-drawer',
             array(

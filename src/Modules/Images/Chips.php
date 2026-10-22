@@ -378,6 +378,104 @@ final class Chips {
         return array();
     }
 
+    /**
+     * The other way round: the steps of a saved pipeline (a preset) as the chips and settings that make them, so the person can see and change them.
+     *
+     * @param array $operations pipeline steps, each { op, ...settings }
+     * @return array{chips:string[],fields:array,skipped:string[]}
+     */
+    public static function from_pipeline( array $operations ) {
+        $chips   = array();
+        $fields  = array();
+        $skipped = array();
+        $effect  = array(
+            'noise' => array( 'amount' => 'noise' ), 'vignette' => array( 'intensity' => 'vignette', 'color' => 'vignetteColor' ), 'pixelate' => array( 'pixelSize' => 'pixelate' ),
+            'posterize' => array( 'levels' => 'posterize' ), 'duotone' => array( 'shadowColor' => 'duotoneShadow', 'highlightColor' => 'duotoneHighlight' ),
+        );
+        $add = function ( $chip, array $values = array() ) use ( &$chips, &$fields ) {
+            if ( ! in_array( $chip, $chips, true ) ) {
+                $chips[] = $chip;
+            }
+            $fields[ $chip ] = array_merge( isset( $fields[ $chip ] ) ? $fields[ $chip ] : array(), $values );
+        };
+        foreach ( $operations as $step ) {
+            $op = is_array( $step ) && isset( $step['op'] ) ? (string) $step['op'] : '';
+            $v  = is_array( $step ) ? array_diff_key( $step, array( 'op' => 1 ) ) : array();
+            switch ( $op ) {
+                case 'optimize':
+                    $enc = array_intersect_key( $v, array_flip( array( 'format', 'quality', 'lossless' ) ) );
+                    if ( isset( $enc['format'] ) || isset( $enc['quality'] ) ) {
+                        $add( 'format', $enc );
+                    }
+                    $smart = array_diff_key( $v, array_flip( array( 'format', 'quality' ) ) );
+                    if ( isset( $smart['targetSizeKB'] ) ) {
+                        $smart['maxSizeKB'] = $smart['targetSizeKB'];
+                        unset( $smart['targetSizeKB'] );
+                    }
+                    if ( $smart || ! $enc ) {
+                        $add( 'smart', $smart );
+                    }
+                    break;
+                case 'resize':
+                    $add( 'resize', $v );
+                    break;
+                case 'crop':
+                    $add( 'crop', $v );
+                    break;
+                case 'rotate':
+                    $add( 'transform', array_intersect_key( $v, array( 'angle' => 1 ) ) );
+                    break;
+                case 'flip':
+                    $add( 'transform', array_intersect_key( $v, array( 'axis' => 1 ) ) );
+                    break;
+                case 'enhance':
+                    $add( 'effects', $v );
+                    break;
+                case 'emboss':
+                case 'edgeDetect':
+                    $add( 'effects', array( $op => true ) );
+                    break;
+                case 'noise':
+                case 'vignette':
+                case 'pixelate':
+                case 'posterize':
+                case 'duotone':
+                    $mapped = array();
+                    foreach ( $effect[ $op ] as $from => $to ) {
+                        if ( isset( $v[ $from ] ) ) {
+                            $mapped[ $to ] = $v[ $from ];
+                        }
+                    }
+                    $add( 'effects', $mapped );
+                    break;
+                case 'padding':
+                    $add( 'padding', $v );
+                    break;
+                case 'border':
+                    $add( 'frame', $v );
+                    break;
+                case 'background':
+                    $add( 'background', $v );
+                    break;
+                case 'watermark':
+                    $add( 'watermark', $v );
+                    break;
+                case 'autoOrient':
+                    $add( 'orient' );
+                    break;
+                case 'trim':
+                    $add( 'trim', array_intersect_key( $v, array( 'trimThreshold' => 1 ) ) );
+                    break;
+                case 'colorSpace':
+                    $add( 'colorspace', array_intersect_key( $v, array( 'value' => 1 ) ) );
+                    break;
+                default:
+                    $skipped[] = $op;
+            }
+        }
+        return array( 'chips' => $chips, 'fields' => $fields, 'skipped' => array_values( array_unique( array_filter( $skipped ) ) ) );
+    }
+
     /** The effects chip is several pipeline steps: the adjustments in one "enhance", and each filter as a step of its own. */
     private static function effect_steps( array $f ) {
         $filters = array(

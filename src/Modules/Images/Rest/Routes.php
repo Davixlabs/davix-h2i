@@ -16,6 +16,16 @@ final class Routes {
 
     public function register() {
         Api::route( '/images/run-chips', 'POST', array( $this, 'run_chips' ) );
+        Api::route( '/images/chips-from-pipeline', 'POST', array( $this, 'chips_from_pipeline' ) );
+    }
+
+    /** A saved pipeline (a preset) as chips and settings for the chip picker. */
+    public function chips_from_pipeline( \WP_REST_Request $r ) {
+        $ops = $r->get_param( 'operations' );
+        if ( is_string( $ops ) ) {
+            $ops = json_decode( $ops, true );
+        }
+        return Chips::from_pipeline( is_array( $ops ) ? $ops : array() );
     }
 
     /** Runs the chosen chips on the chosen images: one chip uses its endpoint, several use one pipeline call. */

@@ -68,14 +68,17 @@
     /** "New file name (optional)" shows while the result is "Save as a new copy" and one file is chosen (a name for several files would collide). */
     function syncCopyName() {
         Dvx.qsa('[data-dvx-copyname]', panel).forEach(function (box) {
-            var select = Dvx.qs('[data-dvx-drawer-mode], #dvx-drawer-image-mode', panel);
+            // the mode choice that sits next to this field (the Image tab has two: one for the steps, one for the single action)
+            var scope = box.parentNode;
+            var select = Dvx.qs('[data-dvx-drawer-mode], #dvx-drawer-image-mode', scope);
             box.hidden = !(select && select.value === 'copy' && ids.length === 1);
         });
     }
 
+    /** The name typed for the new copy: only the field that is showing counts (it only shows when "Save new copy" is chosen). */
     function copyName() {
-        var box = Dvx.qs('[data-dvx-copyname]:not([hidden]) [data-dvx-copyname-input]', panel);
-        return box ? box.value.trim() : '';
+        var found = Dvx.qsa('[data-dvx-copyname]:not([hidden]) [data-dvx-copyname-input]', panel).filter(function (i) { return i.offsetParent !== null; })[0];
+        return found ? found.value.trim() : '';
     }
 
     function selectTab(tab) {
@@ -135,18 +138,26 @@
     }
 
     /** The actions of one tab: a choice of action (when there are several) and the form of the chosen one. */
-    function mountOps(ops) {
-        if (!ops.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>No action fits every chosen file.</p></div>'; runBtn.disabled = true; return; }
+    function mountOps(ops, host) {
+        host = host || panel;
+        if (!ops.length) { host.innerHTML = '<div class="dvs-empty-state"><p>No action fits every chosen file.</p></div>'; runBtn.disabled = true; return; }
         if (ops.length === 1) {
-            panel.innerHTML = '<div data-dvx-drawer-opform></div>';
-            loadForm(ops[0], Dvx.qs('[data-dvx-drawer-opform]', panel));
+            host.innerHTML = '<div data-dvx-drawer-opform></div>';
+            loadForm(ops[0], Dvx.qs('[data-dvx-drawer-opform]', host));
             return;
         }
-        panel.innerHTML = '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="dvx-drawer-op">Action</label><select id="dvx-drawer-op" class="davix-h2i-select"><option value="">Choose an action…</option>' +
+        host.innerHTML = '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="dvx-drawer-op">Action</label><select id="dvx-drawer-op" class="davix-h2i-select"><option value="">Choose an action…</option>' +
             ops.map(function (op) { return '<option value="' + esc(op) + '">' + esc(label(op)) + '</option>'; }).join('') + '</select></div><div data-dvx-drawer-opform></div>';
         runBtn.disabled = true;
-        var sel = Dvx.qs('select', panel);
-        sel.addEventListener('change', function () { loadForm(sel.value, Dvx.qs('[data-dvx-drawer-opform]', panel)); });
+        actionOp = '';
+        var sel = Dvx.qs('select', host);
+        sel.addEventListener('change', function () { loadForm(sel.value, Dvx.qs('[data-dvx-drawer-opform]', host)); });
+    }
+
+    /** Of a list of actions: the ones that fit every chosen file and that the plan allows. */
+    function filterOps(list) {
+        var fits = opsForAll();
+        return list.filter(function (op) { return fits.indexOf(op) > -1 && allowed(op); });
     }
 
     function mountHistory() {
@@ -354,7 +365,7 @@
     }
 
     function run() {
-        var ctx = { ids: ids.slice(), infos: infos, box: results, source: 'drawer', panel: panel, review: enterReview, fresh: retried };
+        var ctx = { ids: ids.slice(), infos: infos, box: results, source: 'drawer', panel: panel, review: enterReview, fresh: retried, runAction: runAction, actionOp: function () { return actionOp; }, done: done };
         retried = false;
         runBtn.disabled = true; runBtn.textContent = Dvx.i18n.working;
         var done = function () { runBtn.disabled = false; runBtn.textContent = 'Run'; };
@@ -458,6 +469,10 @@
         openCreate: openCreate,
         close: close,
         registerTab: function (id, handler) { handlers[id] = handler; },
-        registerFlow: function (id, flow) { flows[id] = flow; }
+        registerFlow: function (id, flow) { flows[id] = flow; },
+        mountOps: function (host, list) { actionOp = ''; flowCtl = null; mountOps(filterOps(list), host); },
+        clearAction: function () { actionOp = ''; flowCtl = null; },
+        setRun: function (on) { runBtn.disabled = !on; costEl.textContent = ''; },
+        syncCopyName: syncCopyName
     };
 })();
