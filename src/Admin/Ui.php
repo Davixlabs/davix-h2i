@@ -124,7 +124,7 @@ final class Ui {
             // Long text: the label sits on top with the expand button on the same line, the field stretches below it.
             echo '<tr class="davix-h2i-field-row--stacked ' . esc_attr( $spec['class'] ) . '"' . ( ! empty( $spec['requires'] ) ? ' data-dvx-requires="' . esc_attr( $spec['requires'] ) . '"' : '' ) . '><td colspan="2">';
             echo '<div class="davix-h2i-field-header"><label class="davix-h2i-label" for="' . esc_attr( $id ) . '">' . esc_html( $spec['label'] );
-            self::tip( $spec['tip'] ? $spec['tip'] : '' );
+            self::tip( $spec['tip'] ? $spec['tip'] : '', isset( $spec['hint_def'] ) ? $spec['hint_def'] : null, $spec['label'] );
             echo '</label><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-dvx-expand="#' . esc_attr( $id ) . '" data-expand-title="' . esc_attr( $spec['label'] ) . '" aria-label="' . esc_attr__( 'Expand to full-screen editor', 'davix-h2i' ) . '" title="' . esc_attr__( 'Expand to full-screen editor', 'davix-h2i' ) . '"><span class="dashicons dashicons-fullscreen-alt" aria-hidden="true"></span></button></div>';
             self::control( $spec['type'], $id, $field, $value, $spec );
             if ( '' !== $spec['help'] ) {
@@ -136,7 +136,7 @@ final class Ui {
 
         echo '<tr class="' . esc_attr( ( $is_switch ? 'davix-h2i-field-row--checkbox ' : '' ) . $spec['class'] ) . '"' . ( ! empty( $spec['requires'] ) ? ' data-dvx-requires="' . esc_attr( $spec['requires'] ) . '"' : '' ) . '>';
         echo '<th scope="row"><label class="davix-h2i-label" for="' . esc_attr( $id ) . '">' . esc_html( $spec['label'] );
-        self::tip( $spec['tip'] ? $spec['tip'] : '' );
+        self::tip( $spec['tip'] ? $spec['tip'] : '', isset( $spec['hint_def'] ) ? $spec['hint_def'] : null, $spec['label'] );
         echo '</label></th><td>';
         self::control( $spec['type'], $id, $field, $value, $spec );
         if ( '' !== $spec['help'] ) {
@@ -236,12 +236,24 @@ final class Ui {
         return $first . ( $parts ? '[' . implode( '][', $parts ) . ']' : '' );
     }
 
-    /** The "?" help bubble next to a label. */
-    public static function tip( $text ) {
-        if ( '' === (string) $text ) {
+    /**
+     * The "?" next to a label, the same mark and popover as in Davix H2I Studio. With the contract's description of the parameter ($def) its text is written the way
+     * Studio writes it (what it does, the allowed values, the range, the default); otherwise it is the plain $text.
+     *
+     * @param string     $text  the help text
+     * @param array|null $def   name, type, description, enum, default, minimum, maximum ...
+     * @param string     $label what it is called (for the title and for screen readers)
+     */
+    public static function tip( $text, $def = null, $label = '' ) {
+        if ( '' === (string) $text && ! $def ) {
             return;
         }
-        echo ' <button type="button" class="dvs-icon-btn davix-h2i-tooltip-icon" data-dvx-tip="' . esc_attr( $text ) . '" aria-label="' . esc_attr__( 'More info', 'davix-h2i' ) . '"><span aria-hidden="true">?</span></button>';
+        $label = '' !== (string) $label ? $label : ( $def && ! empty( $def['name'] ) ? $def['name'] : __( 'More information', 'davix-h2i' ) );
+        $attrs = '' !== (string) $text ? ' data-hint-body="' . esc_attr( $text ) . '"' : '';
+        if ( $def ) {
+            $attrs .= ' data-hint-def="' . esc_attr( wp_json_encode( $def ) ) . '" data-hint-label="' . esc_attr( $label ) . '"';
+        }
+        echo ' <button type="button" class="hint-btn" aria-label="' . esc_attr( sprintf( /* translators: %s: what the hint explains */ __( 'Help: %s', 'davix-h2i' ), $label ) ) . '" aria-haspopup="dialog"' . $attrs . '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg></button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built here, escaped above
     }
 
     // ---------------------------------------------------------------- bits

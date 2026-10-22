@@ -130,8 +130,8 @@
             button.classList.toggle('is-stale', stateName === 'stale');
             cost.textContent = '';
             if (s && s.cost) {
-                var t = (T.cost || 'This uses %1$s of your plan.').replace('%1$s', s.cost);
-                if (s.left !== null && s.left !== undefined) { t += ' ' + (T.left || 'You have %1$s left.').replace('%1$s', s.left); }
+                var t = (T.cost || 'This uses %1$s of your plan.').replace('%1$s', s.cost + (Number(s.cost) === 1 ? ' unit' : ' units'));
+                if (s.left !== null && s.left !== undefined) { t += ' ' + (T.left || 'You have %1$s left.').replace('%1$s', s.left + (Number(s.left) === 1 ? ' unit' : ' units')); }
                 cost.textContent = t;
                 cost.classList.toggle('is-warning', s.fits === false);
                 if (s.fits === false) { cost.textContent += ' ' + (T.toomuch || 'That is more than you have left.'); }

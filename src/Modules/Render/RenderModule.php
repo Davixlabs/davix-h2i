@@ -63,16 +63,11 @@ final class RenderModule extends Module {
         ) );
 
         // Create: a page or template to an image or PDF, and charts.
+        // Create: one Render tab for the three things made from HTML or data (HTML to image, HTML to PDF, a chart).
         $c->add_subtab( 'create', array(
-            'id' => 'page', 'label' => __( 'Page to image or PDF', 'davix-h2i' ), 'order' => 30, 'operations' => array( 'render.html-to-image', 'render.html-to-pdf' ),
+            'id' => 'render', 'label' => __( 'Render', 'davix-h2i' ), 'order' => 30, 'operations' => array( 'render.html-to-image', 'render.html-to-pdf', 'render.chart' ),
             'render' => function () {
-                OpPanel::render( array( 'render.html-to-image', 'render.html-to-pdf' ), array( 'title' => __( 'Turn HTML into an image or PDF', 'davix-h2i' ), 'lead' => __( 'The result is added to your Media Library. Use {tokens} such as {post_title} or {selected_image_url} in the HTML.', 'davix-h2i' ), 'mode_control' => false, 'bulk' => false, 'source' => 'tab', 'selected' => 'render.html-to-image' ) );
-            },
-        ) );
-        $c->add_subtab( 'create', array(
-            'id' => 'chart', 'label' => __( 'Chart', 'davix-h2i' ), 'order' => 40, 'operations' => array( 'render.chart' ),
-            'render' => function () {
-                OpPanel::render( array( 'render.chart' ), array( 'title' => __( 'Make a chart', 'davix-h2i' ), 'lead' => __( 'The result is added to your Media Library.', 'davix-h2i' ), 'mode_control' => false, 'bulk' => false, 'source' => 'tab', 'selected' => 'render.chart' ) );
+                OpPanel::render( array( 'render.html-to-image', 'render.html-to-pdf', 'render.chart' ), array( 'title' => __( 'Render', 'davix-h2i' ), 'lead' => __( 'Turn HTML into an image or a PDF, or make a chart. You see the result before it is added to your Media Library. Use variables such as {post_title} in the HTML, from the { } menu.', 'davix-h2i' ), 'mode_control' => false, 'bulk' => false, 'source' => 'tab', 'selected' => 'render.html-to-image' ) );
             },
         ) );
         // The Media Library sidebar: use the chosen image inside your template ({selected_image_url}).

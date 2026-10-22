@@ -55,7 +55,7 @@
             pipeline.hidden = m !== 'pipeline';
             help.textContent = m === 'single' ? 'Choose one action. All of its settings are here, and your presets for it.' : 'Add several steps (chips) and they run together in one go, in the order that works best. Or start from a saved pipeline.';
             window.DvxDrawer.clearAction();
-            window.DvxDrawer.setRun(m === 'pipeline');
+            window.DvxDrawer.setRun(m === 'pipeline', 'images.pipeline');
             if (m === 'single') {
                 if (!mounted) { mounted = true; window.DvxDrawer.mountOps(single, ops); }
                 else { window.DvxDrawer.mountOps(single, ops); }

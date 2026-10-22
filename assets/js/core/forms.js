@@ -57,3 +57,28 @@
         });
     });
 })();
+
+/* A drop-down inside one of our forms fills its row. Another Davix plugin's drop-down kit may have wrapped it first, while its form was still hidden (an action's
+   form is hidden until the action is chosen), and sized it to its text: put it back to the width of the row. */
+(function () {
+    'use strict';
+    var SCOPE = '.form-table, .davix-h2i-settings-table, [data-op-form], .dvs-drawer-body, .davix-h2i-field-group';
+
+    function fix() {
+        document.querySelectorAll('.dvs-select-wrap').forEach(function (w) {
+            if (w.__dvxFilled || !w.closest(SCOPE) || w.closest('.dvx-toolbar, .pfw-line, .dvx-lib__preset-inline')) { return; }
+            var st = w.getAttribute('style') || '';
+            if (/width:\s*auto/.test(st) && /inline-block/.test(st)) {
+                w.style.setProperty('display', 'block', 'important');
+                w.style.setProperty('width', '100%', 'important');
+            }
+            w.__dvxFilled = true;
+        });
+    }
+
+    Dvx.ready(function () {
+        fix();
+        var t;
+        new MutationObserver(function () { clearTimeout(t); t = setTimeout(fix, 80); }).observe(document.body, { childList: true, subtree: true });
+    });
+})();

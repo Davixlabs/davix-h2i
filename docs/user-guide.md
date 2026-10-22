@@ -18,7 +18,7 @@ The work on files you already have happens in the **Media Library**. The plugin'
 | **Quick setup** | One click sets up what most sites want: faster pages, better SEO, social cards, privacy, an online store |
 | **Bulk** | Do one thing to every file you already have, with a cost estimate, live progress, pause and cancel |
 | **Automatic** | Every rule that runs by itself (on a new upload, when a post is published), in one list |
-| **Create** | Make something new: **Write** (SEO text, summaries, titles, translations ...), **AI images**, **Page to image or PDF**, **Chart**, **QR code** |
+| **Create** | Make something new: **Write** (SEO text, summaries, titles, translations ...), **AI images**, **Render** (HTML to image, HTML to PDF, chart), **QR code** |
 | **AI** | **Settings** (language, tone, what happens to the text) and **Status** |
 | **History** | Everything you did through this plugin |
 | **Activity** | Background jobs, and AI suggestions waiting for your approval |

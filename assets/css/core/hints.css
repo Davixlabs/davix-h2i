@@ -1,0 +1,23 @@
+/* The "?" and its popover, ported from the Davix H2I app (Studio) with the plugin's tokens. */
+.hint-btn{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:6px;padding:0;border-radius:99px;border:1px solid var(--dvs-border-strong);background:var(--dvs-surface-2);color:var(--dvs-text-secondary);vertical-align:middle;flex:none;line-height:1;cursor:help;transition:color .12s,background .12s,border-color .12s,transform .12s;}
+.hint-btn svg{width:9px;height:9px;}
+.hint-btn:hover,.hint-btn[aria-expanded="true"]{color:#0b0d10;background:var(--dvs-blue);border-color:var(--dvs-blue);}
+.hint-btn:focus-visible{outline:2px solid var(--dvs-pink);outline-offset:2px;}
+@media (pointer:coarse){ .hint-btn{width:20px;height:20px;margin-left:8px;} .hint-btn svg{width:12px;height:12px;} .hint-btn::after{content:'';position:absolute;inset:-12px;} .hint-btn{position:relative;} }
+.hint-pop{position:fixed;z-index:2147483200;box-sizing:border-box;width:max-content;max-width:340px;overflow:visible;padding:14px 16px 14px;border-radius:14px;background:var(--dvs-surface-3);border:1px solid var(--dvs-border-strong);box-shadow:0 18px 48px rgba(0,0,0,.55),0 0 0 1px rgba(255,100,180,.08);color:var(--dvs-text-primary);font-size:12.5px;line-height:1.55;opacity:0;transform:translateY(4px) scale(.98);transition:opacity .12s,transform .12s;pointer-events:auto;}
+.hint-pop[data-side="above"]{transform:translateY(-4px) scale(.98);}
+.hint-pop.show{opacity:1;transform:none;}
+.hint-pop::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:linear-gradient(180deg,var(--dvs-blue),var(--dvs-pink));}
+.hint-scroll{overflow-y:auto;overscroll-behavior:contain;max-height:inherit;padding-right:2px;}
+.hint-arrow{position:absolute;z-index:1;width:10px;height:10px;background:var(--dvs-surface-3);border:1px solid var(--dvs-border-strong);transform:translateX(-50%) rotate(45deg);}
+.hint-pop[data-side="below"] .hint-arrow{top:-6px;border-right:0;border-bottom:0;}
+.hint-pop[data-side="above"] .hint-arrow{bottom:-6px;border-left:0;border-top:0;}
+.hint-title{font-size:13px;font-weight:800;margin:0 0 6px 0;letter-spacing:.1px;}
+.hint-body p{margin:0 0 8px;color:var(--dvs-text-primary);} .hint-body p:last-child{margin-bottom:0;}
+.hint-body ul{margin:0 0 8px;padding-left:18px;color:var(--dvs-text-primary);} .hint-body li{margin:2px 0;}
+.hint-body code,.hint-example code{font-family:var(--dvs-font-mono);font-size:11.5px;padding:1px 5px;border-radius:5px;background:var(--dvs-surface-3);color:var(--dvs-blue-light);}
+.hint-example{margin-top:10px;display:flex;flex-direction:column;gap:4px;}
+.hint-example span{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:var(--dvs-text-muted);}
+.hint-example code{display:block;padding:7px 9px;border-radius:8px;white-space:pre-wrap;word-break:break-word;}
+.hint-tip{margin-top:10px;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--dvs-info-soft);color:var(--dvs-blue-light);font-size:12px;}
+.hint-tip svg{width:14px;height:14px;flex:none;margin-top:2px;}

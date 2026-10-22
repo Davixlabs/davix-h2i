@@ -38,7 +38,7 @@ final class AutoPanel {
         echo '<div class="dvs-drawer-header"><div class="dvs-drawer-brand"><h2 class="dvs-drawer-title" data-auto-title></h2></div>';
         echo '<button type="button" class="dvs-drawer-close" data-auto-close aria-label="' . esc_attr__( 'Close', 'davix-h2i' ) . '">&times;</button></div>';
         echo '<div class="dvs-drawer-body dvx-side-drawer__body">';
-        echo '<div class="davix-h2i-field-group" data-auto-actionbox><label class="davix-h2i-label" for="dvx-auto-action">' . esc_html__( 'What to do', 'davix-h2i' ) . '</label><select id="dvx-auto-action" class="davix-h2i-select" data-auto-action></select><p class="description" data-auto-desc></p></div>';
+        echo '<div class="davix-h2i-field-group" data-auto-actionbox><label class="davix-h2i-label" for="dvx-auto-action">' . esc_html__( 'What to do', 'davix-h2i' ) . '</label><select id="dvx-auto-action" class="davix-h2i-select" data-auto-action></select><p class="description" data-auto-desc></p><p class="description dvx-cost-line" data-auto-cost hidden></p></div>';
         echo '<div class="davix-h2i-field-group dvx-auto-row"><label class="davix-h2i-label" for="dvx-auto-enabled">' . esc_html( $args['trigger'] ) . '</label>';
         Ui::control( 'switch', 'dvx-auto-enabled', 'auto_enabled', 1, array( 'attrs' => 'data-auto-enabled' ) );
         echo '</div>';

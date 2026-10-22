@@ -95,7 +95,7 @@ final class DashboardModule extends Module {
         echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'optimize' ) ) ) . '">' . esc_html__( 'Make my images smaller', 'davix-h2i' ) . '</a>';
         echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'modern' ) ) ) . '">' . esc_html__( 'Make WebP copies', 'davix-h2i' ) . '</a>';
         echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'alt' ) ) ) . '">' . esc_html__( 'Write alt text', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'create', 'page' ) ) . '">' . esc_html__( 'Create a social card', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'create', 'render' ) ) . '">' . esc_html__( 'Create a social card', 'davix-h2i' ) . '</a>';
         echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'pdf' ) ) ) . '">' . esc_html__( 'Compress PDFs', 'davix-h2i' ) . '</a>';
         echo '</div>';
         Ui::card_close();

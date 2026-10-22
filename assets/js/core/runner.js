@@ -169,14 +169,14 @@
             }
             Dvx.qsa('[data-op-cost]', root).forEach(function (el) {
                 var info = window.DvxGate ? window.DvxGate.info(el.getAttribute('data-op-cost')) : null;
-                el.textContent = info ? 'Cost: ' + info.cost + ' ' + (Dvx.i18n.units || 'units') + ' per call' : '';
+                el.textContent = info ? 'Cost: ' + Dvx.units(info.cost) + ' per call' : '';
             });
             if (f && ok) {
                 var info = window.DvxGate.info(current);
                 var count = (f.getAttribute('data-input') === 'none' || f.getAttribute('data-batch') === 'all') ? 1 : Math.max(1, n);
                 var cost = info ? info.cost * count : 0;
                 estimate.classList.remove('dvx-hidden');
-                estimate.innerHTML = '<p>About <strong>' + cost + '</strong> ' + esc(Dvx.i18n.units || 'units') + ' will count against your plan.</p>';
+                estimate.innerHTML = '<p>On your plan this costs <strong>' + esc(Dvx.units(cost)) + '</strong>' + (count > 1 ? ' (' + esc(Dvx.units(info ? info.cost : 0)) + ' for each of the ' + count + ' files).' : '.') + '</p>';
             } else {
                 estimate.classList.add('dvx-hidden');
             }

@@ -46,6 +46,8 @@ final class AutoRoutes {
                 'accepts'     => $a['accepts'],
                 'choose_mode' => in_array( $store, array( 'replace', 'copy' ), true ) || ! empty( $a['choose_mode'] ),
                 'locked'      => $op && ! CapabilityGate::allows( $op['id'] ),
+                // what one file (or one post) costs on this plan; the chips rule is one call, a pipeline when several chips are chosen
+                'cost'        => $op ? CapabilityGate::cost( $op['id'] ) : ( 'images.chips' === $id ? CapabilityGate::cost( 'images.pipeline' ) : null ),
             );
         }
         return array( 'rules' => AutoRules::rules(), 'actions' => $actions );

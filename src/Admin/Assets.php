@@ -20,11 +20,11 @@ final class Assets {
     const CORE_CSS = array(
         'core/tokens', 'core/shell', 'core/panel', 'core/controls', 'core/fullscreen-editor', 'core/drawer', 'core/buttons',
         'core/components', 'core/chips', 'core/extras', 'core/content', 'core/responsive', 'core/forms-layout', 'core/media-library',
-        'core/log-viewer', 'core/data', 'core/review', 'core/fields', 'core/library-picker', 'core/notification-center', 'core/connection-test', 'core/dropdown-kit', 'kit/tokens', 'core/davix-shell', 'core/davix-subtabs', 'core/davix-brand-swap', 'core/davix-drawer-subtabs', 'core/sidebars',
+        'core/log-viewer', 'core/data', 'core/hints', 'core/review', 'core/fields', 'core/library-picker', 'core/notification-center', 'core/connection-test', 'core/dropdown-kit', 'kit/tokens', 'core/davix-shell', 'core/davix-subtabs', 'core/davix-brand-swap', 'core/davix-drawer-subtabs', 'core/sidebars',
     );
 
     const CORE_JS = array(
-        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/tips', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/library-picker', 'core/auto', 'core/jobs', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/dropdown', 'core/spa',
+        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/library-picker', 'core/auto', 'core/jobs', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/dropdown', 'core/spa',
     );
 
     /** @var Context */
@@ -154,6 +154,7 @@ final class Assets {
                     'noFiles'    => __( 'Choose at least one file first.', 'davix-h2i' ),
                     'chooseFiles' => __( 'Choose from Media Library', 'davix-h2i' ),
                     'units'      => __( 'units', 'davix-h2i' ),
+                    'unit'       => __( 'unit', 'davix-h2i' ),
                     'createWithAi' => __( 'Generate', 'davix-h2i' ),
                 ),
             ) )

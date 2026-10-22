@@ -225,8 +225,15 @@
       // still use is a far smaller problem than a wrongly-stretched one,
       // and this only affects fields that genuinely have no other sizing
       // signal available.
-      wrap.style.setProperty('display', 'inline-block', 'important');
-      wrap.style.setProperty('width', 'auto', 'important');
+      // ...except in a settings form (a field row of a form, the sidebar): there a field fills its row, as it does when it is visible
+      // (an action's form is hidden until the action is chosen, so its selects are measured at 0x0 and must not shrink).
+      if (select.closest && select.closest('.form-table, .davix-h2i-settings-table, [data-op-form], .dvs-drawer-body, .davix-h2i-field-group')) {
+        wrap.style.setProperty('display', 'block', 'important');
+        wrap.style.setProperty('width', '100%', 'important');
+      } else {
+        wrap.style.setProperty('display', 'inline-block', 'important');
+        wrap.style.setProperty('width', 'auto', 'important');
+      }
     }
 
     var trigger = document.createElement('button');

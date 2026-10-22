@@ -193,7 +193,7 @@
             return '<label class="dvx-post-thumb"><input type="checkbox" class="dvx-check" checked value="' + i.id + '" /><img src="' + esc(i.thumb) + '" alt="" /><span>' + esc(i.title || ('#' + i.id)) + (i.featured ? ' <em>(featured)</em>' : '') + (i.alt ? '' : ' <em class="dvx-warn">no alt text</em>') + '</span></label>';
         }).join('') + '</div>';
         html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-open>Open the tools for the picked images</button></div>';
-        html += '<h3>For all images of this post</h3><div class="dvx-toolbar"><button type="button" class="dvs-btn" data-bulk="davix_h2i_alt">Write alt text for the ones without it</button><button type="button" class="dvs-btn" data-bulk="davix_h2i_optimize">Make the images smaller</button></div><p class="dvx-muted" data-msg aria-live="polite"></p></div>';
+        html += '<h3>For all images of this post</h3><div class="dvx-toolbar"><button type="button" class="dvs-btn" data-bulk="davix_h2i_alt">Write alt text for the ones without it</button><button type="button" class="dvs-btn" data-bulk="davix_h2i_optimize">Make the images smaller</button></div><p class="dvx-muted">Each image costs ' + esc(Dvx.units(window.DvxGate && window.DvxGate.info('ai.content.alt-text') ? window.DvxGate.info('ai.content.alt-text').cost : 1)) + ' for alt text, ' + esc(Dvx.units(window.DvxGate && window.DvxGate.info('images.auto-optimize') ? window.DvxGate.info('images.auto-optimize').cost : 1)) + ' to make smaller, on your plan.</p><p class="dvx-muted" data-msg aria-live="polite"></p></div>';
         host.innerHTML = html;
         host.onclick = function (e) {
             var open = e.target.closest('[data-open]');
@@ -214,13 +214,15 @@
     var CARD_HTML = '<div class="card"><img src="{product_image_url}" alt=""><div class="info"><div class="shop">{site_name}</div><h1>{product_name}</h1><p>{product_short_description}</p><div class="price">{product_price}</div></div></div>';
     var CARD_CSS = 'body{margin:0;font-family:system-ui,sans-serif}.card{display:flex;width:100%;height:100%;background:#fff;color:#111}.card img{width:50%;height:100%;object-fit:cover}.info{padding:56px;display:flex;flex-direction:column;justify-content:center;gap:16px}.shop{color:#c0007a;font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{margin:0;font-size:56px}p{margin:0;font-size:24px;color:#444}.price{font-size:44px;font-weight:800}';
 
+    function costOf(op) { var g = window.DvxGate && window.DvxGate.info(op); return g ? ' <span class="dvx-cost-pill">' + esc(Dvx.units(g.cost)) + '</span>' : ''; }
+
     function productTab(host, ctx) {
         host.innerHTML = '<div class="dvx-post-tool"><h3>This product</h3>' +
-            '<div class="dvx-post-card"><div><strong>Write the descriptions</strong><p>The AI looks at the product photos and the name, and suggests the short and the long description.</p></div><button type="button" class="dvs-btn" data-act="describe">Write</button></div>' +
-            '<div class="dvx-post-card"><div><strong>Alt text for the product photos</strong><p>For every photo of the product and its gallery that has none.</p></div><button type="button" class="dvs-btn" data-act="alt">Write</button></div>' +
-            '<div class="dvx-post-card"><div><strong>Make the product photos smaller</strong><p>Faster pages. A backup of each original is kept.</p></div><button type="button" class="dvs-btn" data-act="optimize">Start</button></div>' +
-            '<div class="dvx-post-card"><div><strong>A card image of the product</strong><p>Photo, name, short description and price, ready for social media. You see it first.</p></div><button type="button" class="dvs-btn" data-act="card">Make</button></div>' +
-            '<div class="dvx-post-card"><div><strong>SEO title and description</strong><p>Written from the product text, put into ' + esc(ctx.seo ? ctx.seo.label : 'your SEO plugin') + '.</p></div><button type="button" class="dvs-btn" data-act="seo">Write</button></div>' +
+            '<div class="dvx-post-card"><div><strong>Write the descriptions' + costOf('ai.content.product-description') + '</strong><p>The AI looks at the product photos and the name, and suggests the short and the long description.</p></div><button type="button" class="dvs-btn" data-act="describe">Write</button></div>' +
+            '<div class="dvx-post-card"><div><strong>Alt text for the product photos' + costOf('ai.content.alt-text') + '</strong><p>For every photo of the product and its gallery that has none.</p></div><button type="button" class="dvs-btn" data-act="alt">Write</button></div>' +
+            '<div class="dvx-post-card"><div><strong>Make the product photos smaller' + costOf('images.auto-optimize') + '</strong><p>Faster pages. A backup of each original is kept.</p></div><button type="button" class="dvs-btn" data-act="optimize">Start</button></div>' +
+            '<div class="dvx-post-card"><div><strong>A card image of the product' + costOf('render.html-to-image') + '</strong><p>Photo, name, short description and price, ready for social media. You see it first.</p></div><button type="button" class="dvs-btn" data-act="card">Make</button></div>' +
+            '<div class="dvx-post-card"><div><strong>SEO title and description' + costOf('ai.content.seo') + '</strong><p>Written from the product text, put into ' + esc(ctx.seo ? ctx.seo.label : 'your SEO plugin') + '.</p></div><button type="button" class="dvs-btn" data-act="seo">Write</button></div>' +
             '<p class="dvx-muted" data-msg aria-live="polite"></p></div>';
         host.onclick = function (e) {
             var b = e.target.closest('[data-act]');

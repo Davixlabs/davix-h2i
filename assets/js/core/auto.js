@@ -53,7 +53,7 @@
             body.innerHTML = rows.map(function (x) {
                 var a = actionOf(x.r);
                 return '<tr class="dvx-row-click" tabindex="0" role="button" data-i="' + x.i + '"><td><strong>' + esc(a.label) + '</strong>' +
-                    (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td><td>' + esc(typesText(x.r)) + (x.r.min_kb ? '<div class="dvx-muted">Files of ' + esc(x.r.min_kb) + ' KB or more</div>' : '') + '</td>' +
+                    (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + (a.cost ? '<div class="dvx-muted">Costs ' + esc(Dvx.units(a.cost)) + ' for each ' + (a.trigger === 'publish' ? 'post' : 'file') + ' on your plan.</div>' : '') + '</td><td>' + esc(typesText(x.r)) + (x.r.min_kb ? '<div class="dvx-muted">Files of ' + esc(x.r.min_kb) + ' KB or more</div>' : '') + '</td>' +
                     '<td>' + (x.r.enabled ? '<span class="dvs-badge dvs-badge--success">On</span>' : '<span class="dvs-badge dvs-badge--info">Off</span>') + '</td></tr>';
             }).join('');
         }

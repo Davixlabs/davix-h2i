@@ -142,14 +142,14 @@
                 slot.setAttribute('data-dvx-flow', '');
                 box.insertBefore(slot, box.firstChild);
                 runBtn.disabled = true;
-                costEl.textContent = '';
+                costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost) : '';
                 flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, ready: function () { if (actionOp === op) { runBtn.disabled = false; } } });
                 return;
             }
             var f = box.querySelector('[data-op-form]');
             if (f) { f.classList.remove('dvx-hidden'); }
             var each = !f || (f.getAttribute('data-batch') || 'each') === 'each';
-            costEl.textContent = info ? 'Cost: ' + (info.cost * (each && !creating ? ids.length : 1)) + ' ' + (Dvx.i18n.units || 'units') : '';
+            costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost * (each && !creating && !postMode ? ids.length : 1)) : '';
         }).catch(function (err) { box.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
     }
 
@@ -525,7 +525,12 @@
         registerFlow: function (id, flow) { flows[id] = flow; },
         mountOps: function (host, list) { actionOp = ''; flowCtl = null; mountOps(filterOps(list), host); },
         clearAction: function () { actionOp = ''; flowCtl = null; },
-        setRun: function (on) { runBtn.disabled = !on; costEl.textContent = ''; },
+        setRun: function (on, op) {
+            runBtn.disabled = !on;
+            // the cost of what runs, on this person's plan: one call per file
+            var info = op && window.DvxGate ? window.DvxGate.info(op) : null;
+            costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost * Math.max(1, ids.length)) : '';
+        },
         syncCopyName: syncCopyName
     };
 })();

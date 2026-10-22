@@ -47,7 +47,7 @@
                         elEst.innerHTML = '<p>Nothing to do: no file matches.</p>';
                         return;
                     }
-                    var text = '<strong>' + Number(r.count).toLocaleString() + '</strong> files. About <strong>' + Number(r.units).toLocaleString() + '</strong> units of your plan' +
+                    var text = '<strong>' + Number(r.count).toLocaleString() + '</strong> files. On your plan this costs about <strong>' + Dvx.units(r.units) + '</strong>' +
                         (r.left !== null ? ' (you have ' + Number(r.left).toLocaleString() + ' left this period).' : '.');
                     if (!r.fits) {
                         elEst.className = 'dvx-callout is-warning';

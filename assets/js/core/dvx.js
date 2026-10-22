@@ -248,8 +248,16 @@
         ready(scan);
     })();
 
+    /** "1 unit", "2 units", "0.5 units": what an action costs on the person's plan. */
+    function units(n) {
+        n = Number(n) || 0;
+        var t = String(Math.round(n * 100) / 100);
+        return t + ' ' + (n === 1 ? ((C.i18n && C.i18n.unit) || 'unit') : ((C.i18n && C.i18n.units) || 'units'));
+    }
+
     window.Dvx = {
         config: C,
+        units: units,
         i18n: C.i18n || {},
         esc: esc,
         api: api,

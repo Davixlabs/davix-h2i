@@ -205,6 +205,11 @@ final class OpPanel {
             }
             $spec['attrs'] = $attrs;
             $spec['tip']   = ! empty( $spec['help'] ) ? $spec['help'] : '';
+            // what the contract says about the parameter: the "?" is written from it, the way Studio writes it
+            if ( self::$meta && isset( self::$meta['fields'][ $key ] ) ) {
+                $spec['hint_def'] = array_intersect_key( self::$meta['fields'][ $key ], array_flip( array( 'name', 'type', 'description', 'enum', 'default', 'minimum', 'maximum', 'maxLength', 'required', 'requiredWhen', 'example', 'format' ) ) );
+                $spec['tip']      = '';
+            }
             $spec['help']  = '';
             if ( in_array( $spec['type'], array( 'json', 'sizes' ), true ) && '' !== $spec['value'] && ! is_string( $spec['value'] ) ) {
                 $spec['value'] = wp_json_encode( $spec['value'] );

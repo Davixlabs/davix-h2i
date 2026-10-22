@@ -96,3 +96,35 @@ html body #davix-h2i-modal .pfw .pfw-table thead, html body #davix-h2i-modal .pf
 html body #davix-h2i-modal .pfw .pfw-table tr { display: table-row !important; }
 html body #davix-h2i-modal .pfw .pfw-table th, html body #davix-h2i-modal .pfw .pfw-table td { display: table-cell !important; width: auto; }
 html body #davix-h2i-modal .pfw .pfw-table th:last-child, html body #davix-h2i-modal .pfw .pfw-table td:last-child { width: 44px; }
+
+/* the data table: even spacing, and it scrolls sideways when the screen is narrow */
+html body .pfw .pfw-tw { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--dvs-border-strong) transparent; border: 1px solid var(--dvs-border); border-radius: 10px; background: var(--dvs-surface-2); max-width: 100%; }
+html body .pfw .pfw-tw::-webkit-scrollbar { height: 8px; }
+html body .pfw .pfw-tw::-webkit-scrollbar-thumb { background: var(--dvs-border-strong); border-radius: 8px; }
+html body .pfw .pfw-table { min-width: calc(var(--cols, 2) * 150px + 48px) !important; table-layout: fixed; }
+html body .pfw .pfw-table th, html body .pfw .pfw-table td { padding: 8px !important; }
+html body .pfw .pfw-table th { background: var(--dvs-surface-3); }
+html body .pfw .pfw-table td input, html body .pfw .pfw-table th input { width: 100%; min-width: 0; margin: 0; }
+html body .pfw .pfw-table th:last-child, html body .pfw .pfw-table td:last-child { width: 48px !important; text-align: center; }
+html body .pfw .pfw-colh { position: relative; display: block; }
+html body .pfw .pfw-colh input { padding-right: 34px; }
+html body .pfw .pfw-colh .pfw-x { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; }
+html body .pfw .pfw-row-actions { gap: 8px; }
+html body .pfw .pfw-list { gap: 10px; }
+
+/* The scroll bar of a wide data table is the sub-tab strip's: the same thin track, rounded thumb and (on touch screens) the same visible bar with end arrows.
+   It has its own space under the last row, so grabbing it never touches a row, and a finger can swipe the table from anywhere in it. */
+html body .pfw .pfw-tw { overflow-x: auto !important; overflow-y: hidden !important; padding-bottom: 14px; scrollbar-width: thin !important; scrollbar-color: var(--davix-surface-5, #4b5563) var(--davix-surface-1, #12151b) !important; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+html body .pfw .pfw-tw::-webkit-scrollbar { height: 8px; }
+html body .pfw .pfw-tw::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b); }
+html body .pfw .pfw-tw::-webkit-scrollbar-thumb { background: var(--davix-surface-5, #4b5563); border-radius: 999px; border: 2px solid var(--davix-surface-1, #12151b); }
+html body .pfw .pfw-tw input, html body .pfw .pfw-tw button { touch-action: manipulation; }
+@media (pointer: coarse) {
+  html body .pfw .pfw-tw { scrollbar-width: auto !important; scrollbar-color: auto !important; }
+  html body .pfw .pfw-tw::-webkit-scrollbar { height: 10px !important; width: 10px !important; background: var(--davix-surface-1, #12151b) !important; }
+  html body .pfw .pfw-tw::-webkit-scrollbar-track { background: var(--davix-surface-1, #12151b) !important; }
+  html body .pfw .pfw-tw::-webkit-scrollbar-thumb { background: var(--davix-surface-5, #4b5563) !important; border: 2px solid var(--davix-surface-1, #12151b) !important; border-radius: 999px !important; }
+  html body .pfw .pfw-tw::-webkit-scrollbar-button:single-button { display: block !important; width: 10px !important; height: 10px !important; background-color: var(--davix-surface-1, #12151b) !important; background-repeat: no-repeat !important; background-position: center !important; background-size: 6px 6px !important; }
+  html body .pfw .pfw-tw::-webkit-scrollbar-button:horizontal:decrement { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M4.5 .5 1.5 3l3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E"); }
+  html body .pfw .pfw-tw::-webkit-scrollbar-button:horizontal:increment { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 6'%3E%3Cpath d='M1.5 .5 4.5 3l-3 2.5z' fill='%239ca3af'/%3E%3C/svg%3E"); }
+}

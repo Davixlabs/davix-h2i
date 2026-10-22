@@ -69,7 +69,7 @@ body.davix-h2i_page_davix-h2i-settings {
 .davix-h2i-settings-table tr { display: block; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--dvs-border); }
 .davix-h2i-settings-table tr:last-child { border-bottom: 0; margin-bottom: 0; padding-bottom: 0; }
 .davix-h2i-settings-table th,
-.davix-h2i-settings-table td { display: block; width: 100%; padding: 0; }
+.davix-h2i-settings-table td { display: block; width: 100%; padding: 0; box-sizing: border-box; min-width: 0; }
 .davix-h2i-settings-table th { margin-bottom: 8px; }
 .davix-h2i-settings-table .description { color: var(--dvs-text-primary); opacity: 0.85; margin-top: 6px; }
 .davix-h2i-field-row--checkbox { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 12px; }
@@ -403,3 +403,15 @@ body.davix-h2i_page_davix-h2i-settings {
 .davix-h2i-picker { display: flex; flex-direction: column; gap: 6px; max-width: 360px; margin-bottom: 16px; }
 .davix-h2i-picker label { font-weight: 600; }
 .davix-h2i-picker select { width: 100%; max-width: 360px; }
+
+/* a cell is as wide as its row, padding included (a 100% wide cell with padding made the fields overflow their card on a phone) */
+html body .davix-h2i-settings-table td, html body .davix-h2i-settings-table th, html body .form-table.davix-h2i-settings-table td { box-sizing: border-box; max-width: 100%; }
+
+/* the end of an action's form: More options, the cost on the plan, and Run each have their own space */
+.dvx-advanced { margin: 16px 0 0; }
+.dvx-run [data-dvx-estimate], .dvx-callout[data-dvx-estimate] { margin: 16px 0 0; padding: 12px 14px; }
+.dvx-run [data-dvx-estimate].dvx-hidden { display: none; }
+.dvx-run .dvx-toolbar, .dvx-toolbar[style] { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.dvx-cost-pill { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; color: var(--dvs-text-secondary); background: var(--dvs-surface-4); vertical-align: middle; }
+.dvx-cost-line { margin-top: 6px; }
+.dvs-drawer-footer .davix-h2i-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
