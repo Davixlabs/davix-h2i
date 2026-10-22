@@ -89,6 +89,9 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 * New: the Davix H2I button in the post editor (and on products) opens the same sidebar with the tools for the post: Write (SEO text, summary, titles, grammar, translation; each text is put where you choose), Images, Product and Create.
 * New: action forms behave like Studio's: a slider beside every number with a range, a colour swatch with the colour picker, fields that only show when another option asks for them, the red star on required options, a "reset" link beside a changed option, and a { } menu of variables for file names, PDF headers and footers.
 * Fixed: every menu and popover (dropdowns, site variables, hints) opens fully inside the visible screen, below its button when it fits and above when there is more room, never under the admin bar or the plugin header.
+* New: Plan & usage shows what the customer portal shows: the period (renewal date, days left), files, requests, failures and data, a bar chart per day, how the allowance is divided, the most used actions, what went wrong, the latest requests, use by API key and your plan's limits, for the period you choose. The Overview shows the last 7 days and the most used actions.
+* New: Quick setup says what each setup does, and a setup that is on can be turned off (its rules are switched off, not deleted) or opened on the Automatic screen.
+* Fixed: the reset link stays beside its label; Edit as code shares the row when there is room. Form rows no longer turn blue when the mouse is over them.
 * Fixed: PDFs made for visitors by the live PDF button were stored in a folder the web server refuses to serve.
 * New: Quick setup. One click sets up the most useful automatic rules.
 * New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.

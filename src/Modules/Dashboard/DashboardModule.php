@@ -10,8 +10,8 @@ use DavixWP\Core\Module;
 use DavixWP\Core\Options;
 use DavixWP\History\Repository;
 use DavixWP\Jobs\Queue;
-use DavixWP\Modules\Account\Usage\UsageData;
-use DavixWP\Modules\Account\Usage\UsageView;
+use DavixWP\Usage\UsageData;
+use DavixWP\Usage\UsageView;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -24,7 +24,7 @@ final class DashboardModule extends Module {
             'id' => 'overview', 'label' => __( 'Overview', 'davix-h2i' ), 'icon' => 'dashicons-dashboard', 'group' => 'work', 'order' => 5,
             'desc' => __( 'Your plan, your library and what is happening', 'davix-h2i' ), 'render' => array( $this, 'render' ),
         ) );
-        $c->add_assets( 'davix-h2i-dashboard', array( 'css' => array( 'modules/account/usage' ), 'js' => array(), 'screens' => array( 'tab:overview' ) ) );
+        $c->add_assets( 'davix-h2i-dashboard', array( 'css' => array( 'core/usage' ), 'js' => array(), 'screens' => array( 'tab:overview' ) ) );
     }
 
     /** Counts of the library, cached for ten minutes. */

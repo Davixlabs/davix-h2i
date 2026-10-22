@@ -6,8 +6,8 @@ use DavixWP\Admin\Shell;
 use DavixWP\Admin\Ui;
 use DavixWP\Capabilities\CapabilityGate;
 use DavixWP\Capabilities\LimitsService;
-use DavixWP\Modules\Account\Usage\UsageData;
-use DavixWP\Modules\Account\Usage\UsageView as V;
+use DavixWP\Usage\UsageData;
+use DavixWP\Usage\UsageView as V;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;

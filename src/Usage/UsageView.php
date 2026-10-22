@@ -1,6 +1,6 @@
 <?php
 
-namespace DavixWP\Modules\Account\Usage;
+namespace DavixWP\Usage;
 
 use DavixWP\Admin\Ui;
 

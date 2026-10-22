@@ -110,7 +110,7 @@ final class CoreRoutes {
 
     public static function limits_refresh() {
         LimitsService::refresh();
-        \DavixWP\Modules\Account\Usage\UsageData::forget();
+        \DavixWP\Usage\UsageData::forget();
         Queue::resume();
         return self::limits();
     }
