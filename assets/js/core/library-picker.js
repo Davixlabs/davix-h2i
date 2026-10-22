@@ -168,9 +168,11 @@
         menu.style.width = w + 'px';
         menu.style.right = 'auto';
         menu.style.left = Math.max(8, Math.min(Math.round(r.right - w), window.innerWidth - w - 8)) + 'px';
-        menu.style.maxHeight = Math.max(120, Math.min(320, Math.floor(Math.max(below, above)))) + 'px';
-        var h = Math.min(menu.scrollHeight + 14, parseInt(menu.style.maxHeight, 10));
-        if (h > below && above > below) { menu.style.top = 'auto'; menu.style.bottom = Math.round(window.innerHeight - r.top + m) + 'px'; }
+        menu.style.maxHeight = '320px';
+        var h = Math.min(menu.scrollHeight + 14, 320);
+        var up = h > below && above > below;
+        menu.style.maxHeight = Math.max(80, Math.min(320, Math.floor(up ? above : below))) + 'px';
+        if (up) { menu.style.top = 'auto'; menu.style.bottom = Math.round(window.innerHeight - r.top + m) + 'px'; }
         else { menu.style.bottom = 'auto'; menu.style.top = Math.round(r.bottom + m) + 'px'; }
     }
 
