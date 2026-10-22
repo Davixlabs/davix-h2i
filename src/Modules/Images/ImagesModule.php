@@ -2,7 +2,6 @@
 
 namespace DavixWP\Modules\Images;
 
-use DavixWP\Admin\Components\AutoPanel;
 use DavixWP\Core\Context;
 use DavixWP\Core\Module;
 use DavixWP\Modules\Images\Admin\ChipPicker;
@@ -15,41 +14,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Images: optimize, convert, resize, edit, watermark, privacy, responsive sizes. Everything is run from the Media Library
- * sidebar (the Image tab holds the chips); this tab only holds the rules that run on every new upload.
+ * sidebar (the Image tab holds the chips); the rules that run on every new upload are on the Automatic tab.
  */
 final class ImagesModule extends Module {
-
-    const AUTO_ACTIONS = array( 'images.chips' );
 
     public function register( Context $c ) {
         Settings::register();
         Operations::register( $c );
 
-        $c->add_tab(
-            array(
-                'id'    => 'images',
-                'label' => __( 'Images', 'davix-h2i' ),
-                'icon'  => 'dashicons-format-image',
-                'group' => 'work',
-                'order' => 20,
-                'desc'  => __( 'Optimize and edit new images automatically', 'davix-h2i' ),
-            )
-        );
-        $c->add_subtab(
-            'images',
-            array(
-                'id'         => 'auto',
-                'label'      => __( 'Automatic', 'davix-h2i' ),
-                'order'      => 10,
-                'operations' => array( 'images.auto-optimize' ),
-                'render'     => function () {
-                    AutoPanel::render(
-                        self::AUTO_ACTIONS,
-                        array( 'lead' => __( 'Rules that run on every new image, in the background. Uploads never wait for them. To work on images you already have, open one in the Media Library.', 'davix-h2i' ) )
-                    );
-                },
-            )
-        );
         $image_types = array( 'image/jpeg' => 'JPEG', 'image/png' => 'PNG', 'image/webp' => 'WebP', 'image/gif' => 'GIF', 'image/avif' => 'AVIF' );
         $c->add_auto_action(
             array(
@@ -78,7 +50,7 @@ final class ImagesModule extends Module {
             array(
                 'css'     => array( 'modules/images/images' ),
                 'js'      => array( 'modules/images/images' ),
-                'screens' => array( 'tab:images' ),
+                'screens' => array( 'tab:automatic' ),
             )
         );
 

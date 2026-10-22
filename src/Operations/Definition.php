@@ -5,7 +5,7 @@
  *
  * Keys: id (contract id), label, group (images|render|ai|pdf|documents), release, input (files|file|text|none),
  * file_field (name of the multipart file field), multiple (bool), accepts (mime prefixes), result (files|text|json|images),
- * store (replace|copy|new|text|none), optimize (bool: never keep a larger result), async (bool), fields (names or specs),
+ * store (replace|copy|new|custom|text|none; custom keeps the result somewhere of its own through store_handler), optimize (bool: never keep a larger result), async (bool), fields (names or specs),
  * defaults (array), surfaces (list), cost_hint (number).
  */
 

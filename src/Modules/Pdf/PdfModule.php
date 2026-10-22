@@ -56,35 +56,6 @@ final class PdfModule extends Module {
             'defaults' => array( 'operation' => 'encrypt' ),
         ) ) );
 
-        $c->add_tab(
-            array(
-                'id'    => 'pdf',
-                'label' => __( 'PDF & Documents', 'davix-h2i' ),
-                'icon'  => 'dashicons-media-document',
-                'group' => 'work',
-                'order' => 50,
-                'desc'  => __( 'Compress new PDFs and create thumbnails automatically', 'davix-h2i' ),
-            )
-        );
-        $c->add_subtab(
-            'pdf',
-            array(
-                'id'         => 'auto',
-                'label'      => __( 'Automatic', 'davix-h2i' ),
-                'order'      => 10,
-                'operations' => array( 'pdfs.optimize', 'pdfs.to-images', 'pdfs.watermark' ),
-                'render'     => function ( $context ) {
-                    // Every automatic action of the PDF and document family, whichever module registered it.
-                    $ids = array();
-                    foreach ( $context->auto_actions() as $id => $action ) {
-                        if ( in_array( $action['group'], array( 'pdf', 'documents' ), true ) ) {
-                            $ids[] = $id;
-                        }
-                    }
-                    AutoPanel::render( $ids, array( 'lead' => __( 'Rules that run on every new PDF or document, in the background. To work on files you already have (merge, split, protect), open one in the Media Library.', 'davix-h2i' ) ) );
-                },
-            )
-        );
         $c->add_auto_action(
             array(
                 'id'      => 'pdfs.optimize',

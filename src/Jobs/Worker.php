@@ -49,7 +49,7 @@ final class Worker {
             Queue::recover_stuck();
             self::poll_remote( $stats );
 
-            $limit = max( 1, min( 50, (int) Options::get( 'runtime.batch', 10 ) ) );
+            $limit = max( 1, min( 200, (int) Options::get( 'runtime.batch', 20 ) ) );
             while ( time() - $started < $budget && $stats['processed'] < $limit ) {
                 $jobs = Queue::claim( 1 );
                 if ( ! $jobs ) {

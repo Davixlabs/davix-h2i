@@ -203,10 +203,22 @@ final class Queue {
     // ----------------------------------------------------------------- pause
     public static function pause( $reason, $seconds = 3600 ) {
         set_transient( self::PAUSE_KEY, array( 'reason' => (string) $reason, 'at' => time() ), (int) $seconds );
+        do_action( 'davix_h2i_queue_paused', (string) $reason );
     }
 
     public static function resume() {
         delete_transient( self::PAUSE_KEY );
+    }
+
+    /** Why the queue is paused, in words for the person looking at it. */
+    public static function pause_text( $reason ) {
+        if ( 'quota' === $reason ) {
+            return __( 'The queue is paused because your plan\'s allowance is used up.', 'davix-h2i' );
+        }
+        if ( 'manual' === $reason ) {
+            return __( 'The queue is paused. You paused it.', 'davix-h2i' );
+        }
+        return __( 'The queue is paused. Check your API key.', 'davix-h2i' );
     }
 
     /** @return array|null reason, at */

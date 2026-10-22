@@ -17,10 +17,15 @@
 | `davix_h2i_http_args` (filter) | Change the `wp_remote_request` arguments |
 | `davix_h2i_operation_finished` (action) | After every operation: `( $outcome, $request )` |
 | `davix_h2i_options_updated` (action) | After a settings section is saved |
+| `davix_h2i_queue_paused` (action) | The queue was paused: `( $reason )` (`quota`, `auth`, `manual`) |
+| `davix_h2i_limits_loaded` (action) | The plan data was read from the service: `( $limits )` |
+| `davix_h2i_bulk_done` (action) | A bulk run finished: `( $plan )` |
+| `davix_h2i_serve_modern` (filter) | Return false to stop showing WebP/AVIF copies on a page |
+| `davix_h2i_tab_alias` (filter) | Map an old tab id to the tab that replaced it |
 
 ## REST (namespace `davix-h2i/v2`)
 
-Every route checks a capability (default `upload_files`; settings, connection and clearing need `manage_options`) and the REST nonce. Main routes: `run`, `estimate`, `bulk`, `bulk/scope`, `media/info`, `jobs*`, `history*`, `settings/{section}`, `connection/*`, `limits`, `library/*`, `drawer/form`, `images/run-chips`, `render/social-card`, `logs`.
+Every route checks a capability (default `upload_files`; settings, connection and clearing need `manage_options`) and the REST nonce. Main routes: `run`, `estimate`, `bulk`, `bulk/scope`, `bulk-plans*` (Bulk runs), `presets/{id}/apply`, `notify/*`, `media/info`, `jobs*`, `history*`, `settings/{section}`, `connection/*`, `limits`, `library/*`, `drawer/form`, `images/run-chips`, `render/social-card`, `logs`.
 
 ## WP-CLI
 
@@ -28,6 +33,7 @@ Every route checks a capability (default `upload_files`; settings, connection an
 wp davix verify | limits | queue [run|retry|resume|clear] | history
 wp davix optimize <ids|all> [--queue]
 wp davix alt-text <ids|all> [--queue]
+wp davix bulk [<action>] [--scope=todo|all|recent|products] [--result=replace|copy] [--policy=review|empty|auto] [--dry-run] [--background]
 ```
 
 ## Add an operation
@@ -37,6 +43,10 @@ wp davix alt-text <ids|all> [--queue]
 3. In the module's `register()` call `$c->add_operation( array( 'id' => ..., 'label' => ..., 'group' => ..., 'input' => 'file|optional|none', 'file_field' => ..., 'accepts' => array( 'image/' ), 'store' => 'replace|copy|new|text|none', 'result' => 'files|text|json', 'fields' => array( 'name', ... ) ) )`. Field names are looked up in the contract, so labels, types, enums, limits and defaults come for free.
 4. Show it: add it to an `OpPanel::render( array( ... ) )` list. The form, plan gate, cost line, bulk run, queue, result handling and History all work without more code.
 5. Add it to the agreed list in `bin/check-architecture.php` if it is a deliberate addition.
+
+## Operations that keep their result somewhere of their own
+
+An operation with `'store' => 'custom'` and a `store_handler` callable( `$files`, `$request`, `$info` ) gets the files the service returned (fetched to temporary paths; each has `path`, `name`, `mime`, `size`) and keeps them itself, returning the output entries. Nothing is added to the Media Library. `Delivery` uses it to put WebP/AVIF copies next to the images. An operation may also be a friendlier face of another endpoint (`endpoint`, `translate( $params, $request )`); the plan gate then follows that endpoint's entry.
 
 ## Add a module
 

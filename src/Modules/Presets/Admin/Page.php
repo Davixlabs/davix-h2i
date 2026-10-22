@@ -1,0 +1,41 @@
+<?php
+
+namespace DavixWP\Modules\Presets\Admin;
+
+use DavixWP\Admin\Ui;
+use DavixWP\Modules\Presets\Applier;
+use DavixWP\Modules\Presets\Catalog;
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+/** Quick setup: a card for each ready-made setup, with one button. */
+final class Page {
+
+    public static function render() {
+        Ui::panel_open( __( 'Quick setup', 'davix-h2i' ), array( 'lead' => __( 'Pick what you want and it is set up for you. Each setup is a few automatic rules you can see and change afterwards on the Automatic screen. Nothing runs on files you already have: use Bulk for those.', 'davix-h2i' ) ) );
+        echo '<div class="dvx-grid-2" data-ps-root>';
+        foreach ( Catalog::all() as $id => $preset ) {
+            $ok     = Catalog::available( $preset );
+            $active = $ok && Applier::active( $preset );
+            echo '<div>';
+            Ui::card_open( $preset['label'] );
+            echo '<p><span class="dashicons ' . esc_attr( $preset['icon'] ) . '" aria-hidden="true"></span> ' . esc_html( $preset['description'] ) . '</p>';
+            echo '<div class="dvx-toolbar">';
+            if ( ! $ok ) {
+                /* translators: %s: plugin name */
+                echo Ui::badge( sprintf( __( 'Needs %s', 'davix-h2i' ), $preset['requires'] ), 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput
+            } elseif ( $active ) {
+                echo Ui::badge( __( 'On', 'davix-h2i' ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput
+            } else {
+                echo '<button type="button" class="dvs-save-button" data-ps-apply="' . esc_attr( $id ) . '">' . esc_html__( 'Set it up', 'davix-h2i' ) . '</button>';
+            }
+            echo '</div>';
+            Ui::card_close();
+            echo '</div>';
+        }
+        echo '</div>';
+        Ui::panel_close();
+    }
+}

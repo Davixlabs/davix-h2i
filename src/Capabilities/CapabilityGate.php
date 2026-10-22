@@ -29,6 +29,13 @@ final class CapabilityGate {
                 return $entry;
             }
         }
+        // An operation that is a friendlier face of another endpoint (Edit metadata, Modern formats) follows that endpoint's plan entry.
+        if ( \DavixWP\Core\Services::has( 'context' ) ) {
+            $def = \DavixWP\Core\Services::get( 'context' )->operation( $operation_id );
+            if ( $def && ! empty( $def['endpoint'] ) && $def['endpoint'] !== $operation_id ) {
+                return self::entry( $def['endpoint'] );
+            }
+        }
         return null;
     }
 

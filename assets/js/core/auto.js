@@ -62,10 +62,18 @@
             return Dvx.api('auto/rules').then(function (res) {
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
-                actionSel.innerHTML = '<option value="">Choose what to do…</option>' + allowed.filter(function (id) { return state.actions[id]; }).map(function (id) {
+                // One list for every kind of rule: grouped, so it stays easy to scan.
+                var GROUPS = { images: 'Images', ai: 'AI', render: 'Social cards and pages', pdf: 'PDF', documents: 'Documents' };
+                var ids = allowed.filter(function (id) { return state.actions[id]; });
+                var groups = [];
+                ids.forEach(function (id) { var g = state.actions[id].group || ''; if (groups.indexOf(g) < 0) { groups.push(g); } });
+                var option = function (id) {
                     var a = state.actions[id];
                     return '<option value="' + esc(id) + '"' + (a.locked ? ' disabled' : '') + '>' + esc(a.label) + (a.locked ? ' (not in your plan)' : '') + '</option>';
-                }).join('');
+                };
+                actionSel.innerHTML = '<option value="">Choose what to do…</option>' + (groups.length < 2 ? ids.map(option).join('') : groups.map(function (g) {
+                    return '<optgroup label="' + esc(GROUPS[g] || g || 'Other') + '">' + ids.filter(function (id) { return (state.actions[id].group || '') === g; }).map(option).join('') + '</optgroup>';
+                }).join(''));
                 draw();
             }).catch(function (err) { body.innerHTML = '<tr><td colspan="3">' + esc(err.message) + '</td></tr>'; });
         }

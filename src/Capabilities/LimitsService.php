@@ -40,6 +40,7 @@ final class LimitsService {
                 if ( false === $limits ) {
                     $limits = $client->call( 'limits' )->data;
                     set_transient( self::LIMITS_KEY, $limits, self::TTL );
+                    do_action( 'davix_h2i_limits_loaded', $limits );
                 }
             } catch ( \Throwable $e ) {
                 $mapped = ErrorMapper::map( $e );
@@ -81,7 +82,7 @@ final class LimitsService {
     }
 
     /** Test helper: put a snapshot in place. */
-    public static function set_snapshot( array $limits = null, array $ai = null ) {
+    public static function set_snapshot( ?array $limits = null, ?array $ai = null ) {
         self::$memo = array(
             'limits'     => $limits,
             'ai'         => $ai,

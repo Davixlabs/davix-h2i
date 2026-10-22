@@ -56,9 +56,22 @@ final class DashboardModule extends Module {
         Ui::panel_open( __( 'Overview', 'davix-h2i' ), array( 'lead' => __( 'Your plan, your library and what is happening in the background.', 'davix-h2i' ) ) );
 
         if ( $paused ) {
-            echo '<div class="dvx-callout is-warning"><p>' . esc_html( 'quota' === $paused['reason'] ? __( 'Background work is paused because your plan\'s allowance is used up.', 'davix-h2i' ) : __( 'Background work is paused. Check your API key.', 'davix-h2i' ) ) . '</p><div class="dvx-callout__actions"><a class="dvs-btn" href="' . esc_url( Shell::url( 'activity' ) ) . '">' . esc_html__( 'Open Activity', 'davix-h2i' ) . '</a></div></div>';
+            echo '<div class="dvx-callout is-warning"><p>' . esc_html( Queue::pause_text( $paused ? $paused['reason'] : '' ) ) . '</p><div class="dvx-callout__actions"><a class="dvs-btn" href="' . esc_url( Shell::url( 'activity' ) ) . '">' . esc_html__( 'Open Activity', 'davix-h2i' ) . '</a></div></div>';
         } elseif ( $counts['failed'] > 0 ) {
             echo '<div class="dvx-callout is-danger"><p>' . esc_html( sprintf( /* translators: %d: count */ _n( '%d background job failed.', '%d background jobs failed.', $counts['failed'], 'davix-h2i' ), $counts['failed'] ) ) . '</p><div class="dvx-callout__actions"><a class="dvs-btn" href="' . esc_url( Shell::url( 'activity' ) ) . '">' . esc_html__( 'See what happened', 'davix-h2i' ) . '</a></div></div>';
+        }
+
+        // The plan is nearly used up: said here as well as in the dashboard notice.
+        if ( ! $paused && $allowance && ! empty( $allowance['total'] ) ) {
+            $used_pct = (int) floor( 100 * (float) ( isset( $allowance['used'] ) ? $allowance['used'] : 0 ) / (float) $allowance['total'] );
+            if ( $used_pct >= (int) Options::get( 'notify.usage.threshold', 80 ) ) {
+                /* translators: %d: percent */
+                echo '<div class="dvx-callout ' . ( $used_pct >= 100 ? 'is-danger' : 'is-warning' ) . '"><p>' . esc_html( sprintf( __( 'You have used %d%% of your plan this period.', 'davix-h2i' ), $used_pct ) ) . '</p><div class="dvx-callout__actions"><a class="dvs-btn" href="' . esc_url( Shell::url( 'account', 'plan' ) ) . '">' . esc_html__( 'See your plan', 'davix-h2i' ) . '</a></div></div>';
+            }
+        }
+        // Nothing automatic yet: the quickest way to get value is the one-click setups.
+        if ( ! $paused && ! \DavixWP\Core\AutoRules::rules() && current_user_can( 'manage_options' ) ) {
+            echo '<div class="dvx-callout"><p>' . esc_html__( 'Nothing happens automatically yet. Set up faster pages, alt text or social cards with one click.', 'davix-h2i' ) . '</p><div class="dvx-callout__actions"><a class="dvs-save-button" href="' . esc_url( Shell::url( 'setup' ) ) . '">' . esc_html__( 'Open Quick setup', 'davix-h2i' ) . '</a></div></div>';
         }
 
         echo '<div class="dvx-grid-2" style="margin-top:16px"><div>';
@@ -79,10 +92,11 @@ final class DashboardModule extends Module {
 
         Ui::card_open( __( 'Quick actions', 'davix-h2i' ) );
         echo '<div class="dvx-toolbar">';
-        echo '<a class="dvs-btn" href="' . esc_url( admin_url( 'upload.php?mode=list&post_mime_type=image' ) ) . '">' . esc_html__( 'Optimize images', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'ai', 'auto' ) ) . '">' . esc_html__( 'Write alt text automatically', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'optimize' ) ) ) . '">' . esc_html__( 'Make my images smaller', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'modern' ) ) ) . '">' . esc_html__( 'Make WebP copies', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'alt' ) ) ) . '">' . esc_html__( 'Write alt text', 'davix-h2i' ) . '</a>';
         echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'create', 'page' ) ) . '">' . esc_html__( 'Create a social card', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( admin_url( 'upload.php?mode=list&post_mime_type=application/pdf' ) ) . '">' . esc_html__( 'Compress PDFs', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'pdf' ) ) ) . '">' . esc_html__( 'Compress PDFs', 'davix-h2i' ) . '</a>';
         echo '</div>';
         Ui::card_close();
         echo '</div><div>';

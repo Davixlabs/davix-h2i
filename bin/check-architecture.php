@@ -63,7 +63,9 @@ foreach ( (array) ( $contract['endpoints'] ?? array() ) as $e ) {
     $ids[ $e['id'] ] = true;
 }
 // plugin operation => the service endpoint it calls (only where they differ)
-$aliases = array( 'images.metadata-edit' => 'images.metadata' );
+$aliases = array( 'images.metadata-edit' => 'images.metadata', 'delivery.modern' => 'images.variants' );
+// operations the plugin adds on top of the agreed list (each is a face of an agreed endpoint)
+$extra   = array( 'delivery.modern' );
 $seen    = array();
 foreach ( glob( $root . '/src/Modules/*', GLOB_ONLYDIR ) as $dir ) {
     $name = basename( $dir );
@@ -104,7 +106,7 @@ foreach ( $agreed as $op ) {
     }
 }
 foreach ( $seen as $op => $mod ) {
-    if ( ! in_array( $op, $agreed, true ) ) {
+    if ( ! in_array( $op, $agreed, true ) && ! in_array( $op, $extra, true ) ) {
         $errors[] = "Operation $op ($mod) is not on the agreed list of 43";
     }
 }

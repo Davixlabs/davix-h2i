@@ -39,7 +39,7 @@ final class SettingsModule extends Module {
         Ui::card_open( __( 'Background work', 'davix-h2i' ) );
         Ui::rows( array(
             array( 'name' => 'runtime.background', 'type' => 'switch', 'label' => __( 'Run in the background by default', 'davix-h2i' ), 'help' => __( 'The default for the "Run in the background" switch on action screens.', 'davix-h2i' ) ),
-            array( 'name' => 'runtime.batch', 'type' => 'number', 'min' => 1, 'max' => 50, 'label' => __( 'Jobs per minute', 'davix-h2i' ), 'help' => __( 'How many queued files are handled each time the queue runs.', 'davix-h2i' ) ),
+            array( 'name' => 'runtime.batch', 'type' => 'number', 'min' => 1, 'max' => 200, 'label' => __( 'Jobs per minute', 'davix-h2i' ), 'help' => __( 'How many queued files are handled each time the queue runs.', 'davix-h2i' ) ),
             array( 'name' => 'runtime.remote_jobs', 'type' => 'switch', 'label' => __( 'Let Davix H2I process large jobs in the cloud', 'davix-h2i' ), 'help' => __( 'Uses your plan\'s background jobs when it includes them. Otherwise jobs run normally.', 'davix-h2i' ) ),
         ) );
         Ui::card_close();

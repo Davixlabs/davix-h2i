@@ -14,16 +14,16 @@ The work on files you already have happens in the **Media Library**. The plugin'
 
 | Tab | What it does |
 |---|---|
-| **Overview** | Your plan and what is left, library health, recent activity, warnings |
-| **Images** | **Automatic**: rules that run on every new image (optimize, resize, convert, watermark, remove location data ...) |
-| **AI** | **Automatic** (alt text, captions, tags, safety check on new images), **Settings** (language, tone, what happens to the text), **Status** |
+| **Overview** | Your plan and what is left, library health, recent activity, warnings, shortcuts |
+| **Quick setup** | One click sets up what most sites want: faster pages, better SEO, social cards, privacy, an online store |
+| **Bulk** | Do one thing to every file you already have, with a cost estimate, live progress, pause and cancel |
+| **Automatic** | Every rule that runs by itself (on a new upload, when a post is published), in one list |
 | **Create** | Make something new: **Write** (SEO text, summaries, titles, translations ...), **AI images**, **Page to image or PDF**, **Chart**, **QR code** |
-| **H2I Render** | **Template** and **Social cards** (a card for every new post), **Tokens** |
-| **PDF & Documents** | **Automatic**: compress new PDFs and make page thumbnails |
+| **AI** | **Settings** (language, tone, what happens to the text) and **Status** |
 | **History** | Everything you did through this plugin |
 | **Activity** | Background jobs, and AI suggestions waiting for your approval |
 | **Library** | Presets and templates saved in your account |
-| **Account / Settings / Help** | Connection and plan, performance and privacy, about, support, debug log |
+| **Account / Settings / Help** | Connection and plan; performance, **Modern formats**, **Notifications**, privacy and data; about, support, debug log |
 
 ## The Media Library sidebar
 
@@ -46,7 +46,39 @@ Every action shows its own options and, under **More options**, everything else 
 
 ## Automatic rules
 
-A rule says: *when a new file of this kind is uploaded, do this*. Press **New rule** on the Images, AI or PDF & Documents tab, choose what to do, which file types, the smallest file, and whether the result replaces the file or is saved as a copy. Click a rule to change it. Rules run in the background after the upload is saved; an upload never waits.
+A rule says: *when a new file of this kind is uploaded, do this*. Press **New rule** on the Automatic tab, choose what to do, which file types, the smallest file, and whether the result replaces the file or is saved as a copy. Click a rule to change it. Rules run in the background after the upload is saved; an upload never waits.
+
+## Quick setup
+
+Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying a setup never changes a rule you made yourself, and applying it twice adds nothing.
+
+| Setup | What it does for every new file |
+|---|---|
+| Faster pages | Smart optimization, plus WebP copies that browsers use automatically |
+| Better SEO and accessibility | The AI writes alt text; each suggestion waits for your OK in Activity > Review |
+| Social cards for new posts | A card image for sharing, used as the featured image when the post has none |
+| Privacy for photos | Removes the GPS location from JPEG photos |
+| Online store | Needs WooCommerce. Product photos are resized (at most 2000 px), optimized, get WebP copies and AI alt text for your review |
+
+## Bulk
+
+**Bulk** works on the files you already have: make images smaller, make WebP and AVIF copies, write alt text, remove location data, compress PDFs. Choose the action and which files (not done yet, all, the last 30 days, WooCommerce product images), see how many files it is and what it costs against what your plan has left, and press **Start**.
+
+A run is put in the queue in small steps (never more than a few hundred waiting at a time), so a library of any size is fine, and it goes on if you close the page. You can **Pause everything**, **Cancel** a run (files already done stay done) and **Retry failed**. From the command line: `wp davix bulk modern --dry-run`, `wp davix bulk optimize --scope=all`.
+
+## Modern formats (WebP and AVIF)
+
+WebP and AVIF files are much smaller than JPEG and PNG. The plugin keeps a modern copy **next to every image and every size WordPress made** (`photo.jpg` gets `photo.jpg.webp`) and changes nothing else: your originals stay as they are, and nothing is added to the Media Library.
+
+On the site, an image becomes a `picture` element with a `source` for each format, so a browser that can show WebP or AVIF takes it and every other visitor still gets the original from the same page. Nothing depends on the visitor's browser on the server, so page caches and CDNs keep working. A copy is used only while it is newer than its original; when you edit an image, its copies are made again in the background. A copy that would not be smaller is not kept.
+
+Settings > **Modern formats**: switch serving on or off, choose WebP, AVIF or both (each format is one more copy of every size and costs more of your plan), and the quality. **Make copies for every new upload** is an automatic rule; **the images I already have** is a Bulk run. Images that a theme or plugin lazy-loads with its own placeholder (`data:` addresses) are left alone.
+
+## Notifications
+
+Settings > **Notifications**: an email (to the site's administrator or an address you choose) when your plan is nearly used up (you choose how full), when it is used up, when the background work is paused, and when a bulk run finishes; each kind at most once for the same thing. A notice also appears on the dashboard while the allowance is above your threshold.
+
+A **webhook** can tell your own tools (Zapier, n8n, a Slack bridge). Each call is a POST with a JSON body `{ event, site, time, data }` and the header `X-Davix-Signature: sha256=<HMAC-SHA256 of the body with your secret>`; `X-Davix-Event` holds the event (`usage`, `paused`, `bulk_done`, `job_failed`, `test`). Addresses on private networks are refused. **Send a test** checks both.
 
 ## Plan awareness
 
@@ -54,7 +86,7 @@ Everything comes from your plan. An action your plan does not include is greyed 
 
 ## Background work
 
-Uploads and bulk runs never wait for the service: they add rows to a queue that WP-Cron works through every minute (or **Run now**). If your allowance runs out the queue pauses and keeps the rest; resume it from Activity when you are ready.
+Uploads and bulk runs never wait for the service: they add rows to a queue that WP-Cron works through every minute (or **Run now**). If your allowance runs out the queue pauses and keeps the rest; resume it from Activity or Bulk when you are ready.
 
 ## History
 

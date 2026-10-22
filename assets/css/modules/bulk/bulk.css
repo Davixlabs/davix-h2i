@@ -1,0 +1,6 @@
+/* Bulk tab */
+.davix-admin .dvx-bk-run { padding: 14px 0; border-bottom: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08)); }
+.davix-admin .dvx-bk-run:last-child { border-bottom: 0; }
+.davix-admin .dvx-bk-run__head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.davix-admin .dvx-bk-run .dvx-bar { margin-bottom: 6px; }
+.davix-admin [data-bk-root] .dvx-callout { margin: 12px 0; }

@@ -62,10 +62,6 @@ final class RenderModule extends Module {
             'defaults' => array( 'type' => 'bar', 'x' => 'label', 'y' => 'value', 'output' => 'png' ),
         ) );
 
-        $c->add_tab( array(
-            'id' => 'render', 'label' => __( 'H2I Render', 'davix-h2i' ), 'icon' => 'dashicons-layout', 'group' => 'work', 'order' => 40,
-            'desc' => __( 'Social cards, HTML to image or PDF, charts', 'davix-h2i' ),
-        ) );
         // Create: a page or template to an image or PDF, and charts.
         $c->add_subtab( 'create', array(
             'id' => 'page', 'label' => __( 'Page to image or PDF', 'davix-h2i' ), 'order' => 30, 'operations' => array( 'render.html-to-image', 'render.html-to-pdf' ),
@@ -81,12 +77,6 @@ final class RenderModule extends Module {
         ) );
         // The Media Library sidebar: use the chosen image inside your template ({selected_image_url}).
         $c->add_drawer_tab( array( 'id' => 'render', 'label' => __( 'Render', 'davix-h2i' ), 'order' => 60, 'kind' => 'ops', 'any' => true, 'mimes' => array( 'image/' ), 'operations' => array( 'render.html-to-image' ) ) );
-        $c->add_subtab( 'render', array(
-            'id' => 'auto', 'label' => __( 'Automatic', 'davix-h2i' ), 'order' => 10, 'operations' => array( 'render.html-to-image' ),
-            'render' => function () {
-                AutoPanel::render( array( 'render.social-card', 'render.post-pdf', 'render.image-card' ), array( 'lead' => __( 'Rules that run in the background when a post is published or an image is uploaded. To make something by hand, use Create.', 'davix-h2i' ), 'trigger' => __( 'Rule is on', 'davix-h2i' ) ) );
-            },
-        ) );
         $c->add_auto_action( array(
             'id' => 'render.social-card', 'operation' => 'render.html-to-image', 'label' => __( 'Social card for a published post', 'davix-h2i' ),
             'description' => __( 'Makes a card image from your template and can use it as the featured image.', 'davix-h2i' ), 'group' => 'render', 'order' => 10,

@@ -177,6 +177,10 @@ final class Executor {
             require_once ABSPATH . 'wp-admin/includes/file.php';
         }
         $store  = $def['store'];
+        if ( 'custom' === $store && is_callable( isset( $def['store_handler'] ) ? $def['store_handler'] : null ) ) {
+            self::store_custom( $def, $req, $info, $urls, $outcome );
+            return;
+        }
         $mode   = self::output_mode( $def, $req );
 
         // Operations that return several files, or that never touch the original, become new media items.
@@ -274,6 +278,37 @@ final class Executor {
         if ( '' === $outcome['message'] ) {
             $outcome['message'] = __( 'Done.', 'davix-h2i' );
         }
+    }
+
+    /**
+     * Operations that keep their result somewhere of their own (store "custom"): the files are fetched to temporary paths and handed to the operation's
+     * store_handler( array files{path,name,mime,size,file}, array req, ?array info ), which returns the output entries or throws. Nothing is added to the Media Library.
+     */
+    private static function store_custom( array $def, array $req, $info, array $urls, array &$outcome ) {
+        if ( ! function_exists( 'wp_tempnam' ) ) {
+            require_once ABSPATH . 'wp-admin/includes/file.php';
+        }
+        $files = array();
+        try {
+            foreach ( $urls as $file ) {
+                $tmp = wp_tempnam( 'davix-h2i' );
+                \DavixWP\Media\ResultFetcher::fetch( $file, $tmp );
+                $name    = isset( $file['filename'] ) ? $file['filename'] : ( isset( $file['originalName'] ) ? $file['originalName'] : '' );
+                $files[] = array( 'path' => $tmp, 'name' => (string) $name, 'mime' => self::guess_mime( $tmp, $file, $name ), 'size' => (int) filesize( $tmp ), 'file' => $file );
+            }
+            $entries = call_user_func( $def['store_handler'], $files, $req, $info );
+        } finally {
+            foreach ( $files as $f ) {
+                if ( is_file( $f['path'] ) ) {
+                    wp_delete_file( $f['path'] );
+                }
+            }
+        }
+        foreach ( (array) $entries as $entry ) {
+            $outcome['bytes_after'] += isset( $entry['size'] ) ? (int) $entry['size'] : 0;
+            $outcome['outputs'][]    = $entry;
+        }
+        $outcome['message'] = __( 'Done.', 'davix-h2i' );
     }
 
     private static function output_name( array $def, $info, $name, $mime, $index ) {
@@ -385,7 +420,7 @@ final class Executor {
         $params = array_merge( $def['defaults'], (array) $req['params'] );
         $params = apply_filters( 'davix_h2i_operation_params', $params, $def['id'], $req );
         if ( is_callable( $def['translate'] ) ) {
-            $params = (array) call_user_func( $def['translate'], $params );
+            $params = (array) call_user_func( $def['translate'], $params, $req );
         }
         $clean  = array();
         // Every call says which app made it; the History of the account shows it next to the result.

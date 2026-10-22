@@ -95,6 +95,8 @@ final class Shell {
     public static function active_tab( Context $context ) {
         $tabs = $context->tabs();
         $tab  = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+        // Links and bookmarks from before the rules were gathered on one tab still land somewhere useful.
+        $tab = (string) apply_filters( 'davix_h2i_tab_alias', $tab );
         if ( isset( $tabs[ $tab ] ) ) {
             return $tab;
         }

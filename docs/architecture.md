@@ -29,13 +29,20 @@ davix-h2i/
 
 ## Modules
 
-`Dashboard, Account, Images, Analyze, Ai, Create, Render, Pdf, Documents, Generators, Activity, History, Library, Settings, Help`. A module extends `Core\Module` and in `register( Context $c )` adds what it owns: operations, tabs, sub-tabs, drawer tabs, settings sections, REST routes, CLI commands, assets and hooks. The core never names a module; it only reads the Context. A module may use the core services but never another module (a sub-tab can be added to another module's tab by id, through the registry).
+`Dashboard, Presets (Quick setup), Bulk, Automation, Account, Images, Delivery, Analyze, Ai, Create, Render, Pdf, Documents, Generators, Activity, History, Library, Notify, Settings, Help`. A module extends `Core\Module` and in `register( Context $c )` adds what it owns: operations, tabs, sub-tabs, drawer tabs, settings sections, REST routes, CLI commands, assets and hooks. The core never names a module; it only reads the Context. A module may use the core services but never another module (a sub-tab can be added to another module's tab by id, through the registry).
 
 ## Where each kind of work lives
 
 A module registers the same action in up to three places: the **Media Library sidebar** (`add_drawer_tab`, kind `ops`: the actions of the module that fit every chosen file; the Image tab is the exception, it shows the chips), the **Automatic** rules (`add_auto_action`: the actions that may run on a new upload) and, for actions that start from nothing, a sub-tab of the **Create** tab (`add_subtab( 'create', ... )`, added by id, so no module knows another).
 
 `Core\AutoRules` is the one engine for automatic work: a single option (`davix_h2i_auto`, a list of rules), a single `wp_generate_attachment_metadata` hook, and `Rest\AutoRoutes` + `Admin\Components\AutoPanel` + `assets/js/core/auto.js` for the screen. A rule is an action id, file types, a smallest size, whether files this plugin made are included, replace-or-copy, and the action's own settings. Several image steps in one rule become one pipeline call. Rules of earlier versions (a switch per module) are moved into rules once (`AutoRules::maybe_migrate`).
+
+## What 2.2 added
+
+- **Automation** is the one Automatic tab: it lists every automatic action any module registered (`Context::auto_actions()`). The old Images, PDF and H2I Render tabs only held rules and now redirect to it (`davix_h2i_tab_alias`).
+- **Delivery** makes WebP/AVIF copies through the service's responsive-sizes endpoint (one call per image: every size, every format), stores them next to the files (`Sidecars`, store `custom`) and serves them as `picture` elements (`Serve`, on `wp_content_img_tag`, `post_thumbnail_html`, `wp_get_attachment_image`).
+- **Bulk** walks the library in id order with one indexed query (`Scope`), keeps a plan per run (`Plans`: what, which files, how far) and feeds the queue in chunks with a cap on what waits; the queue's minute tick keeps plans moving.
+- **Presets** apply ready-made rule lists through `AutoRules::save`. **Notify** listens to `davix_h2i_queue_paused`, `davix_h2i_limits_loaded`, `davix_h2i_bulk_done` and `davix_h2i_operation_finished` and sends email, a notice and signed webhooks.
 
 ## One request, end to end
 

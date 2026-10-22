@@ -34,7 +34,7 @@ final class ActivityModule extends Module {
             . '<button type="button" class="dvs-btn" data-ac-clear>' . esc_html__( 'Clear finished', 'davix-h2i' ) . '</button>';
         Ui::panel_open( __( 'Background jobs', 'davix-h2i' ), array( 'actions' => $actions, 'lead' => __( 'Uploads and bulk runs wait here and run in the background, so your site never slows down.', 'davix-h2i' ) ) );
         echo '<div data-ac-root>';
-        echo '<div class="dvx-callout is-warning' . ( $paused ? '' : ' dvx-hidden' ) . '" data-ac-paused><p>' . esc_html( $paused && 'quota' === $paused['reason'] ? __( 'The queue is paused because your plan\'s allowance is used up.', 'davix-h2i' ) : __( 'The queue is paused. Check your API key.', 'davix-h2i' ) ) . '</p><div class="dvx-callout__actions"><button type="button" class="dvs-btn" data-ac-resume>' . esc_html__( 'Resume', 'davix-h2i' ) . '</button></div></div>';
+        echo '<div class="dvx-callout is-warning' . ( $paused ? '' : ' dvx-hidden' ) . '" data-ac-paused><p>' . esc_html( Queue::pause_text( $paused ? $paused['reason'] : '' ) ) . '</p><div class="dvx-callout__actions"><button type="button" class="dvs-btn" data-ac-resume>' . esc_html__( 'Resume', 'davix-h2i' ) . '</button></div></div>';
         echo '<div class="dvx-stats" data-ac-stats>';
         foreach ( array( 'queued' => __( 'Waiting', 'davix-h2i' ), 'running' => __( 'Running', 'davix-h2i' ), 'done' => __( 'Done', 'davix-h2i' ), 'failed' => __( 'Failed', 'davix-h2i' ) ) as $key => $label ) {
             Ui::stat( $label, number_format_i18n( $counts[ $key ] + ( 'running' === $key ? $counts['waiting_remote'] : 0 ) ) );

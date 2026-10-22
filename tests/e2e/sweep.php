@@ -2,7 +2,10 @@
 wp_set_current_user(1);
 use DavixWP\Operations\Executor;
 function run($op,$req){ $req['operation']=$op; $req['source']='tab'; $o=Executor::run($req); echo str_pad($op,36).($o['ok']?'OK   ':'FAIL ').substr($o['message'],0,110).(!empty($o['error']['code'])?' ['.$o['error']['code'].']':'').' out='.count($o['outputs'])."\n"; return $o; }
-$img=5;
+// the first JPEG of the site (made when there is none), so the sweep runs anywhere
+$found=get_posts(['post_type'=>'attachment','post_mime_type'=>'image/jpeg','posts_per_page'=>1,'fields'=>'ids','orderby'=>'ID','order'=>'ASC']);
+if(!$found){$im0=imagecreatetruecolor(800,600);imagefill($im0,0,0,imagecolorallocate($im0,200,80,40));$p0=sys_get_temp_dir().'/sweep-a.jpg';imagejpeg($im0,$p0,90);$r0=\DavixWP\Media\AttachmentWriter::import($p0,['filename'=>'sweep-a.jpg','mime'=>'image/jpeg','keep_source'=>true]);$found=[$r0['id']];}
+$img=(int)$found[0];
 // a pdf from render
 $o=run('render.html-to-pdf',['params'=>['html'=>'<h1>Page</h1><p>hello</p>','format'=>'A4']]);
 $pdf=!empty($o['attachment_ids'][0])?$o['attachment_ids'][0]:0; echo "pdf attachment: $pdf\n";
@@ -35,7 +38,7 @@ if($pdf){
  run('pdfs.extract',['object_id'=>$pdf,'params'=>['pages'=>'1']]);
  run('pdfs.watermark',['object_id'=>$pdf,'params'=>['watermarkText'=>'X']]);
  run('pdfs.security',['object_id'=>$pdf,'params'=>['operation'=>'encrypt','userPassword'=>'abc12345','ownerPassword'=>'owner12345']]);
- run('documents.convert',['object_id'=>$pdf,'params'=>['to'=>'png']]);
+ run('documents.convert',['object_id'=>$pdf,'params'=>['to'=>'docx']]); // the service allows only some targets for each source (a PDF becomes DOCX or PDF/A)
  if($pdf2) run('pdfs.merge',['object_ids'=>[$pdf,$pdf2]]);
 }
 foreach(['ai.content.alt-text'=>['object_id'=>$img],'ai.content.caption'=>['object_id'=>$img],'ai.content.tags'=>['object_id'=>$img],'ai.images.moderate'=>['object_id'=>$img],'ai.content.seo'=>['params'=>['text'=>'A post about cats']],'ai.documents.summarize'=>['params'=>['text'=>'Long text about many things.']],'ai.content.title'=>['params'=>['text'=>'cats']],'ai.content.social-post'=>['params'=>['text'=>'cats','platform'=>'twitter']],'ai.content.product-description'=>['params'=>['text'=>'blue mug','product_name'=>'Mug']],'ai.documents.translate'=>['params'=>['text'=>'hello','target_language'=>'fr']],'ai.documents.correct'=>['params'=>['text'=>'ths is wrong']],'ai.generation.generate'=>['params'=>['instructions'=>'a red apple']],'ai.generation.background'=>['params'=>['instructions'=>'beach']],'ai.generation.product'=>['object_id'=>$img],'ai.generation.social'=>['params'=>['headline'=>'Hi']],'ai.generation.thumbnail'=>['params'=>['title'=>'Hi']],'ai.enhancement.upscale'=>['object_id'=>$img]] as $op=>$rq) run($op,$rq);

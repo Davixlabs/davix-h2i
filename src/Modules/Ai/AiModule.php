@@ -34,20 +34,15 @@ final class AiModule extends Module {
 
         $c->add_tab( array(
             'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'icon' => 'dashicons-superhero', 'group' => 'work', 'order' => 35,
-            'desc' => __( 'How the AI writes, rules for new uploads, and what is ready', 'davix-h2i' ),
+            'desc' => __( 'How the AI writes, and what is ready', 'davix-h2i' ),
         ) );
         $media = array( 'ai.content.alt-text', 'ai.content.caption', 'ai.content.tags', 'ai.images.moderate' );
         $text  = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.content.product-description', 'ai.documents.translate', 'ai.documents.correct' );
         $make  = array( 'ai.generation.generate', 'ai.generation.background', 'ai.generation.social', 'ai.generation.thumbnail' );
 
-        // On this tab: the rules for new uploads, the settings, the status. The work itself is in the Media Library sidebar and in Create.
-        $auto = array_merge( $media, array( 'ai.content.title', 'ai.content.seo', 'ai.documents.summarize' ) );
-        $c->add_subtab( 'ai', array( 'id' => 'auto', 'label' => __( 'Automatic', 'davix-h2i' ), 'order' => 10, 'operations' => $auto,
-            'render' => function () use ( $auto ) {
-                AutoPanel::render( $auto, array( 'lead' => __( 'Rules that run on every new file, in the background. Your files are only sent when you add a rule. To work on files you already have, open one in the Media Library.', 'davix-h2i' ) ) );
-            } ) );
-        $c->add_subtab( 'ai', array( 'id' => 'settings', 'label' => __( 'Settings', 'davix-h2i' ), 'order' => 20, 'render' => array( $this, 'settings' ) ) );
-        $c->add_subtab( 'ai', array( 'id' => 'status', 'label' => __( 'Status', 'davix-h2i' ), 'order' => 30, 'render' => array( $this, 'status' ) ) );
+        // On this tab: the settings and the status. The rules for new uploads are on the Automatic tab; the work itself is in the Media Library sidebar and in Create.
+        $c->add_subtab( 'ai', array( 'id' => 'settings', 'label' => __( 'Settings', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'settings' ) ) );
+        $c->add_subtab( 'ai', array( 'id' => 'status', 'label' => __( 'Status', 'davix-h2i' ), 'order' => 20, 'render' => array( $this, 'status' ) ) );
 
         // Create: writing help and new images.
         $c->add_subtab( 'create', array( 'id' => 'write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 10, 'operations' => $text,

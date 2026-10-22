@@ -91,6 +91,7 @@ final class ErrorMapper {
                 break;
             case 'ai_feature_unavailable':
             case 'feature_unavailable':
+            case 'ai_configuration_error':
                 $out['kind'] = 'unavailable';
                 break;
             default:
@@ -128,8 +129,13 @@ final class ErrorMapper {
                 return __( 'Too many background jobs are running. This will continue shortly.', 'davix-h2i' );
             case 'file_too_large':
                 return __( 'This file is larger than your plan allows.', 'davix-h2i' );
+            case 'ai_configuration_error':
+                return __( 'The AI is not set up on your Davix H2I service yet (no AI provider is connected). Ask whoever runs the service to connect one.', 'davix-h2i' );
             case 'invalid_parameter':
             case 'missing_field':
+                if ( 'to' === $field ) {
+                    return __( 'This file cannot be converted to that format. Choose another format.', 'davix-h2i' );
+                }
                 return '' !== $field
                     /* translators: %s: option name */
                     ? sprintf( __( 'The option "%s" is not valid.', 'davix-h2i' ), $field )

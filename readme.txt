@@ -4,7 +4,7 @@ Tags: image optimization, media library, pdf, alt text, ai
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,6 +14,10 @@ Use your Davix H2I account inside WordPress: optimize and edit images, make soci
 
 Davix H2I for WordPress connects your site to your own Davix H2I account with your customer API key. Every action uses your plan, so you always see what you can use and what it costs.
 
+* **Quick setup**: one click sets up faster pages, better SEO, social cards, photo privacy or an online store.
+* **Bulk**: do one thing to every file you already have (smaller images, WebP and AVIF copies, alt text, location removal, PDF compression), with a cost estimate, progress, pause and cancel.
+* **WebP and AVIF delivery**: modern copies are kept next to your images and shown only to browsers that can use them. Originals never change.
+* **Notifications**: a warning when your plan is nearly used up, an email when background work stops, and signed webhooks for your own tools.
 * **Images**: optimize, convert, resize, crop, rotate, effects, watermark, remove a plain background, edit metadata, create responsive sizes. Chips let you combine steps.
 * **Automatic rules** for new uploads (optimize, resize, watermark, remove location data, alt text, compress PDFs), run in the background. Uploads never wait.
 * **AI**: alt text, captions, tags, SEO text, safety checks, summaries, translation, grammar and image creation (the features your plan includes and that are ready).
@@ -67,6 +71,16 @@ Each action shows its cost in the units of your plan before you run it.
 When a new version is out, the Plugins page shows "There is a new version of Davix H2I available. Update now". Click it. "Check for updates" next to Deactivate asks right away. You can also switch on automatic updates for it there.
 
 == Changelog ==
+
+= 2.2.0 =
+* New: Quick setup. One click sets up the most useful automatic rules.
+* New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.
+* New: WebP and AVIF delivery. Modern copies are made for every image and size, kept next to the originals and served with a picture element. Also a rule for new uploads and a Bulk run for existing images.
+* New: Notifications. A dashboard notice and an email when your plan is nearly used up, an email when the background work pauses or a bulk run finishes, and signed webhooks.
+* Changed: all automatic rules are now on one Automatic tab (the Images, PDF and H2I Render tabs only held rules).
+* Changed: the queue handles up to 20 files a minute by default (200 at most), and the plan check follows the endpoint an action uses.
+* Fixed: uninstalling removes every setting and the modern copies, on every site of a network.
+* Fixed: PHP 8.4 deprecation notices.
 
 = 2.1.0 =
 * New: updates. When a new version is published, WordPress shows "Update now" on the Plugins page, with the usual View details window and the automatic-updates switch. Each update is checked against its published checksum before it is installed.
