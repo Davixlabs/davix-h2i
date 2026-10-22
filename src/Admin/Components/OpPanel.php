@@ -135,7 +135,7 @@ final class OpPanel {
 
     public static function render_form( array $def ) {
         $id = $def['id'];
-        echo '<div class="dvx-hidden" data-op-form="' . esc_attr( $id ) . '" data-input="' . esc_attr( $def['input'] ) . '" data-batch="' . esc_attr( isset( $def['batch'] ) ? $def['batch'] : 'each' ) . '" data-multiple="' . ( $def['multiple'] ? '1' : '0' ) . '" data-store="' . esc_attr( $def['store'] ) . '" data-accepts="' . esc_attr( implode( ',', $def['accepts'] ) ) . '" data-result="' . esc_attr( $def['result'] ) . '">';
+        echo '<div class="dvx-hidden" data-op-form="' . esc_attr( $id ) . '" data-endpoint="' . esc_attr( isset( $def['endpoint'] ) ? $def['endpoint'] : '' ) . '" data-templates="' . ( in_array( $def['endpoint'], array( 'render.html-to-pdf', 'render.html-to-image' ), true ) ? '1' : '0' ) . '" data-input="' . esc_attr( $def['input'] ) . '" data-batch="' . esc_attr( isset( $def['batch'] ) ? $def['batch'] : 'each' ) . '" data-multiple="' . ( $def['multiple'] ? '1' : '0' ) . '" data-store="' . esc_attr( $def['store'] ) . '" data-accepts="' . esc_attr( implode( ',', $def['accepts'] ) ) . '" data-result="' . esc_attr( $def['result'] ) . '">';
         if ( ! empty( $def['note'] ) ) {
             echo '<p class="description">' . esc_html( $def['note'] ) . '</p>';
         }

@@ -16,6 +16,11 @@
             '<div class="dvs-fullscreen-editor-footer"><button type="button" class="dvs-save-button" data-save>Save</button><button type="button" class="dvs-btn" data-close>Cancel</button></div>';
         document.body.appendChild(modal);
         textarea = modal.querySelector('textarea');
+        // the site variables also work inside the full-screen editor (only for the HTML and CSS fields)
+        if (window.Dvx && Dvx.library && Dvx.library.wpMenu) {
+            var head = modal.querySelector('.dvs-fullscreen-editor-header');
+            modal.__vars = Dvx.library.wpMenu(textarea, head, head.querySelector('.dvs-fullscreen-editor-close'));
+        }
         modal.addEventListener('click', function (e) {
             if (e.target.closest('[data-save]')) { target.value = textarea.value; target.dispatchEvent(new Event('input', { bubbles: true })); close(); }
             else if (e.target.closest('[data-close]')) { close(); }
@@ -34,6 +39,7 @@
             if (!target) { return; }
             modal.querySelector('.dvs-fullscreen-editor-title').textContent = btn.getAttribute('data-expand-title') || 'Editor';
             textarea.value = target.value;
+            if (modal.__vars) { modal.__vars.hidden = !target.matches('[data-p="html"], [data-p="css"], [data-vp="html"], [data-vp="css"]'); }
             modal.hidden = false;
             textarea.focus();
         });

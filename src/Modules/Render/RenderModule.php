@@ -97,17 +97,23 @@ final class RenderModule extends Module {
             'form' => array( __CLASS__, 'pdf_form' ), 'sanitize' => array( __CLASS__, 'clean_pdf' ), 'plan' => array( __CLASS__, 'pdf_plan' ),
         ) );
         add_filter( 'davix_h2i_operation_params', array( $this, 'expand_tokens' ), 5, 3 );
+        add_filter( 'davix_h2i_js_config', function ( $config ) {
+            $config['wpVars'] = Tokens::for_menu();
+            return $config;
+        } );
         $c->add_rest( array( $this, 'routes' ) );
     }
 
     /** In a template run from the sidebar, {selected_image_url} and the other tokens are filled from the chosen image. */
     public function expand_tokens( $params, $operation, $req = array() ) {
-        if ( ! in_array( (string) $operation, array( 'render.html-to-image', 'render.html-to-pdf' ), true ) || ! is_array( $req ) || empty( $req['object_id'] ) ) {
+        if ( ! in_array( (string) $operation, array( 'render.html-to-image', 'render.html-to-pdf' ), true ) || ! is_array( $req ) ) {
             return $params;
         }
+        // The site's own variables ({site_name}, {post_title} ...) are filled in here, whatever the person typed: from the chosen image, the post being edited, or just the site.
+        $context = array( 'attachment_id' => ! empty( $req['object_id'] ) ? (int) $req['object_id'] : 0, 'post_id' => ! empty( $req['post_id'] ) ? (int) $req['post_id'] : 0 );
         foreach ( array( 'html', 'css' ) as $key ) {
             if ( isset( $params[ $key ] ) && is_string( $params[ $key ] ) ) {
-                $params[ $key ] = Tokens::expand( $params[ $key ], array( 'attachment_id' => (int) $req['object_id'] ) );
+                $params[ $key ] = Tokens::expand( $params[ $key ], $context );
             }
         }
         return $params;

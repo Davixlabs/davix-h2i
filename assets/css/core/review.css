@@ -21,6 +21,10 @@ html body #davix-h2i-modal.dvs-drawer.is-reviewing .davix-h2i-modal-tabs,
 .dvs-drawer.is-reviewing [data-dvx-drawer-cost] { display: none !important; }
 .dvs-drawer [data-dvx-drawer-review][hidden] { display: none !important; }
 
+/* the Create pages: the same, for the whole panel */
+[data-dvx-run].is-reviewing > *:not([data-dvx-review-host]) { display: none !important; }
+[data-dvx-run] [data-dvx-review-host][hidden] { display: none !important; }
+
 /* the picture: it scrolls inside its frame when it is zoomed in */
 .dvx-rv-stage {
   display: flex; align-items: flex-start; justify-content: flex-start; overflow: auto; max-height: 42vh; min-height: 160px;

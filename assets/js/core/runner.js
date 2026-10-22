@@ -46,6 +46,9 @@
                 params[name] = v;
             }
         });
+        // the values of the {{variables}} found in the HTML or CSS (they throw when a required one is empty)
+        var vars = window.Dvx && Dvx.library ? Dvx.library.collectVars(form) : null;
+        if (vars && Object.keys(vars).length) { params.variables = vars; }
         return params;
     }
 
@@ -107,6 +110,28 @@
         var extra = {};        // field -> {id,title}
         var current = '';
         var frame;
+
+        var retried = false;
+        var reviewHost = null;
+
+        /** The page shows only the result and its Save / Retry; Retry brings the options back exactly as they were. */
+        function enterReview(items) {
+            if (!reviewHost) { reviewHost = document.createElement('div'); reviewHost.setAttribute('data-dvx-review-host', ''); root.appendChild(reviewHost); }
+            root.classList.add('is-reviewing');
+            reviewHost.hidden = false;
+            Dvx.review({
+                host: reviewHost,
+                items: items,
+                source: source,
+                onRetry: function () { leaveReview(true); },
+                onDone: function () { leaveReview(false); }
+            });
+        }
+        function leaveReview(again) {
+            root.classList.remove('is-reviewing');
+            if (reviewHost) { reviewHost.hidden = true; reviewHost.innerHTML = ''; }
+            retried = !!again;
+        }
 
         var pickedBox = Dvx.qs('[data-dvx-picked]', root);
         var note = Dvx.qs('[data-dvx-picked-note]', root);
@@ -288,16 +313,25 @@
                 });
             }
 
+            // First step: each result is kept aside and shown on its own, to be saved or thrown away (not for work that is queued)
+            var looking = !(queue && calls.length === 1 && f.getAttribute('data-input') !== 'none');
+            var fresh = retried;
+            retried = false;
+            var items = [];
             var chain = Promise.resolve();
             calls.forEach(function (c) {
                 chain = chain.then(function () {
-                    var body = { operation: current, object_id: c.id || 0, object_ids: c.ids || [], params: params, mode: mode, name: calls.length === 1 ? copyName() : '', source: source, extra: extraIds, queue: queue && calls.length === 1 && f.getAttribute('data-input') !== 'none' };
+                    var cname = calls.length === 1 ? copyName() : '';
+                    var body = { operation: current, object_id: c.id || 0, object_ids: c.ids || [], params: params, mode: mode, name: cname, source: source, extra: extraIds, queue: !looking, preview: looking, fresh: fresh };
                     return runOperation(body)
-                        .then(function (out) { renderResult(results, c.title, out, null); })
-                        .catch(function (err) { renderResult(results, c.title, err.data && err.data.ok === false ? err.data : null, err); });
+                        .then(function (out) { items.push({ title: c.title, op: current, objectId: c.id || 0, mode: mode, name: cname, outcome: out }); })
+                        .catch(function (err) { items.push({ title: c.title, op: current, objectId: c.id || 0, mode: mode, name: cname, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
                 });
             });
-            chain.then(finish, finish);
+            chain.then(function () {
+                if (looking && items.some(function (i) { return i.outcome && i.outcome.ok && i.outcome.preview; })) { enterReview(items); return; }
+                items.forEach(function (i) { renderResult(results, i.title, i.outcome, i.error || null); });
+            }).then(finish, finish);
         });
 
         var preselected = Dvx.qs('[data-op-pick].is-selected', root);

@@ -1,0 +1,275 @@
+/* Presets, templates and variables on every action's form.
+
+   - Preset: the options saved in the account for this action. Choosing one fills the options in, and they can still be changed.
+   - Template (HTML to image / PDF): the saved HTML and CSS are loaded into the fields.
+   - Variables: every {{name}} found in the HTML or CSS - typed by hand or coming from a template - gets one field. Fields appear and disappear as the text changes.
+   - Site variables: {site_name}, {post_title} ... are filled in by the plugin; a small menu beside the HTML field inserts them where the cursor is. */
+(function () {
+    'use strict';
+    var esc = Dvx.esc;
+    var VAR = /\{\{\s*([A-Za-z_][A-Za-z0-9_.\-]*)\s*\}\}/g;
+    var cache = {};
+
+    function cached(key, loader) {
+        var hit = cache[key];
+        if (hit && Date.now() - hit.at < 60000) { return hit.promise; }
+        var p = loader().catch(function () { return null; });
+        cache[key] = { at: Date.now(), promise: p };
+        return p;
+    }
+
+    function listOf(res) {
+        if (!res || !res.ok || !res.data) { return { results: [], endpoints: null }; }
+        return { results: res.data.results || [], endpoints: res.data.endpoints === undefined ? null : res.data.endpoints };
+    }
+
+    function presets() { return cached('presets', function () { return Dvx.api('library/presets'); }).then(listOf); }
+    function templates() { return cached('templates', function () { return Dvx.api('library/templates'); }).then(listOf); }
+    function template(id) { return Dvx.api('library/templates/' + encodeURIComponent(id)); }
+
+    // ------------------------------------------------------------------ putting values into the form
+    function setEl(el, v) {
+        var t = el.getAttribute('data-ptype');
+        if (el.type === 'hidden') { return; }
+        if (el.type === 'checkbox') { el.checked = v === true || v === 'true' || v === 1; }
+        else if (t === 'json') { el.value = typeof v === 'string' ? v : JSON.stringify(v, null, 2); }
+        else { el.value = v === null || v === undefined ? '' : String(v); }
+        var more = el.closest('details');
+        if (more && el.hasAttribute('data-padv')) { more.open = true; }
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    function setField(form, name, value) {
+        var els = Dvx.qsa('[data-p="' + name + '"]', form);
+        if (!els.length) { return false; }
+        if (value !== null && typeof value === 'object' && !Array.isArray(value) && els.some(function (e) { return e.hasAttribute('data-pkey'); })) {
+            Object.keys(value).forEach(function (k) {
+                var el = Dvx.qs('[data-p="' + name + '"][data-pkey="' + k + '"]', form);
+                if (el) { setEl(el, value[k]); }
+            });
+            return true;
+        }
+        els.forEach(function (el) { if (!el.hasAttribute('data-pkey')) { setEl(el, value); } });
+        return true;
+    }
+
+    function applyPreset(form, preset) {
+        var p = preset && preset.parameters ? preset.parameters : {};
+        Object.keys(p).forEach(function (k) { setField(form, k, p[k]); });
+        Dvx.toast('Preset "' + preset.name + '" applied.', 'success');
+    }
+
+    // ------------------------------------------------------------------ variables
+    function found(form) {
+        var names = [];
+        ['html', 'css'].forEach(function (k) {
+            var el = Dvx.qs('[data-p="' + k + '"]', form);
+            if (!el) { return; }
+            var m;
+            VAR.lastIndex = 0;
+            while ((m = VAR.exec(el.value))) { if (names.indexOf(m[1]) < 0) { names.push(m[1]); } }
+        });
+        return names;
+    }
+
+    function drawVars(form) {
+        var box = form.__vars && form.__vars.box;
+        if (!box) { return; }
+        var names = found(form);
+        var meta = form.__vars.meta || {};
+        var values = form.__vars.values;
+        var list = Dvx.qs('[data-dvx-vars-list]', box);
+        // keep what was typed for the names that are still there; drop the rest
+        Dvx.qsa('[data-var]', list).forEach(function (row) {
+            var n = row.getAttribute('data-var');
+            if (names.indexOf(n) < 0) { row.remove(); } else { values[n] = Dvx.qs('input', row).value; }
+        });
+        names.forEach(function (n) {
+            if (Dvx.qs('[data-var="' + n.replace(/"/g, '') + '"]', list)) { return; }
+            var m = meta[n] || {};
+            var row = document.createElement('div');
+            row.className = 'davix-h2i-field-group dvx-var';
+            row.setAttribute('data-var', n);
+            var initial = values[n] !== undefined ? values[n] : (m.default !== undefined && m.default !== null ? m.default : '');
+            row.innerHTML = '<label class="davix-h2i-label"><code>' + esc(n) + '</code>' + (m.required ? ' <span class="dvx-req" title="Required">*</span>' : '') + '</label>' +
+                '<input type="text" class="davix-h2i-input" value="' + esc(initial) + '" data-var-input />' +
+                (m.description ? '<p class="description davix-h2i-helptext">' + esc(m.description) + '</p>' : '');
+            list.appendChild(row);
+        });
+        // order follows the text
+        names.forEach(function (n) {
+            var row = Dvx.qs('[data-var="' + n.replace(/"/g, '') + '"]', list);
+            if (row) { list.appendChild(row); }
+        });
+        box.hidden = names.length === 0;
+    }
+
+    /** The values the person filled in, for the request. Throws when a required one is empty. */
+    function collectVars(form) {
+        if (!form.__vars) { return null; }
+        var out = {};
+        var names = found(form);
+        var meta = form.__vars.meta || {};
+        Dvx.qsa('[data-var]', form.__vars.box).forEach(function (row) {
+            var n = row.getAttribute('data-var');
+            var v = Dvx.qs('input', row).value;
+            if (v !== '') { out[n] = v; }
+            else if ((meta[n] || {}).required && names.indexOf(n) > -1) { throw new Error('Fill in the variable "' + n + '" first.'); }
+        });
+        return out;
+    }
+
+    // ------------------------------------------------------------------ site variables (the plugin fills these in)
+    function wpMenu(textarea, header, before) {
+        var vars = (window.DavixH2I && DavixH2I.wpVars) || [];
+        if (!vars.length || Dvx.qs('.dvx-wpvars', header)) { return; }
+        var wrap = document.createElement('span');
+        wrap.className = 'dvx-wpvars';
+        var groups = {};
+        vars.forEach(function (v) { (groups[v.group] = groups[v.group] || []).push(v); });
+        var items = Object.keys(groups).map(function (g) {
+            return '<div class="dvx-wpvars__group">' + esc(g) + '</div>' + groups[g].map(function (v) {
+                return '<button type="button" class="dvx-wpvars__item" data-token="' + esc(v.token) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>';
+            }).join('');
+        }).join('');
+        wrap.innerHTML = '<button type="button" class="dvs-icon-btn dvs-icon-btn--ghost dvx-wpvars__btn" aria-haspopup="true" aria-expanded="false" title="Insert a site variable (filled in by the plugin)"><span aria-hidden="true">{ }</span></button>' +
+            '<div class="dvx-wpvars__menu" role="menu" hidden><p class="dvx-wpvars__hint">Filled in by the plugin. You type nothing for these.</p>' + items + '</div>';
+        var expand = before || Dvx.qs('[data-dvx-expand]', header);
+        if (expand) { header.insertBefore(wrap, expand); } else { header.appendChild(wrap); }
+        var btn = Dvx.qs('.dvx-wpvars__btn', wrap);
+        var menu = Dvx.qs('.dvx-wpvars__menu', wrap);
+        wrap.__textarea = textarea;
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = menu.hidden;
+            Dvx.qsa('.dvx-wpvars__menu').forEach(function (m) { m.hidden = true; });
+            menu.hidden = !open;
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        menu.addEventListener('click', function (e) {
+            var item = e.target.closest('[data-token]');
+            if (!item) { return; }
+            insertAtCursor(textarea, item.getAttribute('data-token'));
+            menu.hidden = true;
+            btn.setAttribute('aria-expanded', 'false');
+        });
+        return wrap;
+    }
+
+    function insertAtCursor(el, text) {
+        var start = el.selectionStart === undefined ? el.value.length : el.selectionStart;
+        var end = el.selectionEnd === undefined ? start : el.selectionEnd;
+        el.value = el.value.slice(0, start) + text + el.value.slice(end);
+        el.selectionStart = el.selectionEnd = start + text.length;
+        el.focus();
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    document.addEventListener('click', function () { Dvx.qsa('.dvx-wpvars__menu').forEach(function (m) { m.hidden = true; }); });
+
+    // ------------------------------------------------------------------ the form
+    function selectBox(label, hint, attr, rows) {
+        var g = document.createElement('div');
+        g.className = 'davix-h2i-field-group dvx-lib__field';
+        g.innerHTML = '<label class="davix-h2i-label">' + esc(label) + '</label><select class="davix-h2i-select" ' + attr + '><option value="">None</option>' +
+            rows.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('') + '</select><p class="description davix-h2i-helptext">' + esc(hint) + '</p>';
+        return g;
+    }
+
+    function enhance(form) {
+        if (form.__libReady) { return; }
+        form.__libReady = true;
+        var endpoint = form.getAttribute('data-endpoint') || '';
+        var wantsTemplates = form.getAttribute('data-templates') === '1';
+        var holder = document.createElement('div');
+        holder.className = 'dvx-lib';
+        form.insertBefore(holder, form.firstChild);
+
+        if (wantsTemplates) {
+            var htmlEl = Dvx.qs('[data-p="html"]', form);
+            var cssEl = Dvx.qs('[data-p="css"]', form);
+            var box = document.createElement('div');
+            box.className = 'davix-h2i-field-group dvx-vars';
+            box.hidden = true;
+            box.setAttribute('data-dvx-vars', '');
+            box.innerHTML = '<label class="davix-h2i-label">Your variables</label><p class="description davix-h2i-helptext">Each {{name}} in the HTML or CSS is replaced with what you type here. Add or remove one in the text and its field appears or goes away.</p><div data-dvx-vars-list></div>';
+            form.__vars = { box: box, meta: {}, values: {} };
+            var anchor = (cssEl || htmlEl);
+            var row = anchor ? (anchor.closest('tr') || anchor.parentNode) : null;
+            if (row && row.tagName === 'TR') {
+                // right under the HTML / CSS fields: a row of its own in the same table
+                var tr = document.createElement('tr');
+                tr.className = 'dvx-vars-row';
+                var td = document.createElement('td');
+                td.colSpan = 2;
+                td.appendChild(box);
+                tr.appendChild(td);
+                row.parentNode.insertBefore(tr, row.nextSibling);
+            } else { form.appendChild(box); }
+            var timer;
+            var schedule = function () { clearTimeout(timer); timer = setTimeout(function () { drawVars(form); }, 120); };
+            [htmlEl, cssEl].forEach(function (el) {
+                if (!el) { return; }
+                el.addEventListener('input', schedule);
+                var header = el.closest('td') ? Dvx.qs('.davix-h2i-field-header', el.closest('td')) : null;
+                if (header) { wpMenu(el, header); }
+            });
+            box.addEventListener('input', function (e) { var r = e.target.closest('[data-var]'); if (r) { form.__vars.values[r.getAttribute('data-var')] = e.target.value; } });
+            drawVars(form);
+        }
+
+        presets().then(function (res) {
+            var mine = res.results.filter(function (p) { return p.endpoint === endpoint; });
+            if (!mine.length || (res.endpoints && res.endpoints.indexOf(endpoint) < 0)) { return; }
+            var g = selectBox('Preset', 'Fills the options below with the values saved in your account. You can still change them.', 'data-lib-preset', mine);
+            holder.insertBefore(g, holder.firstChild);
+            Dvx.qs('select', g).addEventListener('change', function (e) {
+                var p = mine.filter(function (x) { return x.id === e.target.value; })[0];
+                if (p) { applyPreset(form, p); }
+            });
+        });
+
+        if (wantsTemplates) {
+            templates().then(function (res) {
+                if (!res.results.length) { return; }
+                var g = selectBox('Template', 'Loads the saved HTML and CSS. Every {{variable}} in it becomes a field below.', 'data-lib-template', res.results);
+                holder.appendChild(g);
+                Dvx.qs('select', g).addEventListener('change', function (e) {
+                    var id = e.target.value;
+                    if (!id) { return; }
+                    template(id).then(function (r) {
+                        if (!r || !r.ok || !r.data) { Dvx.toast((r && r.message) || 'The template could not be loaded.', 'error'); return; }
+                        var t = r.data;
+                        form.__vars.meta = {};
+                        (t.variables || []).forEach(function (v) { form.__vars.meta[v.name] = v; });
+                        form.__vars.values = {};
+                        setField(form, 'html', t.html || '');
+                        setField(form, 'css', t.css || '');
+                        drawVars(form);
+                        Dvx.toast('Template "' + t.name + '" loaded.', 'success');
+                    }).catch(function (err) { Dvx.toast(err.message, 'error'); });
+                });
+            });
+        }
+    }
+
+    /** The Automatic rules' HTML and CSS fields (they are not part of an action's form) get the menu of site variables too. */
+    function scanRuleFields() {
+        Dvx.qsa('textarea[data-vp="html"], textarea[data-vp="css"]').forEach(function (el) {
+            if (el.__wpMenu) { return; }
+            el.__wpMenu = true;
+            var td = el.closest('td');
+            var header = td ? Dvx.qs('.davix-h2i-field-header', td) : null;
+            if (header) { wpMenu(el, header); }
+        });
+    }
+
+    function scan() { Dvx.qsa('[data-op-form]').forEach(enhance); scanRuleFields(); }
+
+    Dvx.ready(function () {
+        scan();
+        new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+    });
+
+    Dvx.library = { collectVars: collectVars, applyPreset: applyPreset, setField: setField, wpMenu: wpMenu };
+})();

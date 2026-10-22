@@ -1,0 +1,27 @@
+/* Presets, templates and variables on an action's form */
+.dvx-lib { display: flex; flex-direction: column; gap: 0; }
+.dvx-lib:empty { display: none; }
+.dvx-lib .dvx-lib__field { margin-bottom: var(--dvs-sp-3, 12px); }
+
+.dvx-vars { margin-top: var(--dvs-sp-3, 12px); padding: var(--dvs-sp-3, 12px); background: var(--dvs-surface-2); border: 1px solid var(--dvs-border-blue); border-radius: var(--dvs-radius-md, 10px); }
+.dvx-vars[hidden] { display: none !important; }
+.dvx-vars .dvx-var { margin-bottom: var(--dvs-sp-3, 12px); }
+.dvx-vars .dvx-var:last-child { margin-bottom: 0; }
+.dvx-vars code, .dvx-wpvars code { font-size: 12px; background: var(--dvs-surface-4); padding: 1px 6px; border-radius: var(--dvs-radius-xs, 4px); color: var(--dvs-text-heading); }
+.dvx-req { color: var(--dvs-danger-text); }
+
+/* the small menu of site variables beside the expand button */
+.dvx-wpvars { position: relative; display: inline-flex; margin-left: auto; margin-right: 4px; }
+.dvx-wpvars + [data-dvx-expand] { margin-left: 0; }
+.dvx-wpvars__btn { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; font-weight: 600; min-width: 32px; }
+.dvx-wpvars__menu {
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: var(--dvx-menu-z, 200000); width: min(300px, 80vw); max-height: 320px; overflow: auto;
+  background: var(--dvs-surface-3); border: 1px solid var(--dvs-border-strong); border-radius: var(--dvs-radius-md, 10px); box-shadow: var(--dvs-shadow-lg); padding: 6px;
+}
+.dvx-wpvars__menu[hidden] { display: none !important; }
+.dvx-wpvars__hint { margin: 2px 6px 6px; font-size: 11px; color: var(--dvs-text-secondary); }
+.dvx-wpvars__group { margin: 8px 6px 2px; font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dvs-text-muted); }
+.dvx-wpvars__item { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; padding: 6px 8px; background: transparent; border: 0; border-radius: var(--dvs-radius-sm, 6px); color: var(--dvs-text-primary); cursor: pointer; text-align: left; font-size: 12px; }
+.dvx-wpvars__item:hover, .dvx-wpvars__item:focus-visible { background: var(--dvs-surface-5); outline: none; }
+.dvx-wpvars__item span { color: var(--dvs-text-secondary); }
+.davix-h2i-field-header { display: flex; align-items: center; }
