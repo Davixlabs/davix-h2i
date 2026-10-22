@@ -52,6 +52,10 @@ A rule says: *when a new file of this kind is uploaded, do this*. Press **New ru
 
 Tabs and sub-tabs open instantly, without reloading the page, and the browser's back and forward buttons work. On a phone the tabs are a bar you scroll sideways: the tab you are on is kept in the middle. On a tablet the sidebar is a narrow rail that the menu button opens; on a computer the menu button folds and unfolds the sidebar, and it remembers your choice.
 
+## A new copy and its name
+
+When the result is **Save as a new copy**, a field **New file name (optional)** appears for one file. Type a name and the copy gets it (for the file and the title). Leave it empty and the copy keeps the original name with a number after it (`photo-1`, `photo-2`, `photo-3` ...), so it is never the same as the original. For several files at once, and for automatic rules and Bulk runs, the numbers are always used.
+
 ## Quick setup
 
 Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying a setup never changes a rule you made yourself, and applying it twice adds nothing.

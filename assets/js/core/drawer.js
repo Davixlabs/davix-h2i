@@ -55,6 +55,19 @@
     }
     window.addEventListener('resize', function () { centerActiveTab(false); });
 
+    /** "New file name (optional)" shows while the result is "Save as a new copy" and one file is chosen (a name for several files would collide). */
+    function syncCopyName() {
+        Dvx.qsa('[data-dvx-copyname]', panel).forEach(function (box) {
+            var select = Dvx.qs('[data-dvx-drawer-mode], #dvx-drawer-image-mode', panel);
+            box.hidden = !(select && select.value === 'copy' && ids.length === 1);
+        });
+    }
+
+    function copyName() {
+        var box = Dvx.qs('[data-dvx-copyname]:not([hidden]) [data-dvx-copyname-input]', panel);
+        return box ? box.value.trim() : '';
+    }
+
     function selectTab(tab) {
         activeTab = tab;
         extraSel = {};
@@ -192,7 +205,7 @@
         var batch = f.getAttribute('data-batch') || 'each';
         var finish = function (name, out, err) { Dvx.renderResult(results, name, out, err); };
         var fail = function (name) { return function (err) { finish(name, err.data && err.data.ok === false ? err.data : null, err); }; };
-        var base = { operation: actionOp, params: params, mode: mode, source: 'drawer' };
+        var base = { operation: actionOp, params: params, mode: mode, source: 'drawer', name: mode === 'copy' ? copyName() : '' };
         if (batch === 'all') {
             Dvx.runOperation(Object.assign({}, base, { object_id: ids[0], object_ids: ids, extra: extraSel }))
                 .then(function (out) { finish(ids.length + ' files', out, null); }).catch(fail(ids.length + ' files')).then(done, done);
@@ -240,6 +253,7 @@
         if (!drawer || !backdrop) { return; }
         tabsBox = Dvx.qs('[data-dvx-drawer-tabs]', drawer);
         panel = Dvx.qs('[data-dvx-drawer-panel]', drawer);
+        new MutationObserver(function () { syncCopyName(); }).observe(panel, { childList: true, subtree: true }); // the forms arrive a moment after a tab opens
         results = Dvx.qs('[data-dvx-drawer-results]', drawer);
         runBtn = Dvx.qs('[data-dvx-drawer-run]', drawer);
         costEl = Dvx.qs('[data-dvx-drawer-cost]', drawer);
@@ -304,7 +318,13 @@
         }
     });
 
+    document.addEventListener('change', function (e) {
+        if (e.target && e.target.closest && e.target.closest('#davix-h2i-modal') && e.target.matches('[data-dvx-drawer-mode], #dvx-drawer-image-mode')) { syncCopyName(); }
+    });
+    document.addEventListener('dvx:drawer-panel', syncCopyName);
+
     window.DvxDrawer = {
+        copyName: function () { return copyName(); },
         open: open,
         close: close,
         registerTab: function (id, handler) { handlers[id] = handler; }

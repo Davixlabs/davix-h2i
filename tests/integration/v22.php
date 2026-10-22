@@ -119,6 +119,26 @@ Serve::delete_copies( $source );
 dvx_ok( ! is_file( $copy ), 'delete: WordPress deleting a file takes its modern copies with it' );
 wp_delete_attachment( $att, true );
 
+// ------------------------------------------------------------ a new copy: its name
+$orig = AttachmentWriter::import( dvx_make_jpeg( 600, 400 ), array( 'filename' => 'dvx-copyname.jpg', 'mime' => 'image/jpeg' ) );
+$made = array();
+foreach ( array( '', '', 'Summer Sale', 'Summer Sale', 'banner.png' ) as $given ) {
+    $r = AttachmentWriter::copy( $orig['id'], dvx_make_jpeg( 300, 200 ), '_optimized', array( 'mime' => 'image/jpeg', 'name' => $given ) );
+    $made[] = $r;
+}
+$base = array_map( function ( $r ) {
+    return basename( get_attached_file( $r['id'] ) );
+}, $made );
+dvx_ok( 'dvx-copyname-1.jpg' === $base[0] && 'dvx-copyname-2.jpg' === $base[1], 'copy name: without a name the original name gets 1, 2, 3 after it (' . implode( ', ', array_slice( $base, 0, 2 ) ) . ')' );
+dvx_ok( 'Summer-Sale.jpg' === $base[2] && 'Summer Sale' === get_the_title( $made[2]['id'] ) && 'dvx-copyname-1' !== get_the_title( $made[2]['id'] ), 'copy name: a typed name is used for the file and the title' );
+dvx_ok( $base[3] !== $base[2] && 0 === strpos( $base[3], 'Summer-Sale' ), 'copy name: a typed name that is taken is still never the same file' );
+dvx_ok( 'banner.jpg' === $base[4], 'copy name: an extension typed by mistake is dropped, the real one is kept' );
+dvx_ok( 'dvx-copyname' === pathinfo( get_attached_file( $orig['id'] ), PATHINFO_FILENAME ), 'copy name: the original keeps its name' );
+foreach ( $made as $r ) {
+    wp_delete_attachment( $r['id'], true );
+}
+wp_delete_attachment( $orig['id'], true );
+
 // ------------------------------------------------------------ plan gate follows the endpoint
 LimitsService::set_snapshot( array( 'endpoints' => array( array( 'id' => 'images.variants', 'allowed' => false ) ), 'plan' => array( 'name' => 'T' ) ), array() );
 dvx_ok( CapabilityGate::LOCKED === CapabilityGate::state( 'delivery.modern' ), 'gate: Modern formats is locked when the plan locks the responsive-sizes endpoint' );

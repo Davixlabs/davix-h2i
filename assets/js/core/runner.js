@@ -130,6 +130,7 @@
                 var store = f ? f.getAttribute('data-store') : '';
                 mode.classList.toggle('dvx-hidden', !(store === 'replace' || store === 'copy'));
             }
+            syncCopyName();
             Dvx.qsa('[data-op-pick]', root).forEach(function (b) { b.classList.toggle('is-selected', b.getAttribute('data-op-pick') === current); });
 
             var n = ids().length;
@@ -232,6 +233,16 @@
         }
 
         function modeValue() { var m = Dvx.qs('[data-dvx-mode-select]', root); return m ? m.value : ''; }
+        // "New file name (optional)": while the result is "Save as a new copy" (it applies when one file is run)
+        function syncCopyName() {
+            var box = Dvx.qs('[data-dvx-copyname]', root);
+            if (box) { box.hidden = modeValue() !== 'copy'; }
+        }
+        function copyName() {
+            var input = Dvx.qs('[data-dvx-copyname]:not([hidden]) [data-dvx-copyname-input]', root);
+            return input ? input.value.trim() : '';
+        }
+        root.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('[data-dvx-mode-select]')) { syncCopyName(); } });
 
         go.addEventListener('click', function () {
             var f = form();
@@ -280,7 +291,7 @@
             var chain = Promise.resolve();
             calls.forEach(function (c) {
                 chain = chain.then(function () {
-                    var body = { operation: current, object_id: c.id || 0, object_ids: c.ids || [], params: params, mode: mode, source: source, extra: extraIds, queue: queue && calls.length === 1 && f.getAttribute('data-input') !== 'none' };
+                    var body = { operation: current, object_id: c.id || 0, object_ids: c.ids || [], params: params, mode: mode, name: calls.length === 1 ? copyName() : '', source: source, extra: extraIds, queue: queue && calls.length === 1 && f.getAttribute('data-input') !== 'none' };
                     return runOperation(body)
                         .then(function (out) { renderResult(results, c.title, out, null); })
                         .catch(function (err) { renderResult(results, c.title, err.data && err.data.ok === false ? err.data : null, err); });

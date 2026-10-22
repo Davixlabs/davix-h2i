@@ -104,9 +104,25 @@ final class AttachmentWriter {
         $mime    = isset( $opts['mime'] ) && $opts['mime'] ? $opts['mime'] : self::mime_of( $source, isset( $opts['filename'] ) ? $opts['filename'] : '' );
         $ext     = self::extension_for( $mime, isset( $opts['filename'] ) ? $opts['filename'] : '' );
         $title   = get_the_title( $id );
-        $opts['filename'] = $name . $suffix . '.' . $ext;
+        // The new copy is called what the person typed; without a name it keeps the original name with 1, 2, 3 after it (the first number that is free).
+        $custom = isset( $opts['name'] ) ? trim( wp_strip_all_tags( (string) $opts['name'] ) ) : '';
+        $custom = (string) preg_replace( '/\.[A-Za-z0-9]{2,5}$/', '', $custom ); // an extension typed by mistake
+        $stem   = '' !== $custom ? pathinfo( sanitize_file_name( $custom . '.' . $ext ), PATHINFO_FILENAME ) : '';
+        if ( '' !== $stem ) {
+            $new_title = $custom;
+        } else {
+            $dir = $current ? dirname( $current ) : '';
+            $n   = 1;
+            while ( $dir && file_exists( $dir . '/' . $name . '-' . $n . '.' . $ext ) ) {
+                $n++;
+            }
+            $stem      = $name . '-' . $n;
+            $new_title = ( $title ? $title : $name ) . ' ' . $n;
+        }
+        unset( $opts['name'] );
+        $opts['filename'] = $stem . '.' . $ext;
         $opts['parent']   = (int) wp_get_post_parent_id( $id );
-        $opts['title']    = $title ? $title . $suffix : $name . $suffix;
+        $opts['title']    = $new_title;
         $opts['source_id'] = (int) $id;
         return self::import( $source, $opts );
     }

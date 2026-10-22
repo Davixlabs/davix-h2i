@@ -24,6 +24,7 @@ final class Routes {
         $chips  = (array) $r->get_param( 'chips' );
         $fields = (array) $r->get_param( 'fields' );
         $mode   = (string) $r->get_param( 'mode' );
+        $name   = 1 === count( $ids ) ? sanitize_text_field( (string) $r->get_param( 'name' ) ) : ''; // one name for several files would only make them collide
         if ( ! $ids ) {
             return Api::error( __( 'Choose at least one file first.', 'davix-h2i' ) );
         }
@@ -50,7 +51,7 @@ final class Routes {
         unset( $params['_extra'] );
         $out = array();
         foreach ( $ids as $id ) {
-            $outcome = Executor::run( array( 'operation' => $plan['operation'], 'object_id' => $id, 'params' => $params, 'extra' => $extra, 'mode' => $mode, 'source' => 'drawer' ) );
+            $outcome = Executor::run( array( 'operation' => $plan['operation'], 'object_id' => $id, 'params' => $params, 'extra' => $extra, 'mode' => $mode, 'name' => $name, 'source' => 'drawer' ) );
             if ( ! empty( $outcome['ok'] ) && ! empty( $plan['then'] ) ) {
                 $next    = ! empty( $outcome['attachment_ids'] ) ? (int) $outcome['attachment_ids'][0] : $id;
                 $outcome = Executor::run( array( 'operation' => $plan['then']['operation'], 'object_id' => $next, 'params' => $plan['then']['params'], 'mode' => 'replace', 'source' => 'drawer' ) );

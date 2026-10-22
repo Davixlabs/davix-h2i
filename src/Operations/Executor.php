@@ -258,7 +258,7 @@ final class Executor {
                     }
                 } else {
                     $suffix = (string) Options::get( self::settings_group( $def ) . '.output.suffix', '_optimized' );
-                    $saved  = AttachmentWriter::copy( $info['id'], $tmp, $suffix, array( 'mime' => $mime, 'filename' => $name, 'state' => self::state( $def, $req, $info, $size, $outcome['request_id'] ) ) );
+                    $saved  = AttachmentWriter::copy( $info['id'], $tmp, $suffix, array( 'name' => $req['name'], 'mime' => $mime, 'filename' => $name, 'state' => self::state( $def, $req, $info, $size, $outcome['request_id'] ) ) );
                     if ( ! is_wp_error( $saved ) ) {
                         $entry['attachment_id'] = $saved['id'];
                         $entry['url']           = $saved['url'];
@@ -359,6 +359,7 @@ final class Executor {
                 'record'     => true,
                 'job_id'     => 0,
                 'policy'     => '',
+                'name'       => '',
                 'post_id'    => 0,
                 'featured'   => false,
             ),

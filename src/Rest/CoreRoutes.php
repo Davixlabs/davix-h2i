@@ -217,13 +217,14 @@ final class CoreRoutes {
             'source'     => self::source( (string) $r->get_param( 'source' ) ),
             'mode'       => (string) $r->get_param( 'mode' ),
             'policy'     => (string) $r->get_param( 'policy' ),
+            'name'       => sanitize_text_field( (string) $r->get_param( 'name' ) ),
         );
         if ( $r->get_param( 'queue' ) ) {
             $job = Queue::enqueue(
                 array(
                     'operation' => $op,
                     'object_id' => $req['object_id'],
-                    'params'    => array_merge( $req['params'], array( '_mode' => $req['mode'], '_policy' => $req['policy'], '_object_ids' => $req['object_ids'], '_extra' => $req['extra'] ) ),
+                    'params'    => array_merge( $req['params'], array( '_mode' => $req['mode'], '_policy' => $req['policy'], '_name' => $req['name'], '_object_ids' => $req['object_ids'], '_extra' => $req['extra'] ) ),
                     'source'    => $req['source'],
                 )
             );
