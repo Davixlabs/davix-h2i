@@ -30,6 +30,8 @@ final class Context {
     private $modules = array();
     /** @var array<string,array> */
     private $auto_actions = array();
+    /** @var array<string,array> operations that become automatic actions as they are (id => overrides), resolved when the list is read */
+    private $auto_operations = array();
 
     // ------------------------------------------------------------- modules
     public function add_module( $id, array $manifest ) {
@@ -231,9 +233,48 @@ final class Context {
         $this->auto_actions[ $action['id'] ] = $action;
     }
 
+    /**
+     * Operations that can run on every new upload exactly as they run on one file in the Media Library: the action takes its label, description,
+     * group, file kinds and settings form from the operation itself. A module lists the operations that take a file.
+     *
+     * @param string[] $ids      Operation ids.
+     * @param array    $defaults Settings for every one of them (order, group, accepts, types ...).
+     */
+    public function auto_operations( array $ids, array $defaults = array() ) {
+        foreach ( $ids as $i => $id ) {
+            $this->auto_operations[ $id ] = array_merge( array( 'order' => 60 + $i ), $defaults );
+        }
+    }
+
     /** @return array<string,array> sorted by order */
     public function auto_actions() {
         $list = $this->auto_actions;
+        foreach ( $this->auto_operations as $id => $extra ) {
+            if ( isset( $list[ $id ] ) || ! isset( $this->operations[ $id ] ) ) {
+                continue;
+            }
+            $op   = $this->operations[ $id ];
+            $acc  = isset( $extra['accepts'] ) ? (array) $extra['accepts'] : ( ! empty( $op['accepts'] ) ? (array) $op['accepts'] : array( 'image/' ) );
+            $list[ $id ] = array_merge(
+                array(
+                    'id'          => $id,
+                    'label'       => $op['label'],
+                    'description' => isset( $op['description'] ) ? $op['description'] : '',
+                    'group'       => isset( $op['group'] ) ? $op['group'] : '',
+                    'order'       => 60,
+                    'accepts'     => $acc,
+                    'types'       => AutoTypes::for_accepts( $acc ),
+                    'operation'   => '',
+                    'form'        => null,
+                    'plan'        => null,
+                    'skip'        => null,
+                    'choose_mode' => false,
+                    'trigger'     => 'upload',
+                    'sanitize'    => null,
+                ),
+                $extra
+            );
+        }
         uasort(
             $list,
             function ( $a, $b ) {

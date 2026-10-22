@@ -33,6 +33,7 @@
         var state = { rules: [], actions: {} };
         var current = null;      // the rule being edited, or null for a new one
         var virtual = false;     // the open form belongs to a made-up action (the image chips)
+        var extraSel = {};       // files chosen from the Media Library for the action (a logo, a mask ...): field => attachment id
 
         function mine(rule) { return allowed.indexOf(rule.action) > -1; }
         function actionOf(rule) { return state.actions[rule.action] || { label: rule.action, types: {} }; }
@@ -63,8 +64,8 @@
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
                 // One list for every kind of rule: grouped, so it stays easy to scan.
-                var GROUPS = { images: 'Images', ai: 'AI', render: 'Social cards and pages', pdf: 'PDF', documents: 'Documents' };
-                var ids = allowed.filter(function (id) { return state.actions[id]; });
+                var GROUPS = { images: 'Images', ai: 'AI', pdf: 'PDF', documents: 'Documents', render: 'Render: HTML to image or PDF' };
+                var ids = allowed.filter(function (id) { return state.actions[id] && !state.actions[id].legacy; });
                 var groups = [];
                 ids.forEach(function (id) { var g = state.actions[id].group || ''; if (groups.indexOf(g) < 0) { groups.push(g); } });
                 var order = Object.keys(GROUPS);
@@ -116,6 +117,7 @@
 
         function loadForm(actionId, rule) {
             formBox.innerHTML = '';
+            extraSel = rule && rule.params && rule.params._extra && typeof rule.params._extra === 'object' ? Object.assign({}, rule.params._extra) : {};
             descEl.textContent = '';
             var action = state.actions[actionId];
             showTypes(action, rule ? rule.types : []);
@@ -131,8 +133,34 @@
                 Dvx.qsa('.dvx-hidden', formBox).forEach(function (n) { n.classList.remove('dvx-hidden'); });
                 if (window.DvxChips) { Dvx.qsa('[data-chip-row]', formBox).forEach(function (r) { window.DvxChips.sync(r.getAttribute('data-chip-row')); }); }
                 if (!virtual) { fillParams(rule ? rule.params : null); }
+                Object.keys(extraSel).forEach(function (field) { showExtra(field, extraSel[field]); });
             }).catch(function (err) { formBox.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
         }
+
+        function showExtra(field, id) {
+            var lab = Dvx.qs('[data-extra-label="' + field + '"]', formBox);
+            if (!lab) { return; }
+            lab.textContent = 'File #' + id;
+            if (window.wp && wp.media && wp.media.attachment) {
+                var a = wp.media.attachment(id);
+                a.fetch().then(function () { lab.textContent = a.get('title') || a.get('filename') || ('File #' + id); });
+            }
+        }
+
+        // A logo, a mask or a second file for the action is chosen from the Media Library, as in the sidebar.
+        formBox.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-dvx-pick-extra]');
+            if (!btn) { return; }
+            if (!window.wp || !wp.media) { Dvx.toast('The Media Library is not available here.', 'error'); return; }
+            var field = btn.getAttribute('data-dvx-pick-extra');
+            var frame = Dvx.frontFrame(wp.media({ title: Dvx.i18n.chooseFiles, multiple: false, library: {} }));
+            frame.on('select', function () {
+                var a = frame.state().get('selection').first().toJSON();
+                extraSel[field] = a.id;
+                showExtra(field, a.id);
+            });
+            frame.open();
+        });
 
         function edit(rule) {
             current = rule;
@@ -164,6 +192,7 @@
             } else {
                 var f = Dvx.qs('[data-op-form]', formBox);
                 if (f) { params = Dvx.collectParams(f); }
+                if (Object.keys(extraSel).length) { params._extra = Object.assign({}, extraSel); }
             }
             return {
                 id: current ? current.id : '',

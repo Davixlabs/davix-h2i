@@ -6,6 +6,7 @@ use DavixWP\Admin\Components\AutoPanel;
 use DavixWP\Admin\Components\OpPanel;
 use DavixWP\Admin\Ui;
 use DavixWP\Connection\KeyStore;
+use DavixWP\Core\AutoTypes;
 use DavixWP\Core\Context;
 use DavixWP\Core\Module;
 use DavixWP\Core\Options;
@@ -80,8 +81,14 @@ final class RenderModule extends Module {
             'trigger' => 'publish', 'types' => array( __CLASS__, 'post_types' ),
             'form' => array( __CLASS__, 'card_form' ), 'sanitize' => array( __CLASS__, 'clean_card' ), 'plan' => array( __CLASS__, 'card_plan' ),
         ) );
+        // HTML to image and HTML to PDF for every new upload: the uploaded file is {selected_image_url} (and {attachment_title}) in the template, like in the sidebar.
+        $any_file = array( 'image/', 'application/', 'text/', 'video/', 'audio/' );
+        $c->auto_operations( array( 'render.html-to-image', 'render.html-to-pdf' ), array(
+            'group' => 'render', 'order' => 35, 'accepts' => $any_file, 'types' => AutoTypes::IMAGES + array( 'application/pdf' => 'PDF' ) + AutoTypes::DOCUMENTS,
+            'description' => __( 'Uses each new upload in your own HTML: put {selected_image_url} where the file goes, and {attachment_title} for its name. The result is saved to your Media Library.', 'davix-h2i' ),
+        ) );
         $c->add_auto_action( array(
-            'id' => 'render.image-card', 'operation' => 'render.html-to-image', 'label' => __( 'Place a new image in your HTML', 'davix-h2i' ),
+            'legacy' => true, 'id' => 'render.image-card', 'operation' => 'render.html-to-image', 'label' => __( 'Place a new image in your HTML', 'davix-h2i' ),
             'description' => __( 'Uses each uploaded image as {selected_image_url} in your own HTML (a frame, a banner, a share card) and saves the result as a new image.', 'davix-h2i' ),
             'group' => 'render', 'order' => 30, 'accepts' => array( 'image/' ),
             'types' => array( 'image/jpeg' => 'JPEG', 'image/png' => 'PNG', 'image/webp' => 'WebP', 'image/gif' => 'GIF', 'image/avif' => 'AVIF' ),

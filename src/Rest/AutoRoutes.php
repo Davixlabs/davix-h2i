@@ -42,6 +42,7 @@ final class AutoRoutes {
                 'description' => $a['description'],
                 'group'       => $a['group'],
                 'trigger'     => $a['trigger'],
+                'legacy'      => ! empty( $a['legacy'] ),
                 'types'       => is_callable( $a['types'] ) ? (array) call_user_func( $a['types'] ) : $a['types'],
                 'accepts'     => $a['accepts'],
                 'choose_mode' => in_array( $store, array( 'replace', 'copy' ), true ) || ! empty( $a['choose_mode'] ),

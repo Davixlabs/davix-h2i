@@ -94,6 +94,7 @@ final class PdfModule extends Module {
                 'types'       => array( 'application/pdf' => 'PDF' ),
             )
         );
+        $c->auto_operations( array( 'pdfs.split', 'pdfs.extract', 'pdfs.security' ), array( 'group' => 'pdf', 'order' => 50 ) );
         $c->add_drawer_tab(
             array(
                 'id'         => 'pdf',

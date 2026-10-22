@@ -45,6 +45,8 @@ final class ImagesModule extends Module {
                 },
             )
         );
+        // Every other action that takes an image runs on new uploads too, with the settings it has in the Media Library sidebar.
+        $c->auto_operations( array( 'images.optimize', 'images.auto-optimize', 'images.convert', 'images.resize', 'images.transform', 'images.watermark', 'images.remove-background', 'images.variants', 'images.favicon' ), array( 'group' => 'images' ) );
         $c->add_assets(
             'davix-h2i-images',
             array(
