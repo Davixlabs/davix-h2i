@@ -424,3 +424,23 @@ html body #davix-h2i-modal .dvs-drawer-footer { flex: 0 0 auto !important; }
 
 /* "H2I" in the title is the brand colour, exactly as in the header of the plugin's screens */
 html body #davix-h2i-modal .dvs-drawer-title span { color: var(--dvs-blue) !important; }
+
+/* A slim footer: just the Run button and the cost, in one low row */
+html body #davix-h2i-modal .dvs-drawer-footer {
+  padding: 8px 16px !important;
+  min-height: 0 !important;
+  gap: 10px !important;
+}
+html body #davix-h2i-modal .dvs-drawer-footer .davix-h2i-actions,
+html body #davix-h2i-modal .dvs-drawer-footer .davix-h2i-tab-footer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #davix-h2i-modal .dvs-drawer-footer .dvs-save-button {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+}
