@@ -125,6 +125,13 @@
 
     function gen() { return generation; }
 
+    /** A Media Library window opened by the plugin (to choose a logo, a mask ...) sits in front of the sidebar while it is open; any other one stays behind it. */
+    function frontFrame(frame) {
+        frame.on('open', function () { document.body.classList.add('dvx-media-front'); });
+        frame.on('close', function () { document.body.classList.remove('dvx-media-front'); });
+        return frame;
+    }
+
     function qs(sel, root) { return (root || document).querySelector(sel); }
     function qsa(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
@@ -179,7 +186,7 @@
             return;
         }
         if (!window.wp || !window.wp.media) { toast('The Media Library is not available here.', 'error'); return; }
-        var frame = window.wp.media({ title: (C.i18n && C.i18n.chooseFiles) || 'Choose a file', multiple: false, library: { type: 'image' } });
+        var frame = frontFrame(window.wp.media({ title: (C.i18n && C.i18n.chooseFiles) || 'Choose a file', multiple: false, library: { type: 'image' } }));
         frame.on('select', function () {
             var a = frame.state().get('selection').first().toJSON();
             input.value = a.id; label.textContent = a.title || a.filename; clearBtn.hidden = false;
@@ -250,6 +257,7 @@
         bytes: bytes,
         on: on,
         ready: ready,
+        frontFrame: frontFrame,
         boot: boot,
         rerun: rerun,
         gen: gen,

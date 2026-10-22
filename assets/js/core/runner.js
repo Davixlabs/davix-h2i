@@ -169,7 +169,7 @@
 
         function openPicker(multiple, cb) {
             if (!window.wp || !wp.media) { Dvx.toast('The Media Library is not available here.', 'error'); return; }
-            var f = wp.media({ title: Dvx.i18n.chooseFiles, multiple: multiple, library: {} });
+            var f = Dvx.frontFrame(wp.media({ title: Dvx.i18n.chooseFiles, multiple: multiple, library: {} }));
             f.on('select', function () {
                 var sel = f.state().get('selection').toJSON();
                 cb(sel);

@@ -211,7 +211,7 @@
             if (!btn) { return; }
             if (!window.wp || !wp.media) { Dvx.toast('The Media Library is not available here.', 'error'); return; }
             var field = btn.getAttribute('data-dvx-pick-extra');
-            var frame = wp.media({ title: Dvx.i18n.chooseFiles, multiple: false, library: {} });
+            var frame = Dvx.frontFrame(wp.media({ title: Dvx.i18n.chooseFiles, multiple: false, library: {} }));
             frame.on('select', function () {
                 var a = frame.state().get('selection').first().toJSON();
                 extraSel[field] = a.id;

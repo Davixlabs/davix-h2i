@@ -53,7 +53,9 @@
   color: var(--dvs-text-primary) !important;
 }
 .dvs-drawer.is-open {
-  transform: translateX(0);
+  /* "none", not translateX(0): a transformed element becomes the reference for fixed-position children, which put the drop-down lists of the
+     sidebar in the wrong place (and behind it). */
+  transform: none;
 }
 .dvs-drawer[hidden] {
   display: none !important;
@@ -342,6 +344,7 @@ body.dvs-drawer-open { overflow: hidden; }
   text-align: left;
 }
 
-/* The WordPress media window opened from the sidebar or a form must sit in front of the sidebar (z-index var(--dvs-z-modal)). */
-.media-modal { z-index: calc(var(--dvs-z-modal, 166900) + 100) !important; }
-.media-modal-backdrop { z-index: calc(var(--dvs-z-modal, 166900) + 90) !important; }
+/* The WordPress media window the plugin opens itself (to choose a logo or another file) must sit in front of the sidebar. Any other media window,
+   such as the attachment details of the Media Library, stays behind the sidebar that is opened from it (the class is set by Dvx.frontFrame). */
+body.dvx-media-front .media-modal { z-index: calc(var(--dvs-z-modal, 166900) + 100) !important; }
+body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvs-z-modal, 166900) + 90) !important; }
