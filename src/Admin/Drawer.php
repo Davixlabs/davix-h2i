@@ -113,7 +113,7 @@ final class Drawer {
             <div class="dvs-drawer-header davix-h2i-modal-header">
                 <div class="dvs-drawer-brand davix-h2i-modal-title">
                     <img class="dvs-drawer-brand-logo" src="<?php echo esc_url( Assets::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ) ); ?>" alt="" />
-                    <h2 class="dvs-drawer-title" id="dvx-drawer-title"><?php esc_html_e( 'Davix H2I', 'davix-h2i' ); ?></h2>
+                    <h2 class="dvs-drawer-title" id="dvx-drawer-title">Davix <span><?php esc_html_e( 'H2I', 'davix-h2i' ); ?></span></h2>
                 </div>
                 <button type="button" class="dvs-drawer-close davix-h2i-close" data-dvx-drawer-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>">&times;</button>
             </div>

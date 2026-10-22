@@ -410,3 +410,17 @@ body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvx-front-z, ca
   #davix-h2i-modal .dvs-drawer-body .davix-h2i-tab-section { gap: 8px !important; }
   #davix-h2i-modal .dvs-drawer-body .davix-h2i-card { padding-left: 10px !important; padding-right: 10px !important; }
 }
+
+/* The sidebar is as tall as the screen and no taller. Other Davix plugins give every ".davix-admin" element a minimum height (the height of the WordPress menu), which pushed the footer
+   with the Run button below the bottom of the screen. */
+html body #davix-h2i-modal.dvs-drawer {
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+html body #davix-h2i-modal .dvs-drawer-body { min-height: 0 !important; }
+html body #davix-h2i-modal .dvs-drawer-footer { flex: 0 0 auto !important; }
+
+/* "H2I" in the title is the brand colour, exactly as in the header of the plugin's screens */
+html body #davix-h2i-modal .dvs-drawer-title span { color: var(--dvs-blue) !important; }
