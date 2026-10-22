@@ -67,6 +67,8 @@
                 var ids = allowed.filter(function (id) { return state.actions[id]; });
                 var groups = [];
                 ids.forEach(function (id) { var g = state.actions[id].group || ''; if (groups.indexOf(g) < 0) { groups.push(g); } });
+                var order = Object.keys(GROUPS);
+                groups.sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
                 var option = function (id) {
                     var a = state.actions[id];
                     return '<option value="' + esc(id) + '"' + (a.locked ? ' disabled' : '') + '>' + esc(a.label) + (a.locked ? ' (not in your plan)' : '') + '</option>';

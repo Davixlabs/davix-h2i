@@ -37,6 +37,10 @@ final class Serve {
             wp_register_style( 'davix-h2i-picture', false, array(), DAVIX_H2I_VERSION );
             wp_enqueue_style( 'davix-h2i-picture' );
             wp_add_inline_style( 'davix-h2i-picture', 'picture.davix-h2i-picture{display:contents}' );
+            // For lazy-loaded images (see mark_lazy): in the head, so it runs before the lazy loader does.
+            if ( in_array( 'webp', (array) Options::get( 'delivery.formats', array( 'webp' ) ), true ) ) {
+                wp_enqueue_script( 'davix-h2i-lazy', DAVIX_H2I_URL . 'assets/js/modules/delivery/lazy.js', array(), DAVIX_H2I_VERSION, false );
+            }
         }
     }
 
@@ -59,6 +63,36 @@ final class Serve {
         return preg_match( '/\s' . $name . '=("|\')(.*?)\1/is', $tag, $m ) ? $m[2] : '';
     }
 
+    /**
+     * An image that a theme or plugin lazy-loads (its src is a placeholder, the real address is in data-src / data-srcset): it cannot be wrapped, because the
+     * lazy loader only looks at the img. When every file it will load has a WebP copy, it is marked, and assets/js/modules/delivery/lazy.js points it at the copies.
+     */
+    private static function mark_lazy( $tag ) {
+        if ( ! in_array( 'webp', (array) Options::get( 'delivery.formats', array( 'webp' ) ), true ) || false !== strpos( $tag, 'data-davix-webp' ) ) {
+            return $tag;
+        }
+        $set  = self::attr( $tag, 'data-srcset' );
+        $urls = array();
+        if ( '' !== $set ) {
+            foreach ( preg_split( '/,\s+/', trim( $set ) ) as $part ) {
+                $bits   = preg_split( '/\s+/', trim( $part ), 2 );
+                $urls[] = $bits[0];
+            }
+        } elseif ( '' !== self::attr( $tag, 'data-src' ) ) {
+            $urls[] = self::attr( $tag, 'data-src' );
+        }
+        if ( ! $urls ) {
+            return $tag;
+        }
+        foreach ( $urls as $url ) {
+            $path = false === strpbrk( $url, '?#' ) ? Sidecars::path_of_url( html_entity_decode( $url ) ) : '';
+            if ( '' === $path || ! preg_match( '/\.(jpe?g|png)$/i', $path ) || ! Sidecars::usable( $path, 'webp' ) ) {
+                return $tag;
+            }
+        }
+        return preg_replace( '/<img/i', '<img data-davix-webp="1"', $tag, 1 );
+    }
+
     /** One <img> tag, wrapped when at least one of its files has a modern copy. */
     public static function wrap( array $match ) {
         $tag    = $match[0];
@@ -67,6 +101,9 @@ final class Serve {
         $sizes  = self::attr( $tag, 'sizes' );
         if ( '' === $src ) {
             return $tag;
+        }
+        if ( 0 === strpos( $src, 'data:' ) ) {
+            return self::mark_lazy( $tag );
         }
         $candidates = array();
         if ( '' !== $srcset ) {
