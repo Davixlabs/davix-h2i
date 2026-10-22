@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Pdf {
 
-    const FOLDER   = 'davix-h2i/pdf';
+    const FOLDER   = 'davix-h2i-files/pdf'; // not under davix-h2i: that folder is closed to the web (backups, log)
     const PER_MIN  = 4;     // asks per visitor address per minute
     const PER_HOUR = 120;   // new PDFs per hour for the whole site, so a crowd can never use up the plan
 

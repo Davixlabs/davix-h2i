@@ -37,6 +37,7 @@ final class Routes {
                 return Api::error( __( 'You are not allowed to change this file.', 'davix-h2i' ), 403, 'rest_forbidden' );
             }
         }
+        $preview = (bool) $r->get_param( 'preview' );
         // A few files run now so you see the result; more are queued so the screen never hangs.
         if ( count( $ids ) > 3 || $r->get_param( 'queue' ) ) {
             $batch = Queue::new_batch_id();
@@ -51,8 +52,8 @@ final class Routes {
         unset( $params['_extra'] );
         $out = array();
         foreach ( $ids as $id ) {
-            $outcome = Executor::run( array( 'operation' => $plan['operation'], 'object_id' => $id, 'params' => $params, 'extra' => $extra, 'mode' => $mode, 'name' => $name, 'source' => 'drawer' ) );
-            if ( ! empty( $outcome['ok'] ) && ! empty( $plan['then'] ) ) {
+            $outcome = Executor::run( array( 'operation' => $plan['operation'], 'object_id' => $id, 'params' => $params, 'extra' => $extra, 'mode' => $mode, 'name' => $name, 'source' => 'drawer', 'preview' => $preview, 'fresh' => (bool) $r->get_param( 'fresh' ), 'then' => ! empty( $plan['then'] ) ? $plan['then'] : array() ) );
+            if ( ! $preview && ! empty( $outcome['ok'] ) && ! empty( $plan['then'] ) ) {
                 $next    = ! empty( $outcome['attachment_ids'] ) ? (int) $outcome['attachment_ids'][0] : $id;
                 $outcome = Executor::run( array( 'operation' => $plan['then']['operation'], 'object_id' => $next, 'params' => $plan['then']['params'], 'mode' => 'replace', 'source' => 'drawer' ) );
             }

@@ -7,7 +7,7 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false;   // creating: opened with no file, to make something new
+    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false;   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
         if (!mimes.length) { return true; }
@@ -207,6 +207,7 @@
 
     /** Opens with no file chosen, on what can be made new (an AI image, a QR code, a chart). The result is added to the Media Library. */
     function openCreate() {
+        if (reviewing) { reviewing.discard(); leaveReview(false); }
         ids = []; infos = []; creating = true;
         results.innerHTML = '';
         drawer.hidden = false; backdrop.hidden = false;
@@ -232,6 +233,7 @@
     function open(list) {
         ids = list.map(Number).filter(Boolean);
         if (!ids.length) { return; }
+        if (reviewing) { reviewing.discard(); leaveReview(false); }
         creating = false;
         results.innerHTML = '';
         panel.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
@@ -249,9 +251,50 @@
     }
 
     function close() {
+        if (reviewing) { reviewing.discard(); leaveReview(false); }
         drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
         document.body.classList.remove('dvs-drawer-open');
         setTimeout(function () { drawer.hidden = true; backdrop.hidden = true; }, 280);
+    }
+
+    /** The body shows only the result (nothing of the options), and the footer offers Save or Retry. */
+    function enterReview(items) {
+        var body = Dvx.qs('[data-dvx-drawer-body]', drawer);
+        var host = Dvx.qs('[data-dvx-drawer-review]', drawer);
+        if (!host) { host = document.createElement('div'); host.setAttribute('data-dvx-drawer-review', ''); body.appendChild(host); }
+        panel.hidden = true; results.hidden = true; tabsBox.hidden = true; runBtn.hidden = true; costEl.hidden = true; host.hidden = false;
+        drawer.classList.add('is-reviewing');
+        var actions = Dvx.qs('.davix-h2i-actions', drawer);
+        reviewing = Dvx.review({
+            host: host,
+            items: items,
+            actions: actions,
+            source: 'drawer',
+            onRetry: function () { leaveReview(true); },
+            onDone: function () { leaveReview(false); },
+            onSaved: function (done) { afterSave(done); }
+        });
+    }
+
+    function leaveReview(again) {
+        var host = Dvx.qs('[data-dvx-drawer-review]', drawer);
+        if (host) { host.hidden = true; host.innerHTML = ''; }
+        panel.hidden = false; results.hidden = false; tabsBox.hidden = false; runBtn.hidden = false; costEl.hidden = false;
+        drawer.classList.remove('is-reviewing');
+        reviewing = null;
+        retried = !!again;
+        centerActiveTab(false);
+    }
+
+    /** Something was saved: the open Media Library window shows the new file or the changed one without a reload. */
+    function afterSave(done) {
+        try {
+            (done || []).forEach(function (d) {
+                ((d.out && d.out.outputs) || []).forEach(function (o) { if (o.attachment_id && window.wp && wp.media && wp.media.attachment) { wp.media.attachment(o.attachment_id).fetch(); } });
+            });
+        } catch (e) { /* the window refreshes the next time it is opened */ }
+        refreshLibrary();
+        document.dispatchEvent(new CustomEvent('dvx:saved', { detail: { done: done } }));
     }
 
     /** Runs the open action on the chosen files: one call per file, one call for all of them, or one call for a pair. */
@@ -261,42 +304,43 @@
         try { params = Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
         var mode = (Dvx.qs('[data-dvx-drawer-mode]', panel) || {}).value || '';
         var batch = f.getAttribute('data-batch') || 'each';
-        var finish = function (name, out, err) { Dvx.renderResult(results, name, out, err); if (creating && out && out.ok) { refreshLibrary(); } };
-        var fail = function (name) { return function (err) { finish(name, err.data && err.data.ok === false ? err.data : null, err); }; };
-        var base = { operation: actionOp, params: params, mode: mode, source: 'drawer', name: mode === 'copy' ? copyName() : '' };
+        var name = mode === 'copy' ? copyName() : '';
+        var fresh = retried;
+        retried = false;
+        var base = { operation: actionOp, params: params, mode: mode, source: 'drawer', name: name, preview: true, fresh: fresh };
+        var items = [];
+        // the first step of each call: the result is kept for the person to look at
+        var step = function (label, id, extraBody) {
+            return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }, extraBody || {}))
+                .then(function (out) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: out }); })
+                .catch(function (err) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
+        };
+        var chain = Promise.resolve();
         if (creating) {
-            Dvx.runOperation(Object.assign({}, base, { object_id: 0, extra: extraSel }))
-                .then(function (out) { finish(label(actionOp), out, null); }).catch(fail(label(actionOp))).then(done, done);
-            return;
-        }
-        if (batch === 'all') {
-            Dvx.runOperation(Object.assign({}, base, { object_id: ids[0], object_ids: ids, extra: extraSel }))
-                .then(function (out) { finish(ids.length + ' files', out, null); }).catch(fail(ids.length + ' files')).then(done, done);
-            return;
-        }
-        if (batch === 'pair') {
+            chain = step(label(actionOp), 0);
+        } else if (batch === 'all') {
+            chain = step(ids.length + ' files', ids[0], { object_ids: ids });
+        } else if (batch === 'pair') {
             var extra = Object.assign({}, extraSel);
             var field = (Dvx.qs('[data-dvx-pick-extra]', f) || {}).getAttribute ? Dvx.qs('[data-dvx-pick-extra]', f).getAttribute('data-dvx-pick-extra') : '';
             if (ids.length === 2 && field) { extra[field] = ids[1]; }
             else if (ids.length > 2) { Dvx.toast('Choose two files to compare.', 'error'); done(); return; }
             else if (!extra[field]) { Dvx.toast('Choose the second file first.', 'error'); done(); return; }
-            Dvx.runOperation(Object.assign({}, base, { object_id: ids[0], extra: extra }))
-                .then(function (out) { finish(title(ids[0]), out, null); }).catch(fail(title(ids[0]))).then(done, done);
-            return;
+            chain = step(title(ids[0]), ids[0], { extra: extra });
+        } else {
+            ids.forEach(function (id) { chain = chain.then(function () { return step(title(id), id); }); });
         }
-        var chain = Promise.resolve();
-        ids.forEach(function (id) {
-            chain = chain.then(function () {
-                return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }))
-                    .then(function (out) { finish(title(id), out, null); })
-                    .catch(fail(title(id)));
-            });
-        });
-        chain.then(done, done);
+        chain.then(function () {
+            var reviewable = items.some(function (i) { return i.outcome && i.outcome.ok && i.outcome.preview; });
+            if (reviewable) { enterReview(items); return; }
+            // nothing to look at (an error, or work that carries on in the background): shown under the options as before
+            items.forEach(function (i) { Dvx.renderResult(results, i.title, i.outcome, i.error || null); });
+        }).then(done, done);
     }
 
     function run() {
-        var ctx = { ids: ids.slice(), infos: infos, box: results, source: 'drawer', panel: panel };
+        var ctx = { ids: ids.slice(), infos: infos, box: results, source: 'drawer', panel: panel, review: enterReview, fresh: retried };
+        retried = false;
         runBtn.disabled = true; runBtn.textContent = Dvx.i18n.working;
         var done = function () { runBtn.disabled = false; runBtn.textContent = 'Run'; };
         if (activeTab && activeTab.ops) {

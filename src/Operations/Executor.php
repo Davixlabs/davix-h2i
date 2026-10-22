@@ -136,7 +136,10 @@ final class Executor {
             'data'           => array(),
         );
 
-        $urls = self::collect_files( $data );
+        $urls = isset( $data['_staged'] ) ? (array) $data['_staged'] : self::collect_files( $data );
+        if ( ! empty( $req['preview'] ) ) {
+            return self::preview_outcome( $def, $req, $info, $data, $urls, $outcome );
+        }
 
         try {
             if ( 'text' === $def['result'] ) {
@@ -166,6 +169,98 @@ final class Executor {
             return self::failure( $req, ErrorMapper::map( $e ), $request_id );
         }
 
+        $outcome['history_id'] = self::record( $def, $req, $outcome, $info );
+        do_action( 'davix_h2i_operation_finished', $outcome, $req );
+        return $outcome;
+    }
+
+    // ------------------------------------------------------------ two steps: look, then save
+    /** The first step: the answer, kept for the person to look at. Nothing is stored, replaced or recorded. */
+    private static function preview_outcome( array $def, array $req, $info, array $data, array $urls, array $outcome ) {
+        $outcome['message'] = __( 'Done.', 'davix-h2i' );
+        try {
+            if ( 'text' === $def['result'] ) {
+                $result_key         = isset( $data['result'] ) ? $data['result'] : $data;
+                $outcome['text']    = TextWriter::normalize( $def['id'], $result_key );
+                $outcome['preview'] = array( 'kind' => 'text', 'token' => '', 'files' => array() );
+                return $outcome;
+            }
+            if ( 'json' === $def['result'] || ! $urls ) {
+                $outcome['data']    = $data;
+                $outcome['preview'] = array( 'kind' => 'data', 'token' => '', 'files' => array() );
+                return $outcome;
+            }
+            $details = array( 'request_id' => (string) $outcome['request_id'], 'bytes_before' => $outcome['bytes_before'], 'operation' => $def['id'] );
+            $staged  = Preview::stage( $urls, $req, $details, array( __CLASS__, 'guess_mime' ) );
+            if ( is_wp_error( $staged ) ) {
+                return self::failure( $req, self::simple_error( 'preview_failed', $staged->get_error_message() ), (string) $outcome['request_id'] );
+            }
+        } catch ( \Throwable $e ) {
+            return self::failure( $req, ErrorMapper::map( $e ), (string) $outcome['request_id'] );
+        }
+        $files = array();
+        foreach ( $staged['files'] as $f ) {
+            $outcome['bytes_after'] += $f['size'];
+            $files[] = array_intersect_key( $f, array_flip( array( 'name', 'mime', 'size', 'url', 'width', 'height' ) ) );
+        }
+        // what Save will do: add a new file, or change the original (replace), or add a copy of it
+        $store = $def['store'];
+        $how   = ( count( $files ) > 1 || 'new' === $store || ! $info ) ? 'new' : self::output_mode( $def, $req );
+        if ( 'replace' === $how && $info && count( $files ) === 1 && AttachmentWriter::extension_for( $files[0]['mime'], $files[0]['name'] ) !== AttachmentWriter::extension_for( $info['mime'], $info['filename'] ) ) {
+            $how = 'copy'; // another format cannot take the place of the original
+        }
+        $original = null;
+        if ( $info && 0 === strpos( $info['mime'], 'image/' ) ) {
+            $dim      = @getimagesize( $info['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+            $original = array( 'url' => (string) wp_get_attachment_url( $info['id'] ), 'size' => $info['size'], 'width' => $dim ? (int) $dim[0] : 0, 'height' => $dim ? (int) $dim[1] : 0, 'name' => $info['filename'] );
+        } elseif ( $info ) {
+            $original = array( 'url' => '', 'size' => $info['size'], 'width' => 0, 'height' => 0, 'name' => $info['filename'] );
+        }
+        $outcome['preview'] = array( 'kind' => 'files', 'token' => $staged['token'], 'files' => $files, 'save' => $how, 'original' => $original, 'optimize' => ! empty( $def['optimize'] ) );
+        return $outcome;
+    }
+
+    /**
+     * The second step: stores what was looked at, exactly as the request said (replace the original or a new copy), and records it in History.
+     *
+     * @param string $token  from the first step
+     * @param array  $over   mode, name, post_id, featured: what the person chose last
+     */
+    public static function commit( $token, array $over = array() ) {
+        $m = Preview::load( $token );
+        if ( ! $m ) {
+            return self::failure( self::defaults( array() ), self::simple_error( 'preview_gone', __( 'This result is no longer kept. Run it again.', 'davix-h2i' ) ) );
+        }
+        $req = array_merge( $m['req'], array_intersect_key( $over, array_flip( array( 'mode', 'name', 'post_id', 'featured' ) ) ) );
+        $req['preview'] = false;
+        $staged         = array();
+        foreach ( $m['files'] as $f ) {
+            $staged[] = array_merge( (array) $f['file'], array( 'local' => $f['path'], 'filename' => $f['name'], 'mimeType' => $f['mime'] ) );
+        }
+        $out = self::complete( $req, array( '_staged' => $staged ), isset( $m['details']['request_id'] ) ? $m['details']['request_id'] : '' );
+        if ( ! empty( $out['ok'] ) ) {
+            Preview::discard( $token );
+            if ( ! empty( $req['then']['operation'] ) ) {
+                $next = ! empty( $out['attachment_ids'] ) ? (int) $out['attachment_ids'][0] : (int) $req['object_id'];
+                $out  = array_merge( self::run( array( 'operation' => $req['then']['operation'], 'object_id' => $next, 'params' => isset( $req['then']['params'] ) ? $req['then']['params'] : array(), 'mode' => 'replace', 'source' => $req['source'] ) ), array( 'attachment_ids' => $out['attachment_ids'] ) );
+            }
+        }
+        return $out;
+    }
+
+    /** The second step for a text result: saves the (possibly edited) text on the file and records it. */
+    public static function commit_text( $operation, $object_id, array $text, $source = 'drawer' ) {
+        $req = self::defaults( array( 'operation' => $operation, 'object_id' => (int) $object_id, 'source' => $source ) );
+        $def = self::definition( $operation );
+        if ( ! $def || 'text' !== $def['result'] || 'text' !== $def['store'] ) {
+            return self::failure( $req, self::simple_error( 'unknown_operation', __( 'This action is not available.', 'davix-h2i' ) ) );
+        }
+        $info    = $req['object_id'] ? Selector::info( $req['object_id'] ) : null;
+        $applied = TextWriter::apply_approved( $operation, $req['object_id'], $text );
+        $outcome = array(
+            'ok' => true, 'status' => 'success', 'message' => __( 'Saved.', 'davix-h2i' ), 'error' => null, 'outputs' => array(), 'text' => $text,
+            'applied' => $applied['applied'], 'attachment_ids' => array(), 'history_id' => 0, 'request_id' => '', 'remote_job_id' => 0, 'bytes_before' => 0, 'bytes_after' => 0, 'data' => array(),
+        );
         $outcome['history_id'] = self::record( $def, $req, $outcome, $info );
         do_action( 'davix_h2i_operation_finished', $outcome, $req );
         return $outcome;
@@ -362,6 +457,9 @@ final class Executor {
                 'name'       => '',
                 'post_id'    => 0,
                 'featured'   => false,
+                'then'       => array(), // an action to run on the saved result (a chip plan's second step)
+                'preview'    => false, // keep the result for the person to look at; nothing is saved until commit()
+                'fresh'      => false, // a deliberate retry: never answered from an earlier identical call
             ),
             $req
         );
@@ -456,6 +554,9 @@ final class Executor {
 
     private static function idempotency_key( array $def, array $req, array $files, array $params ) {
         $parts = array( site_url(), $def['id'], $req['object_id'], wp_json_encode( $req['object_ids'] ), floor( time() / 600 ) );
+        if ( ! empty( $req['fresh'] ) ) {
+            $parts[] = wp_generate_password( 12, false );
+        }
         foreach ( $files as $list ) {
             foreach ( $list as $f ) {
                 $parts[] = $f['path'] . '|' . ( is_file( $f['path'] ) ? filesize( $f['path'] ) . '|' . filemtime( $f['path'] ) : '' );
@@ -492,7 +593,7 @@ final class Executor {
         return $out;
     }
 
-    private static function guess_mime( $path, array $file, $name ) {
+    public static function guess_mime( $path, array $file, $name ) {
         if ( ! empty( $file['mimeType'] ) ) {
             return (string) $file['mimeType'];
         }

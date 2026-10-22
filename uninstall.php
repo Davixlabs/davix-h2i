@@ -59,18 +59,20 @@ function davix_h2i_remove_site_data() {
     wp_clear_scheduled_hook( 'davix_h2i_run_queue_now' );
     wp_clear_scheduled_hook( 'davix_h2i_prune' );
 
-    // The plugin's own folder in uploads (backups and the debug log).
-    $dir = trailingslashit( $upload['basedir'] ) . 'davix-h2i';
-    if ( is_dir( $dir ) ) {
-        $items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
-        foreach ( $items as $item ) {
-            if ( $item->isDir() ) {
-                rmdir( $item->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-            } else {
-                wp_delete_file( $item->getPathname() );
+    // The plugin's own folders in uploads: davix-h2i (backups and the debug log, closed to the web) and davix-h2i-files (PDFs made for visitors, results kept for review).
+    foreach ( array( 'davix-h2i', 'davix-h2i-files' ) as $folder ) {
+        $dir = trailingslashit( $upload['basedir'] ) . $folder;
+        if ( is_dir( $dir ) ) {
+            $items = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $dir, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::CHILD_FIRST );
+            foreach ( $items as $item ) {
+                if ( $item->isDir() ) {
+                    rmdir( $item->getPathname() ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+                } else {
+                    wp_delete_file( $item->getPathname() );
+                }
             }
+            rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions
         }
-        rmdir( $dir ); // phpcs:ignore WordPress.WP.AlternativeFunctions
     }
 }
 

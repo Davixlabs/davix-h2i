@@ -1,0 +1,53 @@
+/* The review step: the result, kept aside, for you to look at before you save it. */
+.dvx-rv { display: flex; flex-direction: column; gap: var(--dvs-sp-4, 16px); }
+.dvx-rv .dvx-results { margin-top: 0; }
+.dvx-rv-group { display: flex; flex-direction: column; gap: var(--dvs-sp-3, 12px); }
+
+.dvx-rv-file, .dvx-rv-text {
+  background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px);
+  padding: var(--dvs-sp-3, 12px); display: flex; flex-direction: column; gap: var(--dvs-sp-2, 8px); min-width: 0;
+}
+.dvx-rv-file__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; color: var(--dvs-text-heading); }
+.dvx-rv-file__head strong { min-width: 0; overflow-wrap: anywhere; }
+.dvx-rv-file__facts { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+
+/* while a result is being reviewed the drawer shows only the result and its Save / Retry */
+.dvs-drawer.is-reviewing [data-dvx-drawer-tabs],
+html body #davix-h2i-modal.dvs-drawer.is-reviewing .dvs-drawer-tabs,
+html body #davix-h2i-modal.dvs-drawer.is-reviewing .davix-h2i-modal-tabs,
+.dvs-drawer.is-reviewing [data-dvx-drawer-panel],
+.dvs-drawer.is-reviewing [data-dvx-drawer-results],
+.dvs-drawer.is-reviewing [data-dvx-drawer-run],
+.dvs-drawer.is-reviewing [data-dvx-drawer-cost] { display: none !important; }
+.dvs-drawer [data-dvx-drawer-review][hidden] { display: none !important; }
+
+/* the picture: it scrolls inside its frame when it is zoomed in */
+.dvx-rv-stage {
+  display: flex; align-items: flex-start; justify-content: flex-start; overflow: auto; max-height: 42vh; min-height: 160px;
+  background:
+    conic-gradient(rgba(255, 255, 255, 0.05) 25%, transparent 0 50%, rgba(255, 255, 255, 0.05) 0 75%, transparent 0) 0 0 / 16px 16px,
+    var(--dvs-surface-1);
+  border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius, 8px); padding: 8px;
+}
+.dvx-rv-stage img { display: block; max-width: 100%; max-height: calc(42vh - 18px); width: auto; height: auto; object-fit: contain; margin: 0 auto; image-rendering: auto; user-select: none; }
+.dvx-rv-pdf { width: 100%; height: 52vh; min-height: 280px; border: 0; background: #fff; border-radius: var(--dvs-radius-sm, 6px); }
+.dvx-rv-plain { display: flex; align-items: center; gap: 8px; margin: auto; color: var(--dvs-text-secondary); }
+
+.dvx-rv-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.dvx-rv-tools .dvx-rv-tool { min-height: 32px; padding: 0 10px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.dvx-rv-zoom { min-width: 44px; text-align: center; font-size: 12px; color: var(--dvs-text-secondary); }
+.dvx-rv-note { margin: 0; font-size: 12px; color: var(--dvs-text-secondary); line-height: 1.45; }
+
+.dvx-rv-text textarea { width: 100%; }
+.dvx-rv-text .davix-h2i-label { margin-top: 4px; }
+.dvx-rv-table th { width: 38%; text-align: left; font-weight: 500; color: var(--dvs-text-secondary); vertical-align: top; }
+.dvx-rv-table td { overflow-wrap: anywhere; }
+
+.dvx-rv-bar { display: flex; gap: var(--dvs-sp-2, 8px); justify-content: flex-end; }
+.dvs-drawer-footer .davix-h2i-actions .dvx-rv-save { order: 1; }
+.dvs-drawer-footer .davix-h2i-actions .dvx-rv-retry { order: 2; }
+
+@media (max-width: 600px) {
+  .dvx-rv-stage { max-height: 44vh; }
+  .dvx-rv-tools .dvx-rv-tool { flex: 1 1 auto; }
+}

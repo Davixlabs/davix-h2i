@@ -98,6 +98,7 @@ final class Plugin {
     public function prune() {
         \DavixWP\History\Repository::prune( (int) Options::get( 'runtime.history_retention', 90 ) );
         Queue::prune( (int) Options::get( 'runtime.jobs_retention', 14 ) );
+        \DavixWP\Operations\Preview::prune();
     }
 
     public function rest() {

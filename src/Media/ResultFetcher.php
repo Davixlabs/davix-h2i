@@ -23,6 +23,13 @@ final class ResultFetcher {
      * @return array path, contentType, size
      */
     public static function fetch( $file, $dest ) {
+        if ( is_array( $file ) && ! empty( $file['local'] ) && is_file( $file['local'] ) ) {
+            // a result that was kept for the person to look at: it is already on this server
+            if ( ! copy( $file['local'], $dest ) ) {
+                throw new \RuntimeException( __( 'The kept result could not be read.', 'davix-h2i' ) );
+            }
+            return array( 'path' => $dest, 'contentType' => isset( $file['mimeType'] ) ? $file['mimeType'] : '', 'size' => (int) filesize( $dest ) );
+        }
         $client = ClientFactory::make();
         $url    = is_array( $file ) ? ( isset( $file['url'] ) ? (string) $file['url'] : '' ) : (string) $file;
         $url    = self::normalize( $url );

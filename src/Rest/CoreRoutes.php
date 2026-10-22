@@ -46,6 +46,9 @@ final class CoreRoutes {
 
         // ---- operations
         Api::route( '/run', 'POST', array( __CLASS__, 'run' ) );
+        Api::route( '/run/commit', 'POST', array( __CLASS__, 'run_commit' ) );
+        Api::route( '/run/commit-text', 'POST', array( __CLASS__, 'run_commit_text' ) );
+        Api::route( '/run/discard', 'POST', array( __CLASS__, 'run_discard' ) );
         Api::route( '/estimate', 'POST', array( __CLASS__, 'estimate' ) );
         Api::route( '/bulk', 'POST', array( __CLASS__, 'bulk' ) );
         Api::route( '/bulk/scope', 'GET', array( __CLASS__, 'bulk_scope' ) );
@@ -218,6 +221,8 @@ final class CoreRoutes {
             'mode'       => (string) $r->get_param( 'mode' ),
             'policy'     => (string) $r->get_param( 'policy' ),
             'name'       => sanitize_text_field( (string) $r->get_param( 'name' ) ),
+            'preview'    => (bool) $r->get_param( 'preview' ),
+            'fresh'      => (bool) $r->get_param( 'fresh' ),
         );
         if ( $r->get_param( 'queue' ) ) {
             $job = Queue::enqueue(
@@ -233,6 +238,32 @@ final class CoreRoutes {
         $outcome = Executor::run( $req );
         $outcome = self::present( $outcome );
         return $outcome;
+    }
+
+    /** Step two of a run that was looked at first: store it. */
+    public static function run_commit( \WP_REST_Request $r ) {
+        $out = Executor::commit(
+            (string) $r->get_param( 'token' ),
+            array( 'mode' => (string) $r->get_param( 'mode' ), 'name' => sanitize_text_field( (string) $r->get_param( 'name' ) ) )
+        );
+        return self::present( $out );
+    }
+
+    /** Step two for text: save what the person decided to keep (they may have edited it). */
+    public static function run_commit_text( \WP_REST_Request $r ) {
+        $op = (string) $r->get_param( 'operation' );
+        $id = (int) $r->get_param( 'object_id' );
+        if ( ! self::$context->operation( $op ) || ! $id || ! current_user_can( 'edit_post', $id ) ) {
+            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
+        }
+        $text = $r->get_param( 'text' );
+        return self::present( Executor::commit_text( $op, $id, is_array( $text ) ? $text : array(), self::source( (string) $r->get_param( 'source' ) ) ) );
+    }
+
+    /** Retry, or the window was closed: the kept result is thrown away. The original was never touched. */
+    public static function run_discard( \WP_REST_Request $r ) {
+        \DavixWP\Operations\Preview::discard( (string) $r->get_param( 'token' ) );
+        return array( 'ok' => true );
     }
 
     private static function source( $source ) {
