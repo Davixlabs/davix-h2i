@@ -34,8 +34,11 @@
                 var list = (t.getAttribute('data-ops') || '').split(',').filter(Boolean).filter(function (op) { return (any || fits.indexOf(op) > -1) && allowed(op); });
                 if (!list.length || !mimeOk(mimes)) { return; }
                 tab.ops = list; tab.tpl = null;
-            } else if (!mimeOk(mimes)) {
-                return;
+            } else {
+                // a tab of its own: it needs the right kind of file, and (when it names actions) at least one the plan allows; some are for one file only
+                var needs = (t.getAttribute('data-ops') || '').split(',').filter(Boolean);
+                if (!mimeOk(mimes) || (needs.length && !needs.some(allowed)) || (t.getAttribute('data-single') === '1' && ids.length !== 1)) { return; }
+                tab.norun = t.getAttribute('data-norun') === '1';
             }
             tabs.push(tab);
         });
@@ -80,13 +83,14 @@
         });
         centerActiveTab(true);
         panel.innerHTML = '';
-        runBtn.disabled = false;
+        runBtn.disabled = !!tab.norun;
         costEl.textContent = '';
         if (tab.ops) {
             mountOps(tab.ops);
         } else if (tab.tpl) {
             panel.appendChild(tab.tpl.content.cloneNode(true));
             if (window.DvxChips) { Dvx.qsa('[data-chip-row]', panel).forEach(function (r) { window.DvxChips.sync(r.getAttribute('data-chip-row')); }); }
+            document.dispatchEvent(new CustomEvent('dvx:drawer-tab', { detail: { id: tab.id } }));
         } else if (tab.id === 'history') {
             runBtn.disabled = true;
             mountHistory();
@@ -324,6 +328,7 @@
     document.addEventListener('dvx:drawer-panel', syncCopyName);
 
     window.DvxDrawer = {
+        ids: function () { return ids.slice(); },
         copyName: function () { return copyName(); },
         open: open,
         close: close,

@@ -139,7 +139,7 @@ final class Context {
      * @param array $tab id, label, order, mimes (e.g. array('image/'), array('application/pdf')), render (callable), script handle
      */
     public function add_drawer_tab( array $tab ) {
-        $tab = array_merge( array( 'order' => 50, 'mimes' => array(), 'operations' => array() ), $tab );
+        $tab = array_merge( array( 'order' => 50, 'mimes' => array(), 'operations' => array(), 'single' => false, 'norun' => false ), $tab );
         $this->drawer_tabs[ $tab['id'] ] = $tab;
     }
 
