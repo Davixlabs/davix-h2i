@@ -20,7 +20,7 @@ final class Assets {
     const CORE_CSS = array(
         'core/tokens', 'core/shell', 'core/panel', 'core/controls', 'core/fullscreen-editor', 'core/drawer', 'core/buttons',
         'core/components', 'core/chips', 'core/extras', 'core/content', 'core/responsive', 'core/forms-layout', 'core/media-library',
-        'core/log-viewer', 'core/data', 'core/notification-center', 'core/connection-test', 'core/dropdown-kit', 'kit/tokens', 'core/davix-shell', 'core/davix-subtabs',
+        'core/log-viewer', 'core/data', 'core/notification-center', 'core/connection-test', 'core/dropdown-kit', 'kit/tokens', 'core/davix-shell', 'core/davix-subtabs', 'core/davix-brand-swap',
     );
 
     const CORE_JS = array(
@@ -137,6 +137,7 @@ final class Assets {
                 'nonce'     => wp_create_nonce( 'wp_rest' ),
                 'adminUrl'  => admin_url( 'admin.php?page=davix-h2i' ),
                 'logo'      => self::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ),
+                'logoBlack' => self::url( 'image/logo/davix-h2i-logo-monochrome-black-transparent.svg' ),
                 'connected' => KeyStore::has(),
                 'gate'      => CapabilityGate::for_js( $ops ),
                 'opLabels'  => $labels,

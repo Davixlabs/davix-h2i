@@ -146,10 +146,10 @@
 }
 .dvs-select-option:hover,
 .dvs-select-option:focus-visible {
-  background: rgba(77, 163, 255, 0.10) !important;
+  background: rgba(255, 100, 180, 0.10) !important;
 }
 .dvs-select-option[aria-selected="true"] {
-  background: rgba(77, 163, 255, 0.16) !important;
+  background: rgba(255, 100, 180, 0.16) !important;
   color: var(--dvs-blue-light, var(--dvs-blue)) !important;
   font-weight: 600 !important;
 }
@@ -159,14 +159,20 @@
 }
 .dvs-select-menu {
   scrollbar-width: thin;
-  scrollbar-color: rgba(77, 163, 255, 0.20) transparent;
+  scrollbar-color: rgba(255, 100, 180, 0.20) transparent;
 }
 .dvs-select-menu::-webkit-scrollbar { width: 6px; }
 .dvs-select-menu::-webkit-scrollbar-track { background: transparent; }
 .dvs-select-menu::-webkit-scrollbar-thumb {
-  background: rgba(77, 163, 255, 0.20);
+  background: rgba(255, 100, 180, 0.20);
   border-radius: 3px;
 }
 .dvs-select-menu::-webkit-scrollbar-thumb:hover {
-  background: rgba(77, 163, 255, 0.35);
+  background: rgba(255, 100, 180, 0.35);
+}
+
+/* The same list is also styled by the other Davix plugins (Davix AI Engine, Snippets ...), whose copy puts it at z-index 100050 on pages where they are
+   active, which is under the Media Library sidebar (166900). While the sidebar is open, a list is always in front of it. */
+html body.dvs-drawer-open .dvs-select-menu:not([hidden]) {
+  z-index: 200000 !important;
 }

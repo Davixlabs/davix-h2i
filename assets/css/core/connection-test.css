@@ -27,7 +27,7 @@
   display: inline-flex; width: 14px; height: 14px; border-radius: 50%; flex: 0 0 auto; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 .dvs-connection-test__indicator--neutral { background: #6b7280; }
-.dvs-connection-test__indicator--loading { background: transparent; border: 2px solid rgba(77, 163, 255, 0.35); border-top-color: #4da3ff; animation: dvsConnTestSpin .7s linear infinite; width: 12px; height: 12px; }
+.dvs-connection-test__indicator--loading { background: transparent; border: 2px solid rgba(255, 100, 180, 0.35); border-top-color: #ff64b4; animation: dvsConnTestSpin .7s linear infinite; width: 12px; height: 12px; }
 .dvs-connection-test__indicator--success { background: #22c55e; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 6px rgba(34, 197, 94, .55); }
 .dvs-connection-test__indicator--error { background: #ef4444; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 6px rgba(239, 68, 68, .55); }
 @keyframes dvsConnTestSpin { to { transform: rotate(360deg); } }
@@ -63,7 +63,7 @@
   height: 40px; min-height: 40px; padding: 0 40px 0 14px !important; font-size: 13px;
 }
 .dvs-credential-callout input::placeholder { color: rgba(8, 24, 40, 0.55); letter-spacing: 1px; }
-.dvs-credential-callout input:focus { border-color: #b3d7ff !important; box-shadow: 0 0 0 1px #b3d7ff, 0 12px 28px rgba(11, 13, 16, 0.35) !important; outline: none; }
+.dvs-credential-callout input:focus { border-color: #ffc9e5 !important; box-shadow: 0 0 0 1px #ffc9e5, 0 12px 28px rgba(11, 13, 16, 0.35) !important; outline: none; }
 .dvs-credential-callout .dvs-connection-test__reveal { color: rgba(11, 13, 16, 0.6); right: 8px; }
 .dvs-credential-callout .dvs-connection-test__reveal:hover { color: #0b0d10; background: rgba(11, 13, 16, 0.08); }
 .dvs-credential-callout .dvs-connection-test__button { height: 40px; border-radius: 10px; }

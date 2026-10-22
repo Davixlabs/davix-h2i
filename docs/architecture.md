@@ -50,6 +50,10 @@ A module registers the same action in up to three places: the **Media Library si
 - **Opening a tab or sub-tab does not reload the page** (`core/spa.js`). The next screen is fetched (and fetched ahead: when the pointer or a finger comes near a link, and, once the page is quiet, every screen of the sidebar one at a time), its content replaces the current one, the address and history are updated, and the CSS and JS files that screen needs are loaded the first time. Back and forward work. Anything unexpected falls back to a normal page load.
 - **Scripts need no code for this.** Every function given to `Dvx.ready` is kept and runs again after each swap, on the new content; what it attached outside the content (document, window, shell) is removed first, so nothing is attached twice. A script that must run once uses `Dvx.boot`. A polling loop compares `Dvx.gen()` with the value it started with and stops when it changed. Saving or running anything (`Dvx.api` with a non-GET method) empties the cache of fetched screens.
 
+## Brand colours
+
+The brand blue and pink are swapped on purpose: `--dvs-blue` (and its light, dark, shadow and border shades) holds the pink, `--dvs-pink` holds the blue, in `core/tokens.css` and `kit/tokens.css`, and the colours spelled out in the stylesheets follow. The two shared shell files (`davix-shell.css`, `davix-subtabs.css`) stay byte-identical to the other Davix plugins, so `core/davix-brand-swap.css` repeats only their blue and pink declarations, swapped. Do not run the swap twice.
+
 ## One request, end to end
 
 1. A screen, the drawer, an upload hook, a bulk run or WP-CLI asks `Operations\Executor` to run an operation for an attachment.

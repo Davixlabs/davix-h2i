@@ -290,7 +290,7 @@ body.davix-h2i_page_davix-h2i-settings {
   max-width: min(100%, 760px);
   min-height: 76px;
   background: var(--dvs-black);
-  border: 1px solid #fc0082;
+  border: 1px solid #006fe6;
   border-radius: 12px;
   padding: 16px 18px 16px 24px;
   box-sizing: border-box;
@@ -300,19 +300,19 @@ body.davix-h2i_page_davix-h2i-settings {
 .davix-h2i-settings-screen .davix-h2i-transfer-action-button.button {
   background: linear-gradient(135deg, rgba(62, 31, 52, 0.95), rgba(34, 14, 30, 0.96));
   color: #ffffff;
-  border-color: rgba(252, 0, 130, 0.5);
-  box-shadow: 0 10px 24px rgba(252, 0, 130, 0.28), 0 0 18px rgba(252, 0, 130, 0.2);
+  border-color: rgba(0, 111, 230, 0.5);
+  box-shadow: 0 10px 24px rgba(0, 111, 230, 0.28), 0 0 18px rgba(0, 111, 230, 0.2);
 }
 .davix-h2i-settings-screen .davix-h2i-transfer-action-button.button:hover,
 .davix-h2i-settings-screen .davix-h2i-transfer-action-button.button:focus {
   color: #ffffff;
-  border-color: rgba(252, 0, 130, 0.5);
-  box-shadow: 0 14px 32px rgba(252, 0, 130, 0.42), 0 0 22px rgba(252, 0, 130, 0.3);
+  border-color: rgba(0, 111, 230, 0.5);
+  box-shadow: 0 14px 32px rgba(0, 111, 230, 0.42), 0 0 22px rgba(0, 111, 230, 0.3);
 }
 .davix-h2i-settings-screen .davix-h2i-settings-transfer__import input[type="file"].davix-h2i-input {
   color: #ffffff;
   background: transparent;
-  border-color: #fc0082;
+  border-color: #006fe6;
   flex: 1 1 330px;
   min-width: 260px;
   max-width: 500px;
@@ -324,18 +324,18 @@ body.davix-h2i_page_davix-h2i-settings {
   border-radius: 6px;
   font-size: 13px;
   line-height: 1.2;
-  box-shadow: 0 8px 18px rgba(0, 111, 230, 0.28);
+  box-shadow: 0 8px 18px rgba(252, 0, 130, 0.28);
 }
 .davix-h2i-settings-screen .davix-h2i-settings-transfer__import .davix-h2i-transfer-confirm-button.button:hover,
 .davix-h2i-settings-screen .davix-h2i-settings-transfer__import .davix-h2i-transfer-confirm-button.button:focus,
 .davix-h2i-settings-screen .davix-h2i-settings-transfer__import .davix-h2i-transfer-confirm-button.button-primary:hover,
 .davix-h2i-settings-screen .davix-h2i-settings-transfer__import .davix-h2i-transfer-confirm-button.button-primary:focus {
-  box-shadow: 0 10px 22px rgba(0, 111, 230, 0.34);
+  box-shadow: 0 10px 22px rgba(252, 0, 130, 0.34);
 }
 .davix-h2i-settings-screen .davix-h2i-settings-transfer__import input[type="file"].davix-h2i-input::file-selector-button {
   background: #1a1d22;
   color: #ffffff;
-  border: 1px solid #fc0082;
+  border: 1px solid #006fe6;
 }
 @media (max-width: 782px) {
   .davix-h2i-settings-screen .davix-h2i-settings-transfer__import.is-open { display: flex; width: 100%; max-width: 100%; }

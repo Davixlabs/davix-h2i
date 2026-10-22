@@ -1,0 +1,109 @@
+/* The brand blue and pink are swapped (see core/tokens.css). The shared sidebar and sub-tab stylesheets (davix-shell.css, davix-subtabs.css) are copies
+   that must stay identical in every Davix plugin and spell some colours out, so the declarations of theirs that carry the brand blue or pink are repeated
+   here, swapped. Made from those two files: if they change, make this file again with the same swap. */
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar {
+  border-right: 1px solid rgba(255, 100, 180, 0.08) !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-head {
+  border-bottom: 1px solid rgba(255, 100, 180, 0.06) !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle {
+  color: rgba(255, 201, 229, 0.45) !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle:hover {
+  background: rgba(255, 100, 180, 0.08) !important;
+  border-color: rgba(255, 100, 180, 0.18) !important;
+  color: #ff64b4 !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar-toggle:focus-visible {
+  outline: 2px solid #ff64b4 !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item {
+  color: rgba(255, 201, 229, 0.65) !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item:hover {
+  background: rgba(255, 100, 180, 0.06) !important;
+  border-color: rgba(255, 100, 180, 0.10) !important;
+  color: #ffc9e5 !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.active {
+  background: linear-gradient(135deg, rgba(255, 100, 180, 0.12), rgba(0, 111, 230, 0.05)) !important;
+  border-color: rgba(255, 100, 180, 0.20) !important;
+  box-shadow: inset 3px 0 0 #ff64b4, 0 4px 16px rgba(252, 0, 130, 0.08) !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item:focus-visible {
+  outline: 2px solid #ff64b4 !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.active {
+  box-shadow: 0 0 0 2px rgba(255, 100, 180, 0.20), 0 4px 12px rgba(252, 0, 130, 0.10) !important;
+}
+
+@media (min-width: 783px) and (max-width: 960px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav-item.is-active,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar:not(.is-expanded) .davix-admin-nav-item.active {
+    box-shadow: 0 0 0 2px rgba(255, 100, 180, 0.20), 0 4px 12px rgba(252, 0, 130, 0.10) !important;
+  }
+}
+
+@media (max-width: 782px) {
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-expanded {
+    border-bottom: 1px solid rgba(255, 100, 180, 0.06) !important;
+  }
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.active,
+  html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.is-active {
+    border-bottom-color: #ff64b4 !important;
+    background: rgba(255, 100, 180, 0.06) !important;
+  }
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-help-links a {
+  color: #ff64b4;
+}
+
+html body[class*="-admin-page"] .davix-admin .davix-help-links a:hover {
+  background: rgba(255, 100, 180, 0.08);
+}
+
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab:hover,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item:hover,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab:hover,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a:hover,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a:hover {
+  background: rgba(255, 100, 180, 0.06) !important;
+  color: #ff64b4 !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a:focus-visible,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a:focus-visible {
+  outline: 2px solid #ff64b4 !important;
+}
+
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab.nav-tab-active,
+html body[class*="-admin-page"] .davix-admin .nav-tab-wrapper.davix-page-subtabs > .nav-tab.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-admin-subtab-strip > .davix-admin-nav-item.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab.nav-tab-active,
+html body[class*="-admin-page"] .davix-admin .davix-email-subtabs > .nav-tab.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-style-subtabs > a.nav-tab-active,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a.is-active,
+html body[class*="-admin-page"] .davix-admin .davix-asst-subtabs > a.nav-tab-active {
+  color: #ff64b4 !important;
+}

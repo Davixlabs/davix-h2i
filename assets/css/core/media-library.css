@@ -792,22 +792,22 @@ body.davix-h2i-wpmedia-open .media-modal {
 }
 
 #davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-save {
-    background: #006fe6;
-    color: #0b0d10;
-}
-
-#davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-save:hover {
-    background: #b3d7ff;
-    color: #0b0d10;
-}
-
-#davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-close {
     background: #fc0082;
     color: #0b0d10;
 }
 
-#davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-close:hover {
+#davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-save:hover {
     background: #ffc9e5;
+    color: #0b0d10;
+}
+
+#davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-close {
+    background: #006fe6;
+    color: #0b0d10;
+}
+
+#davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-close:hover {
+    background: #b3d7ff;
     color: #0b0d10;
 }
 
@@ -816,12 +816,12 @@ body.davix-h2i-wpmedia-open .media-modal {
 }
 
 #davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-select-toggle.is-active {
-    background: #4da3ff;
+    background: #ff64b4;
     color: #0b0d10;
 }
 
 #davix-h2i-preview-modal[data-davix-h2i-scope="preview"] #davix-h2i-preview-select-toggle:not(.is-active) {
-    background: #ff64b4;
+    background: #4da3ff;
     color: #0b0d10;
 }
 

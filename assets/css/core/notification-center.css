@@ -37,7 +37,7 @@
   max-width: min(320px, calc(100vw - 40px));
   border-radius: var(--dvs-radius-full, 9999px);
   border: 1px solid transparent;
-  background: linear-gradient(135deg, var(--dvs-blue, #4da3ff), var(--dvs-pink, #ff64b4));
+  background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #4da3ff));
   color: #0b0d10;
   box-shadow: var(--dvs-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4));
   display: inline-flex;
@@ -58,12 +58,12 @@
 
 .davix-nc-trigger:hover {
   transform: translateY(-1px);
-  box-shadow: var(--dvs-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4)), var(--dvs-shadow-glow-blue, 0 0 0 2px rgba(77, 163, 255, 0.35));
+  box-shadow: var(--dvs-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4)), var(--dvs-shadow-glow-blue, 0 0 0 2px rgba(255, 100, 180, 0.35));
 }
 
 .davix-nc-trigger:focus-visible {
   outline: none;
-  box-shadow: var(--dvs-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4)), var(--dvs-shadow-glow-blue, 0 0 0 2px rgba(77, 163, 255, 0.35));
+  box-shadow: var(--dvs-shadow-md, 0 4px 16px rgba(0, 0, 0, 0.4)), var(--dvs-shadow-glow-blue, 0 0 0 2px rgba(255, 100, 180, 0.35));
 }
 
 .davix-nc-trigger-count {
@@ -118,7 +118,7 @@
 .davix-nc-trigger:focus-visible,
 .davix-nc-card-toggle:focus-visible,
 .davix-nc-card-dismiss:focus-visible {
-  outline: 2px solid var(--dvs-blue, #4da3ff);
+  outline: 2px solid var(--dvs-blue, #ff64b4);
   outline-offset: 2px;
 }
 
@@ -180,10 +180,10 @@
 }
 
 .davix-nc-card.is-new {
-  box-shadow: 0 0 0 1px var(--dvs-border-blue, rgba(77, 163, 255, 0.20));
+  box-shadow: 0 0 0 1px var(--dvs-border-blue, rgba(255, 100, 180, 0.20));
 }
 
-.davix-nc-card.is-info { border-left-color: var(--dvs-blue, #4da3ff); }
+.davix-nc-card.is-info { border-left-color: var(--dvs-blue, #ff64b4); }
 .davix-nc-card.is-success { border-left-color: var(--dvs-success, #22c55e); }
 .davix-nc-card.is-warning { border-left-color: var(--dvs-warning, #f59e0b); }
 .davix-nc-card.is-error { border-left-color: var(--dvs-danger, #ef4444); }
@@ -202,7 +202,7 @@
   height: 16px;
 }
 
-.davix-nc-card.is-info .davix-nc-card-icon { color: var(--dvs-blue, #4da3ff); }
+.davix-nc-card.is-info .davix-nc-card-icon { color: var(--dvs-blue, #ff64b4); }
 .davix-nc-card.is-success .davix-nc-card-icon { color: var(--dvs-success, #22c55e); }
 .davix-nc-card.is-warning .davix-nc-card-icon { color: var(--dvs-warning, #f59e0b); }
 .davix-nc-card.is-error .davix-nc-card-icon { color: var(--dvs-danger, #ef4444); }
@@ -242,7 +242,7 @@
   margin-top: 6px;
   border: 0;
   background: transparent;
-  color: var(--dvs-blue, #4da3ff);
+  color: var(--dvs-blue, #ff64b4);
   font-size: var(--dvs-text-xs, 11px);
   font-weight: 600;
   cursor: pointer;
@@ -280,7 +280,7 @@
 
 .davix-nc-card-body .notice p { color: inherit !important; }
 
-.davix-nc-card-body a { color: var(--dvs-blue, #4da3ff); }
+.davix-nc-card-body a { color: var(--dvs-blue, #ff64b4); }
 
 .davix-nc-card-body .button,
 .davix-nc-card-body .button-primary {

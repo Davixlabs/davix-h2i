@@ -9,7 +9,7 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-n
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: rgba(179, 215, 255, 0.4);
+  color: rgba(255, 201, 229, 0.4);
 }
 html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav > li.davix-admin-nav-group { display: none !important; }
 @media (min-width: 783px) and (max-width: 960px) {
@@ -246,7 +246,7 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
 .dvx-side-drawer .davix-h2i-field-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 6px; }
 .dvx-side-drawer .davix-h2i-field-header .davix-h2i-label { margin: 0; }
 .dvx-row-click { cursor: pointer; }
-.dvx-row-click:hover { background: rgba(77, 163, 255, 0.05); }
+.dvx-row-click:hover { background: rgba(255, 100, 180, 0.05); }
 .dvx-var { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 12px; margin-bottom: 8px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius); }
 .dvx-var__name { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .dvx-var__req { display: inline-flex; align-items: center; gap: 6px; font-size: var(--dvs-text-sm); color: var(--dvs-text-secondary); }
@@ -268,7 +268,7 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
   bottom: 0;
   height: 2px;
   width: 40%;
-  background: linear-gradient(90deg, var(--davix-blue, #4da3ff), var(--davix-pink, #fc0082));
+  background: linear-gradient(90deg, #ff64b4, #006fe6);
   animation: dvx-nav-bar 0.9s ease-in-out infinite;
 }
 #davix-h2i-admin .davix-admin-header { position: relative; }

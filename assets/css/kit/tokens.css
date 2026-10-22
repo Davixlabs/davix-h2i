@@ -18,16 +18,16 @@
   --davix-h2i-bg-dark:          #12151B;
   --davix-h2i-black:            #0b0d10;
 
-  --davix-h2i-blue:             #4da3ff;
-  --davix-h2i-blue-light:       #b3d7ff;
-  --davix-h2i-blue-dark:        #006fe6;
+  --davix-h2i-blue:             #ff64b4;
+  --davix-h2i-blue-light:       #ffc9e5;
+  --davix-h2i-blue-dark:        #fc0082;
 
-  --davix-h2i-pink:             #ff64b4;
-  --davix-h2i-pink-light:       #ffc9e5;
-  --davix-h2i-pink-dark:        #fc0082;
+  --davix-h2i-pink:             #4da3ff;
+  --davix-h2i-pink-light:       #b3d7ff;
+  --davix-h2i-pink-dark:        #006fe6;
 
-  --davix-h2i-shadow-blue:      rgba(0, 111, 230, 0.67);
-  --davix-h2i-shadow-pink:      rgba(252, 0, 130, 0.67);
+  --davix-h2i-shadow-blue:      rgba(252, 0, 130, 0.67);
+  --davix-h2i-shadow-pink:      rgba(0, 111, 230, 0.67);
 
   /* ═══════ DARK SURFACES ═══════ */
   --davix-h2i-surface-1:        #161a22;
@@ -46,8 +46,8 @@
   /* ═══════ BORDERS ON DARK ═══════ */
   --davix-h2i-border:           rgba(255, 255, 255, 0.08);
   --davix-h2i-border-strong:    rgba(255, 255, 255, 0.14);
-  --davix-h2i-border-blue:      rgba(77, 163, 255, 0.20);
-  --davix-h2i-border-pink:      rgba(255, 100, 180, 0.18);
+  --davix-h2i-border-blue:      rgba(255, 100, 180, 0.20);
+  --davix-h2i-border-pink:      rgba(77, 163, 255, 0.18);
 
   /* ═══════ SEMANTIC ═══════ */
   --davix-h2i-success:          #22c55e;
@@ -60,7 +60,7 @@
   --davix-h2i-danger-text:      #f87171;
   --davix-h2i-danger-soft:      rgba(239, 68, 68, 0.12);
   --davix-h2i-info:             var(--davix-h2i-blue);
-  --davix-h2i-info-soft:        rgba(77, 163, 255, 0.10);
+  --davix-h2i-info-soft:        rgba(255, 100, 180, 0.10);
 
   /* ═══════ RADIUS ═══════ */
   --davix-h2i-radius-xs:        4px;
@@ -77,8 +77,8 @@
   --davix-h2i-shadow:           0 2px 8px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.15);
   --davix-h2i-shadow-md:        0 4px 16px rgba(0, 0, 0, 0.4);
   --davix-h2i-shadow-lg:        0 8px 32px rgba(0, 0, 0, 0.5);
-  --davix-h2i-shadow-glow-blue: 0 0 0 2px rgba(77, 163, 255, 0.35);
-  --davix-h2i-shadow-glow-pink: 0 0 0 2px rgba(255, 100, 180, 0.30);
+  --davix-h2i-shadow-glow-blue: 0 0 0 2px rgba(255, 100, 180, 0.35);
+  --davix-h2i-shadow-glow-pink: 0 0 0 2px rgba(77, 163, 255, 0.30);
 
   /* ═══════ SPACING ═══════ */
   --davix-h2i-sp-1:   4px;

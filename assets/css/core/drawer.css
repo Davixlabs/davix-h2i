@@ -91,7 +91,7 @@
   padding: 14px 20px !important;
   background: var(--dvs-black) !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.10) !important;
+  border-bottom: 1px solid rgba(255, 100, 180, 0.10) !important;
   position: sticky !important;
   top: 0 !important;
 }
@@ -142,7 +142,7 @@
   padding: 0 8px !important;
   background: var(--dvs-black) !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(77, 163, 255, 0.10) !important;
+  border-bottom: 1px solid rgba(255, 100, 180, 0.10) !important;
   margin: 0 !important;
 }
 .dvs-drawer-tab {
@@ -159,7 +159,7 @@
   cursor: pointer !important;
   background: transparent !important;
 }
-.dvs-drawer-tab:hover { color: var(--dvs-blue) !important; background: rgba(77, 163, 255, 0.04) !important; }
+.dvs-drawer-tab:hover { color: var(--dvs-blue) !important; background: rgba(255, 100, 180, 0.04) !important; }
 .dvs-drawer-tab.is-active {
   color: var(--dvs-blue) !important;
   background: transparent !important;
@@ -188,7 +188,7 @@
   gap: 12px !important;
   padding: 12px 20px !important;
   background: var(--dvs-black) !important;
-  border-top: 1px solid rgba(77, 163, 255, 0.10) !important;
+  border-top: 1px solid rgba(255, 100, 180, 0.10) !important;
 }
 body.dvs-drawer-open { overflow: hidden; }
 
@@ -248,7 +248,7 @@ body.dvs-drawer-open { overflow: hidden; }
 #davix-h2i-modal .davix-h2i-chip,
 #davix-h2i-expand-modal .davix-h2i-chip {
   background: #1a1f28 !important;
-  border-color: rgba(77, 163, 255, 0.30) !important;
+  border-color: rgba(255, 100, 180, 0.30) !important;
   color: #cfe5ff !important;
 }
 #davix-h2i-modal .davix-h2i-input,
@@ -348,3 +348,60 @@ body.dvs-drawer-open { overflow: hidden; }
    such as the attachment details of the Media Library, stays behind the sidebar that is opened from it (the class is set by Dvx.frontFrame). */
 body.dvx-media-front .media-modal { z-index: calc(var(--dvs-z-modal, 166900) + 100) !important; }
 body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvs-z-modal, 166900) + 90) !important; }
+
+/* ── Forms inside the sidebar (Render, Convert, More image tools, AI ...): every setting sits in its own rounded container with even spacing ── */
+#davix-h2i-modal .dvs-drawer-body .davix-h2i-tab-section,
+#davix-h2i-modal .dvs-drawer-body .dvx-drawer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#davix-h2i-modal .dvs-drawer-body table.form-table {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+#davix-h2i-modal .dvs-drawer-body table.form-table > tbody {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+#davix-h2i-modal .dvs-drawer-body table.form-table tr {
+  display: block !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  background: var(--dvs-surface-2, #1a1f28) !important;
+  border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+#davix-h2i-modal .dvs-drawer-body table.form-table th,
+#davix-h2i-modal .dvs-drawer-body table.form-table td {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+#davix-h2i-modal .dvs-drawer-body table.form-table th { padding-bottom: 8px !important; }
+#davix-h2i-modal .dvs-drawer-body table.form-table .description,
+#davix-h2i-modal .dvs-drawer-body table.form-table .davix-h2i-helptext { margin: 6px 0 0 !important; }
+#davix-h2i-modal .dvs-drawer-body table.form-table textarea,
+#davix-h2i-modal .dvs-drawer-body table.form-table input[type="text"],
+#davix-h2i-modal .dvs-drawer-body table.form-table input[type="number"],
+#davix-h2i-modal .dvs-drawer-body table.form-table select { width: 100% !important; max-width: none !important; box-sizing: border-box !important; }
+#davix-h2i-modal .dvs-drawer-body .davix-h2i-field-group {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  background: var(--dvs-surface-2, #1a1f28);
+  border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08));
+  border-radius: 10px;
+}
+#davix-h2i-modal .dvs-drawer-body .davix-h2i-field-group:last-child { margin-bottom: 0; }

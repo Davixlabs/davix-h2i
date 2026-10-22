@@ -149,18 +149,18 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: var(--dvs-radius-full);
-  background: rgba(77, 163, 255, 0.10);
+  background: rgba(255, 100, 180, 0.10);
   color: var(--dvs-blue-light);
   font-family: var(--dvs-font-mono);
   font-size: 11px;
-  border: 1px solid rgba(77, 163, 255, 0.15);
+  border: 1px solid rgba(255, 100, 180, 0.15);
 }
 
 /* ── SCROLLBARS ───────────────────────────────────────────────── */
 .davix-admin-content::-webkit-scrollbar { width: 6px; }
 .davix-admin-content::-webkit-scrollbar-track { background: transparent; }
 .davix-admin-content::-webkit-scrollbar-thumb {
-  background: rgba(77, 163, 255, 0.12);
+  background: rgba(255, 100, 180, 0.12);
   border-radius: 3px;
 }
 .davix-admin-sidebar::-webkit-scrollbar { width: 3px; }

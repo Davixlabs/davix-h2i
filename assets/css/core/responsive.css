@@ -62,7 +62,7 @@
     flex-basis: auto !important;
     height: auto;
     border-right: 0;
-    border-bottom: 1px solid rgba(77, 163, 255, 0.06);
+    border-bottom: 1px solid rgba(255, 100, 180, 0.06);
     padding: var(--dvs-sp-1) 0;
     overflow-x: auto;
     overflow-y: visible;

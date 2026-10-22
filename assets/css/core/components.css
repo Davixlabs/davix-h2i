@@ -140,5 +140,5 @@
 .dvs-badge--success { background: var(--dvs-success-soft); color: var(--dvs-success); }
 .dvs-badge--warning { background: var(--dvs-warning-soft); color: var(--dvs-warning); }
 .dvs-badge--danger { background: var(--dvs-danger-soft); color: var(--dvs-danger); }
-.dvs-badge--info { background: rgba(77, 163, 255, 0.12); color: var(--dvs-blue); }
+.dvs-badge--info { background: rgba(255, 100, 180, 0.12); color: var(--dvs-blue); }
 

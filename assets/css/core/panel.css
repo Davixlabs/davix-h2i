@@ -92,7 +92,7 @@
 /* ── CREDENTIAL CALLOUT ───────────────────────────────────────── */
 .davix-credential-callout {
   background: var(--dvs-surface-2);
-  border: 1px solid rgba(77, 163, 255, 0.20);
+  border: 1px solid rgba(255, 100, 180, 0.20);
   border-radius: var(--dvs-radius-md);
   padding: var(--dvs-sp-4);
 }

@@ -10,14 +10,14 @@
   /* Brand Core */
   --dvs-bg-dark:          #12151B;
   --dvs-black:            #0b0d10;
-  --dvs-blue:             #4da3ff;
-  --dvs-blue-light:       #b3d7ff;
-  --dvs-blue-dark:        #006fe6;
-  --dvs-pink:             #ff64b4;
-  --dvs-pink-light:       #ffc9e5;
-  --dvs-pink-dark:        #fc0082;
-  --dvs-shadow-blue:      rgba(0, 111, 230, 0.67);
-  --dvs-shadow-pink:      rgba(252, 0, 130, 0.67);
+  --dvs-blue:             #ff64b4;
+  --dvs-blue-light:       #ffc9e5;
+  --dvs-blue-dark:        #fc0082;
+  --dvs-pink:             #4da3ff;
+  --dvs-pink-light:       #b3d7ff;
+  --dvs-pink-dark:        #006fe6;
+  --dvs-shadow-blue:      rgba(252, 0, 130, 0.67);
+  --dvs-shadow-pink:      rgba(0, 111, 230, 0.67);
 
   /* Dark Surfaces */
   --dvs-surface-1:        #161a22;
@@ -36,8 +36,8 @@
   /* Borders on Dark */
   --dvs-border:           rgba(255, 255, 255, 0.08);
   --dvs-border-strong:    rgba(255, 255, 255, 0.14);
-  --dvs-border-blue:      rgba(77, 163, 255, 0.20);
-  --dvs-border-pink:      rgba(255, 100, 180, 0.18);
+  --dvs-border-blue:      rgba(255, 100, 180, 0.20);
+  --dvs-border-pink:      rgba(77, 163, 255, 0.18);
 
   /* Semantic Colors */
   --dvs-success:          #22c55e;
@@ -50,7 +50,7 @@
   --dvs-danger-text:      #f87171;
   --dvs-danger-soft:      rgba(239, 68, 68, 0.12);
   --dvs-info:             var(--dvs-blue);
-  --dvs-info-soft:        rgba(77, 163, 255, 0.10);
+  --dvs-info-soft:        rgba(255, 100, 180, 0.10);
 
   /* Radius */
   --dvs-radius-xs:        4px;
@@ -67,8 +67,8 @@
   --dvs-shadow:           0 2px 8px rgba(0, 0, 0, 0.35), 0 6px 20px rgba(0, 0, 0, 0.15);
   --dvs-shadow-md:        0 4px 16px rgba(0, 0, 0, 0.4);
   --dvs-shadow-lg:        0 8px 32px rgba(0, 0, 0, 0.5);
-  --dvs-shadow-glow-blue: 0 0 0 2px rgba(77, 163, 255, 0.35);
-  --dvs-shadow-glow-pink: 0 0 0 2px rgba(255, 100, 180, 0.30);
+  --dvs-shadow-glow-blue: 0 0 0 2px rgba(255, 100, 180, 0.35);
+  --dvs-shadow-glow-pink: 0 0 0 2px rgba(77, 163, 255, 0.30);
 
   /* Spacing */
   --dvs-sp-1:   4px;
@@ -127,17 +127,17 @@
      by these exact names. */
   --davix-h2i-bg: #12151b;
   --davix-h2i-card-bg: #0b0d10;
-  --davix-h2i-input-bg: #ffc9e5;
+  --davix-h2i-input-bg: #b3d7ff;
   --davix-h2i-text-light: #ffffff;
   --davix-h2i-text-dark: #0b0d10;
-  --davix-h2i-chip-selected-bg: #b3d7ff;
-  --davix-h2i-accent-pink: #fc0082;
-  --davix-h2i-accent-blue: #006fe6;
-  --davix-h2i-accent-sky: #4da3ff;
-  --davix-h2i-accent-magenta: #ff64b4;
+  --davix-h2i-chip-selected-bg: #ffc9e5;
+  --davix-h2i-accent-pink: #006fe6;
+  --davix-h2i-accent-blue: #fc0082;
+  --davix-h2i-accent-sky: #ff64b4;
+  --davix-h2i-accent-magenta: #4da3ff;
   --davix-h2i-border: #2b2f36;
   --davix-h2i-radius: 10px;
   --davix-h2i-radius-pill: 999px;
-  --davix-h2i-focus: #4da3ff;
+  --davix-h2i-focus: #ff64b4;
 }
 

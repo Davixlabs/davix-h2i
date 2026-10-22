@@ -14,12 +14,12 @@
   color: #fff;
   text-decoration: none;
   background: linear-gradient(135deg, var(--dvs-blue), var(--dvs-pink));
-  box-shadow: 0 2px 10px rgba(77, 163, 255, 0.25);
+  box-shadow: 0 2px 10px rgba(255, 100, 180, 0.25);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
 .dvs-branded-btn:hover {
   filter: brightness(1.08);
-  box-shadow: 0 4px 16px rgba(255, 100, 180, 0.30);
+  box-shadow: 0 4px 16px rgba(77, 163, 255, 0.30);
   color: #fff;
 }
 .dvs-branded-btn:focus-visible {
@@ -33,10 +33,10 @@
 }
 .dvs-branded-btn--pink {
   background: linear-gradient(135deg, var(--dvs-blue-dark) 0%, var(--dvs-pink) 55%, var(--dvs-pink-dark) 100%);
-  box-shadow: 0 2px 10px rgba(252, 0, 130, 0.30);
+  box-shadow: 0 2px 10px rgba(0, 111, 230, 0.30);
 }
 .dvs-branded-btn--pink:hover {
-  box-shadow: 0 4px 18px rgba(252, 0, 130, 0.40);
+  box-shadow: 0 4px 18px rgba(0, 111, 230, 0.40);
 }
 .dvs-branded-btn:disabled,
 .dvs-branded-btn[aria-disabled="true"] {
@@ -155,8 +155,8 @@
   color: #ffffff !important;
   text-decoration: none !important;
   background: linear-gradient(135deg, rgba(31, 37, 62, 0.95), rgba(14, 18, 34, 0.96)) !important;
-  border: 1px solid rgba(0, 111, 230, 0.5) !important;
-  box-shadow: 0 10px 24px rgba(0, 111, 230, 0.35), 0 0 18px rgba(0, 111, 230, 0.25) !important;
+  border: 1px solid rgba(252, 0, 130, 0.5) !important;
+  box-shadow: 0 10px 24px rgba(252, 0, 130, 0.35), 0 0 18px rgba(252, 0, 130, 0.25) !important;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   font-weight: 600 !important;
 }
@@ -173,7 +173,7 @@
 .davix-h2i-settings-screen input.davix-h2i-save-button.button-primary:focus,
 .davix-h2i-settings-screen input.davix-h2i-save-button.button-primary:focus-visible {
   transform: translateY(-1px);
-  box-shadow: 0 14px 32px rgba(0, 111, 230, 0.45), 0 0 22px rgba(0, 111, 230, 0.35) !important;
+  box-shadow: 0 14px 32px rgba(252, 0, 130, 0.45), 0 0 22px rgba(252, 0, 130, 0.35) !important;
 }
 
 /* ── SETTINGS ACTIONS ─────────────────────────────────────────── */
@@ -217,3 +217,37 @@
 .davix-admin .notice p { color: var(--dvs-text-primary) !important; margin: 0; }
 .davix-admin .notice-dismiss::before { color: var(--dvs-text-muted) !important; }
 
+
+/* ── BRAND BUTTON: the "Davix H2I" button that opens the Media Library sidebar (under the image and in the details of the attachment window) ── */
+html body .dvx-brand-btn,
+html body .button.dvx-brand-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  padding: 0 16px !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #006fe6)) !important;
+  color: #0b0d10 !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  text-shadow: none !important;
+  box-shadow: 0 2px 10px rgba(255, 100, 180, 0.28) !important;
+  cursor: pointer !important;
+  transition: filter 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease !important;
+}
+html body .dvx-brand-btn:hover,
+html body .button.dvx-brand-btn:hover,
+html body .dvx-brand-btn:focus-visible {
+  background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #006fe6)) !important;
+  color: #0b0d10 !important;
+  filter: brightness(1.12) saturate(1.08);
+  box-shadow: 0 4px 16px rgba(0, 111, 230, 0.30) !important;
+}
+html body .dvx-brand-btn:active { transform: translateY(1px); }
+html body .dvx-brand-btn:focus-visible { outline: 2px solid #0b0d10 !important; outline-offset: 2px !important; }
+html body .dvx-brand-btn img { width: 16px; height: 16px; object-fit: contain; flex: 0 0 auto; }
+html body .attachment-actions .dvx-below-image { display: inline-block !important; margin-left: 14px !important; vertical-align: middle; }

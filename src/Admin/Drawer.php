@@ -67,9 +67,21 @@ final class Drawer {
         $fields['davix_h2i'] = array(
             'label' => __( 'Davix H2I', 'davix-h2i' ),
             'input' => 'html',
-            'html'  => '<button type="button" class="button" data-dvx-open-drawer="' . (int) $post->ID . '">' . esc_html__( 'Optimize and edit…', 'davix-h2i' ) . '</button>',
+            'html'  => '<button type="button" class="button dvx-brand-btn" data-dvx-open-drawer="' . (int) $post->ID . '"><img src="' . esc_url( Assets::url( 'image/logo/davix-h2i-logo-monochrome-black-transparent.svg' ) ) . '" alt="" /><span>' . esc_html( self::edit_label( $post ) ) . '</span></button>',
         );
         return $fields;
+    }
+
+    /** The words on the button that opens the sidebar: Edit image, Edit PDF, or Edit file for anything else. */
+    public static function edit_label( $post ) {
+        $mime = (string) get_post_mime_type( $post );
+        if ( 0 === strpos( $mime, 'image/' ) ) {
+            return __( 'Edit image', 'davix-h2i' );
+        }
+        if ( 'application/pdf' === $mime ) {
+            return __( 'Edit PDF', 'davix-h2i' );
+        }
+        return __( 'Edit file', 'davix-h2i' );
     }
 
     private function on_screen_or_ajax() {

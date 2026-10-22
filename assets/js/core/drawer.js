@@ -229,6 +229,27 @@
             e.preventDefault();
             open([t.getAttribute('data-dvx-open-drawer')]);
         });
+        // The button under the image of the attachment window (next to "Edit Image"). The window is built by WordPress when a file is opened, so it is added then.
+        function addBelowImage() {
+            Dvx.qsa('.attachment-details').forEach(function (box) {
+                // the file's id is on the button WordPress already lists in the details (it is printed with the other fields, a moment after the window opens)
+                var own = box.querySelector('.compat-field-davix_h2i [data-dvx-open-drawer]');
+                var id = own ? own.getAttribute('data-dvx-open-drawer') : '';
+                var actions = box.querySelector('.attachment-actions');
+                var mine = box.querySelector('.dvx-below-image button');
+                if (!id || !actions) { return; }
+                if (mine) { mine.setAttribute('data-dvx-open-drawer', id); return; }
+                var words = Dvx.esc((own.textContent || '').trim() || 'Edit file');
+                var logo = (window.DavixH2I && DavixH2I.logoBlack) ? '<img src="' + DavixH2I.logoBlack + '" alt="" />' : '';
+                var wrap = document.createElement('span');
+                wrap.className = 'dvx-below-image';
+                wrap.innerHTML = '<button type="button" class="button dvx-brand-btn" data-dvx-open-drawer="' + Dvx.esc(id) + '">' + logo + '<span>' + words + '</span></button>';
+                actions.appendChild(wrap);
+            });
+        }
+        addBelowImage();
+        new MutationObserver(addBelowImage).observe(document.body, { childList: true, subtree: true });
+
         // The bulk action "Open in Davix H2I" on the Media Library list: open the sidebar on every ticked file.
         var list = document.getElementById('posts-filter');
         if (list) {
