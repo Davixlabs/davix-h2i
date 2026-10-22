@@ -132,6 +132,26 @@
             html += '<label class="davix-h2i-label" for="">' + esc(words(k)) + '</label><textarea class="davix-h2i-textarea" rows="' + Math.min(8, Math.max(2, Math.ceil(value.length / 60))) + '" data-key="' + esc(k) + '" data-list="' + (isList ? '1' : '0') + '">' + esc(value) + '</textarea>';
         });
         card.innerHTML = html;
+        // in a post: each text can be put where it belongs (title, excerpt, SEO description ...)
+        if (item.targets) {
+            Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
+                var opts = item.targets[t.getAttribute('data-key')];
+                if (!opts || !opts.length) { return; }
+                var row = document.createElement('div');
+                row.className = 'dvx-rv-target';
+                row.innerHTML = '<label>Use it as</label><select class="davix-h2i-select" data-target-for="' + esc(t.getAttribute('data-key')) + '">' +
+                    '<option value="">Do not use it</option>' + opts.map(function (o, i) { return '<option value="' + esc(o.id) + '"' + (i === 0 && !o.optional ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>';
+                t.parentNode.insertBefore(row, t.nextSibling);
+            });
+        }
+        card.picks = function () {
+            var picks = [];
+            Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
+                var sel = Dvx.qs('[data-target-for="' + t.getAttribute('data-key') + '"]', card);
+                if (sel && sel.value) { picks.push({ key: t.getAttribute('data-key'), target: sel.value, value: t.value }); }
+            });
+            return picks;
+        };
         card.collect = function () {
             var out = JSON.parse(JSON.stringify(text));
             Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
@@ -243,6 +263,8 @@
                     var req;
                     if (c.kind === 'files') {
                         req = Dvx.api('run/commit', { method: 'POST', body: { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '' } });
+                    } else if (c.kind === 'text' && c.item.save) {
+                        req = c.item.save(c.node.picks());
                     } else if (c.kind === 'text') {
                         req = Dvx.api('run/commit-text', { method: 'POST', body: { operation: c.item.op, object_id: c.item.objectId, text: c.node.collect(), source: opts.source || 'drawer' } });
                     } else { return null; }

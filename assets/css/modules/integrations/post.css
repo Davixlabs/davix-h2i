@@ -1,0 +1,16 @@
+/* The Davix H2I button of the editors and the post sidebar's own tabs */
+.dvx-header-btn.components-button { height: 36px; min-width: 36px; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.dvx-header-btn img { display: block; width: 22px; height: 22px; object-fit: contain; }
+.dvx-classic-btn { margin-left: 6px; }
+
+.dvx-post-tool h3 { margin: var(--dvs-sp-4, 16px) 0 var(--dvs-sp-2, 8px); color: var(--dvs-text-heading); font-size: 14px; }
+.dvx-post-tool h3:first-child { margin-top: 0; }
+.dvx-post-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: var(--dvs-sp-3, 12px) 0; }
+.dvx-post-thumb { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 6px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius, 8px); cursor: pointer; font-size: 11px; color: var(--dvs-text-secondary); }
+.dvx-post-thumb input { position: absolute; top: 8px; left: 8px; z-index: 1; }
+.dvx-post-thumb img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--dvs-radius-sm, 6px); background: var(--dvs-surface-1); }
+.dvx-post-thumb em { color: var(--dvs-text-muted); font-style: normal; }
+.dvx-post-thumb .dvx-warn { color: var(--dvs-warning-text); }
+.dvx-post-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; margin-bottom: var(--dvs-sp-2, 8px); background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); }
+.dvx-post-card p { margin: 2px 0 0; font-size: 12px; color: var(--dvs-text-secondary); }
+.dvx-post-card .dvs-btn { flex: 0 0 auto; }

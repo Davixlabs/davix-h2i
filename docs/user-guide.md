@@ -73,9 +73,32 @@ Add them from the block inserter (Davix H2I), the Elementor panel (Davix H2I) or
 - **SEO**: in the editor's Davix H2I panel, *SEO title and description* has a button that saves the suggestion into Yoast SEO, Rank Math or Davix SEO (reload the page to see it there).
 - **WooCommerce**: on a product, the Davix H2I box reads the product photo and name and suggests the short and long descriptions. *Use* puts the text in the product's fields; nothing is saved until you update the product.
 
-## Create with AI
+## Generate
 
-On the Media Library page, **Create with AI** sits next to **Add Media File** (and in the Media Library window). It opens the AI tab with no file chosen: pick **Create an image**, **QR code** or **Chart** from the list, fill its fields and press Run. The result is added to your Media Library.
+On the Media Library page, **Generate** sits next to **Add Media File** (and in the Media Library window). It opens the sidebar with no file chosen and three tabs: **AI** (create an image), **QR code**, and **Render** (a chart, HTML to image, HTML to PDF). Fill the fields and press Run; you see the result before anything is added to your Media Library.
+
+## Looking at a result first
+
+Whenever an action makes something, the sidebar hides the options and shows the result. Images can be zoomed (buttons or Ctrl and the mouse wheel), compared with the original, and opened in full view; PDFs show in a viewer; texts can be edited. Then press **Save**, which does what you chose (replace the original, which keeps a backup, or add a new copy; the new file name field only shows for a new copy), or **Retry**, which throws the result away and takes you back to the options. Until Save, the original is untouched and History has nothing.
+
+## Presets, templates and variables
+
+If your Davix H2I account has presets for an action, a **Preset** list appears on its form: choosing one fills in the options. For HTML to image and HTML to PDF a **Template** list loads the saved HTML and CSS.
+
+- A variable written as `{{name}}` in the HTML or CSS gets a field of its own under it, whether it came from a template or you typed it. Add or remove one in the text and its field appears or disappears. A variable a template marks as required must be filled in.
+- Site variables are written with single braces, like `{site_name}` or `{post_title}`. Open the small `{ }` menu beside the HTML field and pick one to insert it. The plugin fills these in itself (the chosen image, the post you are editing, a WooCommerce product, or just the site); you type nothing for them.
+
+## Metadata
+
+In the Image tab choose **One action**, then **Metadata** (PDFs and documents have it too). The file is read, and you see every tag by group. Change a value, tick **Remove** on a tag or **Remove the whole group**, or use a ready-made clean-up (location, personal data, everything). Press Run: the changed file is shown for review, and saved when you press Save.
+
+## The Image tab
+
+**One action** gives one dropdown with every image action and all of its settings (and your presets for it). **Several steps** is the chip picker: add steps and they run together; a preset saved in your account as a pipeline fills the chips for you.
+
+## In the post editor
+
+The Davix H2I button in the editor's header (beside the SEO plugin's) opens the same sidebar for the post. **Write** has SEO text, summary, title ideas, a social post, grammar fixes and translation, prefilled with the post's text; each result can be put where you choose (title, excerpt, SEO description in Yoast, Rank Math or Davix SEO). **Images** lists the post's images with the Media Library tools for them. **Product** (WooCommerce) writes descriptions from the photos, alt text and smaller photos for the whole product, a card image, SEO text. **Create** makes images, QR codes and PDFs with the post's own data as variables.
 
 ## Quick setup
 

@@ -63,3 +63,11 @@ html body #davix-h2i-modal.dvs-drawer.is-reviewing .davix-h2i-modal-tabs,
 .dvx-seg__btn.is-active { background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #4da3ff)); color: #0b0d10; }
 .dvx-seg + .description { margin-top: 0; }
 [data-img-single][hidden], [data-img-pipeline][hidden] { display: none !important; }
+
+/* in a post: where a text goes */
+.dvx-rv-target { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 8px; font-size: 12px; color: var(--dvs-text-secondary); }
+.dvx-rv-target select { width: auto; min-width: 180px; }
+
+/* tabs with their own buttons have no Run in the footer */
+html body #davix-h2i-modal.dvs-drawer.is-norun [data-dvx-drawer-run],
+html body #davix-h2i-modal.dvs-drawer.is-norun [data-dvx-drawer-cost] { display: none !important; }

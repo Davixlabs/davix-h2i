@@ -423,6 +423,7 @@ require __DIR__ . '/widgets.php'; // the widgets (QR code, chart, AI image, PDF 
 require __DIR__ . '/integrations.php'; // posts list actions, SEO fill
 require __DIR__ . '/preview.php'; // two-step runs: look first, then save
 require __DIR__ . '/chips-more.php'; // every chip setting
+require __DIR__ . '/render-variables.php'; // site variables of the render actions
 
 false !== $dvx_saved_raw ? update_option( KeyStore::OPTION, $dvx_saved_raw, false ) : delete_option( KeyStore::OPTION );
 delete_option( 'davix_h2i_key_test_backup' );

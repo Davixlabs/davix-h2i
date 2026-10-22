@@ -4,6 +4,7 @@ namespace DavixWP\Modules\Integrations\Rest;
 
 use DavixWP\Admin\Shell;
 use DavixWP\Modules\Integrations\Posts\Images;
+use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Seo\Seo;
 use DavixWP\Operations\Executor;
 use DavixWP\Rest\Api;
@@ -17,6 +18,41 @@ final class Routes {
     public function register() {
         Api::route( '/integrations/seo/apply', 'POST', array( $this, 'seo' ) );
         Api::route( '/integrations/woo/describe', 'POST', array( $this, 'describe' ) );
+        Api::route( '/integrations/post/context', 'GET', array( $this, 'post_context' ) );
+        Api::route( '/integrations/post/bulk', 'POST', array( $this, 'post_bulk' ) );
+    }
+
+    /** What the post sidebar shows: the post, its images, whether it is a product, and the SEO plugin that is in use. */
+    public function post_context( \WP_REST_Request $r ) {
+        $post_id = (int) $r->get_param( 'post_id' );
+        $post    = $post_id ? get_post( $post_id ) : null;
+        if ( ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
+            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
+        }
+        $images = array();
+        foreach ( Images::of( $post_id ) as $id ) {
+            $thumb    = wp_get_attachment_image_url( $id, 'thumbnail' );
+            $images[] = array( 'id' => $id, 'title' => get_the_title( $id ), 'thumb' => $thumb ? $thumb : wp_get_attachment_url( $id ), 'alt' => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ), 'featured' => (int) get_post_thumbnail_id( $post ) === $id );
+        }
+        $seo = Seo::detect();
+        return array(
+            'id'      => $post_id,
+            'type'    => $post->post_type,
+            'title'   => get_the_title( $post ),
+            'product' => 'product' === $post->post_type && class_exists( 'WooCommerce' ),
+            'images'  => $images,
+            'seo'     => $seo ? array( 'id' => $seo['id'], 'label' => $seo['label'] ) : null,
+        );
+    }
+
+    /** Alt text or smaller files for the images of this post, in the background. */
+    public function post_bulk( \WP_REST_Request $r ) {
+        $post_id = (int) $r->get_param( 'post_id' );
+        $action  = (string) $r->get_param( 'action' );
+        if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) || ! in_array( $action, array( ListActions::ALT, ListActions::OPTIMIZE ), true ) ) {
+            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
+        }
+        return ListActions::queue( $action, array( $post_id ) );
     }
 
     /** Saves the AI's SEO text into the active SEO plugin. */

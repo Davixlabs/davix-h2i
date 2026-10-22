@@ -125,7 +125,7 @@ final class Drawer {
             <div class="dvs-drawer-body davix-h2i-modal-body" data-dvx-drawer-body>
                 <?php
                 foreach ( $this->context->drawer_tabs() as $tab ) {
-                    echo '<template data-dvx-drawer-template="' . esc_attr( $tab['id'] ) . '" data-label="' . esc_attr( $tab['label'] ) . '" data-mimes="' . esc_attr( implode( ',', $tab['mimes'] ) ) . '" data-ops="' . esc_attr( implode( ',', $tab['operations'] ) ) . '" data-kind="' . esc_attr( isset( $tab['kind'] ) ? $tab['kind'] : '' ) . '" data-any="' . ( ! empty( $tab['any'] ) ? '1' : '0' ) . '" data-single="' . ( ! empty( $tab['single'] ) ? '1' : '0' ) . '" data-norun="' . ( ! empty( $tab['norun'] ) ? '1' : '0' ) . '" data-create="' . esc_attr( implode( ',', $tab['create'] ) ) . '">';
+                    echo '<template data-dvx-drawer-template="' . esc_attr( $tab['id'] ) . '" data-label="' . esc_attr( $tab['label'] ) . '" data-mimes="' . esc_attr( implode( ',', $tab['mimes'] ) ) . '" data-ops="' . esc_attr( implode( ',', $tab['operations'] ) ) . '" data-kind="' . esc_attr( isset( $tab['kind'] ) ? $tab['kind'] : '' ) . '" data-any="' . ( ! empty( $tab['any'] ) ? '1' : '0' ) . '" data-single="' . ( ! empty( $tab['single'] ) ? '1' : '0' ) . '" data-norun="' . ( ! empty( $tab['norun'] ) ? '1' : '0' ) . '" data-create="' . esc_attr( implode( ',', $tab['create'] ) ) . '" data-post="' . esc_attr( implode( ',', $tab['post'] ) ) . '" data-context="' . esc_attr( $tab['context'] ) . '">';
                     if ( is_callable( $tab['render'] ) ) {
                         call_user_func( $tab['render'] );
                     }

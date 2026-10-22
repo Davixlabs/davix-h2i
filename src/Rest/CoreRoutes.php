@@ -221,6 +221,8 @@ final class CoreRoutes {
             'mode'       => (string) $r->get_param( 'mode' ),
             'policy'     => (string) $r->get_param( 'policy' ),
             'name'       => sanitize_text_field( (string) $r->get_param( 'name' ) ),
+            // the post the work is for (the editor's sidebar): its title, product data and the like fill the site variables of a template
+            'post_id'    => ( (int) $r->get_param( 'post_id' ) && current_user_can( 'edit_post', (int) $r->get_param( 'post_id' ) ) ) ? (int) $r->get_param( 'post_id' ) : 0,
             'preview'    => (bool) $r->get_param( 'preview' ),
             'fresh'      => (bool) $r->get_param( 'fresh' ),
         );

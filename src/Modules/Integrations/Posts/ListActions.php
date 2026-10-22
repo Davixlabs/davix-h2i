@@ -49,9 +49,20 @@ final class ListActions {
         if ( ! in_array( $action, array( self::ALT, self::OPTIMIZE ), true ) || ! current_user_can( Shell::use_capability() ) ) {
             return $redirect;
         }
+        $r = self::queue( $action, (array) $post_ids );
+        return add_query_arg( array( 'davix_h2i_queued' => $r['queued'], 'davix_h2i_skipped' => $r['skipped'] ), $redirect );
+    }
+
+    /**
+     * Puts the images of these posts in the background queue for one action (alt text or smaller files); the ones already done are skipped.
+     *
+     * @param string $action self::ALT or self::OPTIMIZE
+     * @return array{queued:int,skipped:int}
+     */
+    public static function queue( $action, array $post_ids ) {
         $operation = self::ALT === $action ? 'ai.content.alt-text' : 'images.auto-optimize';
         $images    = array();
-        foreach ( (array) $post_ids as $post_id ) {
+        foreach ( $post_ids as $post_id ) {
             if ( current_user_can( 'edit_post', (int) $post_id ) ) {
                 $images = array_merge( $images, Images::of( (int) $post_id ) );
             }
@@ -78,7 +89,7 @@ final class ListActions {
             );
             $queued++;
         }
-        return add_query_arg( array( 'davix_h2i_queued' => $queued, 'davix_h2i_skipped' => $skipped ), $redirect );
+        return array( 'queued' => $queued, 'skipped' => $skipped );
     }
 
     public static function notice() {

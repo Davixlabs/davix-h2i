@@ -80,7 +80,14 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 * New: the editor's SEO suggestion can be saved straight into Yoast SEO, Rank Math or Davix SEO.
 * New: WooCommerce product screen: the AI looks at the product photo and suggests a short and a long description; you choose what to use.
 * New: More image tools now has every setting of Optimize, Convert, Resize and Crop/rotate/effects.
-* New: "Create with AI" next to "Add Media File" and in the Media Library window: opens the AI tab with nothing chosen, so you can pick Create an image, QR code or Chart from the list and fill its fields.
+* New: "Generate" next to "Add Media File" and in the Media Library window opens the sidebar with a tab for AI images, one for QR codes and one for Render (chart, HTML to image, HTML to PDF).
+* New: every result is shown first. The sidebar hides the options and shows the result (zoom, open in full view, edit a text, compare with the original), with Save or Retry. Nothing is replaced, added to the Media Library or written to History before Save; Retry leaves the original exactly as it was.
+* New: presets and templates from your account on every action's form. A preset fills in the options; a template loads its HTML and CSS. Every {{variable}} (from a template or typed by hand) gets a field that appears and disappears as you edit the text.
+* New: site variables ({site_name}, {post_title}, {product_name} ...) for HTML to image and HTML to PDF, inserted from a small menu beside the HTML field. The plugin fills them in; you only fill in your own {{variables}}.
+* New: Metadata for images, PDFs and documents. The file is read first, you see every tag, change or remove tags or whole groups, or pick a ready-made clean-up, and only then is the file made and shown for review.
+* New: the Image tab has two ways to work: One action (all of its settings) or Several steps (the chips, or one of your saved pipelines as a preset). More chip settings: encoder options, resize anchor, every effect and filter, padding per side, auto-rotate, trim, color space.
+* New: the Davix H2I button in the post editor (and on products) opens the same sidebar with the tools for the post: Write (SEO text, summary, titles, grammar, translation; each text is put where you choose), Images, Product and Create.
+* Fixed: PDFs made for visitors by the live PDF button were stored in a folder the web server refuses to serve.
 * New: Quick setup. One click sets up the most useful automatic rules.
 * New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.
 * New: WebP and AVIF delivery. Modern copies are made for every image and size, kept next to the originals and served with a picture element. Also a rule for new uploads and a Bulk run for existing images.

@@ -32,3 +32,11 @@ dvx_ok( 'autoOrient' === $ops[0]['op'] && 'trim' === $ops[1]['op'] && 20 === $op
 
 $p = Chips::build( array( 'padding' ), array( 'padding' => array( 'top' => '4', 'left' => '8', 'color' => '#fff' ) ) );
 dvx_ok( 4 === $p['params']['operations'][0]['top'] && 8 === $p['params']['operations'][0]['left'], 'chips: padding can be set for each side' );
+
+// a saved pipeline (a preset) becomes chips again
+$built = Chips::build( array( 'resize', 'effects', 'smart' ), array( 'resize' => array( 'width' => '640', 'fit' => 'cover' ), 'effects' => array( 'brightness' => '1.1', 'vignette' => '0.4' ), 'smart' => array( 'maxSizeKB' => '200' ) ) );
+$back  = Chips::from_pipeline( $built['params']['operations'] );
+dvx_ok( array( 'resize', 'effects', 'smart' ) === $back['chips'], 'preset: a saved pipeline gives back its chips, in order' );
+dvx_ok( 640 === $back['fields']['resize']['width'] && 0.4 === $back['fields']['effects']['vignette'] && 200 === $back['fields']['smart']['maxSizeKB'], 'preset: and the settings of each chip' );
+$back = Chips::from_pipeline( array( array( 'op' => 'resize', 'width' => 100 ), array( 'op' => 'slice' ), array( 'op' => 'optimize', 'format' => 'webp', 'quality' => 70 ) ) );
+dvx_ok( array( 'resize', 'format' ) === $back['chips'] && array( 'slice' ) === $back['skipped'], 'preset: a step that has no chip is named, not lost silently' );

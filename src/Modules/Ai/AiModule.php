@@ -89,15 +89,6 @@ final class AiModule extends Module {
             'create' => array( 'ai.generation.generate' ) ) );
 
         $c->add_cli( 'alt-text', Cli\AltTextCommand::class );
-        $c->add_assets(
-            'davix-h2i-editor',
-            array(
-                'css'     => array(),
-                'js'      => array( 'editor/sidebar' ),
-                'deps'    => array( 'wp-plugins', 'wp-edit-post', 'wp-element', 'wp-components', 'wp-data', 'wp-i18n' ),
-                'screens' => array( 'editor' ),
-            )
-        );
     }
 
     /** Language and tone from the settings, when the call does not set them. */

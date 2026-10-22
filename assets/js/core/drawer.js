@@ -7,7 +7,7 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null;
+    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
@@ -30,6 +30,20 @@
         Dvx.qsa('template[data-dvx-drawer-template]', drawer).forEach(function (t) {
             var mimes = (t.getAttribute('data-mimes') || '').split(',').filter(Boolean);
             var tab = { id: t.getAttribute('data-dvx-drawer-template'), label: t.getAttribute('data-label'), tpl: t };
+            var context = t.getAttribute('data-context') || 'file';
+            if (postMode || context === 'post') {
+                // the sidebar of a post: only the tabs made for a post
+                if (!postMode || context !== 'post') { return; }
+                if (tab.id === 'post-product' && !postMode.product) { return; }
+                if (t.getAttribute('data-kind') === 'ops') {
+                    var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
+                    if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
+                } else {
+                    tab.norun = t.getAttribute('data-norun') === '1';
+                    tabs.push(tab);
+                }
+                return;
+            }
             if (creating) {
                 // making something new: only the tabs that name what can be made from scratch
                 var made = (t.getAttribute('data-create') || '').split(',').filter(Boolean).filter(allowed);
@@ -49,7 +63,7 @@
             }
             tabs.push(tab);
         });
-        if (ids.length === 1 && !creating) { tabs.push({ id: 'history', label: 'History' }); }
+        if (ids.length === 1 && !creating && !postMode) { tabs.push({ id: 'history', label: 'History' }); }
         return tabs;
     }
 
@@ -95,6 +109,7 @@
         centerActiveTab(true);
         panel.innerHTML = '';
         runBtn.disabled = !!tab.norun;
+        drawer.classList.toggle('is-norun', !!tab.norun);
         costEl.textContent = '';
         if (tab.ops) {
             mountOps(tab.ops);
@@ -120,6 +135,7 @@
         Dvx.api('drawer/form', { query: { operation: op } }).then(function (res) {
             if (actionOp !== op) { return; }
             box.innerHTML = res.html;
+            if (postMode && window.DvxPost) { window.DvxPost.prefill(op, box, postMode); }
             if (res.flow && flows[res.flow] && ids.length === 1) {
                 // its own screen (the metadata editor): it reads the file first, then lets the person decide what to change
                 var slot = document.createElement('div');
@@ -231,8 +247,31 @@
     }
 
     /** Opens with no file chosen, on what can be made new (an AI image, a QR code, a chart). The result is added to the Media Library. */
+    /** The Davix H2I sidebar of a post: the same sidebar, with the tools for the post (write, images, product, create). */
+    function openPost(ctx) {
+        if (reviewing) { reviewing.discard(); leaveReview(false); }
+        ids = []; infos = []; creating = false; postMode = ctx;
+        results.innerHTML = '';
+        drawer.hidden = false; backdrop.hidden = false;
+        requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
+        raise();
+        document.body.classList.add('dvs-drawer-open');
+        var tabs = buildTabs();
+        if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Nothing is available for this post with your plan.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
+        showTabs(tabs);
+        if (ctx.tab) {
+            var wanted = tabs.filter(function (t) { return t.id === ctx.tab; })[0];
+            if (wanted) { selectTab(wanted); }
+        }
+        if (ctx.op) {
+            var pick = Dvx.qs('#dvx-drawer-op', panel);
+            if (pick && Dvx.qs('option[value="' + ctx.op + '"]', pick)) { pick.value = ctx.op; pick.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+    }
+
     function openCreate() {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
+        postMode = null;
         ids = []; infos = []; creating = true;
         results.innerHTML = '';
         drawer.hidden = false; backdrop.hidden = false;
@@ -260,6 +299,7 @@
         if (!ids.length) { return; }
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         creating = false;
+        postMode = null;
         results.innerHTML = '';
         panel.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
         drawer.hidden = false; backdrop.hidden = false;
@@ -336,13 +376,24 @@
         var base = { operation: actionOp, params: params, mode: mode, source: 'drawer', name: name, preview: true, fresh: fresh };
         var items = [];
         // the first step of each call: the result is kept for the person to look at
+        // in a post, a text result is applied to the post (title, excerpt, SEO text ...), not to a file
+        var withPost = function (item) {
+            if (postMode && window.DvxPost && item.outcome && item.outcome.ok && item.outcome.preview && item.outcome.preview.kind === 'text') {
+                var op = item.op;
+                item.targets = window.DvxPost.targetsFor(op, postMode);
+                item.save = function (picks) { return window.DvxPost.save(op, picks, postMode); };
+            }
+            return item;
+        };
         var step = function (label, id, extraBody) {
             return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }, extraBody || {}))
-                .then(function (out) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, note: note, outcome: out }); })
+                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, note: note, outcome: out })); })
                 .catch(function (err) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
         };
         var chain = Promise.resolve();
-        if (creating) {
+        if (postMode) {
+            chain = step(label(actionOp), 0, { post_id: postMode.id, source: 'editor' });
+        } else if (creating) {
             chain = step(label(actionOp), 0);
         } else if (batch === 'all') {
             chain = step(ids.length + ' files', ids[0], { object_ids: ids });
@@ -467,6 +518,8 @@
         copyName: function () { return copyName(); },
         open: open,
         openCreate: openCreate,
+        openPost: openPost,
+        enterReview: enterReview,
         close: close,
         registerTab: function (id, handler) { handlers[id] = handler; },
         registerFlow: function (id, flow) { flows[id] = flow; },
