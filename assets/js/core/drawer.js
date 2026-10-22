@@ -7,7 +7,7 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {};
+    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false;   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
         if (!mimes.length) { return true; }
@@ -29,6 +29,12 @@
         Dvx.qsa('template[data-dvx-drawer-template]', drawer).forEach(function (t) {
             var mimes = (t.getAttribute('data-mimes') || '').split(',').filter(Boolean);
             var tab = { id: t.getAttribute('data-dvx-drawer-template'), label: t.getAttribute('data-label'), tpl: t };
+            if (creating) {
+                // making something new: only the tabs that name what can be made from scratch
+                var made = (t.getAttribute('data-create') || '').split(',').filter(Boolean).filter(allowed);
+                if (made.length) { tabs.push({ id: tab.id, label: tab.label, ops: made }); }
+                return;
+            }
             if (t.getAttribute('data-kind') === 'ops') {
                 var any = t.getAttribute('data-any') === '1';
                 var list = (t.getAttribute('data-ops') || '').split(',').filter(Boolean).filter(function (op) { return (any || fits.indexOf(op) > -1) && allowed(op); });
@@ -42,7 +48,7 @@
             }
             tabs.push(tab);
         });
-        if (ids.length === 1) { tabs.push({ id: 'history', label: 'History' }); }
+        if (ids.length === 1 && !creating) { tabs.push({ id: 'history', label: 'History' }); }
         return tabs;
     }
 
@@ -110,7 +116,7 @@
             var f = box.querySelector('[data-op-form]');
             if (f) { f.classList.remove('dvx-hidden'); }
             var each = !f || (f.getAttribute('data-batch') || 'each') === 'each';
-            costEl.textContent = info ? 'Cost: ' + (info.cost * (each ? ids.length : 1)) + ' ' + (Dvx.i18n.units || 'units') : '';
+            costEl.textContent = info ? 'Cost: ' + (info.cost * (each && !creating ? ids.length : 1)) + ' ' + (Dvx.i18n.units || 'units') : '';
         }).catch(function (err) { box.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
     }
 
@@ -147,6 +153,36 @@
         };
     }
 
+    /** A new file is in the Media Library: the open Media Library window (and the grid) lists it without a reload. */
+    function refreshLibrary() {
+        try {
+            if (window.wp && wp.media && wp.media.model && wp.media.model.Attachments) {
+                wp.media.model.Attachments.all.props.set({ ignore: +new Date() });
+                var view = wp.media.frame && wp.media.frame.content && wp.media.frame.content.get();
+                if (view && view.collection) { view.collection.props.set({ ignore: +new Date() }); }
+            }
+        } catch (e) { /* the list is only refreshed when the window offers it */ }
+    }
+
+    /** "Create with AI": a button next to "Add Media File" on the Media Library page, and in the toolbar of the Media Library window. */
+    function addCreateButtons() {
+        var words = (Dvx.i18n && Dvx.i18n.createWithAi) || 'Create with AI';
+        var logo = (window.DavixH2I && DavixH2I.logoBlack) ? '<img src="' + DavixH2I.logoBlack + '" alt="" />' : '';
+        var make = function (cls) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = cls + ' dvx-create-btn';
+            b.setAttribute('data-dvx-create', '1');
+            b.innerHTML = logo + '<span>' + Dvx.esc(words) + '</span>';
+            return b;
+        };
+        var add = Dvx.qs('.wrap .page-title-action');
+        if (add && !Dvx.qs('.wrap [data-dvx-create]')) { add.parentNode.insertBefore(make('page-title-action dvx-brand-btn'), add.nextSibling); }
+        Dvx.qsa('.media-frame-router .media-router').forEach(function (router) {
+            if (!router.querySelector('[data-dvx-create]')) { router.appendChild(make('media-menu-item dvx-brand-btn dvx-create-menu')); }
+        });
+    }
+
     function title(id) { return (infos.filter(function (i) { return i.id === id; })[0] || {}).title || ('#' + id); }
 
     /** The sidebar goes in front of whatever window is open when it opens (the Media Library window, another plugin's dialog), whatever z-index that window has. */
@@ -169,9 +205,34 @@
         document.body.style.setProperty('--dvx-front-z', String(base + 100));
     }
 
+    /** Opens with no file chosen, on what can be made new (an AI image, a QR code, a chart). The result is added to the Media Library. */
+    function openCreate() {
+        ids = []; infos = []; creating = true;
+        results.innerHTML = '';
+        drawer.hidden = false; backdrop.hidden = false;
+        requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
+        raise();
+        document.body.classList.add('dvs-drawer-open');
+        var tabs = buildTabs();
+        if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Your plan does not include anything that can be made here.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
+        showTabs(tabs);
+    }
+
+    function showTabs(tabs) {
+        tabsBox.innerHTML = tabs.map(function (t) { return '<button type="button" role="tab" class="nav-tab dvs-drawer-tab davix-h2i-tab-btn" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>'; }).join('');
+        tabsBox.onclick = function (e) {
+            var b = e.target.closest('[data-tab]');
+            if (!b) { return; }
+            var t = tabs.filter(function (x) { return x.id === b.getAttribute('data-tab'); })[0];
+            if (t) { selectTab(t); }
+        };
+        selectTab(tabs[0]);
+    }
+
     function open(list) {
         ids = list.map(Number).filter(Boolean);
         if (!ids.length) { return; }
+        creating = false;
         results.innerHTML = '';
         panel.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
         drawer.hidden = false; backdrop.hidden = false;
@@ -183,14 +244,7 @@
             ids = infos.map(function (i) { return i.id; });
             var tabs = buildTabs();
             if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Nothing here fits these files.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
-            tabsBox.innerHTML = tabs.map(function (t) { return '<button type="button" role="tab" class="nav-tab dvs-drawer-tab davix-h2i-tab-btn" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>'; }).join('');
-            tabsBox.onclick = function (e) {
-                var b = e.target.closest('[data-tab]');
-                if (!b) { return; }
-                var t = tabs.filter(function (x) { return x.id === b.getAttribute('data-tab'); })[0];
-                if (t) { selectTab(t); }
-            };
-            selectTab(tabs[0]);
+            showTabs(tabs);
         }).catch(function (err) { panel.innerHTML = '<div class="dvs-empty-state"><p>' + esc(err.message) + '</p></div>'; });
     }
 
@@ -207,9 +261,14 @@
         try { params = Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
         var mode = (Dvx.qs('[data-dvx-drawer-mode]', panel) || {}).value || '';
         var batch = f.getAttribute('data-batch') || 'each';
-        var finish = function (name, out, err) { Dvx.renderResult(results, name, out, err); };
+        var finish = function (name, out, err) { Dvx.renderResult(results, name, out, err); if (creating && out && out.ok) { refreshLibrary(); } };
         var fail = function (name) { return function (err) { finish(name, err.data && err.data.ok === false ? err.data : null, err); }; };
         var base = { operation: actionOp, params: params, mode: mode, source: 'drawer', name: mode === 'copy' ? copyName() : '' };
+        if (creating) {
+            Dvx.runOperation(Object.assign({}, base, { object_id: 0, extra: extraSel }))
+                .then(function (out) { finish(label(actionOp), out, null); }).catch(fail(label(actionOp))).then(done, done);
+            return;
+        }
         if (batch === 'all') {
             Dvx.runOperation(Object.assign({}, base, { object_id: ids[0], object_ids: ids, extra: extraSel }))
                 .then(function (out) { finish(ids.length + ' files', out, null); }).catch(fail(ids.length + ' files')).then(done, done);
@@ -305,7 +364,13 @@
             });
         }
         addBelowImage();
-        new MutationObserver(addBelowImage).observe(document.body, { childList: true, subtree: true });
+        addCreateButtons();
+        new MutationObserver(function () { addBelowImage(); addCreateButtons(); }).observe(document.body, { childList: true, subtree: true });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('[data-dvx-create]')) { return; }
+            e.preventDefault();
+            openCreate();
+        });
 
         // The bulk action "Open in Davix H2I" on the Media Library list: open the sidebar on every ticked file.
         var list = document.getElementById('posts-filter');
@@ -331,6 +396,7 @@
         ids: function () { return ids.slice(); },
         copyName: function () { return copyName(); },
         open: open,
+        openCreate: openCreate,
         close: close,
         registerTab: function (id, handler) { handlers[id] = handler; }
     };

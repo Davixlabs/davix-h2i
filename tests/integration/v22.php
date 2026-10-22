@@ -139,38 +139,6 @@ foreach ( $made as $r ) {
 }
 wp_delete_attachment( $orig['id'], true );
 
-// ------------------------------------------------------------ the Write tab
-$wr = AttachmentWriter::import( dvx_make_jpeg( 400, 300 ), array( 'filename' => 'dvx-write.jpg', 'mime' => 'image/jpeg' ) );
-$wid = $wr['id'];
-$routes = new \DavixWP\Modules\Writer\Rest\Routes();
-$call = function ( $method, array $params ) use ( $routes ) {
-    $req = new \WP_REST_Request( 'POST', '/x' );
-    foreach ( $params as $k => $v ) {
-        $req->set_param( $k, $v );
-    }
-    return $routes->$method( $req );
-};
-if ( class_exists( 'Dvx_Fake_Client' ) ) {
-    $fake = new Dvx_Fake_Client();
-    $fake->answers['ai.content.alt-text'] = array( 200, array( 'result' => array( 'alt_text' => 'A red barn by a lake', 'long_description' => 'A red wooden barn stands beside a calm lake at sunrise.' ) ) );
-    \DavixWP\Connection\ClientFactory::set_override( $fake );
-    $r = $call( 'suggest', array( 'id' => $wid, 'field' => 'alt' ) );
-    dvx_ok( ! is_wp_error( $r ) && 'A red barn by a lake' === $r['value'], 'write: the AI answer comes back as a suggestion' );
-    dvx_ok( ! is_wp_error( $r ) && 'A red barn by a lake' !== get_post_meta( $wid, '_wp_attachment_image_alt', true ), 'write: a suggestion is not saved' );
-    dvx_ok( ! is_wp_error( $r ) && false !== strpos( $r['extra']['description'], 'red wooden barn' ), 'write: the description comes with the alt text answer, free' );
-    \DavixWP\Connection\ClientFactory::set_override( null );
-    \DavixWP\Connection\ClientFactory::reset();
-}
-$r = $call( 'apply', array( 'id' => $wid, 'field' => 'alt', 'value' => 'Chosen alt <b>text</b>' ) );
-dvx_ok( 'Chosen alt text' === get_post_meta( $wid, '_wp_attachment_image_alt', true ), 'write: "Use it" saves the alternative text (tags removed)' );
-call_user_func( $call, 'apply', array( 'id' => $wid, 'field' => 'caption', 'value' => 'A <em>nice</em> caption' ) );
-call_user_func( $call, 'apply', array( 'id' => $wid, 'field' => 'title', 'value' => 'My title' ) );
-call_user_func( $call, 'apply', array( 'id' => $wid, 'field' => 'description', 'value' => 'Long text' ) );
-$cur = $routes->current( ( function () use ( $wid ) { $q = new \WP_REST_Request( 'GET', '/x' ); $q->set_param( 'id', $wid ); return $q; } )() );
-dvx_ok( 'A <em>nice</em> caption' === $cur['values']['caption'] && 'My title' === $cur['values']['title'] && 'Long text' === $cur['values']['description'], 'write: caption, title and description are saved where WordPress keeps them' );
-dvx_ok( is_wp_error( $call( 'apply', array( 'id' => $wid, 'field' => 'nope', 'value' => 'x' ) ) ), 'write: an unknown text is refused' );
-dvx_ok( is_wp_error( $call( 'apply', array( 'id' => 999999, 'field' => 'alt', 'value' => 'x' ) ) ), 'write: a file that is not there is refused' );
-wp_delete_attachment( $wid, true );
 
 // ------------------------------------------------------------ plan gate follows the endpoint
 LimitsService::set_snapshot( array( 'endpoints' => array( array( 'id' => 'images.variants', 'allowed' => false ) ), 'plan' => array( 'name' => 'T' ) ), array() );

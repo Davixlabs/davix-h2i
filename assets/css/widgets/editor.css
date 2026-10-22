@@ -1,0 +1,36 @@
+/* The Generate panel and the placeholder of the widgets, inside the block editor, Bricks and Elementor. */
+.dvw-panel { display: flex; flex-direction: column; gap: 10px; padding: 4px 0 8px; font-size: 13px; }
+.dvw-status { padding: 6px 10px; border-radius: 6px; font-weight: 600; background: rgba(120, 120, 120, 0.14); }
+.dvw-status.is-current { background: rgba(34, 160, 90, 0.18); color: #1b7f46; }
+.dvw-status.is-stale { background: rgba(240, 160, 0, 0.2); color: #8a5a00; }
+.dvw-status.is-incomplete { background: rgba(217, 48, 37, 0.14); color: #b3261e; font-weight: 500; }
+.dvw-preview { display: flex; justify-content: center; }
+.dvw-preview:empty { display: none; }
+.dvw-preview img { max-width: 100%; max-height: 180px; height: auto; border: 1px solid rgba(120, 120, 120, 0.3); border-radius: 6px; background: #fff; }
+.dvw-cost { opacity: 0.8; }
+.dvw-cost.is-warning { color: #b3261e; opacity: 1; }
+.dvw-replace { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.dvw-replace input { margin-top: 2px; }
+.dvw-button {
+    min-height: 36px; padding: 0 16px; border: 0; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 13px; color: #0b0d10;
+    background: linear-gradient(135deg, #ff64b4, #4da3ff); box-shadow: 0 2px 8px rgba(255, 100, 180, 0.25);
+}
+.dvw-button:hover:not(:disabled) { filter: brightness(1.08); }
+.dvw-button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.dvw-button.is-stale { box-shadow: 0 0 0 2px rgba(240, 160, 0, 0.7); }
+.dvw-note { font-size: 12px; opacity: 0.85; }
+.dvw-note.is-error { color: #b3261e; opacity: 1; }
+.dvw-variants__title { font-weight: 600; margin: 4px 0; }
+.dvw-variants { display: flex; flex-wrap: wrap; gap: 6px; }
+.dvw-variants:empty { display: none; }
+.dvw-variants__title { flex: 1 0 100%; }
+.dvw-variant { padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; line-height: 0; }
+.dvw-variant.is-chosen { border-color: #ff64b4; }
+.dvw-variant img { width: 72px; height: 72px; object-fit: cover; border-radius: 4px; }
+
+/* the widget on the canvas of the block editor */
+.dvw-canvas { padding: 12px; border: 1px dashed rgba(120, 120, 120, 0.5); border-radius: 8px; text-align: center; }
+.dvw-canvas img { max-width: 100%; height: auto; }
+.dvw-canvas__title { display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 600; margin-bottom: 8px; }
+.dvw-canvas__hint { font-size: 12px; opacity: 0.75; margin-top: 6px; }
+.dvw-canvas.is-stale { border-color: rgba(240, 160, 0, 0.8); }

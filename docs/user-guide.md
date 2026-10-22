@@ -56,6 +56,20 @@ Tabs and sub-tabs open instantly, without reloading the page, and the browser's 
 
 When the result is **Save as a new copy**, a field **New file name (optional)** appears for one file. Type a name and the copy gets it (for the file and the title). Leave it empty and the copy keeps the original name with a number after it (`photo-1`, `photo-2`, `photo-3` ...), so it is never the same as the original. For several files at once, and for automatic rules and Bulk runs, the numbers are always used.
 
+## Widgets (QR code, chart, AI image, PDF button)
+
+Add them from the block inserter (Davix H2I), the Elementor panel (Davix H2I) or the Bricks elements (Media). Each one has a **Generate** section in its settings.
+
+- **Generate** makes the picture once and stores it in your Media Library. Before you press it, it shows what it uses of your plan and what you have left. Visitors only ever see the stored file; nothing is made when a page is viewed.
+- When you change what the picture is made from (the link, the colours, the data, the prompt) the widget says **out of date** until you press **Regenerate**. Changing only how it is shown (alignment, width, caption, alternative text) never does.
+- **Regenerate** asks whether to replace the earlier picture (it keeps its place everywhere it is used) or to make a new file and keep the old one.
+- **PDF button** has two modes. *Stored*: you press Generate and the button always downloads that file. *Live*: the PDF is made when a visitor presses the button; each visitor and the site as a whole can only ask so often, and a PDF already made is reused (until the page changes, for 24 hours, or never, as you choose).
+- Shortcodes: `[davix_qr]`, `[davix_chart]`, `[davix_ai_image]`, `[davix_pdf]` show what a builder stored; the builder is where you press Generate.
+
+## Create with AI
+
+On the Media Library page, **Create with AI** sits next to **Add Media File** (and in the Media Library window). It opens the AI tab with no file chosen: pick **Create an image**, **QR code** or **Chart** from the list, fill its fields and press Run. The result is added to your Media Library.
+
 ## Quick setup
 
 Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying a setup never changes a rule you made yourself, and applying it twice adds nothing.

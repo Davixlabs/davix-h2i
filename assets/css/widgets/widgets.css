@@ -1,0 +1,28 @@
+/* What a visitor sees of a Davix H2I widget (a QR code, a chart, an AI image): a figure with the picture and an optional caption. */
+.davix-widget { margin: 1em 0; }
+.davix-widget--align-left { text-align: left; }
+.davix-widget--align-center { text-align: center; }
+.davix-widget--align-right { text-align: right; }
+.davix-widget--align-center .davix-widget__img { margin-left: auto; margin-right: auto; }
+.davix-widget--align-right .davix-widget__img { margin-left: auto; }
+.davix-widget__img { display: block; height: auto; }
+.davix-widget--qr .davix-widget__img { image-rendering: pixelated; image-rendering: crisp-edges; }
+.davix-widget__caption { margin-top: 0.5em; font-size: 0.9em; opacity: 0.8; }
+.davix-widget--empty { padding: 12px 14px; border: 1px dashed currentColor; border-radius: 6px; font-size: 0.9em; opacity: 0.7; }
+
+/* The PDF button */
+.davix-pdf { margin: 1em 0; }
+.davix-pdf--align-left { text-align: left; }
+.davix-pdf--align-center { text-align: center; }
+.davix-pdf--align-right { text-align: right; }
+.davix-pdf__button {
+    display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 2px solid var(--davix-pdf-color, #ff64b4); border-radius: 8px;
+    background: var(--davix-pdf-color, #ff64b4); color: var(--davix-pdf-text, #0b0d10); font: inherit; font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer;
+}
+.davix-pdf__button:hover { filter: brightness(1.08); text-decoration: none; }
+.davix-pdf__button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.davix-pdf--outline .davix-pdf__button { background: transparent; color: var(--davix-pdf-color, #ff64b4); }
+.davix-pdf--link .davix-pdf__button { padding: 0; border: 0; background: transparent; color: var(--davix-pdf-color, #ff64b4); text-decoration: underline; }
+.davix-pdf__button .dashicons, .davix-pdf__button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.davix-pdf__button[aria-busy="true"] { opacity: 0.65; cursor: progress; }
+.davix-pdf__status { display: block; margin-top: 6px; font-size: 0.85em; opacity: 0.8; }

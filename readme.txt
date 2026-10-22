@@ -73,6 +73,9 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 == Changelog ==
 
 = 2.2.0 =
+* New: Widgets. A QR code, a chart, an AI image and a PDF button for the block editor, Elementor and Bricks (and the shortcodes [davix_qr], [davix_chart], [davix_ai_image], [davix_pdf]). A picture is made once, when you press Generate, and kept in your Media Library: visitors never cause a call. Change a setting and the widget says it is out of date until you press Regenerate; you choose whether to replace the earlier picture or keep it.
+* New: PDF button, two ways. Stored: you press Generate and the button always downloads that file. Live: the PDF is made when a visitor presses the button (signed, rate limited, and reused until the page changes, for 24 hours, or never).
+* New: "Create with AI" next to "Add Media File" and in the Media Library window: opens the AI tab with nothing chosen, so you can pick Create an image, QR code or Chart from the list and fill its fields.
 * New: Quick setup. One click sets up the most useful automatic rules.
 * New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.
 * New: WebP and AVIF delivery. Modern copies are made for every image and size, kept next to the originals and served with a picture element. Also a rule for new uploads and a Bulk run for existing images.

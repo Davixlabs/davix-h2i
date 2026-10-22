@@ -99,7 +99,10 @@ function dvx_small_jpeg_bytes() {
 
 // ---------------------------------------------------------------- contract and operations
 $ctx = Services::get( 'context' );
-dvx_ok( count( $ctx->operations() ) === 44, 'exactly 44 operations are registered: the 43 agreed ones and Modern formats (' . count( $ctx->operations() ) . ')' );
+$dvx_visible = array_filter( array_keys( $ctx->operations() ), function ( $op ) {
+    return 0 !== strpos( $op, 'widget.' );
+} );
+dvx_ok( count( $dvx_visible ) === 44, 'exactly 44 operations are listed: the 43 agreed ones and Modern formats (' . count( $dvx_visible ) . '); the four widget faces are hidden extras' );
 foreach ( $ctx->operations() as $id => $def ) {
     dvx_ok( Contract::has( $def['endpoint'] ), "operation $id (endpoint {$def['endpoint']}) exists in the SDK contract" );
     foreach ( \DavixWP\Operations\Definition::fields( $def ) as $spec ) {
@@ -416,6 +419,7 @@ $plan = Chips::build( array( 'resize', 'watermark' ), array( 'resize' => array( 
 dvx_ok( 'images.pipeline' === $plan['operation'] && 12 === $plan['params']['_extra']['watermarkImage'], 'watermark chip: the logo also works inside several edits' );
 
 require __DIR__ . '/v22.php'; // modern formats, Bulk, Quick setup, Notifications
+require __DIR__ . '/widgets.php'; // the widgets (QR code, chart, AI image, PDF button)
 
 false !== $dvx_saved_raw ? update_option( KeyStore::OPTION, $dvx_saved_raw, false ) : delete_option( KeyStore::OPTION );
 delete_option( 'davix_h2i_key_test_backup' );

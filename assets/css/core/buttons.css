@@ -251,3 +251,7 @@ html body .dvx-brand-btn:active { transform: translateY(1px); }
 html body .dvx-brand-btn:focus-visible { outline: 2px solid #0b0d10 !important; outline-offset: 2px !important; }
 html body .dvx-brand-btn img { width: 16px; height: 16px; object-fit: contain; flex: 0 0 auto; }
 html body .attachment-actions .dvx-below-image { display: inline-block !important; margin-left: 14px !important; vertical-align: middle; }
+
+/* "Create with AI": next to "Add Media File" and in the Media Library window's menu */
+html body .page-title-action.dvx-create-btn { margin-left: 8px !important; top: 0 !important; }
+html body .media-frame-router .dvx-create-menu { margin: 8px 6px 0 6px !important; height: auto !important; float: none !important; display: inline-flex !important; }
