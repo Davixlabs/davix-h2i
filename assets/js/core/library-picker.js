@@ -32,7 +32,7 @@
         var t = el.getAttribute('data-ptype');
         if (el.type === 'hidden') { return; }
         if (el.type === 'checkbox') { el.checked = v === true || v === 'true' || v === 1; }
-        else if (t === 'json') { el.value = typeof v === 'string' ? v : JSON.stringify(v, null, 2); }
+        else if (t === 'json') { el.value = typeof v === 'string' ? v : JSON.stringify(v, null, 2); el.dispatchEvent(new CustomEvent('dvx:set')); }
         else { el.value = v === null || v === undefined ? '' : String(v); }
         var more = el.closest('details');
         if (more && el.hasAttribute('data-padv')) { more.open = true; }

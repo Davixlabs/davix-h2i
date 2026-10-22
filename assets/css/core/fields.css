@@ -1,0 +1,98 @@
+/* The beginner forms for JSON parameters (ported from Davix H2I Studio, with the plugin's tokens) */
+.pfw{display:flex;flex-direction:column;gap:8px;}
+.pfw-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.pfw-note{font-size:11px;color:var(--dvs-text-secondary);flex:1;min-width:0;}
+.pfw-code-t{display:inline-flex;align-items:center;gap:5px;background:none;border:0;padding:2px 0;color:var(--dvs-text-muted);font:inherit;font-size:11px;font-weight:600;cursor:pointer;margin-left:auto;}
+.pfw-code-t:hover{color:var(--dvs-blue);}
+.pfw-code-t svg{width:13px;height:13px;}
+.pfw-list{display:flex;flex-direction:column;gap:8px;}
+.pfw-card{border:1px solid var(--dvs-border);border-radius:10px;background:var(--dvs-surface-2);padding:10px;display:flex;flex-direction:column;gap:8px;}
+.pfw-card-h{display:flex;align-items:center;gap:6px;}
+.pfw-n{font-size:11px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--dvs-text-secondary);margin-right:auto;}
+.pfw-op{flex:1;min-width:0;}
+.pfw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px;}
+.pfw-f{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.pfw-f.wide{grid-column:1/-1;}
+.pfw-l{font-size:11px;font-weight:600;color:var(--dvs-text-secondary);}
+.pfw-line{display:flex;align-items:center;gap:6px;}
+.pfw-line > input,.pfw-line > select,.pfw-line > span{flex:1;min-width:0;}
+.pfw-kv .pfw-cell{flex:1;min-width:0;}
+.pfw-heads{display:flex;gap:6px;padding-right:34px;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--dvs-text-muted);}
+.pfw-heads span{flex:1;}
+.pfw-add{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:6px 10px;border-radius:8px;border:1px dashed var(--dvs-border-strong);background:none;color:var(--dvs-blue);font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.pfw-add:hover{background:var(--dvs-info-soft);border-color:var(--dvs-blue);}
+.pfw-add svg{width:13px;height:13px;}
+.pfw-x,.pfw-b.ico{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid transparent;background:none;color:var(--dvs-text-muted);cursor:pointer;padding:0;}
+.pfw-x:hover{background:var(--dvs-danger-soft);color:var(--dvs-danger);border-color:var(--dvs-danger);}
+.pfw-b.ico:hover{background:var(--dvs-surface-3);color:var(--dvs-text-primary);}
+.pfw-x svg,.pfw-b.ico svg{width:14px;height:14px;}
+.pfw-b{padding:6px 10px;border-radius:8px;border:1px solid var(--dvs-border);background:var(--dvs-surface-3);color:var(--dvs-text-primary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.pfw-b:hover{background:var(--dvs-surface-3);}
+.pfw-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.pfw-chip{padding:5px 10px;border-radius:99px;border:1px solid var(--dvs-border);background:var(--dvs-surface-3);color:var(--dvs-text-secondary);font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.pfw-chip:hover{border-color:var(--dvs-blue);color:var(--dvs-text-primary);}
+.pfw-chip.on{background:var(--dvs-blue);border-color:var(--dvs-blue);color:#0b0d10;}
+.pfw-tw{overflow:auto;border:1px solid var(--dvs-border);border-radius:8px;background:var(--dvs-surface-3);}
+.pfw-table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:calc(var(--cols,2) * 140px + 44px);}
+.pfw-table th:last-child,.pfw-table td:last-child{width:44px;}
+.pfw-table td input,.pfw-table th input{width:100%;box-sizing:border-box;}
+.pfw-table th,.pfw-table td{padding:4px;border-bottom:1px solid var(--dvs-border);}
+.pfw-table th{background:var(--dvs-surface-2);}
+.pfw-table tr:last-child td{border-bottom:0;}
+.pfw-colh{position:relative;display:block;}
+.pfw-colh input{padding-right:30px !important;}
+.pfw-colh .pfw-x{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:24px;height:24px;}
+.pfw-x-c{text-align:center;}
+.pfw-row-actions{display:flex;flex-wrap:wrap;gap:6px;}
+.pfw-paste{display:flex;flex-direction:column;gap:6px;}
+.pfw-sub{font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase;color:var(--dvs-text-muted);}
+.pfw-extras{display:flex;flex-direction:column;gap:6px;padding-top:4px;border-top:1px dashed var(--dvs-border);}
+.pfw-hint{font-size:12px;color:var(--dvs-text-secondary);}
+.pfw-mode{font-size:12px;color:var(--dvs-text-secondary);display:flex;align-items:center;gap:6px;}
+.pfw-mode select{width:auto !important;}
+.pfw-cond > input:first-child{flex:1.2;} .pfw-cond > select{flex:1.4;}
+.pfw-size{display:flex;align-items:center;gap:6px;}
+.pfw-by{color:var(--dvs-text-muted);}
+.pfw-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dvs-text-secondary);white-space:nowrap;}
+.pfw-check input{width:auto !important;accent-color:var(--dvs-blue);}
+.pfw-schema > input{flex:1.2;}
+.pfw-choice{display:flex;gap:6px;}
+.pfw-color{display:flex;align-items:center;gap:6px;}
+.pfw-sw{width:30px;height:30px;flex:none;border-radius:8px;border:1px solid var(--dvs-border);background:var(--sw,transparent);cursor:pointer;padding:0;}
+.pfw-code{width:100%;box-sizing:border-box;font-family:var(--dvs-font-mono);font-size:11.5px;}
+.pfw-err{font-size:11px;color:var(--dvs-danger);}
+@media (max-width:520px){ .pfw-grid{grid-template-columns:1fr 1fr;} .pfw-cond,.pfw-schema{flex-wrap:wrap;} }
+.pf-field.touched .pfw input:not([type=checkbox]),.pf-field.touched .pfw select,.pf-field.touched .pfw textarea{border-color:var(--dvs-border);}
+.pf-field.touched .pfw input:focus,.pf-field.touched .pfw select:focus,.pf-field.touched .pfw textarea:focus{border-color:var(--dvs-blue);}
+.pd-readonly .pf-reset,.pd-readonly .pf-remove{display:none;}
+.pfw [hidden]{display:none !important;}
+.pf-range{display:flex;align-items:center;gap:8px;}
+.pf-range input[type=range]{flex:1;min-width:0;accent-color:var(--dvs-blue);}
+.pf-range input[type=number]{width:78px;flex:none;}
+.pf-color{display:flex;gap:8px;align-items:center;}
+.pf-color input[type=color]{width:34px;height:32px;padding:0;border:1px solid var(--dvs-border);border-radius:8px;background:none;flex:none;}
+.pf-switch{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer;}
+
+/* the plugin's inputs inside the forms */
+.pfw input[type=text],.pfw input[type=number],.pfw select,.pfw textarea{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:8px;border:1px solid var(--dvs-border-strong);background:var(--dvs-surface-3);color:var(--dvs-text-primary);font:inherit;font-size:12.5px;min-height:34px;}
+.pfw textarea{resize:vertical;line-height:1.45;}
+.pfw input:focus,.pfw select:focus,.pfw textarea:focus{outline:2px solid var(--dvs-info-soft);border-color:var(--dvs-blue);}
+.pfw .pfw-b,.pfw .pfw-add{width:auto;}
+.pfw-add{color:var(--dvs-blue);}
+.pfw-chip.on{color:#0b0d10;}
+.pfw input[type=checkbox]{width:auto;min-height:0;}
+.dvx-pfw{margin:2px 0 6px;}
+
+/* the plugin's form tables are laid out as blocks; the data table of a form is a real table */
+html body .pfw .pfw-tw table.pfw-table { display: table !important; width: 100%; table-layout: fixed; border-collapse: collapse; background: transparent; margin: 0; }
+html body .pfw .pfw-table thead, html body .pfw .pfw-table tbody { display: table-row-group !important; }
+html body .pfw .pfw-table tr { display: table-row !important; background: transparent; border: 0; }
+html body .pfw .pfw-table th, html body .pfw .pfw-table td { display: table-cell !important; padding: 4px; border: 0; border-bottom: 1px solid var(--dvs-border); vertical-align: middle; width: auto; background: transparent; }
+html body .pfw .pfw-table th:last-child, html body .pfw .pfw-table td:last-child { width: 44px; }
+html body .pfw .pfw-table tr:last-child td { border-bottom: 0; }
+html body .pfw .pfw-tw { overflow: auto; }
+html body #davix-h2i-modal .pfw .pfw-tw table.pfw-table { display: table !important; }
+html body #davix-h2i-modal .pfw .pfw-table thead, html body #davix-h2i-modal .pfw .pfw-table tbody { display: table-row-group !important; }
+html body #davix-h2i-modal .pfw .pfw-table tr { display: table-row !important; }
+html body #davix-h2i-modal .pfw .pfw-table th, html body #davix-h2i-modal .pfw .pfw-table td { display: table-cell !important; width: auto; }
+html body #davix-h2i-modal .pfw .pfw-table th:last-child, html body #davix-h2i-modal .pfw .pfw-table td:last-child { width: 44px; }

@@ -10,6 +10,7 @@ use DavixWP\Admin\Ui;
 use DavixWP\Capabilities\CapabilityGate;
 use DavixWP\Core\Options;
 use DavixWP\Core\Services;
+use DavixWP\Operations\Contract;
 use DavixWP\Operations\Definition;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -144,6 +145,13 @@ final class OpPanel {
             echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html( $label ) . '</label>';
             echo '<div class="dvx-toolbar"><button type="button" class="dvs-btn" data-dvx-pick-extra="' . esc_attr( $field ) . '">' . esc_html__( 'Choose', 'davix-h2i' ) . '</button><span class="dvx-muted" data-extra-label="' . esc_attr( $field ) . '"></span></div></div>';
         }
+        $endpoint = Contract::endpoint( $def['endpoint'] );
+        self::$meta = array( 'id' => $def['endpoint'], 'actions' => $endpoint && isset( $endpoint['actions'] ) ? $endpoint['actions'] : null, 'fields' => array() );
+        if ( $endpoint ) {
+            foreach ( $endpoint['request']['fields'] as $raw ) {
+                self::$meta['fields'][ $raw['name'] ] = $raw;
+            }
+        }
         $main = self::prepare_rows( Definition::fields( $def ), false );
         if ( $main ) {
             Ui::rows( $main );
@@ -158,6 +166,9 @@ final class OpPanel {
         }
         echo '</div>';
     }
+
+    /** The contract's own description of the action's parameters, for the beginner forms (the same data Studio draws them from). @var array|null */
+    private static $meta = null;
 
     /**
      * Form-ready rows for a list of field specs. "advanced" rows are only sent when the person changes them from the default.
@@ -183,6 +194,11 @@ final class OpPanel {
             }
             if ( $advanced ) {
                 $attrs .= ' data-padv="1"';
+            }
+            // A list or an object the service takes as JSON gets Studio's beginner form (rows, a table, name and value pairs ...) with an "Edit as code" switch.
+            if ( 'json' === $spec['type'] && self::$meta && isset( self::$meta['fields'][ $key ] ) ) {
+                $raw    = self::$meta['fields'][ $key ];
+                $attrs .= ' data-spec="' . esc_attr( wp_json_encode( array( 'op' => array( 'id' => self::$meta['id'], 'actions' => 'operations' === $key ? self::$meta['actions'] : null ), 'def' => $raw ) ) ) . '"';
             }
             if ( $advanced || 'switch' === $spec['type'] ) {
                 $attrs .= ' data-pdefault="' . esc_attr( null === $spec['default'] ? '' : ( is_scalar( $spec['default'] ) ? (string) ( true === $spec['default'] ? 'true' : ( false === $spec['default'] ? 'false' : $spec['default'] ) ) : wp_json_encode( $spec['default'] ) ) ) . '"';
