@@ -1,7 +1,10 @@
 /* Presets, templates and variables on an action's form */
 .dvx-lib { display: flex; flex-direction: column; gap: 0; }
 .dvx-lib:empty { display: none; }
-.dvx-lib .dvx-lib__field { margin-bottom: var(--dvs-sp-3, 12px); }
+.dvx-lib { margin-bottom: var(--dvs-sp-4, 16px); }
+.dvx-lib .dvx-lib__field { margin: 0 0 var(--dvs-sp-3, 12px); box-sizing: border-box; max-width: 100%; min-width: 0; }
+.dvx-lib .dvx-lib__field:last-child { margin-bottom: 0; }
+.dvx-lib .dvx-lib__field select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; text-overflow: ellipsis; }
 
 .dvx-vars { margin-top: var(--dvs-sp-3, 12px); padding: var(--dvs-sp-3, 12px); background: var(--dvs-surface-2); border: 1px solid var(--dvs-border-blue); border-radius: var(--dvs-radius-md, 10px); }
 .dvx-vars[hidden] { display: none !important; }

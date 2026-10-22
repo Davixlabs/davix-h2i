@@ -268,3 +268,22 @@
   tab-size: 2;
 }
 
+
+/* ── BRAND CHECKBOX: the tick boxes of the sidebar (images of a post, metadata, ...). WordPress styles its own check mark; this replaces it. ── */
+html body input[type="checkbox"].dvx-check {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; min-width: 18px; margin: 0; padding: 0; float: none;
+  display: inline-grid; place-content: center; flex: none; cursor: pointer;
+  border: 1.5px solid var(--dvs-border-strong, rgba(255, 255, 255, 0.24)); border-radius: 5px;
+  background: var(--dvs-surface-3, #1e242e); box-shadow: none; transition: background 0.15s ease, border-color 0.15s ease;
+}
+html body input[type="checkbox"].dvx-check::before {
+  content: "" !important; float: none; margin: 0 !important; width: 10px !important; height: 10px !important; line-height: 1;
+  background: #0b0d10 !important; transform: scale(0); transition: transform 0.12s ease;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+}
+html body input[type="checkbox"].dvx-check:checked { background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #4da3ff)); border-color: transparent; }
+html body input[type="checkbox"].dvx-check:checked::before { transform: scale(1); }
+html body input[type="checkbox"].dvx-check:hover:not(:disabled) { border-color: var(--dvs-blue, #ff64b4); }
+html body input[type="checkbox"].dvx-check:focus-visible { outline: 2px solid var(--dvs-pink, #4da3ff); outline-offset: 2px; box-shadow: none; }
+html body input[type="checkbox"].dvx-check:disabled { opacity: 0.45; cursor: not-allowed; }

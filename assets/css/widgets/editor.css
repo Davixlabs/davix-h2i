@@ -41,3 +41,16 @@
 .dvw-panel .dvw-replace input[type="checkbox"] { flex: 0 0 auto; width: 16px !important; height: 16px !important; min-width: 16px; margin: 2px 0 0; }
 .dvw-panel .dvw-replace span { font-weight: 400; font-size: 12px; }
 .dvw-panel .dvw-status, .dvw-panel .dvw-cost, .dvw-panel .dvw-note { font-size: 12px; line-height: 1.4; }
+
+/* "Replace the earlier picture" is a switch, the same in the block editor, Elementor and Bricks */
+.dvw-panel .dvw-replace { align-items: center; gap: 10px; }
+.dvw-panel .dvw-replace input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; position: relative; flex: 0 0 auto; width: 38px !important; height: 22px !important; min-width: 38px; margin: 0; padding: 0; border: 0 !important;
+  border-radius: 999px; background: rgba(120, 120, 120, 0.4) !important; cursor: pointer; transition: background 0.2s ease; box-shadow: none !important;
+}
+.dvw-panel .dvw-replace input[type="checkbox"]::before {
+  content: "" !important; position: absolute; top: 3px; left: 3px; width: 16px !important; height: 16px !important; margin: 0 !important; border-radius: 50%; background: #fff !important; transform: none; transition: transform 0.2s ease; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); clip-path: none; float: none;
+}
+.dvw-panel .dvw-replace input[type="checkbox"]:checked { background: linear-gradient(135deg, #ff64b4, #4da3ff) !important; }
+.dvw-panel .dvw-replace input[type="checkbox"]:checked::before { transform: translateX(16px); }
+.dvw-panel .dvw-replace input[type="checkbox"]:focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }

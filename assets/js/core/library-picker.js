@@ -13,14 +13,14 @@
     function cached(key, loader) {
         var hit = cache[key];
         if (hit && Date.now() - hit.at < 60000) { return hit.promise; }
-        var p = loader().catch(function () { return null; });
+        var p = loader().catch(function (err) { return { ok: false, message: err && err.message ? err.message : 'It could not be loaded.' }; });
         cache[key] = { at: Date.now(), promise: p };
         return p;
     }
 
     function listOf(res) {
-        if (!res || !res.ok || !res.data) { return { results: [], endpoints: null }; }
-        return { results: res.data.results || [], endpoints: res.data.endpoints === undefined ? null : res.data.endpoints };
+        if (!res || !res.ok || !res.data) { return { results: [], endpoints: null, error: (res && res.message) || 'It could not be loaded.' }; }
+        return { results: res.data.results || [], endpoints: res.data.endpoints === undefined ? null : res.data.endpoints, error: '' };
     }
 
     function presets() { return cached('presets', function () { return Dvx.api('library/presets'); }).then(listOf); }
@@ -168,6 +168,49 @@
     document.addEventListener('click', function () { Dvx.qsa('.dvx-wpvars__menu').forEach(function (m) { m.hidden = true; }); });
 
     // ------------------------------------------------------------------ the form
+    /**
+     * The "Preset" list that sits first on every action's form (and on the metadata screen). It is always shown: with the presets saved for this action, or
+     * saying why there are none (none saved yet, not in the plan, could not be loaded).
+     *
+     * @param {string}   endpoint the service endpoint the action calls
+     * @param {Function} apply    called with the chosen preset
+     * @return {Element}
+     */
+    function presetField(endpoint, apply) {
+        var g = document.createElement('div');
+        g.className = 'davix-h2i-field-group dvx-lib__field dvx-lib__preset';
+        g.innerHTML = '<label class="davix-h2i-label">Preset</label><select class="davix-h2i-select" data-lib-preset disabled><option value="">Loading your presets…</option></select><p class="description davix-h2i-helptext" data-lib-hint></p>';
+        var select = Dvx.qs('select', g);
+        var hint = Dvx.qs('[data-lib-hint]', g);
+        var link = (window.DavixH2I && DavixH2I.adminUrl) ? ' <a href="' + esc(DavixH2I.adminUrl + '&tab=library') + '">Library</a>' : '';
+        presets().then(function (res) {
+            var mine = res.results.filter(function (p) { return p.endpoint === endpoint; });
+            if (res.error) {
+                select.innerHTML = '<option value="">Presets could not be loaded</option>';
+                hint.textContent = res.error;
+                return;
+            }
+            if (res.endpoints && res.endpoints.indexOf(endpoint) < 0) {
+                select.innerHTML = '<option value="">Not in your plan</option>';
+                hint.textContent = 'Your plan does not include presets for this action.';
+                return;
+            }
+            if (!mine.length) {
+                select.innerHTML = '<option value="">No presets saved for this action yet</option>';
+                hint.innerHTML = 'Save the options you use often as a preset in the' + (link || ' Library') + ', and choose it here.';
+                return;
+            }
+            select.innerHTML = '<option value="">None</option>' + mine.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('');
+            select.disabled = false;
+            hint.textContent = 'Fills the options below with the values saved in your account. You can still change them.';
+            select.addEventListener('change', function () {
+                var p = mine.filter(function (x) { return x.id === select.value; })[0];
+                if (p) { apply(p); }
+            });
+        });
+        return g;
+    }
+
     function selectBox(label, hint, attr, rows) {
         var g = document.createElement('div');
         g.className = 'davix-h2i-field-group dvx-lib__field';
@@ -218,20 +261,18 @@
             drawVars(form);
         }
 
-        presets().then(function (res) {
-            var mine = res.results.filter(function (p) { return p.endpoint === endpoint; });
-            if (!mine.length || (res.endpoints && res.endpoints.indexOf(endpoint) < 0)) { return; }
-            var g = selectBox('Preset', 'Fills the options below with the values saved in your account. You can still change them.', 'data-lib-preset', mine);
-            holder.insertBefore(g, holder.firstChild);
-            Dvx.qs('select', g).addEventListener('change', function (e) {
-                var p = mine.filter(function (x) { return x.id === e.target.value; })[0];
-                if (p) { applyPreset(form, p); }
-            });
-        });
+        if (endpoint) { holder.insertBefore(presetField(endpoint, function (p) { applyPreset(form, p); }), holder.firstChild); }
 
         if (wantsTemplates) {
             templates().then(function (res) {
-                if (!res.results.length) { return; }
+                if (res.error || !res.results.length) {
+                    var none = document.createElement('div');
+                    none.className = 'davix-h2i-field-group dvx-lib__field';
+                    none.innerHTML = '<label class="davix-h2i-label">Template</label><select class="davix-h2i-select" disabled><option value="">' + esc(res.error ? 'Templates could not be loaded' : 'No templates saved yet') + '</option></select><p class="description davix-h2i-helptext">' +
+                        esc(res.error || 'Save an HTML template with {{variables}} in your Library, and choose it here.') + '</p>';
+                    holder.appendChild(none);
+                    return;
+                }
                 var g = selectBox('Template', 'Loads the saved HTML and CSS. Every {{variable}} in it becomes a field below.', 'data-lib-template', res.results);
                 holder.appendChild(g);
                 Dvx.qs('select', g).addEventListener('change', function (e) {
@@ -271,5 +312,5 @@
         new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
     });
 
-    Dvx.library = { collectVars: collectVars, applyPreset: applyPreset, setField: setField, wpMenu: wpMenu };
+    Dvx.library = { collectVars: collectVars, applyPreset: applyPreset, setField: setField, wpMenu: wpMenu, presetField: presetField };
 })();

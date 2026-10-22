@@ -1,8 +1,10 @@
-/* The second step of every run: look at the result before anything is saved.
+/* The second step of every run: look at the result before anything is saved. Laid out like Davix H2I Studio's results.
 
-   The service made something; the plugin kept it aside (nothing is in the Media Library, nothing was replaced, nothing is in History). This shows it - an image or
-   PDF you can zoom and open in full view, a text you can edit, or the facts of a read-only answer - and offers Save or Retry. Retry throws the kept result away
-   and goes back to the options exactly as they were; Save does what the options said (replace the original, or add a new copy). */
+   - A large preview at the top (an image, a PDF, a text you can edit, or the facts of an answer). Click it to open it full screen, where it can be zoomed.
+   - Below it, one row per result (thumbnail, name, details). Click a row and its preview replaces the one at the top.
+   - Save (does what the options said) or Retry (throws the result away and goes back to the options; the original was never touched).
+
+   The service made the result; the plugin kept it aside. Nothing is in the Media Library, nothing was replaced and nothing is in History until Save. */
 (function () {
     'use strict';
     var esc = Dvx.esc;
@@ -16,134 +18,93 @@
 
     function words(key) { var s = String(key).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'); return s.charAt(0).toUpperCase() + s.slice(1); }
 
-    function badge(text, tone) { return '<span class="dvs-badge dvs-badge--' + (tone || 'info') + '">' + esc(text) + '</span>'; }
+    var ICON_FILE = '<span class="dashicons dashicons-media-default" aria-hidden="true"></span>';
+    var ICON_DATA = '<span class="dashicons dashicons-editor-code" aria-hidden="true"></span>';
+    var ICON_TEXT = '<span class="dashicons dashicons-edit" aria-hidden="true"></span>';
 
-    // ----------------------------------------------------------------- one file (image, PDF, other)
-    function fileCard(item, f, preview) {
-        var isImage = f.mime.indexOf('image/') === 0;
-        var isPdf = f.mime === 'application/pdf';
-        var card = document.createElement('div');
-        card.className = 'dvx-rv-file';
-        var orig = preview.original;
-        var facts = [badge(f.mime.split('/')[1] || f.mime), badge(bytes(f.size))];
-        if (f.width) { facts.push(badge(f.width + ' × ' + f.height)); }
-        if (orig && orig.size && f.size < orig.size) { facts.push(badge('-' + Math.round(100 - 100 * f.size / orig.size) + '%', 'success')); }
-        card.innerHTML =
-            '<div class="dvx-rv-file__head"><strong>' + esc(item.title) + '</strong><span class="dvx-rv-file__facts">' + facts.join(' ') + '</span></div>' +
-            (item.note ? '<p class="dvx-rv-note dvx-rv-note--change">' + esc(item.note) + '</p>' : '') +
-            '<div class="dvx-rv-stage" data-stage></div>' +
-            '<div class="dvx-rv-tools" data-tools></div>' +
-            '<p class="dvx-rv-note" data-note></p>';
-        var stage = card.querySelector('[data-stage]');
-        var tools = card.querySelector('[data-tools]');
+    // ----------------------------------------------------------------- the full-screen viewer (zoom, original, open in a tab)
+    function openViewer(v) {
+        var isImage = v.mime.indexOf('image/') === 0;
+        var el = document.createElement('div');
+        el.className = 'dvx-viewer davix-admin davix-h2i-theme';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-modal', 'true');
+        el.style.zIndex = '2147483300';
+        el.innerHTML =
+            '<div class="dvx-viewer__bar"><strong class="dvx-viewer__title">' + esc(v.name) + '</strong><span class="dvx-viewer__tools">' +
+            (isImage ? '<button type="button" class="dvs-btn" data-act="out" aria-label="Zoom out">−</button><span class="dvx-viewer__zoom" data-zoom>Fit</span><button type="button" class="dvs-btn" data-act="in" aria-label="Zoom in">+</button>' +
+                '<button type="button" class="dvs-btn" data-act="fit">Fit</button><button type="button" class="dvs-btn" data-act="actual">100%</button>' : '') +
+            (isImage && v.original ? '<button type="button" class="dvs-btn" data-act="toggle">Show original</button>' : '') +
+            '<a class="dvs-btn" href="' + esc(v.url) + '" target="_blank" rel="noopener">Open in a tab ↗</a>' +
+            '<button type="button" class="dvs-btn" data-act="close" aria-label="Close">Close</button></span></div>' +
+            '<div class="dvx-viewer__stage" data-stage></div>';
+        document.body.appendChild(el);
+        var stage = el.querySelector('[data-stage]');
+        var zoom = 0;
         var showing = 'result';
-        var zoom = 0; // 0 = fit the width
 
-        function applyZoom() {
+        function apply() {
             var img = stage.querySelector('img');
             if (!img) { return; }
-            if (!zoom) { img.style.width = ''; img.style.maxWidth = '100%'; img.style.maxHeight = ''; } else { img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; img.style.width = Math.round((img.naturalWidth || f.width || 400) * zoom) + 'px'; }
-            var label = tools.querySelector('[data-zoom-label]');
-            if (label) { label.textContent = zoom ? Math.round(zoom * 100) + '%' : 'Fit'; }
+            if (!zoom) { img.style.width = ''; img.style.maxWidth = '100%'; img.style.maxHeight = '100%'; }
+            else { img.style.maxWidth = 'none'; img.style.maxHeight = 'none'; img.style.width = Math.round((img.naturalWidth || 400) * zoom) + 'px'; }
+            el.querySelector('[data-zoom]').textContent = zoom ? Math.round(zoom * 100) + '%' : 'Fit';
         }
-
-        function toolbar() {
-            var html = '';
-            if (isImage) {
-                html += '<button type="button" class="dvs-btn dvx-rv-tool" data-act="out" aria-label="Zoom out">−</button>' +
-                    '<span class="dvx-rv-zoom" data-zoom-label>Fit</span>' +
-                    '<button type="button" class="dvs-btn dvx-rv-tool" data-act="in" aria-label="Zoom in">+</button>' +
-                    '<button type="button" class="dvs-btn dvx-rv-tool" data-act="fit">Fit</button>' +
-                    '<button type="button" class="dvs-btn dvx-rv-tool" data-act="actual">100%</button>';
-                if (orig && orig.url) { html += '<button type="button" class="dvs-btn dvx-rv-tool" data-act="toggle">Show original</button>'; }
-            }
-            html += '<a class="dvs-btn dvx-rv-tool" href="' + esc(f.url) + '" target="_blank" rel="noopener">Open full view ↗</a>';
-            tools.innerHTML = html;
-        }
-
         function draw() {
             if (isImage) {
-                var src = showing === 'original' && orig && orig.url ? orig.url : f.url;
-                stage.innerHTML = '<img src="' + esc(src) + '" alt="" draggable="false" />';
-                var img = stage.querySelector('img');
-                img.addEventListener('load', applyZoom);
-                applyZoom();
-            } else if (isPdf) {
-                stage.innerHTML = '<iframe src="' + esc(f.url) + '#view=FitH" title="' + esc(item.title) + '" class="dvx-rv-pdf"></iframe>';
+                stage.innerHTML = '<img src="' + esc(showing === 'original' && v.original ? v.original : v.url) + '" alt="" draggable="false" />';
+                stage.querySelector('img').addEventListener('load', apply);
+                apply();
+            } else if (v.mime === 'application/pdf') {
+                stage.innerHTML = '<iframe src="' + esc(v.url) + '#view=FitH" title="' + esc(v.name) + '"></iframe>';
             } else {
-                stage.innerHTML = '<div class="dvx-rv-plain"><span class="dashicons dashicons-media-default"></span><span>' + esc(f.name) + '</span></div>';
+                stage.innerHTML = '<div class="dvx-rv-plain">' + ICON_FILE + '<span>' + esc(v.name) + '</span></div>';
             }
         }
-
-        toolbar();
-        draw();
-
-        tools.addEventListener('click', function (e) {
+        function current() { var img = stage.querySelector('img'); return zoom || (img && img.naturalWidth ? img.clientWidth / img.naturalWidth : 1); }
+        function onKey(e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } }
+        function close() { document.removeEventListener('keydown', onKey, true); el.remove(); }
+        document.addEventListener('keydown', onKey, true);
+        el.addEventListener('click', function (e) {
             var b = e.target.closest('[data-act]');
             if (!b) { return; }
-            var act = b.getAttribute('data-act');
-            var img = stage.querySelector('img');
-            var current = zoom || (img && img.naturalWidth ? img.clientWidth / img.naturalWidth : 1);
-            if (act === 'in') { zoom = Math.min(8, Math.round((current + 0.25) * 100) / 100); }
-            if (act === 'out') { zoom = Math.max(0.1, Math.round((current - 0.25) * 100) / 100); }
-            if (act === 'fit') { zoom = 0; }
-            if (act === 'actual') { zoom = 1; }
-            if (act === 'toggle') {
-                showing = showing === 'result' ? 'original' : 'result';
-                b.textContent = showing === 'result' ? 'Show original' : 'Show result';
-                draw();
-                return;
-            }
-            applyZoom();
+            var a = b.getAttribute('data-act');
+            if (a === 'close') { close(); return; }
+            if (a === 'in') { zoom = Math.min(8, Math.round((current() + 0.25) * 100) / 100); }
+            if (a === 'out') { zoom = Math.max(0.1, Math.round((current() - 0.25) * 100) / 100); }
+            if (a === 'fit') { zoom = 0; }
+            if (a === 'actual') { zoom = 1; }
+            if (a === 'toggle') { showing = showing === 'result' ? 'original' : 'result'; b.textContent = showing === 'result' ? 'Show original' : 'Show result'; draw(); return; }
+            apply();
         });
         stage.addEventListener('wheel', function (e) {
-            if (!isImage || !(e.ctrlKey || e.metaKey)) { return; }
+            if (!isImage) { return; }
             e.preventDefault();
-            var img = stage.querySelector('img');
-            var current = zoom || (img && img.naturalWidth ? img.clientWidth / img.naturalWidth : 1);
-            zoom = Math.max(0.1, Math.min(8, current + (e.deltaY < 0 ? 0.15 : -0.15)));
-            applyZoom();
+            zoom = Math.max(0.1, Math.min(8, current() + (e.deltaY < 0 ? 0.15 : -0.15)));
+            apply();
         }, { passive: false });
-
-        var note = card.querySelector('[data-note]');
-        var text = '';
-        if (preview.save === 'replace') {
-            text = (preview.optimize && orig && orig.size && f.size >= orig.size) ? 'This is not smaller than the original, so Save keeps the original as it is.' : 'Save replaces the original. A backup is kept, so you can restore it from History.';
-        } else if (preview.save === 'copy') {
-            text = item.name ? 'Save adds a new copy named "' + item.name + '". The original is not changed.' : 'Save adds a new copy. The original is not changed.';
-        } else {
-            text = 'Save adds it to your Media Library.';
-        }
-        note.textContent = text;
-        return card;
+        draw();
     }
 
-    // ----------------------------------------------------------------- a text result (editable)
-    function textCard(item, text) {
+    // ----------------------------------------------------------------- the editable text of a result (it is the preview of a text row)
+    function textEditor(item, text) {
         var card = document.createElement('div');
         card.className = 'dvx-rv-text';
-        var html = '<div class="dvx-rv-file__head"><strong>' + esc(item.title) + '</strong></div><p class="dvx-rv-note">Change anything you like. Nothing is saved until you press Save.</p>';
+        var html = '<p class="dvx-rv-note">Change anything you like. Nothing is saved until you press Save.</p>';
         Object.keys(text).forEach(function (k) {
             var v = text[k];
             if (v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length)) { return; }
             if (typeof v === 'object' && !Array.isArray(v)) { return; }
             var isList = Array.isArray(v);
             var value = isList ? v.join(', ') : String(v);
-            html += '<label class="davix-h2i-label" for="">' + esc(words(k)) + '</label><textarea class="davix-h2i-textarea" rows="' + Math.min(8, Math.max(2, Math.ceil(value.length / 60))) + '" data-key="' + esc(k) + '" data-list="' + (isList ? '1' : '0') + '">' + esc(value) + '</textarea>';
+            html += '<label class="davix-h2i-label">' + esc(words(k)) + '</label><textarea class="davix-h2i-textarea" rows="' + Math.min(8, Math.max(2, Math.ceil(value.length / 60))) + '" data-key="' + esc(k) + '" data-list="' + (isList ? '1' : '0') + '">' + esc(value) + '</textarea>';
+            var opts = item.targets && item.targets[k];
+            if (opts && opts.length) {
+                html += '<div class="dvx-rv-target"><label>Use it as</label><select class="davix-h2i-select" data-target-for="' + esc(k) + '"><option value="">Do not use it</option>' +
+                    opts.map(function (o, i) { return '<option value="' + esc(o.id) + '"' + (i === 0 && !o.optional ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></div>';
+            }
         });
         card.innerHTML = html;
-        // in a post: each text can be put where it belongs (title, excerpt, SEO description ...)
-        if (item.targets) {
-            Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
-                var opts = item.targets[t.getAttribute('data-key')];
-                if (!opts || !opts.length) { return; }
-                var row = document.createElement('div');
-                row.className = 'dvx-rv-target';
-                row.innerHTML = '<label>Use it as</label><select class="davix-h2i-select" data-target-for="' + esc(t.getAttribute('data-key')) + '">' +
-                    '<option value="">Do not use it</option>' + opts.map(function (o, i) { return '<option value="' + esc(o.id) + '"' + (i === 0 && !o.optional ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select>';
-                t.parentNode.insertBefore(row, t.nextSibling);
-            });
-        }
         card.picks = function () {
             var picks = [];
             Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
@@ -163,11 +124,10 @@
         return card;
     }
 
-    // ----------------------------------------------------------------- a read-only answer
-    function dataCard(item, outcome) {
+    // ----------------------------------------------------------------- the facts of an answer that is not a file
+    function dataView(outcome) {
         var card = document.createElement('div');
         card.className = 'dvx-rv-text';
-        var html = '<div class="dvx-rv-file__head"><strong>' + esc(item.title) + '</strong></div>';
         var data = outcome.data || {};
         var rows = '';
         (function walk(obj, prefix) {
@@ -178,8 +138,7 @@
                 rows += '<tr><th>' + esc(prefix + words(k)) + '</th><td>' + esc(Array.isArray(v) ? JSON.stringify(v) : String(v)) + '</td></tr>';
             });
         })(data.result && typeof data.result === 'object' ? data.result : data, '');
-        html += rows ? '<div class="dvx-table-wrap"><table class="dvx-table dvx-rv-table"><tbody>' + rows + '</tbody></table></div>' : '<p class="dvx-muted">' + esc(outcome.message || 'Done.') + '</p>';
-        card.innerHTML = html;
+        card.innerHTML = rows ? '<div class="dvx-table-wrap"><table class="dvx-table dvx-rv-table"><tbody>' + rows + '</tbody></table></div>' : '<p class="dvx-muted">' + esc(outcome.message || 'Done.') + '</p>';
         return card;
     }
 
@@ -187,8 +146,8 @@
      * Shows the results of a run for review.
      *
      * @param {object}   opts.host     where to draw (it is emptied)
-     * @param {Array}    opts.items    { title, op, objectId, mode, name, outcome } - a finished first step per file
-     * @param {Element}  [opts.actions] where the Save / Retry buttons go (the footer); otherwise a bar under the results
+     * @param {Array}    opts.items    { title, op, objectId, mode, name, note, outcome, targets, save } - a finished first step per file
+     * @param {Element}  [opts.actions] where the Save / Retry buttons go (the footer); otherwise a bar under the rows
      * @param {Function} opts.onRetry  back to the options
      * @param {Function} opts.onDone   after Save, when the person is finished
      * @param {string}   opts.source   where it was started from (for History)
@@ -200,30 +159,97 @@
         var good = opts.items.filter(function (i) { return i.outcome && i.outcome.ok && i.outcome.preview; });
         var bad = opts.items.filter(function (i) { return !(i.outcome && i.outcome.ok && i.outcome.preview); });
         var tokens = [];
-        var cards = [];
+        var cards = [];      // one per item: what Save does for it
+        var rows = [];       // one per row: what the preview shows
         var finished = false;
 
         var errors = document.createElement('div');
-        errors.className = 'dvx-results';
+        errors.className = 'dvx-results dvx-rv-errors';
         host.appendChild(errors);
         bad.forEach(function (i) { Dvx.renderResult(errors, i.title, i.outcome, i.error || null); });
 
         good.forEach(function (item) {
             var p = item.outcome.preview;
             if (p.token) { tokens.push(p.token); }
-            var node;
             if (p.kind === 'files') {
-                node = document.createElement('div');
-                node.className = 'dvx-rv-group';
-                p.files.forEach(function (f) { node.appendChild(fileCard(item, f, p)); });
+                cards.push({ item: item, kind: 'files' });
+                p.files.forEach(function (f, n) {
+                    var orig = p.original;
+                    var facts = [(f.mime.split('/')[1] || f.mime).toUpperCase(), f.width && f.height ? f.width + '×' + f.height : '', bytes(f.size)];
+                    if (orig && orig.size && f.size < orig.size) { facts.push('-' + Math.round(100 - 100 * f.size / orig.size) + '%'); }
+                    var note;
+                    if (p.save === 'replace') { note = (p.optimize && orig && orig.size && f.size >= orig.size) ? 'This is not smaller than the original, so Save keeps the original as it is.' : 'Save replaces the original. A backup is kept, so you can restore it from History.'; }
+                    else if (p.save === 'copy') { note = item.name ? 'Save adds a new copy named "' + item.name + '". The original is not changed.' : 'Save adds a new copy. The original is not changed.'; }
+                    else { note = 'Save adds it to your Media Library.'; }
+                    rows.push({ type: 'file', item: item, f: f, orig: orig, title: item.title + (p.files.length > 1 ? ' (' + (n + 1) + ')' : ''), meta: facts.filter(Boolean).join(' · '), note: [item.note, note].filter(Boolean).join(' ') });
+                });
             } else if (p.kind === 'text') {
-                node = textCard(item, item.outcome.text || {});
+                var editor = textEditor(item, item.outcome.text || {});
+                cards.push({ item: item, kind: 'text', node: editor });
+                rows.push({ type: 'text', item: item, node: editor, title: item.title, meta: 'Text · you can edit it', note: '' });
             } else {
-                node = dataCard(item, item.outcome);
+                cards.push({ item: item, kind: 'data' });
+                rows.push({ type: 'data', item: item, node: dataView(item.outcome), title: item.title, meta: 'Details', note: '' });
             }
-            cards.push({ item: item, node: node, kind: p.kind });
-            host.appendChild(node);
         });
+
+        var wrap = document.createElement('div');
+        wrap.className = 'dvx-rv-previewwrap';
+        wrap.innerHTML = '<div class="dvx-rv-preview" data-preview></div><p class="dvx-rv-note" data-note></p>';
+        var preview = wrap.querySelector('[data-preview]');
+        var noteEl = wrap.querySelector('[data-note]');
+        var list = document.createElement('div');
+        list.className = 'dvx-rv-rows';
+        if (rows.length) { host.appendChild(wrap); host.appendChild(list); }
+
+        function thumb(r) {
+            if (r.type === 'file' && r.f.mime.indexOf('image/') === 0) { return '<div class="dvx-rr-thumb" style="background-image:url(\'' + esc(r.f.url) + '\')"></div>'; }
+            if (r.type === 'file') { return '<div class="dvx-rr-thumb">' + ICON_FILE + '<span class="ext">' + esc((r.f.mime.split('/')[1] || 'file').toUpperCase().slice(0, 4)) + '</span></div>'; }
+            return '<div class="dvx-rr-thumb is-data">' + (r.type === 'text' ? ICON_TEXT : ICON_DATA) + '</div>';
+        }
+
+        rows.forEach(function (r, i) {
+            var row = document.createElement('div');
+            row.className = 'dvx-rr';
+            row.tabIndex = 0;
+            row.setAttribute('role', 'button');
+            row.setAttribute('data-row', String(i));
+            row.innerHTML = thumb(r) + '<div class="dvx-rr-main"><div class="dvx-rr-name" title="' + esc(r.title) + '">' + esc(r.title) + '</div><div class="dvx-rr-meta">' + esc(r.meta) + '</div></div>' +
+                '<div class="dvx-rr-actions">' + (r.type === 'file' ? '<a class="dvs-btn" href="' + esc(r.f.url) + '" target="_blank" rel="noopener">Open ↗</a>' : '') + '</div>';
+            list.appendChild(row);
+            r.row = row;
+        });
+
+        function select(i) {
+            var r = rows[i];
+            rows.forEach(function (x) { x.row.classList.toggle('is-selected', x === r); });
+            preview.innerHTML = '';
+            noteEl.textContent = r.note || '';
+            if (r.type === 'text' || r.type === 'data') { preview.className = 'dvx-rv-preview is-text'; preview.appendChild(r.node); return; }
+            var f = r.f;
+            preview.className = 'dvx-rv-preview';
+            var open = function () { openViewer({ name: f.name, url: f.url, mime: f.mime, original: r.orig && r.orig.url ? r.orig.url : '' }); };
+            if (f.mime.indexOf('image/') === 0) {
+                preview.innerHTML = '<img class="dvx-rv-img" src="' + esc(f.url) + '" alt="' + esc(r.title) + '" title="Click to open full screen" />';
+                preview.firstChild.addEventListener('click', open);
+            } else if (f.mime === 'application/pdf') {
+                preview.innerHTML = '<iframe class="dvx-rv-pdf" src="' + esc(f.url) + '#view=FitH" title="' + esc(r.title) + '"></iframe><button type="button" class="dvs-btn dvx-rv-expand">Open full screen</button>';
+                preview.querySelector('.dvx-rv-expand').addEventListener('click', open);
+            } else {
+                preview.innerHTML = '<div class="dvx-rv-plain">' + ICON_FILE + '<span>' + esc(f.name) + '</span></div>';
+            }
+        }
+
+        list.addEventListener('click', function (e) {
+            if (e.target.closest('a, button')) { return; }
+            var row = e.target.closest('.dvx-rr');
+            if (row) { select(Number(row.getAttribute('data-row'))); wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        });
+        list.addEventListener('keydown', function (e) {
+            var row = e.target.closest('.dvx-rr');
+            if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(Number(row.getAttribute('data-row'))); }
+        });
+        if (rows.length) { select(0); }
 
         var saveable = cards.some(function (c) { return c.kind === 'files' || c.kind === 'text'; });
         var bar = opts.actions || document.createElement('div');
@@ -240,12 +266,12 @@
         if (saveable) { bar.appendChild(saveBtn); }
         bar.appendChild(retryBtn);
 
-        function cleanup() { bar.removeChild(retryBtn); if (saveBtn.parentNode === bar) { bar.removeChild(saveBtn); } }
+        function cleanup() { if (retryBtn.parentNode === bar) { bar.removeChild(retryBtn); } if (saveBtn.parentNode === bar) { bar.removeChild(saveBtn); } }
 
         function discard() {
-            var list = tokens.slice();
+            var pending = tokens.slice();
             tokens = [];
-            return Promise.all(list.map(function (t) { return Dvx.api('run/discard', { method: 'POST', body: { token: t } }).catch(function () {}); }));
+            return Promise.all(pending.map(function (t) { return Dvx.api('run/discard', { method: 'POST', body: { token: t } }).catch(function () {}); }));
         }
 
         retryBtn.addEventListener('click', function () {
@@ -268,7 +294,7 @@
                     } else if (c.kind === 'text') {
                         req = Dvx.api('run/commit-text', { method: 'POST', body: { operation: c.item.op, object_id: c.item.objectId, text: c.node.collect(), source: opts.source || 'drawer' } });
                     } else { return null; }
-                    return req.then(function (out) { done.push({ title: c.item.title, out: out, err: null }); })
+                    return Promise.resolve(req).then(function (out) { done.push({ title: c.item.title, out: out, err: null }); })
                         .catch(function (err) { done.push({ title: c.item.title, out: err.data && err.data.ok === false ? err.data : null, err: err }); });
                 });
             });
@@ -278,7 +304,7 @@
                 host.classList.remove('dvx-rv');
                 host.innerHTML = '';
                 var box = document.createElement('div');
-                box.className = 'dvx-results';
+                box.className = 'dvx-results dvx-rv-done';
                 host.appendChild(box);
                 done.forEach(function (d) { Dvx.renderResult(box, d.title, d.out, d.err); });
                 cleanup();

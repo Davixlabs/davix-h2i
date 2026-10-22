@@ -24,7 +24,6 @@ final class ImageTab {
         echo '<p class="description" data-img-help></p>';
         echo '<div data-img-single hidden></div>';
         echo '<div data-img-pipeline>';
-        echo '<div class="davix-h2i-field-group" data-img-preset hidden><label class="davix-h2i-label">' . esc_html__( 'Preset', 'davix-h2i' ) . '</label><select class="davix-h2i-select" data-img-preset-select><option value="">' . esc_html__( 'None', 'davix-h2i' ) . '</option></select><p class="description davix-h2i-helptext">' . esc_html__( 'A pipeline saved in your account: its steps are added as chips below, and you can still change them.', 'davix-h2i' ) . '</p></div>';
         ChipPicker::render( 'drawer-image', 'drawer', array( 'smart' ), array() );
         echo '<div class="davix-h2i-output-options"><div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html__( 'Output mode', 'davix-h2i' ) . '</label>';
         Ui::control( 'select', 'dvx-drawer-image-mode', 'drawer[mode]', (string) Options::get( 'images.output.mode', 'replace' ), array( 'options' => array( 'replace' => __( 'Replace original (a backup is kept)', 'davix-h2i' ), 'copy' => __( 'Save new copy', 'davix-h2i' ) ) ) );

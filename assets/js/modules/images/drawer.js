@@ -68,19 +68,10 @@
             if (b) { show(b.getAttribute('data-img-mode')); }
         });
 
-        // saved pipelines of the account
-        Dvx.api('library/presets').then(function (res) {
-            var list = res && res.ok && res.data ? (res.data.results || []).filter(function (p) { return p.endpoint === 'images.pipeline'; }) : [];
-            if (!list.length) { return; }
-            var box = Dvx.qs('[data-img-preset]', root);
-            var sel = Dvx.qs('[data-img-preset-select]', root);
-            list.forEach(function (p) { sel.insertAdjacentHTML('beforeend', '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'); });
-            box.hidden = false;
-            sel.addEventListener('change', function () {
-                var p = list.filter(function (x) { return x.id === sel.value; })[0];
-                if (p) { applyPipeline(root, p); }
-            });
-        }).catch(function () { /* no presets: the picker simply is not shown */ });
+        // saved pipelines of the account: the Preset list is always the first thing of the steps
+        if (window.Dvx.library && Dvx.library.presetField) {
+            pipeline.insertBefore(Dvx.library.presetField('images.pipeline', function (p) { applyPipeline(root, p); }), pipeline.firstChild);
+        }
 
         show(remembered());
     }

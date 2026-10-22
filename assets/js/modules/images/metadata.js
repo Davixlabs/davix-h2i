@@ -38,7 +38,27 @@
             state.groups = file.groups || [];
             draw();
             ctx.ready();
+            addPreset();
         }).catch(function (err) { slot.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
+
+        /** A preset of this endpoint decides what to remove, change or clean: it is applied to the choices on screen, which can still be changed. */
+        function addPreset() {
+            if (!window.Dvx.library || !Dvx.library.presetField || !ctx.read) { return; }
+            var field = Dvx.library.presetField(ctx.read, function (preset) {
+                var p = preset.parameters || {};
+                var list = function (v) { if (typeof v === 'string') { v = v.split(','); } return Array.isArray(v) ? v.map(function (x) { return String(x).trim(); }).filter(Boolean) : []; };
+                state.removed = {}; state.removedGroups = {}; state.changed = {};
+                state.clean = p.mode === 'strip' ? 'all' : (['location', 'personal'].indexOf(p.clean) > -1 ? p.clean : '');
+                list(p.remove).forEach(function (k) { state.removed[k] = true; });
+                list(p.remove_groups).forEach(function (g) { state.removedGroups[g] = true; });
+                var set = p.set && typeof p.set === 'object' ? p.set : {};
+                Object.keys(set).forEach(function (k) { state.changed[k] = String(set[k]); });
+                draw();
+                addPreset.field = null;
+                Dvx.toast('Preset "' + preset.name + '" applied.', 'success');
+            });
+            slot.insertBefore(field, slot.firstChild);
+        }
 
         function groupsOf() {
             var order = [];
@@ -91,7 +111,7 @@
                 '<div class="dvx-md-row__value">' + (editable
                     ? '<input type="text" class="davix-h2i-input" value="' + esc(value) + '" data-md-value />'
                     : '<input type="text" class="davix-h2i-input" value="' + esc(value) + '" disabled />') + '</div>' +
-                '<label class="dvx-md-row__remove' + (locked ? ' is-locked' : '') + '"><input type="checkbox" data-md-remove' + (locked ? ' disabled' : '') + ' /><span>Remove</span></label>' +
+                '<label class="dvx-md-row__remove' + (locked ? ' is-locked' : '') + '"><input type="checkbox" class="dvx-check" data-md-remove' + (locked ? ' disabled' : '') + ' /><span>Remove</span></label>' +
                 '</div>';
         }
 
@@ -109,11 +129,24 @@
             html += '<div class="dvx-md-groups">';
             groups.forEach(function (g, i) {
                 html += '<details class="dvx-md-group" data-group="' + esc(g.name) + '"' + (i < 2 ? ' open' : '') + '><summary><span>' + esc(g.name) + '</span><span class="dvx-muted">' + g.tags.length + '</span>' +
-                    (state.writable ? '<label class="dvx-md-group__remove"><input type="checkbox" data-md-remove-group /> Remove the whole group</label>' : '') + '</summary>' +
+                    (state.writable ? '<label class="dvx-md-group__remove"><input type="checkbox" class="dvx-check" data-md-remove-group /> Remove the whole group</label>' : '') + '</summary>' +
                     g.tags.map(rowHtml).join('') + '</details>';
             });
             html += '</div><p class="dvx-md-summary" data-md-summary aria-live="polite"></p>';
+            var keep = Dvx.qs('.dvx-lib__preset', slot);
             slot.innerHTML = html;
+            if (keep) { slot.insertBefore(keep, slot.firstChild); }
+            // what was changed or removed stays marked after a redraw
+            Dvx.qsa('.dvx-md-row', slot).forEach(function (row) {
+                var key = row.getAttribute('data-key');
+                if (state.removed[key]) { row.classList.add('is-removed'); var cb = row.querySelector('[data-md-remove]'); if (cb) { cb.checked = true; } }
+                if (Object.prototype.hasOwnProperty.call(state.changed, key)) { row.classList.add('is-changed'); var inp = row.querySelector('[data-md-value]'); if (inp) { inp.value = state.changed[key]; } }
+            });
+            Dvx.qsa('.dvx-md-group', slot).forEach(function (g) {
+                if (state.removedGroups[g.getAttribute('data-group')]) { g.classList.add('is-removed'); var gc = g.querySelector('[data-md-remove-group]'); if (gc) { gc.checked = true; } }
+            });
+            var cl = Dvx.qs('[data-md-clean]', slot);
+            if (cl) { cl.value = state.clean; }
             refreshSummary();
         }
 
