@@ -1,0 +1,292 @@
+/* The sidebars of the plugin's own screens (a new automatic rule, the details of a History entry, a Library preset) look exactly like the Media Library sidebar:
+   the same field rows (name on the left, the control on the right), the same dark containers, spacing and controls. These are the rules of the Media Library
+   sidebar (drawer.css and data.css, written for #davix-h2i-modal) repeated for .dvx-side-drawer. Make this file again from those two if they change. */
+
+.dvx-side-drawer .dvs-drawer-footer .davix-h2i-tab-footer {
+  border-top: 0;
+  padding-top: 0;
+  background: transparent;
+}
+
+.dvx-side-drawer .dvs-drawer-footer .davix-h2i-actions {
+  padding-top: 0;
+  margin-top: 0;
+}
+
+.dvx-side-drawer .davix-h2i-chip {
+  background: #1a1f28 !important;
+  border-color: rgba(255, 100, 180, 0.30) !important;
+  color: #cfe5ff !important;
+}
+
+.dvx-side-drawer .davix-h2i-input,
+.dvx-side-drawer .davix-h2i-select,
+.dvx-side-drawer .davix-h2i-textarea,
+.dvx-side-drawer input[type="text"],
+.dvx-side-drawer input[type="number"],
+.dvx-side-drawer select,
+.dvx-side-drawer textarea {
+  background: var(--dvs-surface-3) !important;
+  color: var(--dvs-text-primary) !important;
+  border-color: var(--dvs-border-strong) !important;
+}
+
+.dvx-side-drawer .davix-h2i-input:focus,
+.dvx-side-drawer .davix-h2i-select:focus,
+.dvx-side-drawer .davix-h2i-textarea:focus {
+  background: var(--dvs-surface-3) !important;
+  color: #fff !important;
+  border-color: var(--dvs-blue) !important;
+  outline-color: var(--dvs-blue) !important;
+}
+
+.dvx-side-drawer .davix-h2i-modal-header h2,
+.dvx-side-drawer .davix-h2i-close {
+  color: var(--dvs-text-heading) !important;
+}
+
+.dvx-side-drawer .davix-h2i-label,
+.dvx-side-drawer label {
+  color: var(--dvs-text-secondary) !important;
+}
+
+.dvx-side-drawer .davix-h2i-token-pill {
+  background: var(--dvs-surface-3) !important;
+  color: var(--dvs-text-primary) !important;
+  border-color: var(--dvs-border-strong) !important;
+}
+
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-row,
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-row.is-checkbox {
+  display: grid;
+  grid-template-columns: minmax(110px, 40%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 0;
+  margin: 0;
+  padding: 10px 0;
+  text-align: left;
+  justify-content: stretch;
+}
+
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-row + .davix-h2i-chip-field-row {
+  border-top: 1px solid var(--dvs-border);
+}
+
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-label {
+  margin: 0;
+  text-align: left;
+  justify-self: start;
+}
+
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-control {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-control input[type="text"],
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-control input[type="number"],
+.dvx-side-drawer .davix-h2i-chip-fields .davix-h2i-chip-field-control select {
+  width: 100% !important;
+  margin: 0;
+  text-align: left;
+}
+
+.dvx-side-drawer .dvs-drawer-body .davix-h2i-tab-section,
+.dvx-side-drawer .dvs-drawer-body .dvx-drawer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table > tbody {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table tr {
+  display: block !important;
+  margin: 0 !important;
+  padding: 14px 16px !important;
+  background: var(--dvs-surface-2, #1a1f28) !important;
+  border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08)) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table th,
+.dvx-side-drawer .dvs-drawer-body table.form-table td {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table th {
+  padding-bottom: 8px !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table .description,
+.dvx-side-drawer .dvs-drawer-body table.form-table .davix-h2i-helptext {
+  margin: 6px 0 0 !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body table.form-table textarea,
+.dvx-side-drawer .dvs-drawer-body table.form-table input[type="text"],
+.dvx-side-drawer .dvs-drawer-body table.form-table input[type="number"],
+.dvx-side-drawer .dvs-drawer-body table.form-table select {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+}
+
+.dvx-side-drawer .dvs-drawer-body .davix-h2i-field-group {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  background: var(--dvs-surface-2, #1a1f28);
+  border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08));
+  border-radius: 10px;
+}
+
+.dvx-side-drawer .dvs-drawer-body .davix-h2i-field-group:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 600px) {
+  .dvx-side-drawer .dvs-drawer-body table.form-table tr,
+  .dvx-side-drawer .dvs-drawer-body .davix-h2i-field-group {
+    padding: 10px 10px !important;
+    border-radius: 8px !important;
+  }
+
+  .dvx-side-drawer .dvs-drawer-body table.form-table > tbody,
+  .dvx-side-drawer .dvs-drawer-body .davix-h2i-tab-section {
+    gap: 8px !important;
+  }
+
+  .dvx-side-drawer .dvs-drawer-body .davix-h2i-card {
+    padding-left: 10px !important;
+    padding-right: 10px !important;
+  }
+}
+
+html body .dvx-side-drawer.dvs-drawer {
+  min-height: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
+  overflow: hidden !important;
+}
+
+html body .dvx-side-drawer .dvs-drawer-body {
+  min-height: 0 !important;
+}
+
+html body .dvx-side-drawer .dvs-drawer-footer {
+  flex: 0 0 auto !important;
+}
+
+html body .dvx-side-drawer .dvs-drawer-title span {
+  color: var(--dvs-blue) !important;
+}
+
+html body .dvx-side-drawer .dvs-drawer-footer {
+  padding: 8px 16px !important;
+  min-height: 0 !important;
+  gap: 10px !important;
+}
+
+html body .dvx-side-drawer .dvs-drawer-footer .davix-h2i-actions,
+html body .dvx-side-drawer .dvs-drawer-footer .davix-h2i-tab-footer {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html body .dvx-side-drawer .dvs-drawer-footer .dvs-save-button {
+  min-height: 32px !important;
+  height: 32px !important;
+  padding: 0 14px !important;
+}
+
+.dvx-side-drawer .davix-h2i-tab-section {
+  padding: 0;
+}
+
+.dvx-side-drawer .form-table,
+.dvx-side-drawer .form-table tbody,
+.dvx-side-drawer .form-table tr,
+.dvx-side-drawer .form-table th,
+.dvx-side-drawer .form-table td {
+  display: block;
+  width: 100%;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.dvx-side-drawer .form-table th {
+  padding: 10px 0 6px;
+}
+
+.dvx-side-drawer .form-table td {
+  padding: 0 0 10px;
+}
+
+.dvx-side-drawer .form-table input[type="text"],
+.dvx-side-drawer .form-table input[type="number"],
+.dvx-side-drawer .form-table input[type="url"],
+.dvx-side-drawer .form-table select,
+.dvx-side-drawer .form-table textarea {
+  width: 100%;
+  max-width: none;
+}
+
+@media (max-width: 600px) {
+  .dvx-side-drawer .dvs-drawer-header {
+    padding: 10px 12px !important;
+  }
+
+  .dvx-side-drawer .dvs-drawer-footer {
+    padding: 10px 12px !important;
+  }
+}
+
+/* Every sidebar (the Media Library one and the ones of the plugin's own screens) has the same header height and the same footer height */
+html body .dvs-drawer > .dvs-drawer-header {
+  box-sizing: border-box !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+html body .dvs-drawer > .dvs-drawer-footer {
+  box-sizing: border-box !important;
+  height: 50px !important;
+  min-height: 50px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+}
+html body .dvs-drawer > .dvs-drawer-footer .dvs-save-button,
+html body .dvs-drawer > .dvs-drawer-footer .dvs-btn { min-height: 32px !important; height: 32px !important; flex: 0 0 auto; }
