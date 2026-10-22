@@ -71,7 +71,8 @@
     pop.style.maxWidth = Math.min(340, vw - margin * 2) + 'px';
     pop.style.left = '0px'; pop.style.top = '0px';
     const r = pop.getBoundingClientRect();
-    const below = vh - b.bottom - gap, above = b.top - gap;
+    const band = window.DvxBand ? window.DvxBand(owner) : { top: 0, bottom: vh };
+    const below = band.bottom - b.bottom - gap, above = b.top - band.top - gap;
     const placeBelow = r.height <= below || below >= above;
     const maxH = Math.max(120, (placeBelow ? below : above) - margin);
     pop.style.maxHeight = maxH + 'px';
@@ -82,7 +83,7 @@
     left = Math.max(margin, Math.min(left, vw - r.width - margin));
     const top = placeBelow ? b.bottom + gap : b.top - gap - h;
     pop.style.left = Math.round(left) + 'px';
-    pop.style.top = Math.round(Math.max(margin / 2, top)) + 'px';
+    pop.style.top = Math.round(Math.max(band.top + margin / 2, top)) + 'px';
     pop.dataset.side = placeBelow ? 'below' : 'above';
     const arrow = pop.querySelector('.hint-arrow');
     if (arrow) arrow.style.left = Math.round(Math.max(14, Math.min(r.width - 14, b.left + b.width / 2 - left))) + 'px';

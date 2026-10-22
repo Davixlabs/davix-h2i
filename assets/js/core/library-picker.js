@@ -146,6 +146,7 @@
             Dvx.qsa('.dvx-wpvars__menu').forEach(function (m) { m.hidden = true; });
             menu.hidden = !open;
             btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (open) { placeMenu(btn, menu); }
         });
         menu.addEventListener('click', function (e) {
             var item = e.target.closest('[data-token]');
@@ -157,6 +158,22 @@
         return wrap;
     }
 
+    /** A menu opens below its button when it fits, above when there is more room there, and is never under a bar or off the screen. */
+    function placeMenu(btn, menu) {
+        var band = window.DvxBand ? window.DvxBand(btn) : { top: 0, bottom: window.innerHeight };
+        var r = btn.getBoundingClientRect(), m = 8;
+        var w = Math.min(300, window.innerWidth * 0.8);
+        var below = band.bottom - r.bottom - m * 2, above = r.top - band.top - m * 2;
+        menu.style.position = 'fixed';
+        menu.style.width = w + 'px';
+        menu.style.right = 'auto';
+        menu.style.left = Math.max(8, Math.min(Math.round(r.right - w), window.innerWidth - w - 8)) + 'px';
+        menu.style.maxHeight = Math.max(120, Math.min(320, Math.floor(Math.max(below, above)))) + 'px';
+        var h = Math.min(menu.scrollHeight + 14, parseInt(menu.style.maxHeight, 10));
+        if (h > below && above > below) { menu.style.top = 'auto'; menu.style.bottom = Math.round(window.innerHeight - r.top + m) + 'px'; }
+        else { menu.style.bottom = 'auto'; menu.style.top = Math.round(r.bottom + m) + 'px'; }
+    }
+
     function insertAtCursor(el, text) {
         var start = el.selectionStart === undefined ? el.value.length : el.selectionStart;
         var end = el.selectionEnd === undefined ? start : el.selectionEnd;
@@ -165,6 +182,7 @@
         el.focus();
         el.dispatchEvent(new Event('input', { bubbles: true }));
     }
+    window.addEventListener('scroll', function (e) { if (!e.target.closest || !e.target.closest('.dvx-wpvars__menu')) { Dvx.qsa('.dvx-wpvars__menu').forEach(function (m) { m.hidden = true; }); } }, true);
     document.addEventListener('click', function () { Dvx.qsa('.dvx-wpvars__menu').forEach(function (m) { m.hidden = true; }); });
 
     // ------------------------------------------------------------------ the form
