@@ -30,6 +30,7 @@
         if (orig && orig.size && f.size < orig.size) { facts.push(badge('-' + Math.round(100 - 100 * f.size / orig.size) + '%', 'success')); }
         card.innerHTML =
             '<div class="dvx-rv-file__head"><strong>' + esc(item.title) + '</strong><span class="dvx-rv-file__facts">' + facts.join(' ') + '</span></div>' +
+            (item.note ? '<p class="dvx-rv-note dvx-rv-note--change">' + esc(item.note) + '</p>' : '') +
             '<div class="dvx-rv-stage" data-stage></div>' +
             '<div class="dvx-rv-tools" data-tools></div>' +
             '<p class="dvx-rv-note" data-note></p>';

@@ -51,6 +51,14 @@ final class PdfModule extends Module {
             'defaults' => array( 'watermarkText' => get_bloginfo( 'name' ) ),
         ) ) );
         $c->add_operation( array_merge( $pdf, array(
+            'id' => 'pdfs.metadata', 'label' => __( 'Read PDF metadata', 'davix-h2i' ), 'description' => __( 'List every tag of a PDF.', 'davix-h2i' ),
+            'store' => 'none', 'result' => 'json', 'hidden' => true, 'release' => '2.2', 'fields' => array(),
+        ) ) );
+        $c->add_operation( array_merge( $pdf, array(
+            'id' => 'pdfs.metadata-edit', 'endpoint' => 'pdfs.metadata', 'label' => __( 'Metadata', 'davix-h2i' ), 'description' => __( 'See every tag of the PDF, then remove or change what you like.', 'davix-h2i' ),
+            'store' => 'replace', 'release' => '2.2', 'flow' => 'metadata', 'read' => 'pdfs.metadata', 'fields' => array( 'mode', 'clean' ), 'defaults' => array( 'mode' => 'merge' ),
+        ) ) );
+        $c->add_operation( array_merge( $pdf, array(
             'id' => 'pdfs.security', 'label' => __( 'Protect or unlock', 'davix-h2i' ), 'description' => __( 'Add or remove a password.', 'davix-h2i' ),
             'store' => 'copy', 'release' => '2.2', 'fields' => array( 'operation', 'userPassword', 'ownerPassword', 'password', 'keyLength' ),
             'defaults' => array( 'operation' => 'encrypt' ),

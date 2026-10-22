@@ -63,9 +63,9 @@ foreach ( (array) ( $contract['endpoints'] ?? array() ) as $e ) {
     $ids[ $e['id'] ] = true;
 }
 // plugin operation => the service endpoint it calls (only where they differ)
-$aliases = array( 'images.metadata-edit' => 'images.metadata', 'delivery.modern' => 'images.variants', 'widget.qr' => 'images.qr', 'widget.chart' => 'render.chart', 'widget.ai-image' => 'ai.generation.generate', 'widget.pdf' => 'render.html-to-pdf' );
+$aliases = array( 'images.metadata-edit' => 'images.metadata', 'delivery.modern' => 'images.variants', 'widget.qr' => 'images.qr', 'widget.chart' => 'render.chart', 'widget.ai-image' => 'ai.generation.generate', 'widget.pdf' => 'render.html-to-pdf', 'pdfs.metadata-edit' => 'pdfs.metadata', 'documents.metadata-edit' => 'documents.metadata' );
 // operations the plugin adds on top of the agreed list (each is a face of an agreed endpoint)
-$extra   = array( 'delivery.modern', 'widget.qr', 'widget.chart', 'widget.ai-image', 'widget.pdf' );
+$extra   = array( 'delivery.modern', 'widget.qr', 'widget.chart', 'widget.ai-image', 'widget.pdf', 'pdfs.metadata', 'pdfs.metadata-edit', 'documents.metadata', 'documents.metadata-edit' );
 $seen    = array();
 foreach ( glob( $root . '/src/Modules/*', GLOB_ONLYDIR ) as $dir ) {
     $name = basename( $dir );

@@ -87,8 +87,10 @@ final class Operations {
             'id'          => 'images.metadata-edit',
             'endpoint'    => 'images.metadata',
             'translate'   => array( __CLASS__, 'metadata_edit_params' ),
-            'label'       => __( 'Edit metadata', 'davix-h2i' ),
-            'description' => __( 'Remove location data, set author and copyright.', 'davix-h2i' ),
+            'label'       => __( 'Metadata', 'davix-h2i' ),
+            'description' => __( 'See every tag of the image, then remove or change what you like.', 'davix-h2i' ),
+            'flow'        => 'metadata',
+            'read'        => 'images.metadata',
             'store'       => 'replace',
             'defaults'    => array( 'mode' => 'merge' ),
             'fields'      => array(

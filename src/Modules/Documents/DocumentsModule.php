@@ -27,6 +27,20 @@ final class DocumentsModule extends Module {
                 'defaults'    => array( 'to' => 'pdf' ),
             )
         );
+        $office = array( 'application/vnd.', 'application/msword', 'application/rtf', 'text/rtf' );
+        $c->add_operation(
+            array(
+                'id' => 'documents.metadata', 'label' => __( 'Read document metadata', 'davix-h2i' ), 'description' => __( 'List every tag of a document.', 'davix-h2i' ),
+                'group' => 'documents', 'release' => '2.2', 'file_field' => 'file', 'multiple' => false, 'accepts' => $office, 'store' => 'none', 'result' => 'json', 'hidden' => true, 'fields' => array(),
+            )
+        );
+        $c->add_operation(
+            array(
+                'id' => 'documents.metadata-edit', 'endpoint' => 'documents.metadata', 'label' => __( 'Metadata', 'davix-h2i' ), 'description' => __( 'See every tag of the document, then remove or change what you like.', 'davix-h2i' ),
+                'group' => 'documents', 'release' => '2.2', 'file_field' => 'file', 'multiple' => false, 'accepts' => $office, 'store' => 'replace', 'flow' => 'metadata', 'read' => 'documents.metadata',
+                'fields' => array( 'mode', 'clean' ), 'defaults' => array( 'mode' => 'merge' ),
+            )
+        );
         $c->add_auto_action(
             array(
                 'id'          => 'documents.convert',
@@ -53,7 +67,7 @@ final class DocumentsModule extends Module {
                 'order'      => 50,
                 'kind'       => 'ops',
                 'mimes'      => array(),
-                'operations' => array( 'documents.convert' ),
+                'operations' => array( 'documents.convert', 'documents.metadata-edit' ),
             )
         );
     }

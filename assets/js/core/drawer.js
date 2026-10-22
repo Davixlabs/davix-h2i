@@ -7,7 +7,8 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false;   // creating: opened with no file, to make something new
+    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null;
+    var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
         if (!mimes.length) { return true; }
@@ -80,6 +81,7 @@
     function selectTab(tab) {
         activeTab = tab;
         extraSel = {};
+        flowCtl = null;
         actionOp = '';
         Dvx.qsa('.dvs-drawer-tab', tabsBox).forEach(function (b) {
             var on = b.getAttribute('data-tab') === tab.id;
@@ -106,13 +108,25 @@
     function loadForm(op, box) {
         actionOp = op;
         extraSel = {};
+        flowCtl = null;
         box.innerHTML = '';
         runBtn.disabled = !op;
         if (!op) { costEl.textContent = ''; return; }
         var info = window.DvxGate && window.DvxGate.info(op);
         box.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
         Dvx.api('drawer/form', { query: { operation: op } }).then(function (res) {
+            if (actionOp !== op) { return; }
             box.innerHTML = res.html;
+            if (res.flow && flows[res.flow] && ids.length === 1) {
+                // its own screen (the metadata editor): it reads the file first, then lets the person decide what to change
+                var slot = document.createElement('div');
+                slot.setAttribute('data-dvx-flow', '');
+                box.insertBefore(slot, box.firstChild);
+                runBtn.disabled = true;
+                costEl.textContent = '';
+                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, ready: function () { if (actionOp === op) { runBtn.disabled = false; } } });
+                return;
+            }
             var f = box.querySelector('[data-op-form]');
             if (f) { f.classList.remove('dvx-hidden'); }
             var each = !f || (f.getAttribute('data-batch') || 'each') === 'each';
@@ -301,9 +315,10 @@
     function runAction(done) {
         var f = Dvx.qs('[data-op-form]', panel);
         var params;
-        try { params = Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
+        try { params = flowCtl ? flowCtl.collect() : Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
         var mode = (Dvx.qs('[data-dvx-drawer-mode]', panel) || {}).value || '';
-        var batch = f.getAttribute('data-batch') || 'each';
+        var batch = f ? (f.getAttribute('data-batch') || 'each') : 'each';
+        var note = flowCtl && flowCtl.summary ? flowCtl.summary() : '';
         var name = mode === 'copy' ? copyName() : '';
         var fresh = retried;
         retried = false;
@@ -312,7 +327,7 @@
         // the first step of each call: the result is kept for the person to look at
         var step = function (label, id, extraBody) {
             return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }, extraBody || {}))
-                .then(function (out) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: out }); })
+                .then(function (out) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, note: note, outcome: out }); })
                 .catch(function (err) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
         };
         var chain = Promise.resolve();
@@ -322,7 +337,7 @@
             chain = step(ids.length + ' files', ids[0], { object_ids: ids });
         } else if (batch === 'pair') {
             var extra = Object.assign({}, extraSel);
-            var field = (Dvx.qs('[data-dvx-pick-extra]', f) || {}).getAttribute ? Dvx.qs('[data-dvx-pick-extra]', f).getAttribute('data-dvx-pick-extra') : '';
+            var field = (Dvx.qs('[data-dvx-pick-extra]', f || panel) || {}).getAttribute ? Dvx.qs('[data-dvx-pick-extra]', f).getAttribute('data-dvx-pick-extra') : '';
             if (ids.length === 2 && field) { extra[field] = ids[1]; }
             else if (ids.length > 2) { Dvx.toast('Choose two files to compare.', 'error'); done(); return; }
             else if (!extra[field]) { Dvx.toast('Choose the second file first.', 'error'); done(); return; }
@@ -442,6 +457,7 @@
         open: open,
         openCreate: openCreate,
         close: close,
-        registerTab: function (id, handler) { handlers[id] = handler; }
+        registerTab: function (id, handler) { handlers[id] = handler; },
+        registerFlow: function (id, flow) { flows[id] = flow; }
     };
 })();

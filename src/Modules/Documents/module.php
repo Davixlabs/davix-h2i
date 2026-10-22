@@ -12,5 +12,5 @@ return array(
     'label'      => 'Documents',
     'release'    => '2.2',
     'order'      => 55,
-    'operations' => array( 'documents.convert' ),
+    'operations' => array( 'documents.convert', 'documents.metadata', 'documents.metadata-edit' ),
 );
