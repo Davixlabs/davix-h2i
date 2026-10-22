@@ -75,6 +75,11 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 = 2.2.0 =
 * New: Widgets. A QR code, a chart, an AI image and a PDF button for the block editor, Elementor and Bricks (and the shortcodes [davix_qr], [davix_chart], [davix_ai_image], [davix_pdf]). A picture is made once, when you press Generate, and kept in your Media Library: visitors never cause a call. Change a setting and the widget says it is out of date until you press Regenerate; you choose whether to replace the earlier picture or keep it.
 * New: PDF button, two ways. Stored: you press Generate and the button always downloads that file. Live: the PDF is made when a visitor presses the button (signed, rate limited, and reused until the page changes, for 24 hours, or never).
+* New: Posts, Pages and Products lists get two bulk actions: write alt text for the images of the ticked items, and make those images smaller. They run in the background.
+* New: a Davix H2I button on the toolbar of Image, Cover and Media & Text blocks opens the sidebar for that picture.
+* New: the editor's SEO suggestion can be saved straight into Yoast SEO, Rank Math or Davix SEO.
+* New: WooCommerce product screen: the AI looks at the product photo and suggests a short and a long description; you choose what to use.
+* New: More image tools now has every setting of Optimize, Convert, Resize and Crop/rotate/effects.
 * New: "Create with AI" next to "Add Media File" and in the Media Library window: opens the AI tab with nothing chosen, so you can pick Create an image, QR code or Chart from the list and fill its fields.
 * New: Quick setup. One click sets up the most useful automatic rules.
 * New: Bulk. Run one action on all your existing files, in the background, with a cost estimate, live progress, pause, cancel and retry. Also `wp davix bulk`.

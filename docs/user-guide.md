@@ -66,6 +66,13 @@ Add them from the block inserter (Davix H2I), the Elementor panel (Davix H2I) or
 - **PDF button** has two modes. *Stored*: you press Generate and the button always downloads that file. *Live*: the PDF is made when a visitor presses the button; each visitor and the site as a whole can only ask so often, and a PDF already made is reused (until the page changes, for 24 hours, or never, as you choose).
 - Shortcodes: `[davix_qr]`, `[davix_chart]`, `[davix_ai_image]`, `[davix_pdf]` show what a builder stored; the builder is where you press Generate.
 
+## In your editors and lists
+
+- **Posts, Pages, Products lists**: tick items and choose *Write alt text for the images* or *Make the images smaller* in Bulk actions. The images of each item (featured, attached, in the text, a product gallery) are queued in the background; ones already done are skipped. Follow it in Activity.
+- **Image blocks**: select an Image, Cover or Media & Text block and press the Davix H2I button on its toolbar to open the sidebar for that picture.
+- **SEO**: in the editor's Davix H2I panel, *SEO title and description* has a button that saves the suggestion into Yoast SEO, Rank Math or Davix SEO (reload the page to see it there).
+- **WooCommerce**: on a product, the Davix H2I box reads the product photo and name and suggests the short and long descriptions. *Use* puts the text in the product's fields; nothing is saved until you update the product.
+
 ## Create with AI
 
 On the Media Library page, **Create with AI** sits next to **Add Media File** (and in the Media Library window). It opens the AI tab with no file chosen: pick **Create an image**, **QR code** or **Chart** from the list, fill its fields and press Run. The result is added to your Media Library.

@@ -420,6 +420,7 @@ dvx_ok( 'images.pipeline' === $plan['operation'] && 12 === $plan['params']['_ext
 
 require __DIR__ . '/v22.php'; // modern formats, Bulk, Quick setup, Notifications
 require __DIR__ . '/widgets.php'; // the widgets (QR code, chart, AI image, PDF button)
+require __DIR__ . '/integrations.php'; // posts list actions, SEO fill
 
 false !== $dvx_saved_raw ? update_option( KeyStore::OPTION, $dvx_saved_raw, false ) : delete_option( KeyStore::OPTION );
 delete_option( 'davix_h2i_key_test_backup' );

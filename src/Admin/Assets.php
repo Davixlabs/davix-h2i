@@ -132,7 +132,7 @@ final class Assets {
         wp_localize_script(
             'davix-h2i-core',
             'DavixH2I',
-            array(
+            apply_filters( 'davix_h2i_js_config', array(
                 'rest'      => esc_url_raw( rest_url( 'davix-h2i/v2/' ) ),
                 'nonce'     => wp_create_nonce( 'wp_rest' ),
                 'adminUrl'  => admin_url( 'admin.php?page=davix-h2i' ),
@@ -156,7 +156,7 @@ final class Assets {
                     'units'      => __( 'units', 'davix-h2i' ),
                     'createWithAi' => __( 'Create with AI', 'davix-h2i' ),
                 ),
-            )
+            ) )
         );
         return $last_js;
     }

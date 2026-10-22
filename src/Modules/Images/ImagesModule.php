@@ -70,7 +70,7 @@ final class ImagesModule extends Module {
                 'order'      => 11,
                 'kind'       => 'ops',
                 'mimes'      => array( 'image/' ),
-                'operations' => array( 'images.remove-background', 'images.variants', 'images.metadata' ),
+                'operations' => array( 'images.optimize', 'images.convert', 'images.resize', 'images.transform', 'images.remove-background', 'images.variants', 'images.metadata' ),
             )
         );
         $c->add_assets(

@@ -52,6 +52,7 @@
         var s = useState(null), busy = s[0], setBusy = s[1];
         var r = useState(null), result = r[0], setResult = r[1];
         var e = useState(''), error = e[0], setError = e[1];
+        var n = useState(''), note = n[0], setNote = n[1];
 
         function run(op) {
             var text = postText();
@@ -60,6 +61,14 @@
             api('run', { operation: op, params: { text: text }, source: 'editor' })
                 .then(function (out) { setBusy(null); if (!out.ok) { setError(out.message); } else { setResult({ op: op, text: out.text }); } })
                 .catch(function (err) { setBusy(null); setError(err.message); });
+        }
+
+        function useSeo(values) {
+            var id = wp.data.select('core/editor').getCurrentPostId();
+            setError('');
+            api('integrations/seo/apply', { post_id: id, title: values.title, description: values.meta_description, keywords: values.keywords }).then(function (res) {
+                setNote(wp.i18n.sprintf(__('Saved in %s. Reload the page to see it there.', 'davix-h2i'), res.plugin));
+            }).catch(function (err) { setError(err.message); });
         }
 
         function use(key, value) {
@@ -74,6 +83,8 @@
             }),
             busy ? el(Spinner) : null,
             error ? el(Notice, { status: 'error', isDismissible: false }, error) : null,
+            note ? el(Notice, { status: 'success', isDismissible: false }, note) : null,
+            result && result.op === 'ai.content.seo' && cfg.seo ? el(Button, { variant: 'primary', style: { marginBottom: 12 }, onClick: function () { var v = {}; lines(result.text).forEach(function (l) { v[l.key] = l.value; }); useSeo(v); } }, wp.i18n.sprintf(__('Use in %s', 'davix-h2i'), cfg.seo.label)) : null,
             result ? el('div', null, lines(result.text).map(function (l) {
                 var usable = ['summary', 'meta_description', 'title', 'post_text'].indexOf(l.key) > -1;
                 return el('div', { key: l.key, style: { marginBottom: 12 } },
