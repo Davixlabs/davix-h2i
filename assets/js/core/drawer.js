@@ -7,6 +7,7 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
+    var oneTab = false;
     var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
@@ -317,6 +318,9 @@
             var t = tabs.filter(function (x) { return x.id === b.getAttribute('data-tab'); })[0];
             if (t) { selectTab(t); }
         };
+        // one tab is not a choice: no bar
+        oneTab = tabs.length < 2;
+        tabsBox.hidden = oneTab;
         selectTab(tabs[0]);
     }
 
@@ -371,7 +375,7 @@
     function leaveReview(again) {
         var host = Dvx.qs('[data-dvx-drawer-review]', drawer);
         if (host) { host.hidden = true; host.innerHTML = ''; }
-        panel.hidden = false; results.hidden = false; tabsBox.hidden = false; runBtn.hidden = false; costEl.hidden = false;
+        panel.hidden = false; results.hidden = false; tabsBox.hidden = oneTab; runBtn.hidden = false; costEl.hidden = false;
         drawer.classList.remove('is-reviewing');
         // the buttons of a review that was left (closed, or another action opened) must not stay in the footer
         Dvx.qsa('.davix-h2i-actions .dvx-rv-save, .davix-h2i-actions .dvx-rv-retry, .davix-h2i-actions .dvx-rv-finish', drawer).forEach(function (b) { b.remove(); });

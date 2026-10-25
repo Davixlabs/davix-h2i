@@ -142,6 +142,9 @@
   border-bottom: 1px solid rgba(255, 100, 180, 0.10) !important;
   margin: 0 !important;
 }
+.dvs-drawer-tabs[hidden] {
+  display: none !important;
+}
 .dvs-drawer-tab {
   display: inline-flex !important;
   align-items: center !important;
