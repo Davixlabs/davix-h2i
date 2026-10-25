@@ -159,6 +159,12 @@
         return found;
     }
 
+    /** Whether an action has a field of the post to write its result into. */
+    function writes(op, ctx) {
+        var found = targetsFor(op, ctx);
+        return Object.keys(found).some(function (k) { return found[k].length > 0; });
+    }
+
     /** A field of the editor on this page (the post's own fields are changed in the editor and saved with the post). */
     function apply(target, value) {
         switch (target) {
@@ -270,7 +276,7 @@
         if (op === 'ai.content.product-description' && text && !text.value) { text.value = currentExcerpt(); }
     }
 
-    window.DvxPost = { targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
+    window.DvxPost = { writes: writes, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
 
     // ------------------------------------------------------------------ opening the sidebar
     function context() {

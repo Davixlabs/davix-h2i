@@ -38,7 +38,7 @@ The sidebar shows a tab for each kind of work that fits what you picked:
 | **Convert** | documents | Word, Excel, PowerPoint, PDF and more to another format |
 | **Render** | pictures | Use the picture inside your template (`{selected_image_url}`) |
 | **Site icon** | pictures | All the icon sizes for browsers and phones |
-| **History** | one file | What was done to this file, with **Restore original** |
+| **History** | one file | What was done to this file, with **Recover the original** |
 
 Every action shows its own options and, under **More options**, everything else the service supports. Only the options you change are sent. Where an action can replace or copy the file, you choose **Replace the original (a backup is kept)** or **Save as a new copy**.
 
@@ -158,6 +158,8 @@ Uploads and bulk runs never wait for the service: they add rows to a queue that 
 ## History
 
 History lists what *this plugin* did: action, file, result, size change, who, when. Click a row to see the settings that were used in plain words, to open the file, or to **Restore original** when a backup exists. Actions made in Studio or with the API directly are never shown here (the Dashboard History shows them, with the app that made each one). Export to CSV; set how long to keep it under Settings > Privacy & data.
+
+**Recovering the original.** When Davix H2I replaces a file, or writes text on it (alt text, caption, title, tags...), the original is kept: the file itself and the text as it was. In the History tab of the sidebar and in the History page (click a row) the row has a **Recover the original** button; it puts the original back and the row becomes *Restored*. The original is kept for the time set in **Settings > Privacy & data > Keep the original of a changed file for** (minutes or hours, 3 hours by default). While a later change is made, the original that is kept is not replaced. When that time has passed the original is deleted and the button reads **Not recoverable**.
 
 ## Undo
 

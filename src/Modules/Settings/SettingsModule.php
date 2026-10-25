@@ -58,6 +58,8 @@ final class SettingsModule extends Module {
             array( 'name' => 'runtime.history_enabled', 'type' => 'switch', 'label' => __( 'Keep a history of actions', 'davix-h2i' ) ),
             array( 'name' => 'runtime.history_retention', 'type' => 'number', 'min' => 0, 'max' => 3650, 'label' => __( 'Keep history for (days)', 'davix-h2i' ), 'help' => __( '0 keeps it until you clear it.', 'davix-h2i' ) ),
             array( 'name' => 'runtime.jobs_retention', 'type' => 'number', 'min' => 1, 'max' => 365, 'label' => __( 'Keep finished jobs for (days)', 'davix-h2i' ) ),
+            array( 'name' => 'runtime.keep_originals', 'type' => 'number', 'min' => 1, 'max' => 999, 'label' => __( 'Keep the original of a changed file for', 'davix-h2i' ), 'help' => __( 'After Davix H2I changes a file or its text, the original stays for this long and History can put it back. After that it is deleted.', 'davix-h2i' ) ),
+            array( 'name' => 'runtime.keep_originals_unit', 'type' => 'select', 'label' => __( 'Unit of that time', 'davix-h2i' ), 'options' => array( 'minutes' => __( 'Minutes', 'davix-h2i' ), 'hours' => __( 'Hours', 'davix-h2i' ) ) ),
         ) );
         Ui::card_close();
         Ui::card_open( __( 'Access', 'davix-h2i' ) );

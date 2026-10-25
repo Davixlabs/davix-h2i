@@ -472,6 +472,7 @@ require __DIR__ . '/v22.php'; // modern formats, Bulk, Quick setup, Notification
 require __DIR__ . '/widgets.php'; // the widgets (QR code, chart, AI image, PDF button)
 require __DIR__ . '/integrations.php'; // posts list actions, SEO fill
 require __DIR__ . '/preview.php'; // two-step runs: look first, then save
+require __DIR__ . '/recovery.php'; // keeping the original of a changed file, and putting it back
 require __DIR__ . '/chips-more.php'; // every chip setting
 require __DIR__ . '/render-variables.php'; // site variables of the render actions
 

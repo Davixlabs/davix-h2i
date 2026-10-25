@@ -248,6 +248,28 @@
         ready(scan);
     })();
 
+    /**
+     * The "Recover the original" button of a row of History (r.recovery says if the original is still kept), or the same button saying it is gone.
+     * Rows with nothing to put back have none.
+     */
+    function recoverButton(r) {
+        var rec = r && r.recovery;
+        if (!rec || rec.state === 'none') { return ''; }
+        if (rec.state === 'expired') { return '<button type="button" class="dvs-btn is-gone" data-recover-gone title="The original is not kept any more">Not recoverable</button>'; }
+        return '<button type="button" class="dvs-btn" data-recover="' + r.id + '" title="' + (rec.until ? 'Kept until ' + rec.until : '') + '">Recover the original</button>';
+    }
+
+    /** What a click on a Recover button does: asks, puts the original back, then calls done. Returns true when the click was for such a button. */
+    function recoverClick(e, done) {
+        var gone = e.target.closest('[data-recover-gone]');
+        if (gone) { toast(((C.i18n && C.i18n.notRecoverable) || 'The original is not kept any more, so it cannot be recovered.'), 'info'); return true; }
+        var b = e.target.closest('[data-recover]');
+        if (!b) { return false; }
+        if (!window.confirm('Put the original back? What Davix H2I changed will be undone.')) { return true; }
+        api('history/' + b.getAttribute('data-recover') + '/restore', { method: 'POST' }).then(function (r) { toast(r.message || 'Done', 'success'); done(); }).catch(function (err) { toast(err.message, 'error'); done(); });
+        return true;
+    }
+
     /** "1 unit", "2 units", "0.5 units": what an action costs on the person's plan. */
     function units(n) {
         n = Number(n) || 0;
@@ -258,6 +280,8 @@
     window.Dvx = {
         config: C,
         units: units,
+        recoverButton: recoverButton,
+        recoverClick: recoverClick,
         i18n: C.i18n || {},
         esc: esc,
         api: api,

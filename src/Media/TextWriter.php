@@ -130,6 +130,8 @@ final class TextWriter {
         if ( ! $post ) {
             return $result;
         }
+        // what is there now is kept for a while, so the change can be undone from History
+        Recovery::keep_text( $attachment_id );
 
         switch ( $operation ) {
             case 'ai.content.alt-text':

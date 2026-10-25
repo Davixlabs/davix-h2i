@@ -118,7 +118,7 @@
                 sideBody.innerHTML = h;
                 var foot = '';
                 if (r.status === 'pending_review') { foot += '<button class="dvs-save-button" data-act="approve">Apply</button><button class="dvs-btn" data-act="reject">Reject</button>'; }
-                if (r.can_restore) { foot += '<button class="dvs-btn" data-act="restore">Restore original</button>'; }
+                foot += Dvx.recoverButton(r);
                 if (r.edit_url) { foot += '<a class="dvs-btn" href="' + esc(r.edit_url) + '">Open file</a>'; }
                 if (cfg.canManage !== false) { foot += '<button class="dvs-btn dvs-btn--danger" data-act="delete">Remove from history</button>'; }
                 sideFoot.innerHTML = foot;
@@ -150,11 +150,12 @@
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeSide(); } });
 
         sideFoot.addEventListener('click', function (e) {
+            if (Dvx.recoverClick(e, function () { closeSide(); load(); })) { return; }
             var b = e.target.closest('[data-act]');
             if (!b) { return; }
             var id = sideFoot.getAttribute('data-id');
             var act = b.getAttribute('data-act');
-            if ((act === 'delete' || act === 'restore') && !window.confirm(Dvx.i18n.confirm)) { return; }
+            if (act === 'delete' && !window.confirm(Dvx.i18n.confirm)) { return; }
             var req = act === 'delete' ? Dvx.api('history/' + id, { method: 'DELETE' }) : Dvx.api('history/' + id + '/' + act, { method: 'POST' });
             req.then(function (res) { Dvx.toast(res.message || Dvx.i18n.done, 'success'); closeSide(); load(); }).catch(function (err) { Dvx.toast(err.message, 'error'); });
         });

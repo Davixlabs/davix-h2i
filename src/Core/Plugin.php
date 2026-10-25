@@ -94,6 +94,11 @@ final class Plugin {
 
     public function run_queue() {
         Worker::run( 25 );
+        // the originals that have been kept long enough are deleted (looked at every few minutes, not on every run)
+        if ( ! get_transient( 'davix_h2i_originals_checked' ) ) {
+            set_transient( 'davix_h2i_originals_checked', 1, 5 * MINUTE_IN_SECONDS );
+            \DavixWP\Media\Recovery::purge();
+        }
     }
 
     public function prune() {

@@ -64,6 +64,8 @@
                 if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo) || (tab.id === 'post-terms' && !postMode.product)) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
+                    // for a list of posts only the actions that write into a field of each post: what has no field to go to could not be saved
+                    if (postMode.multi && window.DvxPost) { wanted = wanted.filter(function (op) { return window.DvxPost.writes(op, postMode); }); }
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
                 } else {
                     tab.norun = t.getAttribute('data-norun') === '1';
@@ -210,15 +212,11 @@
             var rows = res.items.map(function (r) {
                 var tone = { success: 'success', failed: 'danger', pending_review: 'warning', restored: 'info' }[r.status] || 'info';
                 return '<tr><td>' + esc(r.label) + '</td><td><span class="dvs-badge dvs-badge--' + tone + '">' + esc(r.status.replace('_', ' ')) + '</span></td><td class="dvx-muted">' + esc(r.ago) + ' ago</td><td>' +
-                    (r.can_restore ? '<button class="dvs-btn" data-restore="' + r.id + '">Restore original</button>' : '') + '</td></tr>';
+                    Dvx.recoverButton(r) + '</td></tr>';
             }).join('');
             panel.innerHTML = '<div class="dvx-table-wrap"><table class="dvx-table"><tbody>' + rows + '</tbody></table></div>';
         });
-        panel.onclick = function (e) {
-            var b = e.target.closest('[data-restore]');
-            if (!b || !window.confirm(Dvx.i18n.confirm)) { return; }
-            Dvx.api('history/' + b.getAttribute('data-restore') + '/restore', { method: 'POST' }).then(function (r) { Dvx.toast(r.message || Dvx.i18n.done, 'success'); mountHistory(); }).catch(function (err) { Dvx.toast(err.message, 'error'); });
-        };
+        panel.onclick = function (e) { Dvx.recoverClick(e, mountHistory); };
     }
 
     /** A new file is in the Media Library: the open Media Library window (and the grid) lists it without a reload. */

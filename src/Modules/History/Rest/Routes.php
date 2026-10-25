@@ -5,7 +5,7 @@ namespace DavixWP\Modules\History\Rest;
 use DavixWP\Connection\ClientFactory;
 use DavixWP\Core\Services;
 use DavixWP\History\Repository;
-use DavixWP\Media\BackupStore;
+use DavixWP\Media\Recovery;
 use DavixWP\Media\Selector;
 use DavixWP\Media\TextWriter;
 use DavixWP\Rest\Api;
@@ -65,7 +65,8 @@ final class Routes {
         $row['thumb']     = $thumb;
         $row['when']      = mysql2date( 'Y-m-d H:i', get_date_from_gmt( $row['created_at'] ) );
         $row['ago']       = human_time_diff( strtotime( $row['created_at'] . ' UTC' ), time() );
-        $row['can_restore'] = 'success' === $row['status'] && $row['object_id'] && BackupStore::has( $row['object_id'] );
+        $row['recovery']    = Recovery::state( $row );
+        $row['can_restore'] = 'available' === $row['recovery']['state'];
         $row['edit_url']  = $row['object_id'] ? get_edit_post_link( $row['object_id'], 'raw' ) : '';
         return $row;
     }
@@ -188,8 +189,9 @@ final class Routes {
         if ( ! $this->allowed( $row ) || ! $row['object_id'] || ! Api::can_edit_attachment( $row['object_id'] ) ) {
             return Api::error( __( 'You cannot restore this file.', 'davix-h2i' ), 403, 'rest_forbidden' );
         }
-        if ( ! BackupStore::restore( $row['object_id'] ) ) {
-            return Api::error( __( 'The original is no longer available.', 'davix-h2i' ), 410 );
+        if ( ! Recovery::restore( $row ) ) {
+            /* translators: %s: how long originals are kept, e.g. "3 hours" */
+            return Api::error( sprintf( __( 'This cannot be recovered: the original is kept for %s after a change, and that time has passed.', 'davix-h2i' ), Recovery::window_label() ), 410 );
         }
         Repository::update( $row['id'], array( 'status' => 'restored' ) );
         return array( 'ok' => true, 'message' => __( 'The original was put back.', 'davix-h2i' ) );

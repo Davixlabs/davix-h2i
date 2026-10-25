@@ -1,6 +1,7 @@
 <?php
 /**
- * Keeps a copy of the original file before the plugin replaces it, so any change can be undone from History.
+ * Keeps a copy of the original file before the plugin replaces it, so any change can be undone from History. The copy is kept for the time the
+ * person chose (see Recovery::window()); after that it is deleted and the change cannot be undone.
  */
 
 namespace DavixWP\Media;
@@ -20,10 +21,23 @@ final class BackupStore {
         return trailingslashit( $uploads['basedir'] ) . 'davix-h2i/backups';
     }
 
-    /** Copies the current file of an attachment into the backup folder (once: an existing backup is never overwritten). */
+    /** The backup of an attachment while it is kept; an expired one is deleted and counts as none. */
+    private static function kept( $attachment_id ) {
+        $b = get_post_meta( $attachment_id, self::META, true );
+        if ( ! is_array( $b ) || empty( $b['path'] ) ) {
+            return null;
+        }
+        if ( empty( $b['time'] ) || Recovery::expired( $b['time'] ) || ! is_file( $b['path'] ) ) {
+            self::delete( $attachment_id );
+            return null;
+        }
+        return $b;
+    }
+
+    /** Copies the current file of an attachment into the backup folder (once: while a backup is kept, it is never overwritten). */
     public static function save( $attachment_id ) {
-        $existing = get_post_meta( $attachment_id, self::META, true );
-        if ( is_array( $existing ) && ! empty( $existing['path'] ) && is_file( $existing['path'] ) ) {
+        $existing = self::kept( $attachment_id );
+        if ( $existing ) {
             return $existing;
         }
         $source = get_attached_file( $attachment_id );
@@ -51,14 +65,19 @@ final class BackupStore {
     }
 
     public static function has( $attachment_id ) {
-        $b = get_post_meta( $attachment_id, self::META, true );
-        return is_array( $b ) && ! empty( $b['path'] ) && is_file( $b['path'] );
+        return null !== self::kept( $attachment_id );
+    }
+
+    /** When the backup stops being kept (a time), or 0 when there is none. */
+    public static function until( $attachment_id ) {
+        $b = self::kept( $attachment_id );
+        return $b ? (int) $b['time'] + Recovery::window() : 0;
     }
 
     /** Puts the original back. Returns true when done. */
     public static function restore( $attachment_id ) {
-        $b = get_post_meta( $attachment_id, self::META, true );
-        if ( ! is_array( $b ) || empty( $b['path'] ) || ! is_file( $b['path'] ) ) {
+        $b = self::kept( $attachment_id );
+        if ( ! $b ) {
             return false;
         }
         $result = AttachmentWriter::replace( $attachment_id, $b['path'], array( 'backup' => false, 'keep_source' => true, 'filename' => $b['filename'], 'mime' => $b['mime'], 'marker' => false ) );

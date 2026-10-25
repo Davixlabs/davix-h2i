@@ -450,3 +450,6 @@ html body #davix-h2i-modal .dvs-drawer-footer .dvs-save-button {
 
 /* the page inside the frame over a page builder: only the sidebar, on a see-through background */
 html.davix-embed, html.davix-embed body.davix-embed-body { background: transparent !important; margin: 0; padding: 0; min-height: 0 !important; overflow: hidden; }
+
+/* the Recover button of a row of History when the original is no longer kept */
+.dvs-btn.is-gone { opacity: 0.55; cursor: help; }
