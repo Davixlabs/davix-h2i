@@ -79,9 +79,9 @@
 
     // ------------------------------------------------------------------ putting a text where it belongs
     var LABELS = {
-        title: 'Post title', excerpt: 'Excerpt', slug: 'Link ending (slug)', content: 'The text of the post (replaces it)',
+        title: 'Title', excerpt: 'Excerpt', slug: 'Slug', content: 'The text (replaces it)',
         short_description: 'Short description', description: 'Description',
-        seo_title: 'SEO title', seo_description: 'SEO description', seo_keywords: 'SEO keywords',
+        seo_title: 'SEO title', seo_description: 'Meta description', seo_keywords: 'Keywords',
         product_tags: 'Product tags', product_categories: 'Categories'
     };
 
@@ -108,7 +108,7 @@
      * Makes a new image and hands it back: opens the sidebar on what can be made, and when the person saves one, calls done with it ({ id, url }).
      * Closing the sidebar without saving ends the wait.
      */
-    function makeImage(done) {
+    function makeImage(done, back) {
         if (!window.DvxDrawer) { return; }
         var saved = function (e) {
             var made = null;
@@ -120,7 +120,7 @@
         var stop = function () { document.removeEventListener('dvx:saved', saved); document.removeEventListener('dvx:drawer-closed', stop); };
         document.addEventListener('dvx:saved', saved);
         document.addEventListener('dvx:drawer-closed', stop);
-        window.DvxDrawer.openCreate();
+        window.DvxDrawer.openCreate({ back: back });
     }
 
     /** The sidebar for one element: only the actions that suit it, the element's own text as the input, and the result goes back into the element. */
@@ -152,6 +152,10 @@
             'ai.documents.classify': { categories: product ? [t('product_categories')] : [] }
         };
         var found = map[op] || {};
+        // a page or a template has no excerpt: nothing is offered for a field that is not there
+        if (ctx.fields && !('excerpt' in ctx.fields)) {
+            Object.keys(found).forEach(function (k) { found[k] = found[k].filter(function (x) { return x.id !== 'excerpt' && x.id !== 'short_description'; }); });
+        }
         // without an SEO plugin there is nowhere to put SEO text: it never replaces the title or the excerpt
         if (op === 'ai.content.seo' && !seo) { found = {}; }
         if (embed || ctx.server) {
@@ -163,8 +167,33 @@
 
     /** Whether an action has a field of the post to write its result into. */
     function writes(op, ctx) {
-        var found = targetsFor(op, ctx);
-        return Object.keys(found).some(function (k) { return found[k].length > 0; });
+        return (ctx.multi || [ctx]).some(function (p) {
+            var found = targetsFor(op, p);
+            return Object.keys(found).some(function (k) { return found[k].length > 0; });
+        });
+    }
+
+    /** What to call these posts: "posts", "pages", "products", or "items" when they are of different kinds. */
+    function nounOf(ctx, plural) {
+        var list = ctx.multi || [ctx];
+        var kinds = {};
+        list.forEach(function (p) { kinds[p.noun || 'item'] = true; });
+        var names = Object.keys(kinds);
+        var one = names.length === 1 ? names[0] : 'item';
+        return plural ? (one === 'category' ? 'categories' : one + 's') : one;
+    }
+
+    /** What an action is called in a post: the names WordPress uses for the fields it writes (excerpt, title, product name ...). '' = the usual name. */
+    function label(op, ctx) {
+        if (ctx.element) { return ''; } // one element of a page keeps the usual names
+        var list = ctx.multi || [ctx];
+        var product = list.length > 0 && list.every(function (p) { return p.product; });
+        switch (op) {
+            case 'ai.documents.summarize': return product ? 'Write the short description' : 'Write the excerpt';
+            case 'ai.content.title': return product ? 'Write the product name' : 'Write the title';
+            case 'ai.content.seo': return 'SEO title and meta description';
+            default: return '';
+        }
     }
 
     /** A field of the editor on this page (the post's own fields are changed in the editor and saved with the post). */
@@ -204,7 +233,7 @@
         });
         return chain.then(function () {
             var ok = rows.every(function (r) { return r.ok; });
-            return { ok: ok, message: ok ? 'Done in the editor. Update the post to keep it.' : 'Some of it did not reach the editor.', changes: rows, outputs: [] };
+            return { ok: ok, message: ok ? 'Done in the editor. Update to keep it.' : 'Some of it did not reach the editor.', changes: rows, outputs: [] };
         }).catch(function (err) { return { ok: false, message: err.message, outputs: [] }; });
     }
 
@@ -240,7 +269,7 @@
             var server = (out.changes || []).map(function (c) { return { field: c.label, before: c.before, after: c.after, ok: c.ok }; });
             out.changes = rows.concat(server);
             out.ok = out.changes.every(function (c) { return c.ok; });
-            out.message = !out.ok ? 'Some of it was not saved.' : (rows.length ? 'Done in the editor. Update the post to keep it.' : (out.message || 'Saved.'));
+            out.message = !out.ok ? 'Some of it was not saved.' : (rows.length ? 'Done in the editor. Update to keep it.' : (out.message || 'Saved.'));
             return out;
         }).catch(function (err) { return { ok: false, message: err.message, outputs: [] }; });
     }
@@ -278,12 +307,12 @@
         if (op === 'ai.content.product-description' && text && !text.value) { text.value = currentExcerpt(); }
     }
 
-    window.DvxPost = { writes: writes, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
+    window.DvxPost = { backToImages: backToImages, label: label, writes: writes, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
 
     // ------------------------------------------------------------------ opening the sidebar
     function context() {
         var id = postId();
-        if (!id) { return Promise.reject(new Error('Save the post first, so there is something to work on.')); }
+        if (!id) { return Promise.reject(new Error('Save it first, so there is something to work on.')); }
         return Dvx.api('integrations/post/context', { query: { post_id: id } }).then(function (c) {
             c.title = currentTitle() || c.title;
             c.text = embed ? c.text : currentText();
@@ -307,21 +336,32 @@
     };
 
     // ------------------------------------------------------------------ the tabs that are not forms
+    /** The Back button of the sidebars opened from the Images tab of a post (or of a list of posts): the Images tab again, with the same picks. */
+    function backToImages(ctx) {
+        return {
+            label: ctx.multi ? 'Back to the images of these ' + nounOf(ctx, true) : 'Back to the images of this ' + nounOf(ctx, false),
+            run: function () {
+                if (ctx.multi) { ctx.tab = 'post-images'; window.DvxDrawer.openPost(ctx); } else { openSidebar({ tab: 'post-images' }); }
+            }
+        };
+    }
+
     function imagesTab(host, ctx) {
         var imgs = ctx.images || [];
-        var html = '<div class="dvx-post-tool"><h3>Images in ' + (ctx.multi ? 'these posts' : 'this post') + '</h3>';
-        if (!imgs.length) { host.innerHTML = html + '<p class="dvx-muted">' + (ctx.multi ? 'These posts have' : 'This post has') + ' no images yet.</p></div>'; return; }
-        html += '<p class="description">Pick the images, then open the tools you get in the Media Library.</p><div class="dvx-post-thumbs">' + imgs.map(function (i) {
-            return '<label class="dvx-post-thumb"><input type="checkbox" class="dvx-check" checked value="' + i.id + '" /><img src="' + esc(i.thumb) + '" alt="" /><span class="dvx-post-thumb__name" title="' + esc(i.title || ('#' + i.id)) + '">' + esc(i.title || ('#' + i.id)) + '</span>' + (i.featured ? '<em class="dvx-post-thumb__note">Featured image</em>' : '') + (i.alt ? '' : '<em class="dvx-warn dvx-post-thumb__note">no alt text</em>') + '</label>';
+        var html = '<div class="dvx-post-tool"><h3>Images in ' + (ctx.multi ? 'these ' + nounOf(ctx, true) : 'this ' + nounOf(ctx, false)) + '</h3>';
+        if (!imgs.length) { host.innerHTML = html + '<p class="dvx-muted">' + (ctx.multi ? 'These ' + nounOf(ctx, true) + ' have' : 'This ' + nounOf(ctx, false) + ' has') + ' no images yet.</p></div>'; return; }
+        html += '<p class="description">Pick the images you want to work on, then press Edit selected images.</p><div class="dvx-post-thumbs">' + imgs.map(function (i) {
+            return '<label class="dvx-post-thumb"><input type="checkbox" class="dvx-check"' + (!ctx.pick || ctx.pick.indexOf(i.id) > -1 ? ' checked' : '') + ' value="' + i.id + '" /><img src="' + esc(i.thumb) + '" alt="" /><span class="dvx-post-thumb__name" title="' + esc(i.title || ('#' + i.id)) + '">' + esc(i.title || ('#' + i.id)) + '</span>' + (i.featured ? '<em class="dvx-post-thumb__note">Featured image</em>' : '') + (i.alt ? '' : '<em class="dvx-warn dvx-post-thumb__note">no alt text</em>') + '</label>';
         }).join('') + '</div>';
-        html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-open>Open the tools for the picked images</button></div>';
+        html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-open>Edit selected images</button></div>';
         host.innerHTML = html;
         host.onclick = function (e) {
             var open = e.target.closest('[data-open]');
             if (open) {
                 var picked = Dvx.qsa('input[type=checkbox]:checked', host).map(function (c) { return Number(c.value); });
                 if (!picked.length) { Dvx.toast('Pick at least one image.', 'info'); return; }
-                window.DvxDrawer.open(picked);
+                ctx.pick = picked;
+                window.DvxDrawer.open(picked, { back: backToImages(ctx) });
             }
         };
     }

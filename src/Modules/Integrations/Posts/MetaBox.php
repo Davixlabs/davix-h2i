@@ -43,7 +43,8 @@ final class MetaBox {
                 echo esc_html(
                     $product
                         ? __( 'Write the name, the descriptions, the search engine text, the tags and the categories of this product, field by field, and work on its photos. You see every suggestion next to what is there now before it goes in.', 'davix-h2i' )
-                        : __( 'Write the title, the excerpt and the search engine text of this page, field by field, and work on its images. You see every suggestion next to what is there now before it goes in.', 'davix-h2i' )
+                        /* translators: %s: what this is called, such as "post" or "page" */
+                        : sprintf( __( 'Write the title, the excerpt and the search engine text of this %s, field by field, and work on its images. You see every suggestion next to what is there now before it goes in.', 'davix-h2i' ), Noun::of( $post->post_type ) )
                 );
                 ?>
             </p>

@@ -18,12 +18,12 @@ final class Fields {
     const LABELS = array(
         'title'             => 'Title',
         'excerpt'           => 'Excerpt',
-        'slug'              => 'Link ending (slug)',
+        'slug'              => 'Slug',
         'short_description' => 'Short description',
         'description'       => 'Description',
         'seo_title'         => 'SEO title',
-        'seo_description'   => 'SEO description',
-        'seo_keywords'      => 'SEO keywords',
+        'seo_description'   => 'Meta description',
+        'seo_keywords'      => 'Keywords',
         'product_tags'      => 'Product tags',
         'product_categories' => 'Categories',
     );
@@ -35,10 +35,12 @@ final class Fields {
             return array();
         }
         $out = array(
-            'title'   => (string) $post->post_title,
-            'excerpt' => (string) $post->post_excerpt,
-            'slug'    => (string) $post->post_name,
+            'title' => (string) $post->post_title,
+            'slug'  => (string) $post->post_name,
         );
+        if ( post_type_supports( $post->post_type, 'excerpt' ) ) {
+            $out['excerpt'] = (string) $post->post_excerpt; // a page or a template has none: there is nowhere to see it
+        }
         if ( 'product' === $post->post_type ) {
             $out['short_description'] = (string) $post->post_excerpt;
             $out['description']       = (string) $post->post_content;

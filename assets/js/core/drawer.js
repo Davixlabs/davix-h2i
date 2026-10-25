@@ -8,6 +8,7 @@
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
     var oneTab = false;
+    var backTo = null; // where the Back button leads: { label, run } of the sidebar that opened this one
     var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
@@ -40,7 +41,11 @@
         return !info || n <= info.batch;
     }
 
-    function label(op) { return (Dvx.config.opLabels || {})[op] || op; }
+    function label(op) {
+        // in a post the actions are named after the fields WordPress calls them by (excerpt, title ...)
+        var own = postMode && window.DvxPost && window.DvxPost.label ? window.DvxPost.label(op, postMode) : '';
+        return own || (Dvx.config.opLabels || {})[op] || op;
+    }
     function allowed(op) { return window.DvxGate ? window.DvxGate.allowed(op) : true; }
 
     function buildTabs() {
@@ -273,16 +278,34 @@
     }
 
     /** The Davix H2I sidebar of a post: the same sidebar, with the tools for the post (write, images, product, create). */
-    function openPost(ctx) {
+    /** Shows the Back buttons (header and footer) when this sidebar was opened from another one, and leaves them out otherwise. */
+    function setBack(back) {
+        backTo = back && back.run ? back : null;
+        Dvx.qsa('[data-dvx-drawer-back]', drawer).forEach(function (b) {
+            b.hidden = !backTo;
+            b.title = backTo && backTo.label ? backTo.label : '';
+        });
+    }
+
+    function goBack() {
+        var b = backTo;
+        if (!b) { return; }
+        if (reviewing) { reviewing.discard(); leaveReview(false); }
+        setBack(null);
+        b.run();
+    }
+
+    function openPost(ctx, opts) {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         ids = []; infos = []; creating = false; postMode = ctx;
+        setBack(opts && opts.back);
         results.innerHTML = '';
         drawer.hidden = false; backdrop.hidden = false;
         requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
         raise();
         document.body.classList.add('dvs-drawer-open');
         var tabs = buildTabs();
-        if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Nothing is available for this post with your plan.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
+        if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Nothing is available for this ' + esc(ctx.noun || 'item') + ' with your plan.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
         showTabs(tabs);
         if (ctx.tab) {
             var wanted = tabs.filter(function (t) { return t.id === ctx.tab; })[0];
@@ -294,8 +317,9 @@
         }
     }
 
-    function openCreate() {
+    function openCreate(opts) {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
+        setBack(opts && opts.back);
         postMode = null;
         ids = []; infos = []; creating = true;
         results.innerHTML = '';
@@ -322,10 +346,11 @@
         selectTab(tabs[0]);
     }
 
-    function open(list) {
+    function open(list, opts) {
         ids = list.map(Number).filter(Boolean);
         if (!ids.length) { return; }
         if (reviewing) { reviewing.discard(); leaveReview(false); }
+        setBack(opts && opts.back);
         creating = false;
         postMode = null;
         results.innerHTML = '';
@@ -346,6 +371,7 @@
     function close() {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
+        setBack(null);
         document.body.classList.remove('dvs-drawer-open');
         setTimeout(function () { drawer.hidden = true; backdrop.hidden = true; }, 280);
         document.dispatchEvent(new CustomEvent('dvx:drawer-closed'));
@@ -490,6 +516,7 @@
         results = Dvx.qs('[data-dvx-drawer-results]', drawer);
         runBtn = Dvx.qs('[data-dvx-drawer-run]', drawer);
         costEl = Dvx.qs('[data-dvx-drawer-cost]', drawer);
+        Dvx.qsa('[data-dvx-drawer-back]', drawer).forEach(function (b) { b.addEventListener('click', goBack); });
         runBtn.addEventListener('click', run);
         // Extra files (a logo, a mask, a second image or PDF) are chosen from the Media Library.
         drawer.addEventListener('click', function (e) {

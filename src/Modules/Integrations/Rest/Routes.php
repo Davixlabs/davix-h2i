@@ -6,6 +6,7 @@ use DavixWP\Admin\Shell;
 use DavixWP\History\Repository;
 use DavixWP\Modules\Integrations\Posts\Builder;
 use DavixWP\Modules\Integrations\Posts\Fields;
+use DavixWP\Modules\Integrations\Posts\Noun;
 use DavixWP\Modules\Integrations\Posts\Images;
 use DavixWP\Modules\Integrations\Seo\Seo;
 use DavixWP\Operations\Executor;
@@ -54,6 +55,7 @@ final class Routes {
             'excerpt' => $post->post_excerpt,
             'id'      => $post_id,
             'type'    => $post->post_type,
+            'noun'    => Noun::of( $post->post_type ),
             'title'   => get_the_title( $post ),
             'product' => 'product' === $post->post_type && class_exists( 'WooCommerce' ),
             'images'  => $images,

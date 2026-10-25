@@ -15,7 +15,7 @@ final class Operations {
         $text = array_merge( $img, array( 'input' => 'optional', 'accepts' => array( 'image/', 'application/pdf', 'text/' ), 'multiple' => false ) );
         $img['multiple'] = false;
 
-        $c->add_operation( array_merge( $img, array( 'id' => 'ai.content.alt-text', 'input' => 'file', 'label' => __( 'Alt text', 'davix-h2i' ), 'description' => __( 'Describe an image for people who cannot see it.', 'davix-h2i' ), 'fields' => array( 'language', 'tone', 'max_length', 'instructions' ) ) ) );
+        $c->add_operation( array_merge( $img, array( 'id' => 'ai.content.alt-text', 'input' => 'file', 'label' => __( 'Alternative text', 'davix-h2i' ), 'description' => __( 'Describe an image for people who cannot see it.', 'davix-h2i' ), 'fields' => array( 'language', 'tone', 'max_length', 'instructions' ) ) ) );
         $c->add_operation( array_merge( $img, array( 'id' => 'ai.content.caption', 'input' => 'file', 'label' => __( 'Caption', 'davix-h2i' ), 'description' => __( 'A short caption, with hashtags if you like.', 'davix-h2i' ), 'fields' => array( 'language', 'tone', 'max_length', 'hashtags', 'instructions' ) ) ) );
         $c->add_operation( array_merge( $img, array( 'id' => 'ai.content.tags', 'input' => 'file', 'label' => __( 'Tags', 'davix-h2i' ), 'description' => __( 'Keywords that describe the image.', 'davix-h2i' ), 'fields' => array( 'language', 'max' ) ) ) );
         $c->add_operation( array_merge( $img, array( 'id' => 'ai.images.moderate', 'input' => 'file', 'csv' => array( 'categories' ), 'label' => __( 'Safety check', 'davix-h2i' ), 'description' => __( 'Check an image for unsafe content.', 'davix-h2i' ), 'fields' => array( 'strictness', 'categories' ) ) ) );

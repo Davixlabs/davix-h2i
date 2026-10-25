@@ -27,8 +27,8 @@
 
     // An action: what it is called, which operation does it, which part of the answer goes in the field, and what it is given. `ofField` actions work on the text the field holds.
     function write(key, label) { return { label: label, op: 'ai.content.product-description', key: key, params: function (ctx) { var w = words(ctx); return { product_name: w.name, text: [w.short, w.long].filter(Boolean).join('\n\n') }; } }; }
-    var TITLES = { label: 'Title ideas', op: 'ai.content.title', key: 'title', params: function (ctx) { return { text: words(ctx).all }; } };
-    var SUMMARY = { label: 'Summarize the text', op: 'ai.documents.summarize', key: 'summary', params: function (ctx) { var w = words(ctx); return { text: w.long || w.short || w.all }; } };
+    var TITLES = { label: 'Suggest titles', op: 'ai.content.title', key: 'title', params: function (ctx) { return { text: words(ctx).all }; } };
+    var SUMMARY = { label: 'Write it from the text', op: 'ai.documents.summarize', key: 'summary', params: function (ctx) { var w = words(ctx); return { text: w.long || w.short || w.all }; } };
     var CORRECT = { label: 'Fix grammar and spelling', op: 'ai.documents.correct', key: 'corrected_text', ofField: true, params: function (ctx, f) { return { text: P.readField(f.target, ctx) }; } };
     var TRANSLATE = { label: 'Translate', op: 'ai.documents.translate', key: 'translated_text', ofField: true, lang: true, params: function (ctx, f, lang) { return { text: P.readField(f.target, ctx), target_language: lang }; } };
     function seo(key) { return { label: 'Write it', op: 'ai.content.seo', key: key, params: function (ctx) { return { text: words(ctx).all }; } }; }
@@ -46,7 +46,7 @@
             return [
                 { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, TRANSLATE] },
                 { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, TRANSLATE] }
-            ];
+            ].filter(function (f) { return f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {}); });
         }
         if (tab === 'seo') {
             var seoName = ctx.seo ? ctx.seo.label : 'SEO';
@@ -145,7 +145,7 @@
     /** The images: the alt text and caption of each one, writing them for the images that have none, making a new image, and the Media Library tools for the images themselves. */
     function images(host, ctx) {
         var photos = (ctx.images || []).slice(0, MAX_PHOTOS);
-        var ops = [{ id: 'alt', label: 'Alt text', op: 'ai.content.alt-text' }, { id: 'caption', label: 'Caption', op: 'ai.content.caption' }].filter(function (o) { return allowed(o.op); });
+        var ops = [{ id: 'alt', label: 'Alternative text', op: 'ai.content.alt-text' }, { id: 'caption', label: 'Caption', op: 'ai.content.caption' }].filter(function (o) { return allowed(o.op); });
         var html = '<div class="dvx-post-tool">';
         if (!photos.length) {
             html += '<p class="dvx-muted">' + (ctx.product ? 'This product has no photos yet.' : 'This page has no images yet.') + ' You can make one.</p>';
@@ -153,12 +153,12 @@
             html += '<p class="description">The images of this ' + (ctx.product ? 'product' : 'page') + '. Choose what to write for each one; the suggestion is shown next to what it has now.</p>';
             photos.forEach(function (i) {
                 html += '<div class="dvx-photo"><img src="' + esc(i.thumb) + '" alt="" /><div class="dvx-photo__body"><strong>' + esc(i.title || ('#' + i.id)) + (i.featured ? ' <em>(main image)</em>' : '') + '</strong>' +
-                    '<span class="dvx-field__now">' + (i.alt ? 'Alt text: ' + esc(shorten(i.alt)) : '<em>no alt text</em>') + '</span><span class="dvx-photo__buttons">' +
+                    '<span class="dvx-field__now">' + (i.alt ? 'Alternative text: ' + esc(shorten(i.alt)) : '<em>no alternative text</em>') + '</span><span class="dvx-photo__buttons">' +
                     ops.map(function (o) { return '<button type="button" class="dvs-btn" data-photo="' + i.id + '" data-pop="' + o.id + '">' + esc(o.label) + '</button>'; }).join('') +
                     '<button type="button" class="dvs-btn" data-edit="' + i.id + '">Edit the image</button></span></div></div>';
             });
             if (allowed('ai.content.alt-text') && photos.some(function (i) { return !i.alt; })) {
-                html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-missing>Write the alt text of the images that have none</button></div>';
+                html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-missing>Write the alternative text of the images that have none</button></div>';
             }
         }
         html += '<h4 class="dvx-fields__title">Make</h4>' +
@@ -176,8 +176,8 @@
                 photoBtn.disabled = true;
                 photoItem(ctx, photo, o.op, o.label).then(review).then(function () { photoBtn.disabled = false; });
             }
-            if (edit) { window.DvxDrawer.open([Number(edit.getAttribute('data-edit'))]); }
-            if (e.target.closest('[data-create]')) { window.DvxDrawer.openCreate(); }
+            if (edit) { window.DvxDrawer.open([Number(edit.getAttribute('data-edit'))], { back: window.DvxPost.backToImages(ctx) }); }
+            if (e.target.closest('[data-create]')) { window.DvxDrawer.openCreate({ back: window.DvxPost.backToImages(ctx) }); }
             if (e.target.closest('[data-missing]')) {
                 var btn = e.target.closest('[data-missing]');
                 btn.disabled = true;

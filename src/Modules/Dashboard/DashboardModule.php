@@ -119,7 +119,7 @@ final class DashboardModule extends Module {
         echo '<div class="dvx-stats">';
         Ui::stat( __( 'Images', 'davix-h2i' ), number_format_i18n( $health['images'] ) );
         Ui::stat( __( 'Processed by Davix H2I', 'davix-h2i' ), number_format_i18n( $health['optimized'] ) );
-        Ui::stat( __( 'Without alt text', 'davix-h2i' ), number_format_i18n( $health['missing_alt'] ) );
+        Ui::stat( __( 'Without alternative text', 'davix-h2i' ), number_format_i18n( $health['missing_alt'] ) );
         Ui::stat( __( 'PDFs', 'davix-h2i' ), number_format_i18n( $health['pdfs'] ) );
         echo '</div>';
         Ui::card_close();
