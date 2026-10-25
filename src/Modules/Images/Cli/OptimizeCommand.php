@@ -26,7 +26,9 @@ final class OptimizeCommand extends BaseCommand {
      * [--fields=<json>]
      * : Settings of the steps as JSON, for example '{"resize":{"width":1200},"format":{"format":"webp"}}'.
      * [--queue]
-     * : Add to the background queue instead of running now.
+     * : Add to the background queue instead of running now (the results are applied without a look; the originals are backed up).
+     * [--yes]
+     * : Save the results without asking (each one is shown first).
      *
      * ## EXAMPLES
      *     wp davix optimize 12,15
@@ -48,6 +50,6 @@ final class OptimizeCommand extends BaseCommand {
         if ( ! $ids ) {
             \WP_CLI::error( 'No images found.' );
         }
-        $this->run_many( $plan['operation'], $ids, $plan['params'], isset( $assoc['queue'] ) );
+        $this->run_many( $plan['operation'], $ids, $plan['params'], $assoc );
     }
 }

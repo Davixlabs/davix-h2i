@@ -18,6 +18,11 @@
 .dvw-button:hover:not(:disabled) { filter: brightness(1.08); }
 .dvw-button:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
 .dvw-button.is-stale { box-shadow: 0 0 0 2px rgba(240, 160, 0, 0.7); }
+/* a new picture that waits to be used or thrown away */
+.dvw-review { display: flex; flex-direction: column; gap: 8px; }
+.dvw-review:empty { display: none; }
+.dvw-review img { max-width: 100%; max-height: 180px; height: auto; align-self: center; border: 1px solid rgba(120, 120, 120, 0.3); border-radius: 6px; background: #fff; }
+.dvw-button--ghost, .dvw-panel .dvw-button--ghost { background: transparent !important; border: 1px solid rgba(120, 120, 120, 0.5); box-shadow: none; color: inherit !important; }
 .dvw-note { font-size: 12px; opacity: 0.85; }
 .dvw-note.is-error { color: #b3261e; opacity: 1; }
 .dvw-variants__title { font-weight: 600; margin: 4px 0; }

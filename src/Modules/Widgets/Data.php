@@ -24,6 +24,9 @@ final class Data {
                 'current'    => __( 'Up to date', 'davix-h2i' ),
                 'stale'      => __( 'The settings changed: the picture is out of date', 'davix-h2i' ),
                 'generate'   => __( 'Generate', 'davix-h2i' ),
+                'lookfirst'  => __( 'This is the new picture. Nothing is saved until you use it.', 'davix-h2i' ),
+                'usenew'     => __( 'Use this picture', 'davix-h2i' ),
+                'tryagain'   => __( 'Try again', 'davix-h2i' ),
                 'regenerate' => __( 'Regenerate', 'davix-h2i' ),
                 'making'     => __( 'Making…', 'davix-h2i' ),
                 /* translators: %1$s: number of units */

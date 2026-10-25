@@ -39,6 +39,7 @@
         this.postId = opts.postId || 0;
         this.state = null;
         this.variants = [];
+        this.pending = null;                       // a picture made and kept aside: { token, files, hash }
         this.busy = false;
         this.error = '';
         this.listeners = [];
@@ -63,7 +64,7 @@
         if (now) { run(); } else { this.timer = setTimeout(run, 450); }
     };
 
-    /** Makes the picture. Only ever called by pressing the button. */
+    /** Makes the picture and keeps it aside to look at (nothing is saved or replaced yet). Only ever called by pressing the button. */
     Controller.prototype.generate = function (replace) {
         var self = this;
         if (this.busy) { return Promise.resolve(); }
@@ -72,10 +73,33 @@
         this.error = '';
         this.emit();
         return api('widgets/generate', { type: this.type, settings: plain(this.getSettings()), post_id: this.postId, image: stored.image || 0, replace: !!replace }).then(function (res) {
+            self.pending = { token: res.preview.token, files: res.preview.files || [], hash: res.hash };
+        }).catch(function (e) { self.error = e.message; }).then(function () { self.busy = false; self.emit(); });
+    };
+
+    /** The editor looked at the new picture and chose it: it is stored, and the widget points to it. */
+    Controller.prototype.use = function () {
+        var self = this;
+        var pending = this.pending;
+        if (this.busy || !pending) { return Promise.resolve(); }
+        this.busy = true;
+        this.error = '';
+        this.emit();
+        return api('widgets/commit', { type: this.type, settings: plain(this.getSettings()), post_id: this.postId, token: pending.token, hash: pending.hash }).then(function (res) {
+            self.pending = null;
             self.variants = res.variants || [];
             self.state = res.state;
             self.onStored({ image: res.image.id, hash: res.hash });
         }).catch(function (e) { self.error = e.message; }).then(function () { self.busy = false; self.emit(); });
+    };
+
+    /** The editor does not want it: it is thrown away and the widget stays as it was. */
+    Controller.prototype.discard = function () {
+        var pending = this.pending;
+        this.pending = null;
+        this.error = '';
+        this.emit();
+        return pending ? api('run/discard', { token: pending.token }).catch(function () {}) : Promise.resolve();
     };
 
     /** Of several pictures made at once, the one the page uses. */
@@ -106,9 +130,10 @@
         replaceWrap.appendChild(el('span', '', T.replace || 'Replace the earlier picture (it keeps its place everywhere it is used)'));
         var button = el('button', 'dvw-button');
         button.type = 'button';
+        var review = el('div', 'dvw-review');
         var note = el('div', 'dvw-note');
         var variants = el('div', 'dvw-variants');
-        [status, preview, cost, replaceWrap, button, note, variants].forEach(function (n) { host.appendChild(n); });
+        [status, preview, cost, replaceWrap, button, review, note, variants].forEach(function (n) { host.appendChild(n); });
 
         var render = function () {
             var s = ctrl.state;
@@ -124,7 +149,30 @@
                 img.alt = '';
                 preview.appendChild(img);
             }
-            replaceWrap.style.display = has ? '' : 'none';
+            // a new picture waits here: look at it, then use it or throw it away
+            var waiting = !!ctrl.pending;
+            review.innerHTML = '';
+            if (waiting) {
+                var shot = el('img');
+                shot.src = (ctrl.pending.files[0] || {}).url || '';
+                shot.alt = '';
+                review.appendChild(shot);
+                review.appendChild(el('div', 'dvw-note', T.lookfirst || 'This is the new picture. Nothing is saved until you use it.'));
+                var use = el('button', 'dvw-button');
+                use.type = 'button';
+                use.textContent = T.usenew || 'Use this picture';
+                use.disabled = ctrl.busy;
+                use.addEventListener('click', function () { ctrl.use(); });
+                var again = el('button', 'dvw-button dvw-button--ghost');
+                again.type = 'button';
+                again.textContent = T.tryagain || 'Try again';
+                again.disabled = ctrl.busy;
+                again.addEventListener('click', function () { ctrl.discard(); });
+                review.appendChild(use);
+                review.appendChild(again);
+            }
+            button.style.display = waiting ? 'none' : '';
+            replaceWrap.style.display = has && !waiting ? '' : 'none';
             button.textContent = ctrl.busy ? (T.making || 'Making…') : (has ? (T.regenerate || 'Regenerate') : (T.generate || 'Generate'));
             button.disabled = ctrl.busy || !s || stateName === 'incomplete' || s.allowed === false;
             button.classList.toggle('is-stale', stateName === 'stale');

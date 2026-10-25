@@ -33,13 +33,25 @@
         return { before: '', after: now ? plain(now.attributes.content) : '' };
     }
 
+    /** The words of the whole page in reading order, one block after the other: what a title is written for. */
+    function pageText() {
+        var out = [];
+        (function walk(blocks) {
+            blocks.forEach(function (b) {
+                var own = TEXT_KIND[b.name] ? plain(b.attributes.content) : '';
+                if (own) { out.push(own); }
+                walk(b.innerBlocks || []);
+            });
+        })(wp.data.select('core/block-editor').getBlocks());
+        return out.join('\n\n');
+    }
+
     function openForText(props) {
         if (!window.DvxPost || !window.DvxPost.openElement) { return; }
-        var page = wp.data.select('core/editor');
         window.DvxPost.openElement({
             kind: TEXT_KIND[props.name],
             text: plain(props.attributes.content),
-            context: page ? plain(page.getEditedPostContent()) : '',
+            context: pageText(),
             apply: function (target, value) { return applyToBlock(props.clientId, target, value); }
         });
     }

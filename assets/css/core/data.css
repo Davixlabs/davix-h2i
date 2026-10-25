@@ -114,41 +114,6 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
 .dvx-detail .dvx-outputs { display: flex; flex-wrap: wrap; gap: var(--dvs-sp-2); margin-bottom: var(--dvs-sp-4); }
 .dvx-detail .dvx-outputs img { width: 96px; height: 96px; object-fit: cover; border-radius: var(--dvs-radius); border: 1px solid var(--dvs-border); }
 
-.dvx-op-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: var(--dvs-sp-3); }
-.dvx-op {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: var(--dvs-sp-4);
-  text-align: left;
-  background: var(--dvs-surface-2);
-  border: 1px solid var(--dvs-border);
-  border-radius: var(--dvs-radius-md);
-  color: var(--dvs-text-primary);
-  cursor: pointer;
-  transition: border-color var(--dvs-ease), background var(--dvs-ease);
-}
-.dvx-op:hover { border-color: var(--dvs-border-blue); background: var(--dvs-surface-3); }
-.dvx-op.is-selected { border-color: var(--dvs-blue); box-shadow: var(--dvs-shadow-glow-blue); }
-.dvx-op[disabled], .dvx-op.is-locked { opacity: 0.55; cursor: not-allowed; }
-.dvx-op__title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-weight: 600; color: var(--dvs-text-heading); }
-.dvx-op__desc { font-size: var(--dvs-text-sm); color: var(--dvs-text-secondary); }
-.dvx-op__cost { font-size: var(--dvs-text-xs); color: var(--dvs-text-muted); }
-
-/* The steps of a run (1 files, 2 action, 3 options) are stacked in one readable column, never side by side. */
-.dvx-run { display: flex; flex-direction: column; gap: var(--dvs-sp-4); max-width: 980px; }
-.dvx-run > div { min-width: 0; display: flex; flex-direction: column; gap: var(--dvs-sp-4); }
-.dvx-picked { display: flex; flex-wrap: wrap; gap: var(--dvs-sp-2); margin: var(--dvs-sp-3) 0; }
-.dvx-picked__item { position: relative; width: 72px; }
-.dvx-picked__item img, .dvx-picked__item .dvx-picked__file {
-  width: 72px; height: 72px; object-fit: cover; border-radius: var(--dvs-radius);
-  border: 1px solid var(--dvs-border); background: var(--dvs-surface-4);
-  display: flex; align-items: center; justify-content: center; font-size: var(--dvs-text-xs); color: var(--dvs-text-secondary);
-}
-.dvx-picked__remove {
-  position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
-  border: 0; background: var(--dvs-danger); color: #fff; cursor: pointer; line-height: 1; font-size: 14px;
-}
 .dvx-results { display: flex; flex-direction: column; gap: var(--dvs-sp-2); margin-top: var(--dvs-sp-4); }
 .dvx-result {
   display: flex; align-items: center; gap: var(--dvs-sp-3); padding: var(--dvs-sp-3);
@@ -253,8 +218,6 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
 .dvx-side-drawer .davix-h2i-field-group { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
 .dvx-side-drawer .form-table tr { margin: 0 0 6px !important; display: block !important; }
 .dvx-side-drawer [hidden] { display: none !important; }
-.dvx-op-grid[hidden] { display: none !important; }
-.dvx-run > [hidden] { display: none !important; }
 .dvx-thumb--none { display: flex; align-items: center; justify-content: center; color: var(--dvs-text-muted); }
 .dvx-thumb--none .dashicons { width: 20px; height: 20px; font-size: 20px; }
 .dvx-detail .dvx-output-gone { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 96px; min-height: 96px; padding: 8px; box-sizing: border-box; text-align: center; font-size: var(--dvs-text-xs); color: var(--dvs-text-muted); border: 1px dashed var(--dvs-border); border-radius: var(--dvs-radius); }

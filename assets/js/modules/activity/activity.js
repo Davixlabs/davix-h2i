@@ -53,8 +53,18 @@
                 var done = function () { row.remove(); Dvx.toast(Dvx.i18n.done, 'success'); };
                 if (e.target.closest('[data-ac-approve]')) {
                     var text = {};
-                    Dvx.qsa('[data-ac-field]', row).forEach(function (f) { text[f.getAttribute('data-ac-field')] = f.value; });
-                    Dvx.api('history/' + id + '/approve', { method: 'POST', body: { text: text } }).then(done).catch(function (err) { Dvx.toast(err.message, 'error'); });
+                    Dvx.qsa('[data-ac-field]', row).forEach(function (f) {
+                        var key = f.getAttribute('data-ac-field');
+                        var use = Dvx.qs('[data-ac-use="' + key + '"]', row);
+                        text[key] = use && !use.checked ? '' : f.value; // a field that is not ticked is left as it is
+                    });
+                    // saved, then read back: the card shows what each field was, what it is now, and whether it holds
+                    Dvx.api('history/' + id + '/approve', { method: 'POST', body: { text: text } }).then(function (res) {
+                        var title = (Dvx.qs('strong', row) || {}).textContent || '';
+                        var box = document.createElement('div');
+                        Dvx.renderResult(box, title, { ok: res.ok, message: res.message, changes: res.changes, outputs: [] }, null);
+                        row.replaceWith(box.firstChild);
+                    }).catch(function (err) { Dvx.toast(err.message, 'error'); });
                 } else if (e.target.closest('[data-ac-reject]')) {
                     Dvx.api('history/' + id + '/reject', { method: 'POST' }).then(done).catch(function (err) { Dvx.toast(err.message, 'error'); });
                 }

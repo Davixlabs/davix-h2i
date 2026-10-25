@@ -27,7 +27,7 @@ final class MetaBox {
     public static function render() {
         ?>
         <div class="dvw-woo">
-            <p class="description"><?php esc_html_e( 'Everything Davix H2I can do for this product: descriptions from the photos, alt text and smaller photos, a card image, SEO text.', 'davix-h2i' ); ?></p>
+            <p class="description"><?php esc_html_e( 'Write the name, the descriptions and the SEO text of this product, field by field, and open the tools for its photos. You see every suggestion next to what is there now before it goes in.', 'davix-h2i' ); ?></p>
             <p><button type="button" class="button dvx-brand-btn" data-dvx-open-post="post-product"><img src="<?php echo esc_url( Assets::url( 'image/logo/davix-h2i-logo-monochrome-black-transparent.svg' ) ); ?>" alt="" /><span>Davix H2I</span></button></p>
         </div>
         <?php

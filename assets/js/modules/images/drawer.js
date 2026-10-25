@@ -93,13 +93,8 @@
             if (!chips.length) { Dvx.toast('Add at least one chip first.', 'info'); return Promise.resolve(); }
             var nameInput = Dvx.qsa('[data-dvx-copyname]:not([hidden]) [data-dvx-copyname-input]', ctx.panel).filter(function (i) { return i.offsetParent !== null; })[0];
             var copyName = data.mode === 'copy' && nameInput ? nameInput.value.trim() : '';
-            return Dvx.api('images/run-chips', { method: 'POST', body: { ids: ctx.ids, chips: chips, fields: data.fields || {}, mode: data.mode || '', name: copyName, preview: ctx.ids.length <= 3, fresh: !!ctx.fresh } })
+            return Dvx.api('images/run-chips', { method: 'POST', body: { ids: ctx.ids, chips: chips, fields: data.fields || {}, mode: data.mode || '', name: copyName, fresh: !!ctx.fresh } })
                 .then(function (res) {
-                    if (res.queued) {
-                        Dvx.renderResult(ctx.box, res.queued + ' files', { ok: true, queued: true }, null);
-                        if (window.DvxJobs) { window.DvxJobs.watch(ctx.box, res.batch_id, res.queued); }
-                        return;
-                    }
                     var items = (res.results || []).map(function (o) {
                         return { title: o.title || ('#' + o.object_id), op: res.operation, objectId: o.object_id, mode: data.mode || '', name: copyName, outcome: o };
                     });

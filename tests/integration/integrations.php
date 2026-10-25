@@ -4,6 +4,7 @@
  */
 
 use DavixWP\Jobs\Queue;
+use DavixWP\Operations\Executor;
 use DavixWP\Media\AttachmentWriter;
 use DavixWP\Modules\Integrations\Posts\Images;
 use DavixWP\Media\TextWriter;
@@ -27,12 +28,6 @@ dvx_ok( $int_ids === $found, 'integrations: the featured image, the one in the t
 dvx_ok( array() === Images::of( 999999 ), 'integrations: a post that is not there has no images' );
 dvx_ok( array() === Images::images_only( array( $int_post, 0 ) ), 'integrations: only images count' );
 
-update_post_meta( $int_c, '_wp_attachment_image_alt', 'Has alt' );
-$before = Queue::counts();
-$res    = ListActions::queue( ListActions::ALT, array( $int_post ) );
-$after  = Queue::counts();
-dvx_ok( 2 === $res['queued'] && 1 === $res['skipped'], 'integrations: alt text is queued for the images without it, the others are skipped' );
-dvx_ok( $after['queued'] - $before['queued'] === 2, 'integrations: two jobs were queued' );
 $bulk = ListActions::offer( array( 'trash' => 'Move to Trash' ) );
 dvx_ok( isset( $bulk['trash'] ) && 'Davix H2I' === $bulk[ ListActions::OPEN ], 'integrations: the lists get one bulk action, Davix H2I, next to the others' );
 
@@ -66,6 +61,59 @@ $rows = TextWriter::changes( $before, TextWriter::snapshot( 'ai.content.caption'
 dvx_ok( 1 === count( $rows ) && $rows[0]['ok'] && 'A new caption' === $rows[0]['after'], 'integrations: a saved caption is read back and matches' );
 $current = TextWriter::current( 'ai.content.caption', $int_c );
 dvx_ok( 'A new caption' === $current['caption'], 'integrations: the review can show what the file holds now' );
+
+// a suggestion made in the background waits in Review; approving it saves what is ticked and reads it back
+\DavixWP\Connection\ClientFactory::set_override( $fake );
+$fake->answers['ai.content.caption'] = array( 200, array( 'result' => array( 'caption' => 'Approved caption', 'hashtags' => array() ) ) );
+$held = Executor::run( array( 'operation' => 'ai.content.caption', 'object_id' => $int_c, 'source' => 'bulk' ) );
+dvx_ok( 'pending_review' === $held['status'] && 'A new caption' === get_post( $int_c )->post_excerpt, 'integrations: a background suggestion is held and changes nothing' );
+$approve = new \WP_REST_Request( 'POST', '/davix-h2i/v2/history/' . $held['history_id'] . '/approve' );
+$approve->set_param( 'id', $held['history_id'] );
+$res = ( new \DavixWP\Modules\History\Rest\Routes() )->approve( $approve );
+dvx_ok( ! empty( $res['ok'] ) && 'Approved caption' === get_post( $int_c )->post_excerpt && 'A new caption' === $res['changes'][0]['before'] && $res['changes'][0]['ok'], 'integrations: approving saves it and reports before, after and that it holds' );
+dvx_ok( 'success' === \DavixWP\History\Repository::find( $held['history_id'] )['status'], 'integrations: the approved suggestion is recorded as done' );
+
+// who may do what: a person who cannot edit a post cannot read its text or change its fields through the sidebar
+$author     = wp_insert_user( array( 'user_login' => 'dvx_author_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'role' => 'author' ) );
+$subscriber = wp_insert_user( array( 'user_login' => 'dvx_sub_' . wp_generate_password( 6, false ), 'user_pass' => wp_generate_password(), 'role' => 'subscriber' ) );
+wp_set_current_user( $author );
+$req = new \WP_REST_Request( 'GET', '/davix-h2i/v2/integrations/posts/context' );
+$req->set_param( 'ids', (string) $int_post );
+$res = rest_do_request( $req );
+dvx_ok( 200 === $res->get_status() && array() === $res->get_data()['posts'], 'integrations: an author gets nothing for a post they cannot edit' );
+$req = new \WP_REST_Request( 'POST', '/davix-h2i/v2/integrations/post/apply' );
+$req->set_body_params( array( 'post_id' => $int_post, 'fields' => array( 'title' => 'Hijacked' ) ) );
+$res = rest_do_request( $req );
+dvx_ok( 403 === $res->get_status() && 'Hijacked' !== get_post( $int_post )->post_title, 'integrations: an author cannot change the fields of a post they cannot edit' );
+wp_set_current_user( $subscriber );
+$req = new \WP_REST_Request( 'GET', '/davix-h2i/v2/integrations/posts/context' );
+$req->set_param( 'ids', (string) $int_post );
+dvx_ok( 403 === rest_do_request( $req )->get_status(), 'integrations: a subscriber cannot use the sidebar routes at all' );
+wp_set_current_user( 1 );
+require_once ABSPATH . 'wp-admin/includes/user.php';
+wp_delete_user( $author );
+wp_delete_user( $subscriber );
+
+// an upgrade removes the setting that no longer exists
+update_option( 'davix_h2i_ai', array( 'language' => 'fr', 'tone' => '', 'apply' => array( 'policy' => 'auto' ) ), false );
+$was = get_option( 'davix_h2i_version' );
+update_option( 'davix_h2i_version', '0.0.1', false );
+\DavixWP\Core\Installer::maybe_upgrade();
+$ai = get_option( 'davix_h2i_ai' );
+dvx_ok( ! isset( $ai['apply'] ) && 'fr' === $ai['language'], 'upgrade: the removed text policy is dropped and the language is kept' );
+update_option( 'davix_h2i_version', $was, false );
+\DavixWP\Core\Options::flush_cache();
+delete_option( 'davix_h2i_ai' );
+
+// the SEO fields of a post are written and read back the same way (a SEO plugin is stood in for when the site has none)
+if ( ! Seo::detect() ) {
+    eval( 'class Davix_SEO_Plugin {}' ); // phpcs:ignore Squiz.PHP.Eval
+}
+$seo_fields = array( 'seo_title' => 'A search title', 'seo_description' => 'A search description', 'seo_keywords' => 'one, two, three' );
+$seo_rows   = \DavixWP\Modules\Integrations\Posts\Fields::write( $int_post, $seo_fields );
+$seo_meta   = Seo::detect();
+dvx_ok( ! is_wp_error( $seo_rows ) && 3 === count( $seo_rows ) && ! in_array( false, wp_list_pluck( $seo_rows, 'ok' ), true ), 'integrations: the SEO title, description and keywords are saved and read back' );
+dvx_ok( 'A search title' === get_post_meta( $int_post, $seo_meta['title'], true ) && 'A search description' === get_post_meta( $int_post, $seo_meta['description'], true ), 'integrations: they are in the own fields of the SEO plugin' );
 
 global $wpdb;
 $wpdb->query( 'DELETE FROM ' . \DavixWP\Core\Installer::jobs_table() . ' WHERE object_id IN (' . implode( ',', array_map( 'intval', $int_ids ) ) . ')' ); // phpcs:ignore WordPress.DB

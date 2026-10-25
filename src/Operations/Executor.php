@@ -28,6 +28,9 @@ final class Executor {
     /** Sources that run by themselves, with nobody to review the result (automatic rules). */
     const UNATTENDED = array( 'upload', 'publish' );
 
+    /** How many results one sidebar run keeps for the person to look at: each one waits for their OK, so a longer list is done in several runs. */
+    const MAX_TO_REVIEW = 50;
+
     /** The stores that put a file the service made into WordPress: a call that returns no file for them did not do its job. */
     const FILE_STORES = array( 'replace', 'copy', 'new' );
 

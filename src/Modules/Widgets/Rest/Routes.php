@@ -20,6 +20,7 @@ final class Routes {
         Api::route( '/widgets', 'GET', array( $this, 'types' ) );
         Api::route( '/widgets/state', 'POST', array( $this, 'state' ) );
         Api::route( '/widgets/generate', 'POST', array( $this, 'generate' ) );
+        Api::route( '/widgets/commit', 'POST', array( $this, 'commit' ) );
     }
 
     private function allowed() {
@@ -66,7 +67,7 @@ final class Routes {
         return Generator::state( $type, $this->settings( $r ), $this->context( $r ), (string) $r->get_param( 'hash' ), (int) $r->get_param( 'image' ) );
     }
 
-    /** Makes the widget's file. The one place a widget calls the service, and only when an editor asks. */
+    /** Makes the widget's file and keeps it aside to look at. The one place a widget calls the service, and only when an editor asks. */
     public function generate( \WP_REST_Request $r ) {
         $ok = $this->allowed();
         if ( is_wp_error( $ok ) ) {
@@ -76,14 +77,33 @@ final class Routes {
         if ( is_wp_error( $type ) ) {
             return $type;
         }
-        $ctx  = $this->context( $r );
-        $opts = array( 'replace_id' => $r->get_param( 'replace' ) ? (int) $r->get_param( 'image' ) : 0 );
-        $res  = Generator::generate( $type, $this->settings( $r ), $ctx, $opts );
+        $opts = array( 'replace_id' => $r->get_param( 'replace' ) ? (int) $r->get_param( 'image' ) : 0, 'post_id' => (int) $r->get_param( 'post_id' ) );
+        $res  = Generator::generate( $type, $this->settings( $r ), $this->context( $r ), $opts );
+        return $this->answer( $res );
+    }
+
+    /** The editor chose to use what generate() made: it is stored, and the widget stands "up to date". */
+    public function commit( \WP_REST_Request $r ) {
+        $ok = $this->allowed();
+        if ( is_wp_error( $ok ) ) {
+            return $ok;
+        }
+        $type = $this->type( $r );
+        if ( is_wp_error( $type ) ) {
+            return $type;
+        }
+        $res = Generator::commit( $type, (string) $r->get_param( 'token' ), (string) $r->get_param( 'hash' ) );
+        if ( ! is_wp_error( $res ) ) {
+            $res['state'] = Generator::state( $type, $this->settings( $r ), $this->context( $r ), $res['hash'], $res['image']['id'] );
+        }
+        return $this->answer( $res );
+    }
+
+    private function answer( $res ) {
         if ( is_wp_error( $res ) ) {
             $status = $res->get_error_data();
             return Api::error( $res->get_error_message(), isset( $status['status'] ) ? (int) $status['status'] : 400, $res->get_error_code() );
         }
-        $state = Generator::state( $type, $this->settings( $r ), $ctx, $res['hash'], $res['image']['id'] );
-        return array_merge( array( 'ok' => true ), $res, array( 'state' => $state ) );
+        return array_merge( array( 'ok' => true ), $res );
     }
 }

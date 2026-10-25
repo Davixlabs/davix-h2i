@@ -48,7 +48,7 @@ final class ActivityModule extends Module {
 
     public function review() {
         $res = Repository::query( array( 'status' => 'pending_review' ), 1, 50, 'ASC' );
-        Ui::panel_open( __( 'Review', 'davix-h2i' ), array( 'lead' => __( 'Suggestions from the AI that wait for your approval. Choose "Hold it for my review" in AI settings to use this.', 'davix-h2i' ) ) );
+        Ui::panel_open( __( 'Review', 'davix-h2i' ), array( 'lead' => __( 'Suggestions the AI made in the background (from a list or a bulk run) wait here for your approval. Each shows what is there now; untick what you do not want, then apply.', 'davix-h2i' ) ) );
         if ( ! $res['items'] ) {
             Ui::empty_state( __( 'Nothing to review.', 'davix-h2i' ), 'dashicons-yes-alt' );
             Ui::panel_close();
@@ -59,6 +59,7 @@ final class ActivityModule extends Module {
         foreach ( $res['items'] as $row ) {
             $def  = $context->operation( $row['operation'] );
             $text = isset( $row['result']['pending']['text'] ) ? (array) $row['result']['pending']['text'] : array();
+            $now  = $row['object_id'] ? \DavixWP\Media\TextWriter::current( $row['operation'], $row['object_id'] ) : array();
             $thumb = $row['object_id'] ? wp_get_attachment_image_url( $row['object_id'], 'thumbnail' ) : '';
             echo '<div class="dvx-result" data-hid="' . esc_attr( $row['id'] ) . '">';
             if ( $thumb ) {
@@ -69,7 +70,12 @@ final class ActivityModule extends Module {
                 if ( is_array( $value ) || '' === $value ) {
                     continue;
                 }
-                echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html( str_replace( '_', ' ', $key ) ) . '</label><textarea class="davix-h2i-textarea" rows="2" data-ac-field="' . esc_attr( $key ) . '">' . esc_textarea( (string) $value ) . '</textarea></div>';
+                $was = isset( $now[ $key ] ) ? trim( (string) $now[ $key ] ) : null;
+                echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html( str_replace( '_', ' ', $key ) ) . '</label>';
+                if ( null !== $was ) {
+                    echo '<div class="dvx-rv-was"><span>' . esc_html__( 'Now', 'davix-h2i' ) . '</span>' . ( '' !== $was ? esc_html( $was ) : '<em>' . esc_html__( 'empty', 'davix-h2i' ) . '</em>' ) . '</div>';
+                }
+                echo '<label class="dvx-rv-use"><input type="checkbox" class="dvx-check" data-ac-use="' . esc_attr( $key ) . '" checked /> ' . esc_html__( 'Use this', 'davix-h2i' ) . '</label><textarea class="davix-h2i-textarea" rows="2" data-ac-field="' . esc_attr( $key ) . '">' . esc_textarea( (string) $value ) . '</textarea></div>';
             }
             echo '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-ac-approve>' . esc_html__( 'Apply', 'davix-h2i' ) . '</button><button type="button" class="dvs-btn" data-ac-reject>' . esc_html__( 'Reject', 'davix-h2i' ) . '</button></div></div></div>';
         }

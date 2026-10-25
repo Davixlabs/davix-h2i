@@ -127,10 +127,11 @@ final class Generator {
     }
 
     /**
-     * Makes the file (or files). The only place a widget calls the service.
+     * Makes the file (or files) and keeps them aside for the editor to look at. The only place a widget calls the service. Nothing is added to the
+     * Media Library, and no earlier picture is touched, until commit().
      *
-     * @param array $opts replace_id (rewrite this image in place), post_id
-     * @return array|\WP_Error image, variants, hash
+     * @param array $opts replace_id (rewrite this image in place when the result is used), post_id
+     * @return array|\WP_Error preview (token and files) and hash
      */
     public static function generate( BaseType $type, array $settings, array $ctx, array $opts = array() ) {
         $plan = self::plan( $type, $settings, $ctx );
@@ -148,6 +149,7 @@ final class Generator {
                 'params'    => $plan['params'],
                 'extra'     => $plan['extra'],
                 'source'    => 'widget',
+                'preview'   => true,
                 'widget'    => array(
                     'type'       => $type->id(),
                     'settings'   => $plan['settings'],
@@ -157,8 +159,21 @@ final class Generator {
                 ),
             )
         );
-        if ( empty( $out['ok'] ) ) {
+        if ( empty( $out['ok'] ) || empty( $out['preview']['token'] ) ) {
             return new \WP_Error( 'davix_h2i_widget', $out['message'] ? $out['message'] : __( 'It could not be made now.', 'davix-h2i' ), array( 'status' => 400 ) );
+        }
+        return array( 'preview' => $out['preview'], 'hash' => $plan['hash'] );
+    }
+
+    /**
+     * The editor looked at what generate() made and chose to use it: it is added to the Media Library (or rewrites the earlier picture).
+     *
+     * @return array|\WP_Error image, variants, hash
+     */
+    public static function commit( BaseType $type, $token, $hash ) {
+        $out = Executor::commit( (string) $token );
+        if ( empty( $out['ok'] ) ) {
+            return new \WP_Error( 'davix_h2i_widget', $out['message'] ? $out['message'] : __( 'It could not be saved now.', 'davix-h2i' ), array( 'status' => 400 ) );
         }
         $ids = array();
         foreach ( (array) $out['outputs'] as $o ) {
@@ -172,8 +187,7 @@ final class Generator {
         return array(
             'image'    => self::image( $ids[0] ),
             'variants' => array_map( array( __CLASS__, 'image' ), $ids ),
-            'hash'     => $plan['hash'],
-            'replaced' => $replace && $ids[0] === $replace,
+            'hash'     => (string) $hash,
         );
     }
 }

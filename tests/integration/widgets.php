@@ -63,3 +63,24 @@ $hit = function ( $payload ) use ( $m ) {
 dvx_ok( 403 === $hit( base64_encode( '{"source":"url","url":"https://evil.example"}' ) ), 'widgets: a changed request is refused' );
 dvx_ok( false === strpos( Pdf::button( array( 'mode' => 'stored', 'source' => 'content' ) ), 'data-sig=' ), 'widgets: a button with no stored file does not offer a live call' );
 wp_delete_post( $wpost, true );
+
+// making a widget picture: it is kept aside first; nothing is in the Media Library until the editor uses it
+\DavixWP\Connection\ClientFactory::set_override( $fake );
+$fake->answers['__bytes']    = dvx_small_jpeg_bytes();
+$fake->answers['images.qr'] = array( 200, array( 'results' => array( array( 'url' => 'http://fake.test/image/qr1.jpg', 'format' => 'jpeg', 'sizeBytes' => 10, 'width' => 200, 'height' => 200, 'file_id' => 81 ) ) ) );
+$dvx_files = function () {
+    global $wpdb;
+    return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type = 'attachment'" ); // phpcs:ignore WordPress.DB
+};
+$before = $dvx_files();
+$made   = Generator::generate( $qr, $base, array( 'post_id' => 0 ) );
+dvx_ok( ! is_wp_error( $made ) && ! empty( $made['preview']['token'] ) && $made['hash'] === $h0, 'widgets: a made picture is kept aside with its fingerprint' );
+dvx_ok( $dvx_files() === $before, 'widgets: nothing is added to the Media Library before the editor uses it' );
+$kept = Generator::commit( $qr, $made['preview']['token'], $made['hash'] );
+dvx_ok( ! is_wp_error( $kept ) && $kept['image']['id'] > 0 && $kept['hash'] === $h0 && $dvx_files() === $before + 1, 'widgets: using the picture stores it' );
+dvx_ok( 'current' === Generator::state( $qr, $base, array( 'post_id' => 0 ), $kept['hash'], $kept['image']['id'] )['state'], 'widgets: the stored picture is up to date' );
+$again = Generator::generate( $qr, $base, array( 'post_id' => 0 ) );
+\DavixWP\Operations\Preview::discard( $again['preview']['token'] );
+dvx_ok( $dvx_files() === $before + 1 && is_wp_error( Generator::commit( $qr, $again['preview']['token'], $h0 ) ), 'widgets: a picture that was thrown away cannot be stored' );
+wp_delete_attachment( $kept['image']['id'], true );
+

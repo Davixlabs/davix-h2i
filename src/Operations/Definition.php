@@ -36,7 +36,7 @@ final class Definition {
                 'async'      => true,
                 'fields'     => array(),
                 'defaults'   => array(),
-                'surfaces'   => array( 'tab', 'drawer', 'cli' ),
+                'surfaces'   => array( 'drawer', 'cli' ),
                 'icon'       => '',
                 'hidden'     => false,
                 // The service endpoint this operation calls. It is the operation's own id unless the operation is a friendlier face of another

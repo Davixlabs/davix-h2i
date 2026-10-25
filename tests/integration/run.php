@@ -236,7 +236,7 @@ dvx_ok( BackupStore::restore( $id ) && filesize( get_attached_file( $id ) ) === 
 dvx_ok( ! BackupStore::has( $id ), 'restore removes the backup' );
 
 // never keep a larger result
-$fake->answers['__bytes'] = dvx_small_jpeg_bytes() . str_repeat( " ", $orig + 500 ); // a real image, bigger than the original
+$fake->answers['__bytes'] = dvx_small_jpeg_bytes() . str_repeat( chr( 0 ), $orig + 500 ); // a real image, bigger than the original
 $o = Executor::run( array( 'operation' => 'images.optimize', 'object_id' => $id, 'source' => 'tab' ) );
 dvx_ok( $o['ok'] && filesize( get_attached_file( $id ) ) === $orig && ! empty( $o['outputs'][0]['skipped'] ), 'a larger optimize result is skipped and the original kept' );
 

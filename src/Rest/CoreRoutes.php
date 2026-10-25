@@ -50,8 +50,6 @@ final class CoreRoutes {
         Api::route( '/run/commit-text', 'POST', array( __CLASS__, 'run_commit_text' ) );
         Api::route( '/run/discard', 'POST', array( __CLASS__, 'run_discard' ) );
         Api::route( '/estimate', 'POST', array( __CLASS__, 'estimate' ) );
-        Api::route( '/bulk', 'POST', array( __CLASS__, 'bulk' ) );
-        Api::route( '/bulk/scope', 'GET', array( __CLASS__, 'bulk_scope' ) );
         Api::route( '/media/info', 'GET', array( __CLASS__, 'media_info' ) );
 
         // ---- jobs
@@ -201,7 +199,7 @@ final class CoreRoutes {
         return true;
     }
 
-    /** Runs one operation now (a single file, or no file) and answers with the outcome. */
+    /** Runs one operation now (a single file, or no file) and answers with the outcome; the sidebar asks for the result to be kept aside (`preview`) and saves it in a second step. */
     public static function run( \WP_REST_Request $r ) {
         $op = (string) $r->get_param( 'operation' );
         if ( ! self::$context->operation( $op ) ) {
@@ -226,17 +224,6 @@ final class CoreRoutes {
             'preview'    => (bool) $r->get_param( 'preview' ),
             'fresh'      => (bool) $r->get_param( 'fresh' ),
         );
-        if ( $r->get_param( 'queue' ) ) {
-            $job = Queue::enqueue(
-                array(
-                    'operation' => $op,
-                    'object_id' => $req['object_id'],
-                    'params'    => array_merge( $req['params'], array( '_mode' => $req['mode'], '_name' => $req['name'], '_object_ids' => $req['object_ids'], '_extra' => $req['extra'] ) ),
-                    'source'    => $req['source'],
-                )
-            );
-            return array( 'ok' => (bool) $job, 'queued' => true, 'job_id' => $job );
-        }
         $outcome = Executor::run( $req );
         $outcome = self::present( $outcome );
         return $outcome;
@@ -312,97 +299,6 @@ final class CoreRoutes {
             'left'      => $left,
             'fits'      => null === $left || $units <= $left || ( isset( $allowance['overage'] ) && 'allow' === $allowance['overage'] ),
             'state'     => CapabilityGate::state( $op ),
-        );
-    }
-
-    /** Queues one job per file for a bulk run. */
-    public static function bulk( \WP_REST_Request $r ) {
-        $op  = (string) $r->get_param( 'operation' );
-        $def = self::$context->operation( $op );
-        if ( ! $def ) {
-            return Api::error( __( 'Unknown action.', 'davix-h2i' ), 404 );
-        }
-        if ( ! CapabilityGate::allows( $op ) ) {
-            return Api::error( __( 'Your plan does not include this feature.', 'davix-h2i' ), 403, 'endpoint_not_allowed' );
-        }
-        $ids = array_values( array_unique( array_filter( array_map( 'intval', (array) $r->get_param( 'ids' ) ) ) ) );
-        if ( ! $ids ) {
-            return Api::error( __( 'Choose at least one file first.', 'davix-h2i' ) );
-        }
-        $params = $r->get_param( 'params' );
-        $params = is_array( $params ) ? $params : array();
-        $batch  = Queue::new_batch_id();
-        $queued = 0;
-        $skipped = 0;
-        foreach ( array_slice( $ids, 0, 5000 ) as $id ) {
-            if ( ! Api::can_edit_attachment( $id ) ) {
-                $skipped++;
-                continue;
-            }
-            $info = Selector::info( $id );
-            if ( ! $info || ! Definition::accepts( $def, $info['mime'] ) ) {
-                $skipped++;
-                continue;
-            }
-            Queue::enqueue(
-                array(
-                    'operation' => $op,
-                    'object_id' => $id,
-                    'params'    => array_merge( $params, array( '_mode' => (string) $r->get_param( 'mode' )) ),
-                    'source'    => 'bulk',
-                    'batch_id'  => $batch,
-                )
-            );
-            $queued++;
-        }
-        return array( 'ok' => true, 'batch_id' => $batch, 'queued' => $queued, 'skipped' => $skipped, 'units' => $queued * CapabilityGate::cost( $op ) );
-    }
-
-    /** Which files a bulk run would touch: all of a kind, those not done yet, or those without alt text. */
-    public static function bulk_scope( \WP_REST_Request $r ) {
-        $op  = (string) $r->get_param( 'operation' );
-        $def = self::$context->operation( $op );
-        if ( ! $def ) {
-            return Api::error( __( 'Unknown action.', 'davix-h2i' ), 404 );
-        }
-        $filter = (string) $r->get_param( 'filter' );
-        $args   = array(
-            'post_type'      => 'attachment',
-            'post_status'    => 'inherit',
-            'posts_per_page' => 5000,
-            'fields'         => 'ids',
-            'orderby'        => 'ID',
-            'order'          => 'DESC',
-            'no_found_rows'  => true,
-        );
-        $mimes = array();
-        foreach ( $def['accepts'] as $prefix ) {
-            $mimes[] = rtrim( $prefix, '/' ) === $prefix ? $prefix : $prefix;
-        }
-        $args['post_mime_type'] = array_map(
-            function ( $p ) {
-                return '/' === substr( $p, -1 ) ? rtrim( $p, '/' ) : $p;
-            },
-            $mimes
-        );
-        $meta = array();
-        if ( 'missing_alt' === $filter ) {
-            $meta[] = array( 'relation' => 'OR', array( 'key' => '_wp_attachment_image_alt', 'compare' => 'NOT EXISTS' ), array( 'key' => '_wp_attachment_image_alt', 'value' => '' ) );
-        } elseif ( 'not_done' === $filter ) {
-            $meta[] = array( 'key' => '_davix_h2i_state', 'compare' => 'NOT EXISTS' );
-        }
-        if ( $meta ) {
-            $args['meta_query'] = $meta; // phpcs:ignore WordPress.DB.SlowDBQuery
-        }
-        if ( $r->get_param( 'from' ) ) {
-            $args['date_query'] = array( array( 'after' => sanitize_text_field( $r->get_param( 'from' ) ), 'inclusive' => true ) );
-        }
-        $ids = get_posts( $args );
-        $ids = array_values( array_filter( $ids, array( 'DavixWP\Rest\Api', 'can_edit_attachment' ) ) );
-        return array(
-            'ids'   => $ids,
-            'count' => count( $ids ),
-            'units' => count( $ids ) * CapabilityGate::cost( $op ),
         );
     }
 

@@ -24,7 +24,7 @@ final class Assets {
     );
 
     const CORE_JS = array(
-        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/param-ui', 'core/library-picker', 'core/auto', 'core/jobs', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'core/dropdown', 'core/spa',
+        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/param-ui', 'core/library-picker', 'core/auto', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'core/dropdown', 'core/spa',
     );
 
     /** @var Context */
@@ -150,7 +150,7 @@ final class Assets {
                 'gate'      => CapabilityGate::for_js( $ops ),
                 'opLabels'  => $labels,
                 'opBatch'   => $batch,
-                'showUpgrade' => (bool) \DavixWP\Core\Options::get( 'runtime.upgrade_badges', true ),
+                'maxReview' => \DavixWP\Operations\Executor::MAX_TO_REVIEW,
                 'i18n'      => array(
                     'saved'      => __( 'Settings saved.', 'davix-h2i' ),
                     'saveFailed' => __( 'Could not save settings.', 'davix-h2i' ),
@@ -158,8 +158,6 @@ final class Assets {
                     'done'       => __( 'Done', 'davix-h2i' ),
                     'failed'     => __( 'Failed', 'davix-h2i' ),
                     'confirm'    => __( 'Are you sure?', 'davix-h2i' ),
-                    'upgrade'    => __( 'Upgrade', 'davix-h2i' ),
-                    'beta'       => __( 'Beta', 'davix-h2i' ),
                     'noFiles'    => __( 'Choose at least one file first.', 'davix-h2i' ),
                     'chooseFiles' => __( 'Choose from Media Library', 'davix-h2i' ),
                     'units'      => __( 'units', 'davix-h2i' ),

@@ -7,7 +7,6 @@ use DavixWP\History\Repository;
 use DavixWP\Modules\Integrations\Posts\Builder;
 use DavixWP\Modules\Integrations\Posts\Fields;
 use DavixWP\Modules\Integrations\Posts\Images;
-use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Seo\Seo;
 use DavixWP\Operations\Executor;
 use DavixWP\Rest\Api;
@@ -19,9 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Routes {
 
     public function register() {
-        Api::route( '/integrations/woo/describe', 'POST', array( $this, 'describe' ) );
         Api::route( '/integrations/post/context', 'GET', array( $this, 'post_context' ) );
-        Api::route( '/integrations/post/bulk', 'POST', array( $this, 'post_bulk' ) );
         Api::route( '/integrations/post/apply', 'POST', array( $this, 'post_apply' ) );
         Api::route( '/integrations/posts/context', 'GET', array( $this, 'posts_context' ) );
     }
@@ -106,44 +103,5 @@ final class Routes {
             }
         }
         return array( 'posts' => $out );
-    }
-
-    /** Alt text or smaller files for the images of this post, in the background. */
-    public function post_bulk( \WP_REST_Request $r ) {
-        $post_id = (int) $r->get_param( 'post_id' );
-        $action  = (string) $r->get_param( 'action' );
-        if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) || ! in_array( $action, array( ListActions::ALT, ListActions::OPTIMIZE ), true ) ) {
-            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
-        }
-        return ListActions::queue( $action, array( $post_id ) );
-    }
-
-    /** Suggests a product's descriptions from its photos. Nothing is saved. */
-    public function describe( \WP_REST_Request $r ) {
-        if ( ! current_user_can( Shell::use_capability() ) || ! current_user_can( 'edit_products' ) ) {
-            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
-        }
-        $ids = Images::images_only( array_map( 'intval', array_merge( array( (int) $r->get_param( 'image' ) ), (array) $r->get_param( 'gallery' ) ) ) );
-        if ( ! $ids ) {
-            return Api::error( __( 'Add a product photo first: the AI describes what it sees.', 'davix-h2i' ), 400 );
-        }
-        $out = Executor::run(
-            array(
-                'operation' => 'ai.content.product-description',
-                'object_id' => $ids[0],
-                'params'    => array_filter( array( 'product_name' => sanitize_text_field( (string) $r->get_param( 'name' ) ), 'text' => sanitize_textarea_field( (string) $r->get_param( 'text' ) ) ) ),
-                'preview'   => true,
-                'source'    => 'woo',
-            )
-        );
-        if ( empty( $out['ok'] ) ) {
-            return Api::error( $out['message'] ? $out['message'] : __( 'The AI could not write the descriptions now.', 'davix-h2i' ), 400 );
-        }
-        $t = isset( $out['text'] ) ? (array) $out['text'] : array();
-        return array(
-            'short_description' => isset( $t['short_description'] ) ? $t['short_description'] : '',
-            'long_description'  => isset( $t['long_description'] ) ? $t['long_description'] : '',
-            'features'          => isset( $t['features'] ) ? $t['features'] : array(),
-        );
     }
 }

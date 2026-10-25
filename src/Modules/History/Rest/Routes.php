@@ -209,13 +209,22 @@ final class Routes {
                 }
             }
         }
-        $done = TextWriter::apply_approved( $row['operation'], $row['object_id'], $text );
+        $before  = TextWriter::snapshot( $row['operation'], $row['object_id'] );
+        $done    = TextWriter::apply_approved( $row['operation'], $row['object_id'], $text );
+        $changes = TextWriter::changes( $before, TextWriter::snapshot( $row['operation'], $row['object_id'] ), $done['applied'] );
+        $bad     = array_filter(
+            $changes,
+            function ( $c ) {
+                return ! $c['ok'];
+            }
+        );
         $result            = $row['result'];
         $result['applied'] = $done['applied'];
         $result['text']    = $text;
+        $result['changes'] = $changes;
         unset( $result['pending'] );
-        Repository::update( $row['id'], array( 'status' => 'success', 'result' => $result ) );
-        return array( 'ok' => true, 'applied' => $done['applied'] );
+        Repository::update( $row['id'], array( 'status' => $bad ? 'failed' : 'success', 'result' => $result ) );
+        return array( 'ok' => ! $bad, 'applied' => $done['applied'], 'changes' => $changes, 'message' => $bad ? __( 'Some of it was not saved.', 'davix-h2i' ) : __( 'Saved.', 'davix-h2i' ) );
     }
 
     public function reject( \WP_REST_Request $r ) {

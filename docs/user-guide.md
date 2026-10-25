@@ -70,7 +70,7 @@ Add them from the block inserter (Davix H2I), the Elementor panel (Davix H2I) or
 - **Text and headings**: select a Paragraph or Heading block (Gutenberg) or a Heading or Text Editor widget (Elementor) and press the Davix H2I button: the sidebar shows only the actions that suit that element (a heading: title ideas, grammar, translation; a text: grammar, summary, translation, social post), works on that element's text and puts the result back into it (replace it, or add a paragraph below), then reads it back to confirm.
 - **Image blocks**: select an Image, Cover or Media & Text block and press the Davix H2I button on its toolbar to open the sidebar for that picture.
 - **SEO**: in the editor's Davix H2I panel, *SEO title and description* has a button that saves the suggestion into Yoast SEO, Rank Math or Davix SEO (reload the page to see it there).
-- **WooCommerce**: on a product, the Davix H2I box reads the product photo and name and suggests the short and long descriptions. *Use* puts the text in the product's fields; nothing is saved until you update the product.
+- **WooCommerce**: a product's sidebar lists its fields: name, short description, description and the SEO title, description and keywords of your SEO plugin. Tick the fields to write; each suggestion is shown next to what the field holds now and goes into that field only when you accept it (the sidebar reads the field back to confirm). It also opens the tools for the product's photos and makes a card image. Nothing is saved until you update the product.
 
 ## Generate
 
@@ -97,7 +97,7 @@ In the Image tab choose **One action**, then **Metadata** (PDFs and documents ha
 
 ## In the post editor
 
-The Davix H2I button in the editor's header (beside the SEO plugin's) opens the same sidebar for the post. **Write** has SEO text, summary, title ideas, a social post, grammar fixes and translation, prefilled with the post's text; each result can be put where you choose (title, excerpt, SEO description in Yoast, Rank Math or Davix SEO). **Images** lists the post's images with the Media Library tools for them. **Product** (WooCommerce) writes descriptions from the photos, alt text and smaller photos for the whole product, a card image, SEO text. **Create** makes images, QR codes and PDFs with the post's own data as variables.
+The Davix H2I button in the editor's header (beside the SEO plugin's) opens the same sidebar for the post. **Write** has SEO text, summary, title ideas, a social post, grammar fixes and translation, prefilled with the post's text; each result can be put where you choose (title, excerpt, SEO description in Yoast, Rank Math or Davix SEO). **Images** lists the post's images with the Media Library tools for them. On a product, the sidebar has just one tab, **Product**, with its fields (see *WooCommerce* above). **Create** makes images, QR codes and PDFs with the post's own data as variables.
 
 ## Quick setup
 
@@ -117,7 +117,9 @@ There is no Bulk tab: tick the files in **Media > Library** (list view), or the 
 
 In a list of posts, **Write** runs the chosen action for each post with its own text and shows, for each field (title, excerpt, SEO title, SEO description ...), what is there now next to the suggestion. After you save, each field is read back from the site and the sidebar shows what it was, what it is now, and whether it was really saved; History keeps the same list. **Images** opens the tools for the images of all the ticked posts.
 
-From the command line, `wp davix bulk` still works on the whole library.
+From the command line, `wp davix optimize` and `wp davix alt-text` show each result first and ask before saving (`--yes` skips the question). `wp davix bulk` works on the whole library in the background without a look: it asks once, the originals are backed up, and alt text waits in Activity > Review.
+
+In the post editor's Images tab and on a product's Product tab, the tools for the photos open the same sidebar: choose up to 50 files at a time, since every result waits for your OK.
 
 ## Making something new
 

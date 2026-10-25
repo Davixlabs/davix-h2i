@@ -409,9 +409,7 @@ html body .davix-h2i-settings-table td, html body .davix-h2i-settings-table th, 
 
 /* the end of an action's form: More options, the cost on the plan, and Run each have their own space */
 .dvx-advanced { margin: 16px 0 0; }
-.dvx-run [data-dvx-estimate], .dvx-callout[data-dvx-estimate] { margin: 16px 0 0; padding: 12px 14px; }
-.dvx-run [data-dvx-estimate].dvx-hidden { display: none; }
-.dvx-run .dvx-toolbar, .dvx-toolbar[style] { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.dvx-toolbar[style] { margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .dvx-cost-pill { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; color: var(--dvs-text-secondary); background: var(--dvs-surface-4); vertical-align: middle; }
 .dvx-cost-line { margin-top: 6px; }
 .dvs-drawer-footer .davix-h2i-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }

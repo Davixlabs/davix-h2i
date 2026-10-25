@@ -1,5 +1,7 @@
 # Analysis: Create tab, Automatic rules, Bulk
 
+> **Status: done.** This is how the plugin worked before the Create and Bulk tabs were removed; `DESIGN-generate-chain-bulk.md` and `user-guide.md` describe what replaced them.
+
 Based on reading the plugin source (nothing was changed). Three questions: (1) is the Create tab still needed, (2) should Automatic rules run as a chain, (3) should Bulk move into the post and media lists with a sidebar.
 
 ## 1. Create tab vs. the Generate button

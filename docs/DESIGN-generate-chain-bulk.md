@@ -1,5 +1,7 @@
 # Design: Generate, chained Automatic rules, Bulk sidebar
 
+> **Status: built.** Differences from this plan, decided while building: the command line (`wp davix optimize`, `alt-text`) shows each result and asks before saving (`--yes` skips it); `wp davix bulk` and `--queue` ask once because they work without a look; a run of the sidebar keeps at most 50 results to review; the widgets (QR code, chart, AI image) keep a new picture aside until the editor uses it; a product's sidebar is one list of its fields instead of Write, Images, Product and Create; "New background" is in the sidebar of a chosen image, not in Generate. See `user-guide.md` for how it works.
+
 Decisions from the owner (already made):
 - A failed automatic step does **not** stop the chain: the next step uses the output of the **last successful** step. At the end the user is told which steps failed, why, and what the output was. It is also written to History and the logs.
 - Post lists: **review first**, then ask "apply?". After applying, **verify** that every change really happened and show a before/after result.

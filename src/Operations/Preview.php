@@ -90,7 +90,7 @@ final class Preview {
 
     /** The request, without anything that must not be replayed (the queue's private keys, job ids). */
     private static function clean_req( array $req ) {
-        return array_intersect_key( $req, array_flip( array( 'operation', 'object_id', 'object_ids', 'extra', 'params', 'source', 'mode', 'name', 'post_id', 'featured', 'then' ) ) );
+        return array_intersect_key( $req, array_flip( array( 'operation', 'object_id', 'object_ids', 'extra', 'params', 'source', 'mode', 'name', 'post_id', 'featured', 'then', 'widget' ) ) );
     }
 
     /** @return array|null */

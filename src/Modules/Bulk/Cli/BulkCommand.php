@@ -29,6 +29,8 @@ final class BulkCommand extends BaseCommand {
      * : todo (files not done yet, the default), all, recent (last 30 days) or products (WooCommerce).
      * [--result=<result>]
      * : replace or copy, for the actions that change the file.
+     * [--yes]
+     * : Do not ask before the results are applied without a look (alt text always waits in Activity > Review).
      * [--dry-run]
      * : Only count the files and show the cost.
      * [--background]
@@ -62,6 +64,9 @@ final class BulkCommand extends BaseCommand {
         \WP_CLI::line( sprintf( '%s files, about %s units of your plan.', number_format_i18n( $count ), number_format_i18n( $count * $cost ) ) );
         if ( isset( $assoc['dry-run'] ) || ! $count ) {
             return;
+        }
+        if ( 'alt' !== $action ) {
+            \WP_CLI::confirm( 'The results are applied without a look. The originals are backed up and can be restored. Continue?', $assoc );
         }
         $plan = Plans::start( $action, array( 'scope' => $scope, 'mode' => isset( $assoc['result'] ) ? (string) $assoc['result'] : '' ) );
         if ( is_wp_error( $plan ) ) {

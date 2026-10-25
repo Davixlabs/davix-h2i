@@ -68,10 +68,6 @@ html body #davix-h2i-modal.dvs-drawer.is-reviewing .davix-h2i-modal-tabs,
 .dvs-drawer.is-reviewing [data-dvx-drawer-cost] { display: none !important; }
 .dvs-drawer [data-dvx-drawer-review][hidden] { display: none !important; }
 
-/* the Create pages: the same, for the whole panel */
-[data-dvx-run].is-reviewing > *:not([data-dvx-review-host]) { display: none !important; }
-[data-dvx-run] [data-dvx-review-host][hidden] { display: none !important; }
-
 /* a two-way switch (the Image tab: one action / several steps) */
 .dvx-seg { display: inline-flex; background: var(--dvs-surface-1); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); padding: 3px; margin-bottom: var(--dvs-sp-3, 12px); max-width: 100%; }
 .dvx-seg__btn { appearance: none; border: 0; background: transparent; color: var(--dvs-text-secondary); font-weight: 600; font-size: 13px; padding: 8px 14px; border-radius: var(--dvs-radius-sm, 6px); cursor: pointer; white-space: nowrap; }

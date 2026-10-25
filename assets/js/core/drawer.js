@@ -58,7 +58,8 @@
                     if (tab.id === 'post-write' && suit.length) { tabs.push({ id: tab.id, label: postMode.element.label, ops: suit }); }
                     return;
                 }
-                if ((tab.id === 'post-product' && !postMode.product) || (postMode.multi && (tab.id === 'post-product' || tab.id === 'post-make'))) { return; }
+                // a product has one tab: its fields, each of which can be written; every other post has Write, Images and Create
+                if (postMode.product ? tab.id !== 'post-product' : (tab.id === 'post-product' || (postMode.multi && tab.id === 'post-make'))) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
@@ -270,7 +271,6 @@
         document.body.style.setProperty('--dvx-front-z', String(base + 100));
     }
 
-    /** Opens with no file chosen, on what can be made new (an AI image, a QR code, a chart). The result is added to the Media Library. */
     /** The Davix H2I sidebar of a post: the same sidebar, with the tools for the post (write, images, product, create). */
     function openPost(ctx) {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
@@ -392,6 +392,12 @@
     /** Runs the open action on the chosen files: one call per file, one call for all of them, or one call for a pair. */
     function runAction(done) {
         results.innerHTML = ''; // what an earlier run said is not the answer to this one
+        if (!postMode && !creating && ids.length > (Dvx.config.maxReview || 50)) {
+            // each result waits for the person's OK, so a very long list is done in several runs
+            Dvx.toast('Choose up to ' + (Dvx.config.maxReview || 50) + ' files at a time: each result waits for your OK.', 'error');
+            done();
+            return;
+        }
         var f = Dvx.qs('[data-op-form]', panel);
         var params;
         try { params = flowCtl ? flowCtl.collect() : Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
