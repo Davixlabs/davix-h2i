@@ -84,6 +84,15 @@ final class TextWriter {
                     'detected_source_language' => isset( $result['detected_source_language'] ) ? (string) $result['detected_source_language'] : '',
                 );
                 break;
+            case 'ai.documents.classify':
+                $labels = isset( $result['label'] ) ? array( (string) $result['label'] ) : array();
+                foreach ( isset( $result['alternatives'] ) ? (array) $result['alternatives'] : array() as $alt ) {
+                    if ( is_array( $alt ) && isset( $alt['label'] ) && isset( $alt['confidence'] ) && (float) $alt['confidence'] >= 0.5 ) {
+                        $labels[] = (string) $alt['label'];
+                    }
+                }
+                $out = array( 'categories' => array_slice( array_values( array_unique( array_filter( $labels ) ) ), 0, 3 ) );
+                break;
             case 'ai.documents.correct':
                 $out = array(
                     'corrected_text' => isset( $result['corrected_text'] ) ? (string) $result['corrected_text'] : '',

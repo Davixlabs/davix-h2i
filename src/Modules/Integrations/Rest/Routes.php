@@ -32,6 +32,12 @@ final class Routes {
         return self::context_for( $post_id );
     }
 
+    /** The names of the categories a product can be put in (the AI picks among these; it never makes a new one). */
+    private static function categories() {
+        $names = get_terms( array( 'taxonomy' => 'product_cat', 'hide_empty' => false, 'fields' => 'names', 'number' => 50, 'exclude' => array( (int) get_option( 'default_product_cat', 0 ) ) ) );
+        return is_wp_error( $names ) ? array() : array_values( array_map( 'strval', $names ) );
+    }
+
     private static function context_for( $post_id ) {
         $post   = get_post( $post_id );
         $images = array();
@@ -51,6 +57,7 @@ final class Routes {
             'title'   => get_the_title( $post ),
             'product' => 'product' === $post->post_type && class_exists( 'WooCommerce' ),
             'images'  => $images,
+            'categories' => 'product' === $post->post_type ? self::categories() : array(),
             'seo'     => $seo ? array( 'id' => $seo['id'], 'label' => $seo['label'] ) : null,
         );
     }

@@ -81,7 +81,8 @@
     var LABELS = {
         title: 'Post title', excerpt: 'Excerpt', slug: 'Link ending (slug)', content: 'The text of the post (replaces it)',
         short_description: 'Short description', description: 'Description',
-        seo_title: 'SEO title', seo_description: 'SEO description', seo_keywords: 'SEO keywords'
+        seo_title: 'SEO title', seo_description: 'SEO description', seo_keywords: 'SEO keywords',
+        product_tags: 'Product tags', product_categories: 'Categories'
     };
 
     // ------------------------------------------------------------------ one element of the page (a block, a widget)
@@ -122,7 +123,9 @@
             'ai.documents.summarize': { summary: withSeo([product ? 'short_description' : 'excerpt']) },
             'ai.content.title': { title: withSeo(['title']) },
             'ai.documents.correct': { corrected_text: withSeo(['content']) },
-            'ai.content.product-description': { name: withSeo(['title']), short_description: withSeo(['short_description']), long_description: withSeo(['description']) }
+            'ai.content.product-description': { name: withSeo(['title']), short_description: withSeo(['short_description']), long_description: withSeo(['description']) },
+            'ai.content.tags': { tags: product ? [t('product_tags')] : [] },
+            'ai.documents.classify': { categories: product ? [t('product_categories')] : [] }
         };
         var found = map[op] || {};
         if (embed || ctx.server) {
@@ -183,7 +186,7 @@
         var remote = {};
         var local = [];
         picks.forEach(function (p) {
-            if (embed || ctx.server || p.target.indexOf('seo_') === 0) { remote[p.target] = p.value; } else { local.push(p); }
+            if (embed || ctx.server || p.target.indexOf('seo_') === 0 || p.target.indexOf('product_') === 0) { remote[p.target] = p.value; } else { local.push(p); }
         });
         var chain = Promise.resolve();
         var rows = [];
@@ -329,84 +332,139 @@
 
     function costOf(op) { var g = window.DvxGate && window.DvxGate.info(op); return g ? ' <span class="dvx-cost-pill">' + esc(Dvx.units(g.cost)) + '</span>' : ''; }
 
-    // Each field of a product that can be written: what it is called, which action writes it, which part of the answer goes in it, and where.
+    // Everything a product has that can be written, by what it is called: the text fields, the search engine fields, the tags and categories, and the alt text and caption of each photo.
+    // `op` writes it, `key` is the part of the answer that goes in it, `target` is where. Nothing here is a tool to learn: tick it, and it is written.
     var PRODUCT_FIELDS = [
-        { id: 'name', label: 'Product name', op: 'ai.content.product-description', key: 'name', target: 'title' },
-        { id: 'short', label: 'Short description', op: 'ai.content.product-description', key: 'short_description', target: 'short_description' },
-        { id: 'long', label: 'Description', op: 'ai.content.product-description', key: 'long_description', target: 'description' },
-        { id: 'seo_title', label: 'SEO title', op: 'ai.content.seo', key: 'title', target: 'seo_title', seo: true },
-        { id: 'seo_description', label: 'SEO description', op: 'ai.content.seo', key: 'meta_description', target: 'seo_description', seo: true },
-        { id: 'seo_keywords', label: 'SEO keywords', op: 'ai.content.seo', key: 'keywords', target: 'seo_keywords', seo: true }
+        { id: 'name', group: 'Text', label: 'Product name', op: 'ai.content.product-description', key: 'name', target: 'title' },
+        { id: 'short', group: 'Text', label: 'Short description', op: 'ai.content.product-description', key: 'short_description', target: 'short_description' },
+        { id: 'long', group: 'Text', label: 'Description', op: 'ai.content.product-description', key: 'long_description', target: 'description' },
+        { id: 'seo_title', group: 'Search engines', label: 'SEO title', op: 'ai.content.seo', key: 'title', target: 'seo_title', seo: true },
+        { id: 'seo_description', group: 'Search engines', label: 'SEO description', op: 'ai.content.seo', key: 'meta_description', target: 'seo_description', seo: true },
+        { id: 'seo_keywords', group: 'Search engines', label: 'SEO keywords', op: 'ai.content.seo', key: 'keywords', target: 'seo_keywords', seo: true },
+        { id: 'tags', group: 'Tags and categories', label: 'Product tags', op: 'ai.content.tags', key: 'tags', target: 'product_tags', photo: true, note: 'from the main photo; added to the tags it has' },
+        { id: 'cats', group: 'Tags and categories', label: 'Categories', op: 'ai.documents.classify', key: 'categories', target: 'product_categories', categories: true, note: 'only from the categories you already have; added to the ones it has' }
     ];
-    var PRODUCT_TITLES = { 'ai.content.product-description': 'Product text', 'ai.content.seo': 'Search engine text' };
+    var PHOTO_FIELDS = [{ id: 'alt', label: 'Alt text', op: 'ai.content.alt-text' }, { id: 'caption', label: 'Caption', op: 'ai.content.caption' }];
+    var PRODUCT_TITLES = { 'ai.content.product-description': 'Product text', 'ai.content.seo': 'Search engine text', 'ai.content.tags': 'Product tags', 'ai.documents.classify': 'Categories' };
+    var MAX_PHOTOS = 12;
 
     function shorten(text) { text = plain(text); return text.length > 90 ? text.slice(0, 90) + '…' : text; }
+    function allowedOp(op) { return !window.DvxGate || window.DvxGate.allowed(op); }
+    function costSum(ops) { return ops.reduce(function (sum, op) { var g = window.DvxGate && window.DvxGate.info(op); return sum + (g ? Number(g.cost) : 0); }, 0); }
 
-    /** The fields of a product: tick the ones to write, see each suggestion next to what is there now, and it goes into that field when accepted. */
+    /**
+     * The sidebar of a product: every field that can be written, in one list. Tick what you want written; each suggestion is shown next to what the field
+     * holds now, and it goes into that field when you accept it (and is read back). The photos' alt text and captions are in the same list.
+     */
     function productTab(host, ctx) {
-        var fields = PRODUCT_FIELDS.filter(function (f) { return (!f.seo || ctx.seo) && window.DvxGate && window.DvxGate.allowed(f.op); });
-        var rows = fields.map(function (f) {
+        var photos = (ctx.images || []).slice(0, MAX_PHOTOS);
+        var main = photos.filter(function (i) { return i.featured; })[0] || photos[0] || null;
+        var fields = PRODUCT_FIELDS.filter(function (f) {
+            return allowedOp(f.op) && (!f.seo || ctx.seo) && (!f.photo || main) && (!f.categories || (ctx.categories || []).length > 1);
+        });
+        var photoOps = PHOTO_FIELDS.filter(function (o) { return allowedOp(o.op); });
+
+        var html = '<div class="dvx-post-tool"><h3>Write this product</h3><p class="description">Tick what you want written. Each suggestion is shown next to what is there now, and it goes into that field only when you accept it.</p>';
+        var group = '';
+        fields.forEach(function (f) {
+            if (f.group !== group) { group = f.group; html += '<h4 class="dvx-fields__title">' + esc(group) + '</h4>'; }
             var now = shorten(readField(f.target, ctx));
             var label = f.seo ? f.label.replace('SEO', ctx.seo.label) : f.label;
-            return '<label class="dvx-field"><input type="checkbox" class="dvx-check" data-field="' + f.id + '" checked /><span class="dvx-field__name">' + esc(label) + '</span><span class="dvx-field__now">' + (now ? esc(now) : '<em>empty</em>') + '</span></label>';
-        }).join('');
-        host.innerHTML = '<div class="dvx-post-tool"><h3>Write this product</h3>' +
-            '<p class="description">Tick the fields you want the AI to write. You see each suggestion next to what is there now, and it goes into that field only when you accept it.</p>' +
-            (rows ? '<div class="dvx-fields">' + rows + '</div><div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-act="write">Write the ticked fields</button><span class="dvx-muted" data-cost></span></div>' : '<p class="dvx-muted">Your plan does not include writing for these fields.</p>') +
-            '<h3>Other</h3>' +
-            '<div class="dvx-post-card"><div><strong>The product photos</strong><p>Alt text, smaller files, a new background and more, for every photo of the product and its gallery. You see each result first.</p></div><button type="button" class="dvs-btn" data-act="photos">Open</button></div>' +
+            html += '<label class="dvx-field"><input type="checkbox" class="dvx-check" data-field="' + f.id + '" checked /><span class="dvx-field__name">' + esc(label) + '</span><span class="dvx-field__now">' + (now ? esc(now) : '<em>empty</em>') + (f.note ? '<small>' + esc(f.note) + '</small>' : '') + '</span></label>';
+        });
+        if (photos.length && photoOps.length) {
+            html += '<h4 class="dvx-fields__title">Photos</h4>';
+            photos.forEach(function (i) {
+                html += '<div class="dvx-photo"><img src="' + esc(i.thumb) + '" alt="" /><div class="dvx-photo__body"><strong>' + esc(i.title || ('#' + i.id)) + (i.featured ? ' <em>(main photo)</em>' : '') + '</strong>';
+                photoOps.forEach(function (o) {
+                    var now = o.id === 'alt' ? i.alt : '';
+                    html += '<label class="dvx-photo__field"><input type="checkbox" class="dvx-check" data-photo="' + i.id + '" data-pop="' + o.id + '"' + (o.id === 'alt' && i.alt ? '' : ' checked') + ' /> ' + esc(o.label) + (now ? ' <span class="dvx-field__now">' + esc(shorten(now)) + '</span>' : '') + '</label>';
+                });
+                html += '</div></div>';
+            });
+        }
+        var any = fields.length || (photos.length && photoOps.length);
+        html += any ? '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-act="write">Write the ticked fields</button><span class="dvx-muted" data-cost></span></div>' : '<p class="dvx-muted">Your plan does not include writing for these fields.</p>';
+        html += '<h4 class="dvx-fields__title">Also</h4>' +
             '<div class="dvx-post-card"><div><strong>A card image of the product' + costOf('render.html-to-image') + '</strong><p>Photo, name, short description and price, ready for social media. You see it first.</p></div><button type="button" class="dvs-btn" data-act="card">Make</button></div>' +
+            (photos.length ? '<div class="dvx-post-card"><div><strong>Edit the photos themselves</strong><p>Resize, make smaller, change the background and more. This opens the Media Library tools for the photos.</p></div><button type="button" class="dvs-btn" data-act="photos">Open</button></div>' : '') +
             '<p class="dvx-muted" data-msg aria-live="polite"></p></div>';
+        host.innerHTML = html;
+
         var cost = host.querySelector('[data-cost]');
-        function ticked() { return fields.filter(function (f) { return host.querySelector('[data-field="' + f.id + '"]').checked; }); }
-        function ops() { return ticked().reduce(function (list, f) { return list.indexOf(f.op) < 0 ? list.concat(f.op) : list; }, []); }
+        function tickedFields() { return fields.filter(function (f) { return host.querySelector('[data-field="' + f.id + '"]').checked; }); }
+        function tickedPhotos() {
+            var list = [];
+            Dvx.qsa('[data-photo]:checked', host).forEach(function (c) {
+                var o = photoOps.filter(function (x) { return x.id === c.getAttribute('data-pop'); })[0];
+                var i = photos.filter(function (x) { return String(x.id) === c.getAttribute('data-photo'); })[0];
+                if (o && i) { list.push({ photo: i, op: o }); }
+            });
+            return list;
+        }
+        /** One call for each action the ticked fields need (the product text is one call for the name and both descriptions), one for each ticked photo and action. */
+        function plan() {
+            var calls = [];
+            tickedFields().forEach(function (f) {
+                var call = calls.filter(function (c) { return c.op === f.op && !f.photo; })[0];
+                if (call) { call.fields.push(f); } else { calls.push({ op: f.op, fields: [f], object: f.photo ? main.id : 0 }); }
+            });
+            tickedPhotos().forEach(function (t) { calls.push({ op: t.op.op, photo: t.photo, label: t.op.label }); });
+            return calls;
+        }
         function showCost() {
             if (!cost) { return; }
-            var total = ops().reduce(function (sum, op) { var g = window.DvxGate && window.DvxGate.info(op); return sum + (g ? Number(g.cost) : 0); }, 0);
+            var total = costSum(plan().map(function (c) { return c.op; }));
             cost.textContent = total ? 'Cost: ' + Dvx.units(total) : '';
         }
         host.addEventListener('change', showCost);
         showCost();
 
-        /** What each action is given to work from: the product's name and its text (the photo comes with the product through its post). */
+        /** What each action is given to work from: the product's name and text, or (for the tags) its main photo. */
         function paramsFor(op) {
             var name = readField('title', ctx);
             var text = [readField('short_description', ctx), readField('description', ctx)].filter(Boolean).join('\n\n');
-            return op === 'ai.content.seo' ? { text: [name, text].filter(Boolean).join('\n\n') } : { product_name: name, text: text };
+            if (op === 'ai.content.seo') { return { text: [name, text].filter(Boolean).join('\n\n') }; }
+            if (op === 'ai.documents.classify') { return { text: [name, text].filter(Boolean).join('\n\n'), labels: ctx.categories }; }
+            if (op === 'ai.content.tags') { return {}; }
+            return { product_name: name, text: text };
+        }
+
+        function run(call) {
+            var photo = !!call.photo;
+            var objectId = photo ? call.photo.id : (call.object || 0);
+            var title = photo ? (call.label + ': ' + (call.photo.title || ('#' + call.photo.id))) : PRODUCT_TITLES[call.op];
+            return Dvx.runOperation({ operation: call.op, object_id: objectId, params: photo ? {} : paramsFor(call.op), post_id: ctx.id, source: 'editor', preview: true })
+                .then(function (out) {
+                    var item = { title: title, op: call.op, objectId: objectId, mode: '', name: '', outcome: out };
+                    if (!photo && out && out.ok && out.preview && out.preview.kind === 'text') {
+                        // only the ticked fields are shown, each one going into its own field
+                        var text = {};
+                        var targets = {};
+                        var by = {};
+                        call.fields.forEach(function (f) {
+                            if (out.text[f.key] !== undefined && out.text[f.key] !== '' && !(Array.isArray(out.text[f.key]) && !out.text[f.key].length)) { text[f.key] = out.text[f.key]; }
+                            var option = (targetsFor(call.op, ctx)[f.key] || []).filter(function (t) { return t.id === f.target; })[0];
+                            if (option) { targets[f.key] = [Object.assign({}, option, { optional: false })]; by[f.key] = f.target; }
+                        });
+                        out.text = text;
+                        item.targets = targets;
+                        item.current = function (key) { return by[key] ? readField(by[key], ctx) : null; };
+                        item.save = function (picks) { return save(call.op, picks, ctx); };
+                    }
+                    return item;
+                })
+                .catch(function (err) { return { title: title, op: call.op, objectId: objectId, outcome: err.data && err.data.ok === false ? err.data : null, error: err }; });
         }
 
         function write(button) {
-            var chosen = ticked();
-            if (!chosen.length) { Dvx.toast('Tick at least one field.', 'info'); return; }
+            var calls = plan();
+            if (!calls.length) { Dvx.toast('Tick at least one field.', 'info'); return; }
+            if (calls.length > (Dvx.config.maxReview || 50)) { Dvx.toast('Tick fewer fields: each result waits for your OK.', 'error'); return; }
             button.disabled = true;
             var items = [];
             var chain = Promise.resolve();
-            ops().forEach(function (op) {
-                chain = chain.then(function () {
-                    var mine = chosen.filter(function (f) { return f.op === op; });
-                    return Dvx.runOperation({ operation: op, object_id: 0, params: paramsFor(op), post_id: ctx.id, source: 'editor', preview: true })
-                        .then(function (out) {
-                            var item = { title: PRODUCT_TITLES[op], op: op, objectId: 0, mode: '', name: '', outcome: out };
-                            if (out && out.ok && out.preview && out.preview.kind === 'text') {
-                                // only the ticked fields are shown, each one going into its own field
-                                var text = {};
-                                var targets = {};
-                                var by = {};
-                                mine.forEach(function (f) {
-                                    if (out.text[f.key] !== undefined && out.text[f.key] !== '') { text[f.key] = out.text[f.key]; }
-                                    var option = (targetsFor(op, ctx)[f.key] || []).filter(function (t) { return t.id === f.target; })[0];
-                                    if (option) { targets[f.key] = [Object.assign({}, option, { optional: false })]; by[f.key] = f.target; }
-                                });
-                                out.text = text;
-                                item.targets = targets;
-                                item.current = function (key) { return by[key] ? readField(by[key], ctx) : null; };
-                                item.save = function (picks) { return save(op, picks, ctx); };
-                            }
-                            items.push(item);
-                        })
-                        .catch(function (err) { items.push({ title: PRODUCT_TITLES[op], op: op, objectId: 0, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
-                });
-            });
+            calls.forEach(function (call) { chain = chain.then(function () { return run(call); }).then(function (item) { items.push(item); }); });
             chain.then(function () { window.DvxDrawer.enterReview(items); }).then(function () { button.disabled = false; }, function () { button.disabled = false; });
         }
 
@@ -414,12 +472,8 @@
             var b = e.target.closest('[data-act]');
             if (!b) { return; }
             var act = b.getAttribute('data-act');
-            var msg = host.querySelector('[data-msg]');
             if (act === 'write') { write(b); }
-            if (act === 'photos') {
-                var photos = (ctx.images || []).map(function (i) { return i.id; });
-                if (photos.length) { window.DvxDrawer.open(photos); } else { msg.textContent = 'This product has no photos yet.'; }
-            }
+            if (act === 'photos') { window.DvxDrawer.open(photos.map(function (i) { return i.id; })); }
             if (act === 'card') {
                 b.disabled = true;
                 Dvx.runOperation({ operation: 'render.html-to-image', params: { html: CARD_HTML, css: CARD_CSS, width: 1200, height: 630 }, post_id: ctx.id, object_id: 0, source: 'editor', preview: true })

@@ -24,6 +24,7 @@ return array(
         'ai.content.product-description',
         'ai.documents.translate',
         'ai.documents.correct',
+        'ai.documents.classify',
         'ai.generation.generate',
         'ai.generation.background',
         'ai.generation.product',

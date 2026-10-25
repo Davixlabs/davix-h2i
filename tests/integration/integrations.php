@@ -115,6 +115,33 @@ $seo_meta   = Seo::detect();
 dvx_ok( ! is_wp_error( $seo_rows ) && 3 === count( $seo_rows ) && ! in_array( false, wp_list_pluck( $seo_rows, 'ok' ), true ), 'integrations: the SEO title, description and keywords are saved and read back' );
 dvx_ok( 'A search title' === get_post_meta( $int_post, $seo_meta['title'], true ) && 'A search description' === get_post_meta( $int_post, $seo_meta['description'], true ), 'integrations: they are in the own fields of the SEO plugin' );
 
+// the tags and categories of a product are added to what it has, read back, and a suggestion never makes a new category
+if ( class_exists( 'WooCommerce' ) ) {
+    foreach ( array( 'Dvx Bakery', 'Dvx Drinks' ) as $dvx_cat ) {
+        if ( ! term_exists( $dvx_cat, 'product_cat' ) ) {
+            wp_insert_term( $dvx_cat, 'product_cat' );
+        }
+    }
+    $dvx_product = new \WC_Product_Simple();
+    $dvx_product->set_name( 'Dvx loaf' );
+    $dvx_pid = $dvx_product->save();
+    $rows    = \DavixWP\Modules\Integrations\Posts\Fields::write( $dvx_pid, array( 'product_tags' => 'dvx-one, dvx-two', 'product_categories' => 'Dvx Bakery, Not A Category' ) );
+    dvx_ok( ! is_wp_error( $rows ) && 2 === count( $rows ) && $rows[0]['ok'] && $rows[1]['ok'], 'integrations: tags and categories are saved and read back' );
+    dvx_ok( array( 'dvx-one', 'dvx-two' ) === wp_get_object_terms( $dvx_pid, 'product_tag', array( 'fields' => 'names', 'orderby' => 'name' ) ), 'integrations: new tags are created' );
+    dvx_ok( array( 'Dvx Bakery' ) === wp_get_object_terms( $dvx_pid, 'product_cat', array( 'fields' => 'names' ) ) && ! term_exists( 'Not A Category', 'product_cat' ), 'integrations: only a category that exists is used, and "Uncategorized" makes way for it' );
+    $classified = TextWriter::normalize( 'ai.documents.classify', array( 'label' => 'A', 'confidence' => 0.9, 'alternatives' => array( array( 'label' => 'B', 'confidence' => 0.7 ), array( 'label' => 'C', 'confidence' => 0.2 ) ) ) );
+    dvx_ok( array( 'A', 'B' ) === $classified['categories'], 'integrations: the best label and the likely alternatives become the categories' );
+    wp_delete_post( $dvx_pid, true );
+    foreach ( array( 'Dvx Bakery', 'Dvx Drinks' ) as $dvx_cat ) {
+        $dvx_term = get_term_by( 'name', $dvx_cat, 'product_cat' );
+        $dvx_term && wp_delete_term( $dvx_term->term_id, 'product_cat' );
+    }
+    foreach ( array( 'dvx-one', 'dvx-two' ) as $dvx_tag ) {
+        $dvx_term = get_term_by( 'name', $dvx_tag, 'product_tag' );
+        $dvx_term && wp_delete_term( $dvx_term->term_id, 'product_tag' );
+    }
+}
+
 global $wpdb;
 $wpdb->query( 'DELETE FROM ' . \DavixWP\Core\Installer::jobs_table() . ' WHERE object_id IN (' . implode( ',', array_map( 'intval', $int_ids ) ) . ')' ); // phpcs:ignore WordPress.DB
 foreach ( array_merge( $int_ids, array( $int_post ) ) as $int_id ) {

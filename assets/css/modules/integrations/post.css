@@ -22,3 +22,9 @@
 .dvx-field__name { font-weight: 600; }
 .dvx-field__now { min-width: 0; color: var(--dvs-text-secondary); font-size: 12px; overflow-wrap: anywhere; }
 @media (max-width: 480px) { .dvx-field { grid-template-columns: auto minmax(0, 1fr); } .dvx-field__now { grid-column: 2; } }
+.dvx-fields__title { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dvs-text-secondary); }
+.dvx-field__now small { display: block; margin-top: 2px; opacity: 0.8; }
+.dvx-photo { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); border-radius: var(--dvs-radius, 8px); }
+.dvx-photo img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }
+.dvx-photo__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dvx-photo__field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }

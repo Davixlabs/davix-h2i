@@ -24,6 +24,8 @@ final class Fields {
         'seo_title'         => 'SEO title',
         'seo_description'   => 'SEO description',
         'seo_keywords'      => 'SEO keywords',
+        'product_tags'      => 'Product tags',
+        'product_categories' => 'Categories',
     );
 
     /** @return array<string,string> field => its text now (only the fields that exist for this post) */
@@ -41,6 +43,10 @@ final class Fields {
             $out['short_description'] = (string) $post->post_excerpt;
             $out['description']       = (string) $post->post_content;
         }
+        if ( 'product' === $post->post_type ) {
+            $out['product_tags']       = self::terms( $post_id, 'product_tag' );
+            $out['product_categories'] = self::terms( $post_id, 'product_cat' );
+        }
         $seo = Seo::detect();
         if ( $seo ) {
             $out['seo_title']       = (string) get_post_meta( $post_id, $seo['title'], true );
@@ -48,6 +54,43 @@ final class Fields {
             $out['seo_keywords']    = (string) get_post_meta( $post_id, $seo['keywords'], true );
         }
         return $out;
+    }
+
+    /** The names of the terms a post has in a taxonomy, as one comma separated text. */
+    private static function terms( $post_id, $taxonomy ) {
+        $names = wp_get_object_terms( $post_id, $taxonomy, array( 'fields' => 'names' ) );
+        return is_wp_error( $names ) ? '' : implode( ', ', $names );
+    }
+
+    /** The names from a text such as "a, b, c" (at most 10, no empty ones). */
+    private static function names( $text ) {
+        return array_slice( array_values( array_unique( array_filter( array_map( 'trim', explode( ',', wp_strip_all_tags( (string) $text ) ) ) ) ) ), 0, 10 );
+    }
+
+    /**
+     * Adds tags (new ones are created) or categories (only ones that exist: a suggestion never makes a new category) to a product. What it had stays.
+     *
+     * @return string[] the names that were meant to be added
+     */
+    private static function add_terms( $post_id, $taxonomy, $text ) {
+        $wanted = self::names( $text );
+        if ( 'product_cat' === $taxonomy ) {
+            $wanted = array_values(
+                array_filter(
+                    $wanted,
+                    function ( $name ) {
+                        return (bool) term_exists( $name, 'product_cat' );
+                    }
+                )
+            );
+        }
+        if ( $wanted ) {
+            wp_set_object_terms( $post_id, $wanted, $taxonomy, true );
+            if ( 'product_cat' === $taxonomy && (int) get_option( 'default_product_cat', 0 ) ) {
+                wp_remove_object_terms( $post_id, (int) get_option( 'default_product_cat' ), 'product_cat' ); // "Uncategorized" is only there until a real category is
+            }
+        }
+        return $wanted;
     }
 
     /**
@@ -59,6 +102,7 @@ final class Fields {
         $before = self::read( $post_id );
         $update = array( 'ID' => $post_id );
         $seo    = array();
+        $added  = array();
         foreach ( $fields as $field => $value ) {
             $value = (string) $value;
             if ( 'title' === $field ) {
@@ -69,6 +113,8 @@ final class Fields {
                 $update['post_name'] = sanitize_title( $value );
             } elseif ( 'description' === $field ) {
                 $update['post_content'] = wp_kses_post( $value );
+            } elseif ( 'product_tags' === $field || 'product_categories' === $field ) {
+                $added[ $field ] = self::add_terms( $post_id, 'product_tags' === $field ? 'product_tag' : 'product_cat', $value );
             } else {
                 $seo[ substr( $field, 4 ) ] = $value; // seo_title -> title
             }
@@ -91,6 +137,18 @@ final class Fields {
         };
         $changes = array();
         foreach ( $fields as $field => $value ) {
+            if ( isset( $added[ $field ] ) ) {
+                // terms are added to what the product has: it holds when every name that was meant is there now
+                $have      = array_map( 'strtolower', self::names( $after[ $field ] ) );
+                $changes[] = array(
+                    'field'  => $field,
+                    'label'  => self::LABELS[ $field ],
+                    'before' => $before[ $field ],
+                    'after'  => $after[ $field ],
+                    'ok'     => (bool) $added[ $field ] && ! array_diff( array_map( 'strtolower', $added[ $field ] ), $have ),
+                );
+                continue;
+            }
             $meant = $value;
             if ( 'slug' === $field ) {
                 $meant = sanitize_title( $value );
