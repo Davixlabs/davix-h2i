@@ -5,19 +5,18 @@
     if (!cfg || window.DavixBuilderHost) { return; }
     var frame = null;
     var shownPost = 0;
-    var pending = { tab: '', element: null }; // what the frame is asked to show when it is ready: the post's sidebar, or one element of the page
+    var pending = null; // the element the frame is asked to show when it is ready
 
     /** Only what can travel to the frame; the way back into the builder (apply) stays here. */
-    function sendable(element) { return element ? { kind: element.kind, text: element.text, context: element.context || '' } : null; }
+    function sendable(element) { return { kind: element.kind, text: element.text, context: element.context || '', attachment: element.attachment || 0 }; }
 
     /**
      * @param {number} postId
-     * @param {string} [tab]     a tab of the post's sidebar
-     * @param {object} [element] one element of the page: { kind, text, context, apply(target, value) -> { before, after } }
+     * @param {object} element one element of the page: { kind, text, context, attachment (an image), apply(target, value) -> { before, after } }
      */
-    function show(postId, tab, element) {
-        if (!postId) { return; }
-        pending = { tab: tab || '', element: element || null };
+    function show(postId, element) {
+        if (!postId || !element) { return; }
+        pending = element;
         if (frame && shownPost !== postId) { frame.remove(); frame = null; }
         if (!frame) {
             frame = document.createElement('iframe');
@@ -34,7 +33,7 @@
     }
 
     function open() {
-        frame.contentWindow.postMessage({ davixEmbed: 'open', tab: pending.tab, element: sendable(pending.element) }, window.location.origin);
+        frame.contentWindow.postMessage({ davixEmbed: 'open', element: sendable(pending) }, window.location.origin);
     }
 
     window.addEventListener('message', function (e) {
@@ -42,10 +41,10 @@
         var what = e.data.davixEmbed;
         if (what === 'ready') { open(); }
         if (what === 'closed') { setTimeout(function () { if (frame) { frame.hidden = true; } }, 320); }
-        if (what === 'apply' && pending.element) {
+        if (what === 'apply' && pending) {
             // the frame asks for a result to be put into the element; the answer is what the element holds afterwards
             var result;
-            try { result = pending.element.apply(e.data.target, e.data.value); } catch (err) { result = { before: '', after: '' }; }
+            try { result = pending.apply(e.data.target, e.data.value); } catch (err) { result = { before: '', after: '' }; }
             frame.contentWindow.postMessage({ davixEmbed: 'applied', id: e.data.id, result: result }, window.location.origin);
         }
     });
@@ -63,11 +62,6 @@
         return el;
     }
 
-    /** The button of a builder's bar: it opens the sidebar of the post. */
-    function button(tag, cls, postId) {
-        return icon(tag, cls, function () { show(typeof postId === 'function' ? postId() : postId); });
-    }
-
     /** Runs fn now and whenever the builder redraws its bar (the builders are single-page apps that rebuild their bars). */
     function keep(fn) {
         var queued = false;
@@ -76,5 +70,5 @@
         run();
     }
 
-    window.DavixBuilderHost = { open: show, button: button, icon: icon, keep: keep };
+    window.DavixBuilderHost = { open: show, icon: icon, keep: keep };
 })();

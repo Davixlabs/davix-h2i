@@ -10,7 +10,7 @@
     var cfg = window.DavixH2I || {};
 
     // which attribute holds the attachment id of each block
-    var ID_ATTR = { 'core/image': 'id', 'core/cover': 'id', 'core/media-text': 'mediaId' };
+    var IMAGE_ATTRS = { 'core/image': { id: 'id', url: 'url' }, 'core/cover': { id: 'id', url: 'url' }, 'core/media-text': { id: 'mediaId', url: 'mediaUrl', more: { mediaType: 'image' } } };
 
     // the blocks that hold a text of their own, and what kind of element each one is for the sidebar
     var TEXT_KIND = { 'core/paragraph': 'text', 'core/heading': 'heading' };
@@ -68,16 +68,31 @@
                             onClick: function () { openForText(props); }
                         })));
             }
-            var attr = ID_ATTR[props.name];
-            var id = attr ? props.attributes[attr] : 0;
-            if (!attr || !id || !props.isSelected) { return el(BlockEdit, props); }
+            var image = IMAGE_ATTRS[props.name];
+            if (!image || !props.isSelected) { return el(BlockEdit, props); }
+            var id = props.attributes[image.id];
+            var icon = (cfg.logoBlack || cfg.logo) ? el('img', { src: cfg.logoBlack || cfg.logo, alt: '', style: { width: 20, height: 20 } }) : 'images-alt2';
+            // an image that is there is edited; an empty block is where a new image is made
             return el(Fragment, null,
                 el(BlockEdit, props),
                 el(wp.blockEditor.BlockControls, { group: 'other' },
                     el(wp.components.ToolbarButton, {
-                        icon: (cfg.logoBlack || cfg.logo) ? el('img', { src: cfg.logoBlack || cfg.logo, alt: '', style: { width: 20, height: 20 } }) : 'images-alt2',
-                        label: __('Edit with Davix H2I', 'davix-h2i'),
-                        onClick: function () { if (window.DvxDrawer) { window.DvxDrawer.open([id]); } }
+                        icon: icon,
+                        label: id ? __('Edit this image with Davix H2I', 'davix-h2i') : __('Make an image with Davix H2I', 'davix-h2i'),
+                        onClick: function () {
+                            if (!window.DvxPost) { return; }
+                            window.DvxPost.openElement({
+                                kind: 'image',
+                                attachment: id || 0,
+                                apply: function (target, made) {
+                                    var attrs = {};
+                                    attrs[image.id] = made.id;
+                                    attrs[image.url] = made.url;
+                                    props.setAttributes(Object.assign(attrs, image.more || {}));
+                                    return { before: '', after: made.url };
+                                }
+                            });
+                        }
                     })));
         };
     }, 'withDavixToolbar');

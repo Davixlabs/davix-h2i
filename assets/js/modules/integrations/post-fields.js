@@ -1,0 +1,201 @@
+/* The tabs of the sidebar of one post, page or product. Each tab is a list of the fields of the post: the title, the excerpt (for a product the name and the two
+   descriptions), the search engine text, the tags and categories of a product. A field has the actions that can write it (suggest, summarize, fix the grammar,
+   translate ...): choose one and press Write, and the suggestion is shown next to what the field holds now; it goes into that field only when you accept it,
+   and is read back. The Images tab does the same for the alt text and caption of each image. */
+(function () {
+    'use strict';
+    if (!window.Dvx || !window.DvxPost) { return; }
+    var esc = Dvx.esc;
+    var P = window.DvxPost;
+    var CARD_HTML = '<div class="card"><img src="{product_image_url}" alt=""><div class="info"><div class="shop">{site_name}</div><h1>{product_name}</h1><p>{product_short_description}</p><div class="price">{product_price}</div></div></div>';
+    var CARD_CSS = 'body{margin:0;font-family:system-ui,sans-serif}.card{display:flex;width:1200px;height:630px;overflow:hidden;background:#fff;color:#111}.card img{width:50%;height:100%;object-fit:cover}.info{padding:56px;display:flex;flex-direction:column;justify-content:center;gap:16px}.shop{color:#c0007a;font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{margin:0;font-size:56px}p{margin:0;font-size:24px;color:#444}.price{font-size:44px;font-weight:800}';
+    var MAX_PHOTOS = 12;
+
+    function allowed(op) { return !window.DvxGate || window.DvxGate.allowed(op); }
+    function cost(op) { var g = window.DvxGate && window.DvxGate.info(op); return g ? Number(g.cost) : 0; }
+    function shorten(text) { text = P.plain(text); return text.length > 110 ? text.slice(0, 110) + '…' : text; }
+
+    // ------------------------------------------------------------------ what each action works from
+    /** The words of the post: the name or title, the short text, the long text. */
+    function words(ctx) {
+        var name = P.readField('title', ctx);
+        var shortText = P.readField(ctx.product ? 'short_description' : 'excerpt', ctx);
+        var longText = P.readField(ctx.product ? 'description' : 'content', ctx);
+        return { name: name, short: shortText, long: longText, all: [name, shortText, longText].filter(Boolean).join('\n\n') };
+    }
+    function mainPhoto(ctx) { var list = ctx.images || []; return list.filter(function (i) { return i.featured; })[0] || list[0] || null; }
+
+    // An action: what it is called, which operation does it, which part of the answer goes in the field, and what it is given. `ofField` actions work on the text the field holds.
+    function write(key, label) { return { label: label, op: 'ai.content.product-description', key: key, params: function (ctx) { var w = words(ctx); return { product_name: w.name, text: [w.short, w.long].filter(Boolean).join('\n\n') }; } }; }
+    var TITLES = { label: 'Title ideas', op: 'ai.content.title', key: 'title', params: function (ctx) { return { text: words(ctx).all }; } };
+    var SUMMARY = { label: 'Summarize the text', op: 'ai.documents.summarize', key: 'summary', params: function (ctx) { var w = words(ctx); return { text: w.long || w.short || w.all }; } };
+    var CORRECT = { label: 'Fix grammar and spelling', op: 'ai.documents.correct', key: 'corrected_text', ofField: true, params: function (ctx, f) { return { text: P.readField(f.target, ctx) }; } };
+    var TRANSLATE = { label: 'Translate', op: 'ai.documents.translate', key: 'translated_text', ofField: true, lang: true, params: function (ctx, f, lang) { return { text: P.readField(f.target, ctx), target_language: lang }; } };
+    function seo(key) { return { label: 'Write it', op: 'ai.content.seo', key: key, params: function (ctx) { return { text: words(ctx).all }; } }; }
+
+    /** The fields of each tab, with the actions that can write them. */
+    function fieldsOf(tab, ctx) {
+        if (tab === 'text' && ctx.product) {
+            return [
+                { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, TRANSLATE] },
+                { id: 'short', label: 'Short description', target: 'short_description', actions: [write('short_description', 'Write it from the product'), SUMMARY, CORRECT, TRANSLATE] },
+                { id: 'long', label: 'Description', target: 'description', actions: [write('long_description', 'Write it from the product'), CORRECT, TRANSLATE] }
+            ];
+        }
+        if (tab === 'text') {
+            return [
+                { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, TRANSLATE] },
+                { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, TRANSLATE] }
+            ];
+        }
+        if (tab === 'seo') {
+            var seoName = ctx.seo ? ctx.seo.label : 'SEO';
+            return [
+                { id: 'seo_title', label: seoName + ' title', target: 'seo_title', actions: [seo('title')] },
+                { id: 'seo_description', label: seoName + ' description', target: 'seo_description', actions: [seo('meta_description')] },
+                { id: 'seo_keywords', label: seoName + ' keywords', target: 'seo_keywords', actions: [seo('keywords')] }
+            ];
+        }
+        var main = mainPhoto(ctx);
+        var list = [];
+        if (main) { list.push({ id: 'tags', label: 'Product tags', target: 'product_tags', note: 'added to the tags it has', actions: [{ label: 'Suggest from the main photo', op: 'ai.content.tags', key: 'tags', object: main.id, params: function () { return {}; } }] }); }
+        if ((ctx.categories || []).length > 1) {
+            list.push({ id: 'cats', label: 'Categories', target: 'product_categories', note: 'only from the categories you already have; added to the ones it has', actions: [{ label: 'Choose from your categories', op: 'ai.documents.classify', key: 'categories', params: function (c) { return { text: words(c).all, labels: c.categories }; } }] });
+        }
+        return list;
+    }
+
+    // ------------------------------------------------------------------ running one action and showing what it suggests
+    function review(item) { window.DvxDrawer.enterReview([item]); }
+
+    function failed(title, op, err) { return { title: title, op: op, objectId: 0, outcome: err.data && err.data.ok === false ? err.data : null, error: err }; }
+
+    /** Runs the chosen action of a field; its answer goes in that field, next to what it holds now, when the person accepts it. */
+    function runField(ctx, f, action, lang, button) {
+        var params = action.params(ctx, f, lang);
+        if (action.ofField && !String(params.text || '').trim()) { Dvx.toast('This field is empty: there is nothing to work on yet.', 'info'); return; }
+        if (action.lang && !lang) { Dvx.toast('Choose the language first.', 'info'); return; }
+        var title = f.label + ': ' + action.label;
+        button.disabled = true;
+        Dvx.runOperation({ operation: action.op, object_id: action.object || 0, params: params, post_id: ctx.id, source: 'editor', preview: true })
+            .then(function (out) {
+                var item = { title: title, op: action.op, objectId: action.object || 0, mode: '', name: '', outcome: out };
+                if (out && out.ok && out.preview && out.preview.kind === 'text') {
+                    var targets = {};
+                    targets[action.key] = [{ id: f.target, label: P.fieldName(f.target, ctx), optional: false }];
+                    item.targets = targets;
+                    item.current = function (key) { return key === action.key ? P.readField(f.target, ctx) : null; };
+                    item.save = function (picks) { return P.save(action.op, picks, ctx); };
+                }
+                review(item);
+            })
+            .catch(function (err) { review(failed(title, action.op, err)); })
+            .then(function () { button.disabled = false; });
+    }
+
+    function languageSelect() {
+        var langs = (Dvx.config && Dvx.config.languages) || {};
+        return '<select class="davix-h2i-select dvx-frow__lang" data-lang hidden><option value="">Language…</option>' + Object.keys(langs).map(function (code) { return '<option value="' + esc(code) + '">' + esc(langs[code]) + '</option>'; }).join('') + '</select>';
+    }
+
+    function row(ctx, f) {
+        var usable = f.actions.filter(function (a) { return allowed(a.op); });
+        if (!usable.length) { return ''; }
+        f.usable = usable;
+        var now = shorten(P.readField(f.target, ctx));
+        return '<div class="dvx-frow" data-f="' + f.id + '"><div class="dvx-frow__head"><strong>' + esc(f.label) + '</strong><span class="dvx-field__now">' + (now ? esc(now) : '<em>empty</em>') + (f.note ? '<small>' + esc(f.note) + '</small>' : '') + '</span></div>' +
+            '<div class="dvx-frow__do">' + (usable.length > 1 ? '<select class="davix-h2i-select" data-action>' + usable.map(function (a, i) { return '<option value="' + i + '">' + esc(a.label) + '</option>'; }).join('') + '</select>' : '<span class="dvx-muted">' + esc(usable[0].label) + '</span><input type="hidden" data-action value="0" />') +
+            languageSelect() + '<button type="button" class="dvs-btn dvx-frow__go" data-write>Write</button><span class="dvx-muted" data-cost></span></div></div>';
+    }
+
+    /** One tab of fields (text, seo, terms). */
+    function fields(tab, host, ctx) {
+        var list = fieldsOf(tab, ctx);
+        var rows = list.map(function (f) { return row(ctx, f); }).join('');
+        var intro = { text: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'Tags and categories are added to the ones the product already has.' }[tab];
+        host.innerHTML = '<div class="dvx-post-tool"><p class="description">' + esc(intro) + '</p>' + (rows || '<p class="dvx-muted">Your plan does not include writing for these fields.</p>') + '</div>';
+        var byId = {};
+        list.forEach(function (f) { byId[f.id] = f; });
+
+        function sync(box) {
+            var f = byId[box.getAttribute('data-f')];
+            var action = f.usable[Number(Dvx.qs('[data-action]', box).value)];
+            Dvx.qs('[data-lang]', box).hidden = !action.lang;
+            Dvx.qs('[data-cost]', box).textContent = cost(action.op) ? Dvx.units(cost(action.op)) : '';
+        }
+        Dvx.qsa('.dvx-frow', host).forEach(sync);
+        host.onchange = function (e) { var box = e.target.closest('.dvx-frow'); if (box) { sync(box); } };
+        host.onclick = function (e) {
+            var go = e.target.closest('[data-write]');
+            if (!go) { return; }
+            var box = go.closest('.dvx-frow');
+            var f = byId[box.getAttribute('data-f')];
+            runField(ctx, f, f.usable[Number(Dvx.qs('[data-action]', box).value)], Dvx.qs('[data-lang]', box).value, go);
+        };
+    }
+
+    // ------------------------------------------------------------------ the images of the post
+    function photoItem(ctx, photo, op, label) {
+        var title = label + ': ' + (photo.title || ('#' + photo.id));
+        return Dvx.runOperation({ operation: op, object_id: photo.id, params: {}, post_id: ctx.id, source: 'editor', preview: true })
+            .then(function (out) { return { title: title, op: op, objectId: photo.id, mode: '', name: '', outcome: out }; })
+            .catch(function (err) { return failed(title, op, err); });
+    }
+
+    /** The images: the alt text and caption of each one, writing them for the images that have none, making a new image, and the Media Library tools for the images themselves. */
+    function images(host, ctx) {
+        var photos = (ctx.images || []).slice(0, MAX_PHOTOS);
+        var ops = [{ id: 'alt', label: 'Alt text', op: 'ai.content.alt-text' }, { id: 'caption', label: 'Caption', op: 'ai.content.caption' }].filter(function (o) { return allowed(o.op); });
+        var html = '<div class="dvx-post-tool">';
+        if (!photos.length) {
+            html += '<p class="dvx-muted">' + (ctx.product ? 'This product has no photos yet.' : 'This page has no images yet.') + ' You can make one.</p>';
+        } else {
+            html += '<p class="description">The images of this ' + (ctx.product ? 'product' : 'page') + '. Choose what to write for each one; the suggestion is shown next to what it has now.</p>';
+            photos.forEach(function (i) {
+                html += '<div class="dvx-photo"><img src="' + esc(i.thumb) + '" alt="" /><div class="dvx-photo__body"><strong>' + esc(i.title || ('#' + i.id)) + (i.featured ? ' <em>(main image)</em>' : '') + '</strong>' +
+                    '<span class="dvx-field__now">' + (i.alt ? 'Alt text: ' + esc(shorten(i.alt)) : '<em>no alt text</em>') + '</span><span class="dvx-photo__buttons">' +
+                    ops.map(function (o) { return '<button type="button" class="dvs-btn" data-photo="' + i.id + '" data-pop="' + o.id + '">' + esc(o.label) + '</button>'; }).join('') +
+                    '<button type="button" class="dvs-btn" data-edit="' + i.id + '">Edit the image</button></span></div></div>';
+            });
+            if (allowed('ai.content.alt-text') && photos.some(function (i) { return !i.alt; })) {
+                html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-missing>Write the alt text of the images that have none</button></div>';
+            }
+        }
+        html += '<h4 class="dvx-fields__title">Make</h4>' +
+            '<div class="dvx-post-card"><div><strong>A new image</strong><p>Describe it and the AI makes it. It is added to your Media Library; you see it first.</p></div><button type="button" class="dvs-btn" data-create>Make</button></div>' +
+            (ctx.product ? '<div class="dvx-post-card"><div><strong>A card image of the product</strong><p>Photo, name, short description and price, ready for social media. You see it first.</p></div><button type="button" class="dvs-btn" data-card>Make</button></div>' : '') +
+            '</div>';
+        host.innerHTML = html;
+
+        host.onclick = function (e) {
+            var photoBtn = e.target.closest('[data-photo]');
+            var edit = e.target.closest('[data-edit]');
+            if (photoBtn) {
+                var photo = photos.filter(function (i) { return String(i.id) === photoBtn.getAttribute('data-photo'); })[0];
+                var o = ops.filter(function (x) { return x.id === photoBtn.getAttribute('data-pop'); })[0];
+                photoBtn.disabled = true;
+                photoItem(ctx, photo, o.op, o.label).then(review).then(function () { photoBtn.disabled = false; });
+            }
+            if (edit) { window.DvxDrawer.open([Number(edit.getAttribute('data-edit'))]); }
+            if (e.target.closest('[data-create]')) { window.DvxDrawer.openCreate(); }
+            if (e.target.closest('[data-missing]')) {
+                var btn = e.target.closest('[data-missing]');
+                btn.disabled = true;
+                var items = [];
+                var chain = Promise.resolve();
+                photos.filter(function (i) { return !i.alt; }).forEach(function (i) { chain = chain.then(function () { return photoItem(ctx, i, 'ai.content.alt-text', 'Alt text'); }).then(function (item) { items.push(item); }); });
+                chain.then(function () { window.DvxDrawer.enterReview(items); }).then(function () { btn.disabled = false; });
+            }
+            if (e.target.closest('[data-card]')) {
+                var card = e.target.closest('[data-card]');
+                card.disabled = true;
+                Dvx.runOperation({ operation: 'render.html-to-image', params: { html: CARD_HTML, css: CARD_CSS, width: 1200, height: 630 }, post_id: ctx.id, object_id: 0, source: 'editor', preview: true })
+                    .then(function (out) { review({ title: 'Product card', op: 'render.html-to-image', objectId: 0, mode: '', name: '', outcome: out }); })
+                    .catch(function (err) { Dvx.toast(err.message, 'error'); })
+                    .then(function () { card.disabled = false; });
+            }
+        };
+    }
+
+    window.DvxPostFields = { fields: fields, images: images };
+})();

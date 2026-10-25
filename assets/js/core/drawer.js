@@ -58,8 +58,9 @@
                     if (tab.id === 'post-write' && suit.length) { tabs.push({ id: tab.id, label: postMode.element.label, ops: suit }); }
                     return;
                 }
-                // a product has one tab: its fields, each of which can be written; every other post has Write, Images and Create
-                if (postMode.product ? tab.id !== 'post-product' : (tab.id === 'post-product' || (postMode.multi && tab.id === 'post-make'))) { return; }
+                // a list of posts has Write (one action for each) and Images; one post has its fields, its images and what can be made for it
+                var mine = postMode.multi ? ['post-write', 'post-images'] : ['post-text', 'post-seo', 'post-terms', 'post-images', 'post-make'];
+                if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo) || (tab.id === 'post-terms' && !postMode.product)) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
@@ -230,8 +231,9 @@
         } catch (e) { /* the list is only refreshed when the window offers it */ }
     }
 
-    /** "Generate": a button next to "Add Media File" on the Media Library page, and in the toolbar of the Media Library window. */
+    /** "Generate": a button next to "Add Media File" on the Media Library page (and in the toolbar of its grid view). Nowhere else: not in the lists of posts, not in the window that chooses a picture. */
     function addCreateButtons() {
+        if (!document.body.classList.contains('upload-php')) { return; }
         var words = (Dvx.i18n && Dvx.i18n.createWithAi) || 'Generate';
         var logo = (window.DavixH2I && DavixH2I.logoBlack) ? '<img src="' + DavixH2I.logoBlack + '" alt="" />' : '';
         var make = function (cls) {

@@ -9,7 +9,7 @@ use DavixWP\Modules\Integrations\Builders\Elementor;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Rest\Routes;
 use DavixWP\Modules\Integrations\Seo\Seo;
-use DavixWP\Modules\Integrations\Woo\MetaBox;
+use DavixWP\Modules\Integrations\Posts\MetaBox;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -19,17 +19,25 @@ final class IntegrationsModule extends Module {
 
     public function register( Context $c ) {
         $c->add_rest( array( new Routes(), 'register' ) );
-        // The Davix H2I sidebar of a post: the same sidebar as the Media Library's, with the tools for the post instead of for a file.
+        // The Davix H2I sidebar of a post, page or product, opened by the box on its edit screen. It is the same sidebar as the Media Library's; its tabs are the fields of
+        // the post (Text, Search engines, Tags and categories), its images, and what can be made for it. A list of posts has Write (one action for each ticked post) and Images.
         $write = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.documents.correct', 'ai.documents.translate' );
         $c->add_drawer_tab( array( 'id' => 'post-write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 1, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => $write ) );
-        $c->add_drawer_tab( array( 'id' => 'post-images', 'label' => __( 'Images', 'davix-h2i' ), 'order' => 2, 'mimes' => array(), 'context' => 'post', 'norun' => true, 'render' => function () {
+        $fields = array(
+            'text'  => array( __( 'Text', 'davix-h2i' ), 2 ),
+            'seo'   => array( __( 'Search engines', 'davix-h2i' ), 3 ),
+            'terms' => array( __( 'Tags and categories', 'davix-h2i' ), 4 ),
+        );
+        foreach ( $fields as $id => $tab ) {
+            $c->add_drawer_tab( array( 'id' => 'post-' . $id, 'label' => $tab[0], 'order' => $tab[1], 'mimes' => array(), 'context' => 'post', 'norun' => true, 'render' => function () use ( $id ) {
+                echo '<div data-dvx-post-fields="' . esc_attr( $id ) . '"></div>';
+            } ) );
+        }
+        $c->add_drawer_tab( array( 'id' => 'post-images', 'label' => __( 'Images', 'davix-h2i' ), 'order' => 5, 'mimes' => array(), 'context' => 'post', 'norun' => true, 'render' => function () {
             echo '<div data-dvx-post-images></div>';
         } ) );
-        $c->add_drawer_tab( array( 'id' => 'post-product', 'label' => __( 'Product', 'davix-h2i' ), 'order' => 3, 'mimes' => array(), 'context' => 'post', 'norun' => true, 'render' => function () {
-            echo '<div data-dvx-post-product></div>';
-        } ) );
-        $c->add_drawer_tab( array( 'id' => 'post-make', 'label' => __( 'Create', 'davix-h2i' ), 'order' => 4, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array( 'render.html-to-image', 'render.html-to-pdf', 'images.qr', 'ai.generation.generate' ) ) );
-        $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post' ), 'deps' => array(), 'screens' => array( 'editor', 'embed', 'posts-list' ) ) );
+        $c->add_drawer_tab( array( 'id' => 'post-make', 'label' => __( 'Make', 'davix-h2i' ), 'order' => 6, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array( 'render.html-to-image', 'render.html-to-pdf', 'images.qr', 'ai.generation.generate' ) ) );
+        $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post', 'modules/integrations/post-fields' ), 'deps' => array(), 'screens' => array( 'editor', 'embed', 'posts-list' ) ) );
         $c->add_assets( 'davix-h2i-toolbar', array( 'css' => array(), 'js' => array( 'modules/integrations/toolbar' ), 'deps' => array( 'wp-hooks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-compose', 'wp-i18n', 'wp-data', 'wp-blocks' ), 'screens' => array( 'editor' ) ) );
         // inside the sidebar's frame over a page builder, and the button in the builders' own bars
         $c->add_assets( 'davix-h2i-embed', array( 'css' => array(), 'js' => array( 'modules/integrations/embed' ), 'deps' => array( 'davix-h2i-post-0' ), 'screens' => array( 'embed' ) ) );

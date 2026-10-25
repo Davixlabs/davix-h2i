@@ -36,6 +36,10 @@ final class AiModule extends Module {
         );
         Operations::register( $c );
         add_filter( 'davix_h2i_operation_params', array( $this, 'default_params' ), 10, 2 );
+        add_filter( 'davix_h2i_js_config', function ( $config ) {
+            $config['languages'] = self::LANGUAGES; // what the translate action of a field offers
+            return $config;
+        } );
 
         $c->add_tab( array(
             'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'icon' => 'dashicons-superhero', 'group' => 'work', 'order' => 35,

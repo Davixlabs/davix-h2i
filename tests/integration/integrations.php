@@ -142,6 +142,18 @@ if ( class_exists( 'WooCommerce' ) ) {
     }
 }
 
+// the one way in to the sidebar of a post: a box on the edit screen of a post, page or product, and not on a file
+global $wp_meta_boxes;
+require_once ABSPATH . 'wp-admin/includes/template.php';
+require_once ABSPATH . 'wp-admin/includes/class-wp-screen.php';
+require_once ABSPATH . 'wp-admin/includes/screen.php';
+foreach ( array( 'post', 'page', 'attachment' ) as $dvx_type ) {
+    unset( $wp_meta_boxes[ $dvx_type ] );
+    \DavixWP\Modules\Integrations\Posts\MetaBox::add( $dvx_type );
+}
+dvx_ok( isset( $wp_meta_boxes['post']['side']['default']['davix-h2i-post'] ) && isset( $wp_meta_boxes['page']['side']['default']['davix-h2i-post'] ), 'integrations: posts and pages have the Davix H2I box' );
+dvx_ok( empty( $wp_meta_boxes['attachment'] ), 'integrations: a file does not (it has the Media Library sidebar)' );
+
 global $wpdb;
 $wpdb->query( 'DELETE FROM ' . \DavixWP\Core\Installer::jobs_table() . ' WHERE object_id IN (' . implode( ',', array_map( 'intval', $int_ids ) ) . ')' ); // phpcs:ignore WordPress.DB
 foreach ( array_merge( $int_ids, array( $int_post ) ) as $int_id ) {

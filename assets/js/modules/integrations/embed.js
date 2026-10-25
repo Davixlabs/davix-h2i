@@ -20,8 +20,7 @@
         if (e.origin !== window.location.origin || !e.data || !e.data.davixEmbed) { return; }
         if (e.data.davixEmbed === 'applied' && asked[e.data.id]) { asked[e.data.id](e.data.result); delete asked[e.data.id]; }
         if (e.data.davixEmbed !== 'open') { return; }
-        if (e.data.element) { window.DvxPost.openElement(Object.assign({}, e.data.element, { apply: putInElement })); return; }
-        window.DvxPost.open(e.data.tab ? { tab: e.data.tab } : {});
+        if (e.data.element) { window.DvxPost.openElement(Object.assign({}, e.data.element, { apply: putInElement })); }
     });
     document.addEventListener('dvx:drawer-closed', function () { tell('closed'); });
 

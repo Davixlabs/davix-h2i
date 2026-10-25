@@ -68,13 +68,13 @@ Add them from the block inserter (Davix H2I), the Elementor panel (Davix H2I) or
 
 - **Posts, Pages, Products lists**: tick items and choose *Davix H2I* in the bulk actions (see *Working on many files or posts*).
 - **Text and headings**: select a Paragraph or Heading block (Gutenberg) or a Heading or Text Editor widget (Elementor) and press the Davix H2I button: the sidebar shows only the actions that suit that element (a heading: title ideas, grammar, translation; a text: grammar, summary, translation, social post), works on that element's text and puts the result back into it (replace it, or add a paragraph below), then reads it back to confirm.
-- **Image blocks**: select an Image, Cover or Media & Text block and press the Davix H2I button on its toolbar to open the sidebar for that picture.
+- **Image blocks and image widgets**: select an Image, Cover or Media & Text block (Gutenberg), an Image widget (Elementor) or an Image element (Bricks) and press the Davix H2I button. A picture that is there is edited in the Media Library sidebar (in place, so every place that shows it shows the change); an empty one is where a new image is made, and it is put in when you save it.
 - **SEO**: in the editor's Davix H2I panel, *SEO title and description* has a button that saves the suggestion into Yoast SEO, Rank Math or Davix SEO (reload the page to see it there).
 - **WooCommerce**: a product's sidebar is one list of everything that can be written: the name, short description and description; the SEO title, description and keywords of your SEO plugin; the product tags (from the main photo) and the categories (chosen only from the categories you already have); and the alt text and caption of each photo. Tick what you want and press *Write the ticked fields*. Every suggestion is shown next to what the field holds now and goes into that field only when you accept it; the sidebar then reads the field back to confirm. Tags and categories are added to what the product has. *Also* makes a card image and opens the Media Library tools for the photos themselves (resize, background). The text fields are put in the editor, so nothing of them is saved until you update the product.
 
 ## Generate
 
-On the Media Library page, **Generate** sits next to **Add Media File** (and in the Media Library window). It opens the sidebar with no file chosen and three tabs: **AI** (create an image), **QR code**, and **Render** (a chart, HTML to image, HTML to PDF). Fill the fields and press Run; you see the result before anything is added to your Media Library.
+On the Media Library page, **Generate** sits next to **Add Media File**. It opens the sidebar with no file chosen and three tabs: **AI** (create an image), **QR code**, and **Render** (a chart, HTML to image, HTML to PDF). Fill the fields and press Run; you see the result before anything is added to your Media Library.
 
 ## Looking at a result first
 
@@ -97,7 +97,7 @@ In the Image tab choose **One action**, then **Metadata** (PDFs and documents ha
 
 ## In the post editor
 
-The Davix H2I button in the editor's header (beside the SEO plugin's) opens the same sidebar for the post. **Write** has SEO text, summary, title ideas, a social post, grammar fixes and translation, prefilled with the post's text; each result can be put where you choose (title, excerpt, SEO description in Yoast, Rank Math or Davix SEO). **Images** lists the post's images with the Media Library tools for them. On a product, the sidebar has just one tab, **Product**, with its fields (see *WooCommerce* above). **Create** makes images, QR codes and PDFs with the post's own data as variables.
+On the edit screen of a post, page or product there is a **Davix H2I** box (in the sidebar; in the block editor it is among the boxes under the text). Its button opens the sidebar of that post, with one tab for each kind of work: **Text** (the title and excerpt; for a product the name, short description and description), **Search engines** (the title, description and keywords of Yoast, Rank Math or Davix SEO), **Tags and categories** (products), **Images** and **Make**. In Text and Search engines every field is a row with the actions that can write it (title ideas, summarize, fix grammar, translate, write from the product ...): choose one, press Write, and the suggestion is shown next to what the field holds now; it goes into that field only when you accept it, and is read back. **Images** lists the images with *Alt text* and *Caption* for each one (and one button for all that have no alt text), *Edit the image* (the Media Library tools), a new image and, for a product, a card image. **Make** is for what needs nothing to start from: an image from a description, a QR code, HTML to image or PDF. The page builders (Elementor, Bricks) have no such box: there every heading, text and image has its own Davix H2I button.
 
 ## Quick setup
 
@@ -123,7 +123,7 @@ In the post editor's Images tab and on a product's Product tab, the tools for th
 
 ## Making something new
 
-The **Generate** button (Media > Library, and in the Media Library window) opens the sidebar with nothing chosen, and lists only what can start from nothing: **AI** (an image from your description, a social image, a thumbnail), **QR code** and **Render** (HTML to image, HTML to PDF, chart). Everything that works on something you already have (SEO text, summaries, titles, translations and grammar for a text; a new background or alt text for an image) is in the sidebar of that file, post, heading or text block.
+The **Generate** button (only on the Media Library page) opens the sidebar with nothing chosen, and lists only what can start from nothing: **AI** (an image from your description, a social image, a thumbnail), **QR code** and **Render** (HTML to image, HTML to PDF, chart). Everything that works on something you already have (SEO text, summaries, titles, translations and grammar for a text; a new background or alt text for an image) is in the sidebar of that file, post, heading or text block.
 
 ## Review before saving
 

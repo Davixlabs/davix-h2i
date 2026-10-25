@@ -1,7 +1,4 @@
 /* The Davix H2I button of the editors and the post sidebar's own tabs */
-.dvx-header-btn.components-button { height: 36px; min-width: 36px; padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
-.dvx-header-btn img { display: block; width: 22px; height: 22px; object-fit: contain; }
-.dvx-classic-btn { margin-left: 6px; }
 
 .dvx-post-tool h3 { margin: var(--dvs-sp-4, 16px) 0 var(--dvs-sp-2, 8px); color: var(--dvs-text-heading); font-size: 14px; }
 .dvx-post-tool h3:first-child { margin-top: 0; }
@@ -16,15 +13,16 @@
 .dvx-post-card p { margin: 2px 0 0; font-size: 12px; color: var(--dvs-text-secondary); }
 .dvx-post-card .dvs-btn { flex: 0 0 auto; }
 
-/* the fields of a product: tick the ones to write */
-.dvx-fields { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 12px; }
-.dvx-field { display: grid; grid-template-columns: auto minmax(0, 9em) minmax(0, 1fr); align-items: start; gap: 4px 10px; padding: 8px 10px; border: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); border-radius: var(--dvs-radius, 8px); cursor: pointer; }
-.dvx-field__name { font-weight: 600; }
+/* a field of the post and the actions that can write it */
+.dvx-frow { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; margin-bottom: 8px; border: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); border-radius: var(--dvs-radius, 8px); }
+.dvx-frow__head { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dvx-field__now { min-width: 0; color: var(--dvs-text-secondary); font-size: 12px; overflow-wrap: anywhere; }
-@media (max-width: 480px) { .dvx-field { grid-template-columns: auto minmax(0, 1fr); } .dvx-field__now { grid-column: 2; } }
-.dvx-fields__title { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dvs-text-secondary); }
 .dvx-field__now small { display: block; margin-top: 2px; opacity: 0.8; }
+.dvx-frow__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.dvx-frow__do select { flex: 1 1 12em; min-width: 0; }
+.dvx-frow__lang { flex: 0 1 9em !important; }
+.dvx-fields__title { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dvs-text-secondary); }
 .dvx-photo { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); border-radius: var(--dvs-radius, 8px); }
 .dvx-photo img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }
 .dvx-photo__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.dvx-photo__field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; cursor: pointer; font-size: 13px; }
+.dvx-photo__buttons { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
