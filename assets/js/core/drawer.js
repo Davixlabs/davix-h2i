@@ -25,7 +25,7 @@
 
     /** How many things the open action runs for: the chosen files, the ticked posts, or one (making something new). */
     function howMany() {
-        if (postMode) { return postMode.multi ? postMode.multi.length : 1; }
+        if (postMode) { return 1; }
         return creating ? 1 : Math.max(1, ids.length);
     }
 
@@ -42,9 +42,7 @@
     }
 
     function label(op) {
-        // in a post the actions are named after the fields WordPress calls them by (excerpt, title ...)
-        var own = postMode && window.DvxPost && window.DvxPost.label ? window.DvxPost.label(op, postMode) : '';
-        return own || (Dvx.config.opLabels || {})[op] || op;
+        return (Dvx.config.opLabels || {})[op] || op;
     }
     function allowed(op) { return window.DvxGate ? window.DvxGate.allowed(op) : true; }
 
@@ -64,13 +62,11 @@
                     if (tab.id === 'post-write' && suit.length) { tabs.push({ id: tab.id, label: postMode.element.label, ops: suit }); }
                     return;
                 }
-                // a list of posts has Write (one action for each) and Images; one post has its fields, its images and what can be made for it
-                var mine = postMode.multi ? ['post-write', 'post-terms', 'post-images'] : ['post-text', 'post-seo', 'post-terms', 'post-images', 'post-make'];
+                // the fields of the post (or of every ticked post) and its images; one post also has what can be made for it
+                var mine = postMode.multi ? ['post-text', 'post-seo', 'post-terms', 'post-images'] : ['post-text', 'post-seo', 'post-terms', 'post-images', 'post-make'];
                 if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo) || (tab.id === 'post-terms' && !(window.DvxPost && window.DvxPost.hasTerms(postMode)))) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
-                    // for a list of posts only the actions that write into a field of each post: what has no field to go to could not be saved
-                    if (postMode.multi && window.DvxPost) { wanted = wanted.filter(function (op) { return window.DvxPost.writes(op, postMode); }); }
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
                 } else {
                     tab.norun = t.getAttribute('data-norun') === '1';
@@ -158,7 +154,32 @@
         }
     }
 
+    /** The variable that holds the address of the chosen file (an image or a PDF) for the template of a render action. */
+    function fileVars(box) {
+        var pdf = infos.filter(function (i) { return i.mime === 'application/pdf'; }).length;
+        var vars = [];
+        if (infos.length - pdf) { vars.push({ token: '{selected_image_url}', label: 'The address of the image' }); }
+        if (pdf) { vars.push({ token: '{selected_file_url}', label: 'The address of the PDF' }); }
+        Dvx.varBox(box, vars, (infos.length > 1 ? 'The template is made once for each chosen file; ' : '') + 'Press one to put the address of ' + (infos.length > 1 ? 'the chosen file' : 'this file') + ' in your HTML. The plugin fills it in.');
+    }
+
+    /** What the forms are filled for, so a template only offers the variables that exist for it. */
+    function scopeOfWhatIsOpen() {
+        if (postMode) {
+            var list = postMode.multi || [postMode];
+            var has = [];
+            list.forEach(function (p) {
+                if ('excerpt' in (p.fields || {})) { has.push('excerpt'); }
+                (p.taxonomies || []).forEach(function (t) { has.push('tax:' + t.name); });
+                if ((p.places || []).some(function (x) { return x.id === 'featured'; })) { has.push('featured'); }
+            });
+            return { kind: 'post', product: list.some(function (p) { return p.product; }), has: has };
+        }
+        return { kind: creating ? 'none' : 'media', product: false, has: [] };
+    }
+
     function loadForm(op, box) {
+        Dvx.setVarScope(scopeOfWhatIsOpen());
         actionOp = op;
         extraSel = {};
         flowCtl = null;
@@ -171,6 +192,7 @@
             if (actionOp !== op) { return; }
             box.innerHTML = res.html;
             if (postMode && window.DvxPost) { window.DvxPost.prefill(op, box, postMode); }
+            if (!postMode && !creating && (op === 'render.html-to-image' || op === 'render.html-to-pdf')) { fileVars(box); }
             if (res.flow && flows[res.flow] && ids.length === 1) {
                 // its own screen (the metadata editor): it reads the file first, then lets the person decide what to change
                 var slot = document.createElement('div');
@@ -381,6 +403,7 @@
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         drawer.classList.remove('is-open'); backdrop.classList.remove('is-open');
         setBack(null);
+        Dvx.setVarScope(null);
         document.body.classList.remove('dvs-drawer-open');
         setTimeout(function () { drawer.hidden = true; backdrop.hidden = true; }, 280);
         document.dispatchEvent(new CustomEvent('dvx:drawer-closed'));
@@ -453,32 +476,22 @@
         var items = [];
         // the first step of each call: the result is kept for the person to look at
         // in a post, a text result is applied to the post (title, excerpt, SEO text ...), not to a file
-        var withPost = function (item, pc) {
-            pc = pc || postMode;
+        var withPost = function (item) {
             if (postMode && window.DvxPost && item.outcome && item.outcome.ok && item.outcome.preview && item.outcome.preview.kind === 'text') {
                 var op = item.op;
-                item.targets = window.DvxPost.targetsFor(op, pc);
-                item.current = function (key) { return window.DvxPost.current(op, key, pc); };
-                item.save = function (picks) { return window.DvxPost.save(op, picks, pc); };
+                item.targets = window.DvxPost.targetsFor(op);
+                item.current = function (key) { return window.DvxPost.current(op, key, postMode); };
+                item.save = function (picks) { return window.DvxPost.save(op, picks, postMode); };
             }
             return item;
         };
-        var step = function (label, id, extraBody, pc) {
+        var step = function (label, id, extraBody) {
             return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }, extraBody || {}))
-                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, place: place, note: note, outcome: out }, pc)); })
+                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, place: place, note: note, outcome: out })); })
                 .catch(function (err) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
         };
         var chain = Promise.resolve();
-        if (postMode && postMode.multi) {
-            // a list of posts: the same action for each, with that post's own text
-            var has = function (n) { return !!(f && f.querySelector('[data-p="' + n + '"]')); };
-            postMode.multi.forEach(function (pc) {
-                var own = Object.assign({}, params);
-                if (has('text') && !own.text) { own.text = pc.text; }
-                if (has('product_name') && !own.product_name) { own.product_name = pc.title; }
-                chain = chain.then(function () { return step(pc.title, 0, { post_id: pc.id, source: 'editor', params: own }, pc); });
-            });
-        } else if (postMode) {
+        if (postMode) {
             chain = step(label(actionOp), 0, { post_id: postMode.id, source: 'editor' });
         } else if (creating) {
             chain = step(label(actionOp), 0);

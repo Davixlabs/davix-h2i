@@ -255,8 +255,9 @@
     function recoverButton(r) {
         var rec = r && r.recovery;
         if (!rec || rec.state === 'none') { return ''; }
-        if (rec.state === 'expired') { return '<button type="button" class="dvs-btn is-gone" data-recover-gone title="The original is not kept any more">Not recoverable</button>'; }
-        return '<button type="button" class="dvs-btn" data-recover="' + r.id + '" title="' + (rec.until ? 'Kept until ' + rec.until : '') + '">Recover the original</button>';
+        var icon = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9.7 9.7 0 00-6.7 2.8L3 8"/><path d="M3 3v5h5"/></svg>';
+        if (rec.state === 'expired') { return '<button type="button" class="dvx-iconbtn is-gone" data-recover-gone title="Not recoverable: the original is not kept any more" aria-label="Not recoverable">' + icon + '</button>'; }
+        return '<button type="button" class="dvx-iconbtn dvx-iconbtn--brand" data-recover="' + r.id + '" title="Recover the original' + (rec.until ? ' (kept until ' + rec.until + ')' : '') + '" aria-label="Recover the original">' + icon + '</button>';
     }
 
     /** What a click on a Recover button does: asks, puts the original back, then calls done. Returns true when the click was for such a button. */
@@ -270,6 +271,47 @@
         return true;
     }
 
+    /**
+     * A box of the variables the plugin fills in with the address of a file or an image: a button for each, which puts the variable in the HTML field
+     * at the cursor. Nothing is added when there are none.
+     *
+     * @param {Element} box   the form of the action
+     * @param {Array}   vars  { token, label }
+     * @param {string}  intro what to say above them (plain text)
+     */
+    function varBox(box, vars, intro) {
+        if (!vars.length || box.querySelector('.dvx-varbox')) { return; }
+        var html = box.querySelector('[data-p="html"]');
+        var info = document.createElement('div');
+        info.className = 'dvx-varbox';
+        info.innerHTML = '<strong>Addresses you can use</strong><p>' + esc(intro) + '</p><div class="dvx-varchips">' +
+            vars.map(function (v) { return '<button type="button" class="dvx-varchip" data-token="' + esc(v.token) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>'; }).join('') + '</div>';
+        var group = html && html.closest('.davix-h2i-field-group');
+        if (group) { group.parentNode.insertBefore(info, group.nextSibling); } else { box.insertBefore(info, box.firstChild); }
+        info.addEventListener('click', function (e) {
+            var chip = e.target.closest('[data-token]');
+            if (!chip || !html) { return; }
+            var at = html.selectionStart == null ? html.value.length : html.selectionStart;
+            html.value = html.value.slice(0, at) + chip.getAttribute('data-token') + html.value.slice(html.selectionEnd == null ? at : html.selectionEnd);
+            html.focus();
+            html.selectionStart = html.selectionEnd = at + chip.getAttribute('data-token').length;
+            html.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    }
+
+    /**
+     * What the template being written will be run for, so the menu of variables lists only what exists for it: { kind: 'post' | 'media' | 'none', product: bool,
+     * has: string[] }. Null (a settings screen, where a template runs for any post) lists everything.
+     */
+    var varScope = null;
+    function setVarScope(scope) { varScope = scope; }
+    function varVisible(v) {
+        if (!varScope || !v.scope || v.scope === 'site') { return true; }
+        if (v.scope === 'post') { return varScope.kind === 'post' && (!v.needs || varScope.has.indexOf(v.needs) > -1); }
+        if (v.scope === 'product') { return !!varScope.product; }
+        return varScope.kind === 'media';
+    }
+
     /** "1 unit", "2 units", "0.5 units": what an action costs on the person's plan. */
     function units(n) {
         n = Number(n) || 0;
@@ -280,6 +322,9 @@
     window.Dvx = {
         config: C,
         units: units,
+        varBox: varBox,
+        setVarScope: setVarScope,
+        varVisible: varVisible,
         recoverButton: recoverButton,
         recoverClick: recoverClick,
         i18n: C.i18n || {},

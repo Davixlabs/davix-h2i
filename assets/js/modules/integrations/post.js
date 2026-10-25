@@ -53,6 +53,13 @@
     /** What a field of the post holds right now (in the editor, not yet saved) as plain text: the same names the suggestions go into. */
     function readField(target, ctx) {
         var f = (ctx && ctx.fields) || {};
+        if (ctx && ctx.server) {
+            // the item is not open in an editor here: what the site holds for it
+            if (target === 'title') { return ctx.title || f.title || ''; }
+            if (target === 'content') { return ctx.text || ''; }
+            if (target === 'description' && f.description === undefined) { return ctx.text || ''; }
+            return f[target] === undefined ? '' : f[target];
+        }
         switch (target) {
             case 'title': return currentTitle();
             case 'excerpt':
@@ -136,40 +143,7 @@
         window.DvxDrawer.openPost(ctxCache);
     }
 
-    function targetsFor(op, ctx) {
-        if (ctx.element) { return elementTargets(op); }
-        var product = !!ctx.product;
-        var seo = ctx.seo ? ctx.seo.label : '';
-        var t = function (id) { return { id: id, optional: id === 'slug' || id === 'content', label: id.indexOf('seo_') === 0 ? LABELS[id].replace('SEO', seo || 'SEO') : (product && id === 'excerpt' ? 'Short description' : (product && id === 'title' ? 'Product name' : LABELS[id])) }; };
-        var withSeo = function (list) { return list.filter(function (id) { return id.indexOf('seo_') !== 0 || seo; }).map(t); };
-        var map = {
-            'ai.content.seo': { title: withSeo(['seo_title', 'title']), meta_description: withSeo(['seo_description', 'excerpt']), keywords: withSeo(['seo_keywords']), slug: withSeo(['slug']) },
-            'ai.documents.summarize': { summary: withSeo([product ? 'short_description' : 'excerpt']) },
-            'ai.content.title': { title: withSeo(['title']) },
-            'ai.documents.correct': { corrected_text: withSeo(['content']) },
-            'ai.content.product-description': { name: withSeo(['title']), short_description: withSeo(['short_description']), long_description: withSeo(['description']) },
-        };
-        var found = map[op] || {};
-        // a page or a template has no excerpt: nothing is offered for a field that is not there
-        if (ctx.fields && !('excerpt' in ctx.fields)) {
-            Object.keys(found).forEach(function (k) { found[k] = found[k].filter(function (x) { return x.id !== 'excerpt' && x.id !== 'short_description'; }); });
-        }
-        // without an SEO plugin there is nowhere to put SEO text: it never replaces the title or the excerpt
-        if (op === 'ai.content.seo' && !seo) { found = {}; }
-        if (embed || ctx.server) {
-            // a builder's page text is not one field: nothing can be replaced as a whole
-            Object.keys(found).forEach(function (k) { found[k] = found[k].filter(function (x) { return x.id !== 'content'; }); });
-        }
-        return found;
-    }
-
-    /** Whether an action has a field of the post to write its result into. */
-    function writes(op, ctx) {
-        return (ctx.multi || [ctx]).some(function (p) {
-            var found = targetsFor(op, p);
-            return Object.keys(found).some(function (k) { return found[k].length > 0; });
-        });
-    }
+    function targetsFor(op) { return elementTargets(op); }
 
     /** What to call these posts: "posts", "pages", "products", or "items" when they are of different kinds. */
     function nounOf(ctx, plural) {
@@ -179,19 +153,6 @@
         var names = Object.keys(kinds);
         var one = names.length === 1 ? names[0] : 'item';
         return plural ? (one === 'category' ? 'categories' : one + 's') : one;
-    }
-
-    /** What an action is called in a post: the names WordPress uses for the fields it writes (excerpt, title, product name ...). '' = the usual name. */
-    function label(op, ctx) {
-        if (ctx.element) { return ''; } // one element of a page keeps the usual names
-        var list = ctx.multi || [ctx];
-        var product = list.length > 0 && list.every(function (p) { return p.product; });
-        switch (op) {
-            case 'ai.documents.summarize': return product ? 'Write the short description' : 'Write the excerpt';
-            case 'ai.content.title': return product ? 'Write the product name' : 'Write the title';
-            case 'ai.content.seo': return 'SEO title and meta description';
-            default: return '';
-        }
     }
 
     /** Whether a post, or any of a list of posts, has anything to file it under (categories, tags ...) or product attributes. */
@@ -296,41 +257,18 @@
         return target.indexOf('seo_') === 0 ? LABELS[target].replace('SEO', ctx && ctx.seo ? ctx.seo.label : 'SEO') : LABELS[target];
     }
 
-    /** What the post has now where a suggested text would go (shown next to the suggestion). */
+    /** What the element has now where a suggested text would go (shown next to the suggestion). */
     function current(op, key, ctx) {
-        if (ctx.element) { return (ELEMENT_WHERE[op] || [])[0] === 'block' ? ctx.element.text : ''; }
-        var first = (targetsFor(op, ctx)[key] || []).filter(function (t) { return !t.optional; })[0];
-        if (!first) { return null; }
-        if (!embed && !ctx.server) {
-            if (first.id === 'title') { return currentTitle(); }
-            if (first.id === 'excerpt' || first.id === 'short_description') { return currentExcerpt(); }
-        }
-        var f = ctx.fields || {};
-        return f[first.id] === undefined ? '' : f[first.id];
+        return (ELEMENT_WHERE[op] || [])[0] === 'block' ? ctx.element.text : '';
     }
 
     /** What the sidebar adds to the form of an action in a post: the image variables of a template, and where a new image goes. */
     function extras(op, box, ctx) {
-        if ((op === 'render.html-to-image' || op === 'render.html-to-pdf') && (ctx.imageVars || []).length && !box.querySelector('.dvx-varbox')) {
-            var html = box.querySelector('[data-p="html"]');
+        if ((op === 'render.html-to-image' || op === 'render.html-to-pdf') && (ctx.imageVars || []).length) {
             var gallery = ctx.imageVars.filter(function (v) { return v.token.indexOf('gallery') > -1; }).length;
             var main = ctx.imageVars.length - gallery;
             var count = (main ? main + ' main image' + (main > 1 ? 's' : '') : '') + (main && gallery ? ' and ' : '') + (gallery ? gallery + ' gallery image' + (gallery > 1 ? 's' : '') : '');
-            var info = document.createElement('div');
-            info.className = 'dvx-varbox';
-            info.innerHTML = '<strong>Images of this ' + esc(nounOf(ctx, false)) + '</strong><p>It has ' + esc(count) + '. Press one to put its address in your HTML (for example inside an img tag).</p><div class="dvx-varchips">' +
-                ctx.imageVars.map(function (v) { return '<button type="button" class="dvx-varchip" data-token="' + esc(v.token) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>'; }).join('') + '</div>';
-            var group = html && html.closest('.davix-h2i-field-group');
-            if (group) { group.parentNode.insertBefore(info, group.nextSibling); } else { box.insertBefore(info, box.firstChild); }
-            info.addEventListener('click', function (e) {
-                var chip = e.target.closest('[data-token]');
-                if (!chip || !html) { return; }
-                var at = html.selectionStart == null ? html.value.length : html.selectionStart;
-                html.value = html.value.slice(0, at) + chip.getAttribute('data-token') + html.value.slice(html.selectionEnd == null ? at : html.selectionEnd);
-                html.focus();
-                html.selectionStart = html.selectionEnd = at + chip.getAttribute('data-token').length;
-                fire(html);
-            });
+            Dvx.varBox(box, ctx.imageVars, 'This ' + nounOf(ctx, false) + ' has ' + count + '. Press one to put its address in your HTML (for example inside an img tag). The plugin fills it in.');
         }
         if (op === 'ai.generation.generate' && (ctx.places || []).length && !box.querySelector('[data-dvx-place]')) {
             var pick = document.createElement('div');
@@ -343,19 +281,13 @@
 
     function prefill(op, box, ctx) {
         extras(op, box, ctx);
+        if (!ctx.element) { return; }
+        // a title is written for the whole page; everything else works on the text of the element
         var text = box.querySelector('[data-p="text"]');
-        if (ctx.element) {
-            // a title is written for the whole page; everything else works on the text of the element
-            if (text) { text.value = op === 'ai.content.title' ? (ctx.element.context || ctx.element.text) : ctx.element.text; fire(text); }
-            return;
-        }
-        if (text && !text.value) { text.value = ctx.text || ''; fire(text); }
-        var name = box.querySelector('[data-p="product_name"]');
-        if (name && !name.value) { name.value = ctx.title || ''; fire(name); }
-        if (op === 'ai.content.product-description' && text && !text.value) { text.value = currentExcerpt(); }
+        if (text) { text.value = op === 'ai.content.title' ? (ctx.element.context || ctx.element.text) : ctx.element.text; fire(text); }
     }
 
-    window.DvxPost = { noun: nounOf, hasTerms: hasTerms, termsLabel: termsLabel, backToImages: backToImages, label: label, writes: writes, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
+    window.DvxPost = { noun: nounOf, hasTerms: hasTerms, termsLabel: termsLabel, backToImages: backToImages, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
 
     // ------------------------------------------------------------------ opening the sidebar
     function context() {

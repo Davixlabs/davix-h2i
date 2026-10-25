@@ -71,3 +71,12 @@ Placement::apply( array( 'attachment_ids' => array( $img['id'] ) ), array( 'post
 dvx_ok( (int) $img['id'] === (int) get_post_thumbnail_id( $post ), 'make: a post has no gallery, so nothing else changes' );
 wp_delete_post( $post, true );
 wp_delete_attachment( $img['id'], true );
+
+// the menu of variables says what each one is about, so the sidebar lists only what exists for what is open
+$menu = array();
+foreach ( Tokens::for_menu() as $row ) {
+    $menu[ $row['token'] ] = $row;
+}
+dvx_ok( 'site' === $menu['{site_name}']['scope'] && 'post' === $menu['{post_title}']['scope'] && 'excerpt' === $menu['{post_excerpt}']['needs'] && 'tax:category' === $menu['{post_categories}']['needs'], 'variables: a site detail is always there, a post detail needs a post, and some need what the post type has' );
+dvx_ok( ( ! class_exists( 'WooCommerce' ) || 'product' === $menu['{product_sku}']['scope'] ) && 'media' === $menu['{selected_image_url}']['scope'] && 'media' === $menu['{selected_file_url}']['scope'], 'variables: a product detail is for products, the address of a file is for a chosen file' );
+dvx_ok( Tokens::is_variable( 'selected_file_url' ), 'variables: the address of the chosen file (an image or a PDF) is filled in by the plugin' );

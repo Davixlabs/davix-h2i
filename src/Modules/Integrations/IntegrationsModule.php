@@ -23,8 +23,7 @@ final class IntegrationsModule extends Module {
         $c->add_rest( array( new Routes(), 'register' ) );
         // The Davix H2I sidebar of a post, page or product, opened by the box on its edit screen. It is the same sidebar as the Media Library's; its tabs are the fields of
         // the post (Text, Search engines, Tags and categories), its images, and what can be made for it. A list of posts has Write (one action for each ticked post) and Images.
-        $write = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.documents.correct', 'ai.documents.translate' );
-        $c->add_drawer_tab( array( 'id' => 'post-write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 1, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => $write ) );
+        $c->add_drawer_tab( array( 'id' => 'post-write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 1, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array() ) );
         $fields = array(
             'text'  => array( __( 'Text', 'davix-h2i' ), 2 ),
             'seo'   => array( __( 'Search engines', 'davix-h2i' ), 3 ),

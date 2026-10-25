@@ -103,6 +103,8 @@
             if (row) { list.appendChild(row); }
         });
         box.hidden = names.length === 0;
+        var holder = box.closest('.dvx-vars-row');
+        if (holder) { holder.hidden = box.hidden; } // the row of an empty box is not shown either
     }
 
     /** The values the person filled in, for the request. Throws when a required one is empty. */
@@ -122,7 +124,7 @@
 
     // ------------------------------------------------------------------ site variables (the plugin fills these in)
     function wpMenu(textarea, header, before) {
-        var vars = (window.DavixH2I && DavixH2I.wpVars) || [];
+        var vars = ((window.DavixH2I && DavixH2I.wpVars) || []).filter(Dvx.varVisible);
         if (!vars.length || Dvx.qs('.dvx-wpvars', header)) { return; }
         var wrap = document.createElement('span');
         wrap.className = 'dvx-wpvars';

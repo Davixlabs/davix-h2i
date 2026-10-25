@@ -45,6 +45,7 @@ final class Tokens {
             ),
             __( 'Media', 'davix-h2i' ) => array(
                 '{selected_image_url}' => __( 'The chosen image address', 'davix-h2i' ),
+                '{selected_file_url}'  => __( 'The chosen file address (an image or a PDF)', 'davix-h2i' ),
                 '{attachment_title}'   => __( 'The chosen media title', 'davix-h2i' ),
             ),
         );
@@ -146,6 +147,7 @@ final class Tokens {
         }
         if ( ! empty( $context['attachment_id'] ) ) {
             $values['{selected_image_url}'] = (string) wp_get_attachment_url( (int) $context['attachment_id'] );
+            $values['{selected_file_url}']  = $values['{selected_image_url}'];
             $values['{attachment_title}']   = get_the_title( (int) $context['attachment_id'] );
         }
         foreach ( array_keys( self::supported( $context ) ) as $token ) {
@@ -171,12 +173,38 @@ final class Tokens {
         return preg_replace( '/\{product_gallery_[1-9][0-9]*_url\}/', '', strtr( (string) $template, $values ) );
     }
 
-    /** The groups for the menu in the browser: group => list of { token, label }. */
+    /** What a variable is about: the site (always there), a post or page, a product, or a media file. */
+    private static function scope_of( $token ) {
+        if ( 0 === strpos( $token, '{product_' ) ) {
+            return 'product';
+        }
+        if ( in_array( $token, array( '{selected_image_url}', '{selected_file_url}', '{attachment_title}' ), true ) ) {
+            return 'media';
+        }
+        if ( in_array( $token, array( '{post_title}', '{post_excerpt}', '{post_content}', '{post_url}', '{author_name}', '{date}', '{post_categories}', '{post_tags}', '{featured_image_url}' ), true ) ) {
+            return 'post';
+        }
+        return 'site';
+    }
+
+    /** What a post must have for a variable to mean something. */
+    const NEEDS = array(
+        '{post_excerpt}'       => 'excerpt',
+        '{post_categories}'    => 'tax:category',
+        '{post_tags}'          => 'tax:post_tag',
+        '{featured_image_url}' => 'featured',
+    );
+
+    /** The groups for the menu in the browser: list of { group, token, label, scope, needs }. The browser shows only the ones that exist for what is open. */
     public static function for_menu() {
         $out = array();
         foreach ( self::groups() as $group => $tokens ) {
             foreach ( $tokens as $token => $label ) {
-                $out[] = array( 'group' => $group, 'token' => $token, 'label' => $label );
+                $row = array( 'group' => $group, 'token' => $token, 'label' => $label, 'scope' => self::scope_of( $token ) );
+                if ( isset( self::NEEDS[ $token ] ) ) {
+                    $row['needs'] = self::NEEDS[ $token ];
+                }
+                $out[] = $row;
             }
         }
         return $out;
