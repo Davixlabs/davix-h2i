@@ -304,7 +304,7 @@
         var html = '<div class="dvx-post-tool"><h3>Images in ' + (ctx.multi ? 'these posts' : 'this post') + '</h3>';
         if (!imgs.length) { host.innerHTML = html + '<p class="dvx-muted">' + (ctx.multi ? 'These posts have' : 'This post has') + ' no images yet.</p></div>'; return; }
         html += '<p class="description">Pick the images, then open the tools you get in the Media Library.</p><div class="dvx-post-thumbs">' + imgs.map(function (i) {
-            return '<label class="dvx-post-thumb"><input type="checkbox" class="dvx-check" checked value="' + i.id + '" /><img src="' + esc(i.thumb) + '" alt="" /><span>' + esc(i.title || ('#' + i.id)) + (i.featured ? ' <em>(featured)</em>' : '') + (i.alt ? '' : ' <em class="dvx-warn">no alt text</em>') + '</span></label>';
+            return '<label class="dvx-post-thumb"><input type="checkbox" class="dvx-check" checked value="' + i.id + '" /><img src="' + esc(i.thumb) + '" alt="" /><span class="dvx-post-thumb__name" title="' + esc(i.title || ('#' + i.id)) + '">' + esc(i.title || ('#' + i.id)) + '</span>' + (i.featured ? '<em class="dvx-post-thumb__note">Featured image</em>' : '') + (i.alt ? '' : '<em class="dvx-warn dvx-post-thumb__note">no alt text</em>') + '</label>';
         }).join('') + '</div>';
         html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-open>Open the tools for the picked images</button></div>';
         host.innerHTML = html;

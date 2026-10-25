@@ -434,3 +434,6 @@ html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:
 /* the Automatic table: the order the rules run in, and the arrows that change it */
 .dvx-auto-pos { width: 1%; white-space: nowrap; font-weight: 600; color: var(--dvs-text-secondary); }
 .dvx-auto-move { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: middle; }
+
+/* a field that is hidden stays hidden (the display rules above would show it) */
+.davix-h2i-field-group[hidden], .dvx-side-drawer .davix-h2i-field-group[hidden] { display: none !important; }
