@@ -70,7 +70,7 @@ final class AiModule extends Module {
         $c->auto_operations( array( 'ai.generation.product', 'ai.generation.background', 'ai.enhancement.upscale' ), array( 'group' => 'ai', 'order' => 40 ) );
 
         // The Media Library sidebar: every AI action that fits the chosen files.
-        $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.background', 'ai.generation.product', 'ai.enhancement.upscale' ) ),
+        $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.edit', 'ai.generation.remove-background', 'ai.generation.expand', 'ai.generation.variations', 'ai.generation.background', 'ai.generation.product', 'ai.enhancement.upscale' ) ),
             // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab makes a new AI image.
             'create' => $make ) );
 
