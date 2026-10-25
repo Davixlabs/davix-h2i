@@ -71,7 +71,8 @@ final class Routes {
         if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
             return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
         }
-        $changes = Fields::write( $post_id, array_map( 'strval', (array) $r->get_param( 'fields' ) ) );
+        $original = Fields::read( $post_id );
+        $changes  = Fields::write( $post_id, array_map( 'strval', (array) $r->get_param( 'fields' ) ) );
         if ( is_wp_error( $changes ) ) {
             return Api::error( $changes->get_error_message(), 400 );
         }
@@ -94,7 +95,8 @@ final class Routes {
                     'object_id'    => $post_id,
                     'object_title' => get_the_title( $post_id ),
                     'status'       => $bad ? 'failed' : 'success',
-                    'result'       => array( 'changes' => $changes, 'message' => $out['message'] ),
+                    // what the fields held before goes with the row, for the time originals are kept (History can put it back)
+                    'result'       => array( 'changes' => $changes, 'message' => $out['message'], 'recover' => array( 'kind' => 'post', 'fields' => array_intersect_key( $original, array_flip( wp_list_pluck( $changes, 'field' ) ) ) ) ),
                 )
             );
         }

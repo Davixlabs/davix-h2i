@@ -6,6 +6,7 @@ use DavixWP\Core\Context;
 use DavixWP\Core\Module;
 use DavixWP\Modules\Integrations\Builders\Bricks;
 use DavixWP\Modules\Integrations\Builders\Elementor;
+use DavixWP\Modules\Integrations\Posts\Fields;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Rest\Routes;
 use DavixWP\Modules\Integrations\Seo\Seo;
@@ -48,5 +49,14 @@ final class IntegrationsModule extends Module {
         ListActions::hooks();
         MetaBox::hooks();
         add_filter( 'davix_h2i_js_config', array( Seo::class, 'js_config' ) );
+        // History puts back the fields of a post that this module wrote
+        add_filter(
+            'davix_h2i_recover',
+            function ( $done, $row, $kind ) {
+                return 'post' === $kind && ! empty( $row['result']['recover']['fields'] ) ? Fields::restore( (int) $row['object_id'], (array) $row['result']['recover']['fields'] ) : $done;
+            },
+            10,
+            3
+        );
     }
 }

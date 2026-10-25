@@ -152,6 +152,8 @@
             'ai.documents.classify': { categories: product ? [t('product_categories')] : [] }
         };
         var found = map[op] || {};
+        // without an SEO plugin there is nowhere to put SEO text: it never replaces the title or the excerpt
+        if (op === 'ai.content.seo' && !seo) { found = {}; }
         if (embed || ctx.server) {
             // a builder's page text is not one field: nothing can be replaced as a whole
             Object.keys(found).forEach(function (k) { found[k] = found[k].filter(function (x) { return x.id !== 'content'; }); });

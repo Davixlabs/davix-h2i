@@ -131,5 +131,23 @@ Recovery::purge();
 dvx_ok( null === Recovery::deleted_entry( $rc_att4['id'] ) && ! isset( get_option( Recovery::DELETED )[ $rc_att4['id'] ] ) && ! Recovery::restore( $row5 ), 'recovery: after the time a deleted file is gone for good' );
 wp_delete_attachment( $res5['attachment_ids'][0], true );
 
+
+// the fields of a post written through the sidebar: the row carries the original and History puts it back
+$rc_post = wp_insert_post( array( 'post_title' => 'Original title', 'post_excerpt' => 'Original excerpt', 'post_status' => 'publish', 'post_content' => 'Body' ) );
+wp_set_current_user( 1 );
+$req = new \WP_REST_Request( 'POST', '/davix-h2i/v2/integrations/post/apply' );
+$req->set_body_params( array( 'post_id' => $rc_post, 'operation' => 'ai.content.title', 'fields' => array( 'title' => 'Generated title', 'excerpt' => 'Generated excerpt' ) ) );
+$res = rest_do_request( $req );
+$prow = Repository::query( array( 'object_id' => $rc_post ) )['items'][0];
+dvx_ok( 200 === $res->get_status() && 'Generated title' === get_post( $rc_post )->post_title && 'available' === Recovery::state( $prow )['state'] && 'post' === Recovery::state( $prow )['kind'], 'recovery: a change to the fields of a post can be recovered' );
+dvx_ok( Recovery::restore( $prow ) && 'Original title' === get_post( $rc_post )->post_title && 'Original excerpt' === get_post( $rc_post )->post_excerpt, 'recovery: the original fields of the post are put back' );
+// the time passes: the original is gone and the row says so
+$prow['created_at'] = gmdate( 'Y-m-d H:i:s', time() - 5 * HOUR_IN_SECONDS );
+Repository::update( $prow['id'], array( 'created_at' => $prow['created_at'] ) );
+Recovery::purge();
+$prow = Repository::find( $prow['id'] );
+dvx_ok( 'expired' === Recovery::state( $prow )['state'] && empty( $prow['result']['recover']['fields'] ) && ! Recovery::restore( $prow ), 'recovery: after the time the post fields are not kept and the row says so' );
+wp_delete_post( $rc_post, true );
+
 BackupStore::delete( $rc_id );
 wp_delete_attachment( $rc_id, true );

@@ -3,6 +3,7 @@
 namespace DavixWP\Modules\Dashboard;
 
 use DavixWP\Admin\Shell;
+use DavixWP\Admin\Portal;
 use DavixWP\Admin\Ui;
 use DavixWP\Capabilities\CapabilityGate;
 use DavixWP\Core\Context;
@@ -31,7 +32,7 @@ final class DashboardModule extends Module {
                 return in_array( $tab, array( 'create', 'bulk' ), true ) ? 'overview' : $tab;
             }
         );
-        $c->add_assets( 'davix-h2i-dashboard', array( 'css' => array( 'core/usage' ), 'js' => array(), 'screens' => array( 'tab:overview' ) ) );
+        $c->add_assets( 'davix-h2i-dashboard', array( 'css' => array(), 'js' => array(), 'screens' => array( 'tab:overview' ) ) );
     }
 
     /** Counts of the library, cached for ten minutes. */
@@ -62,7 +63,7 @@ final class DashboardModule extends Module {
         $paused    = Queue::paused();
         $conn      = Options::section( 'connection' );
 
-        Ui::panel_open( __( 'Overview', 'davix-h2i' ), array( 'lead' => __( 'Your plan, your library and what is happening in the background.', 'davix-h2i' ) ) );
+        Ui::panel_open( __( 'Overview', 'davix-h2i' ), array( 'lead' => __( 'Your plan, your library and what is happening. The full figures of your account are in your portal.', 'davix-h2i' ) ) );
 
         if ( $paused ) {
             echo '<div class="dvx-callout is-warning"><p>' . esc_html( Queue::pause_text( $paused ? $paused['reason'] : '' ) ) . '</p><div class="dvx-callout__actions"><a class="dvs-btn" href="' . esc_url( Shell::url( 'activity' ) ) . '">' . esc_html__( 'Open Activity', 'davix-h2i' ) . '</a></div></div>';
@@ -103,19 +104,7 @@ final class DashboardModule extends Module {
             /* translators: 1: date, 2: how long from now */
             echo '<p class="dvx-muted">' . esc_html( sprintf( __( 'Renews on %1$s (%2$s).', 'davix-h2i' ), $renews, $renews_in ) ) . '</p>';
         }
-        echo '<p><a href="' . esc_url( Shell::url( 'account', 'plan' ) ) . '">' . esc_html__( 'See everything your plan includes', 'davix-h2i' ) . '</a></p>';
-        Ui::card_close();
-
-        // the last seven days, the way the portal's Usage page shows them
-        $week = UsageData::breakdown( '7d' );
-        Ui::card_open( __( 'Last 7 days', 'davix-h2i' ) );
-        if ( $week ) {
-            UsageView::totals( $week );
-            UsageView::chart( isset( $week['days'] ) ? (array) $week['days'] : array() );
-            echo '<p><a href="' . esc_url( Shell::url( 'account', 'plan' ) ) . '">' . esc_html__( 'See the full usage', 'davix-h2i' ) . '</a></p>';
-        } else {
-            Ui::empty_state( __( 'The activity figures are not available right now.', 'davix-h2i' ), 'dashicons-warning' );
-        }
+        echo '<div class="dvx-toolbar" style="margin-top:12px">' . Portal::buttons() . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput
         Ui::card_close();
 
         Ui::card_open( __( 'Quick actions', 'davix-h2i' ) );
@@ -133,11 +122,6 @@ final class DashboardModule extends Module {
         Ui::stat( __( 'Without alt text', 'davix-h2i' ), number_format_i18n( $health['missing_alt'] ) );
         Ui::stat( __( 'PDFs', 'davix-h2i' ), number_format_i18n( $health['pdfs'] ) );
         echo '</div>';
-        Ui::card_close();
-
-        Ui::card_open( __( 'Most used actions', 'davix-h2i' ), __( 'This plan period, across everything that uses your account.', 'davix-h2i' ) );
-        $period = UsageData::breakdown( 'period' );
-        UsageView::operations( isset( $period['operations'] ) ? (array) $period['operations'] : array(), 5 );
         Ui::card_close();
 
         Ui::card_open( __( 'Recent activity', 'davix-h2i' ) );

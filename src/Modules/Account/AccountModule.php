@@ -44,7 +44,7 @@ final class AccountModule extends Module {
         $c->add_assets(
             'davix-h2i-account',
             array(
-                'css'     => array( 'modules/account/account', 'core/usage' ),
+                'css'     => array( 'modules/account/account' ),
                 'js'      => array( 'modules/account/account' ),
                 'screens' => array( 'tab:account' ),
             )

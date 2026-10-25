@@ -14,7 +14,7 @@ The work on files you already have happens in the **Media Library**. The plugin'
 
 | Tab | What it does |
 |---|---|
-| **Overview** | Your plan and what is left, library health, recent activity, warnings, shortcuts |
+| **Overview** | Your plan and what is left (with buttons to the full usage and your subscription in the customer portal), library health, recent activity, warnings, shortcuts |
 | **Quick setup** | One click sets up what most sites want: faster pages, better SEO, social cards, privacy, an online store |
 | **Automatic** | Every rule that runs by itself (on a new upload, when a post is published), in one list |
 | **AI** | **Settings** (language and tone) and **Status** |

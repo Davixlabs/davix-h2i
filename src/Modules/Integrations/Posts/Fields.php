@@ -94,6 +94,55 @@ final class Fields {
     }
 
     /**
+     * Puts fields back as they were (what read() gave before a write). Returns true when every one is back.
+     *
+     * @param array<string,string> $fields field => the text it had
+     */
+    public static function restore( $post_id, array $fields ) {
+        $fields = array_intersect_key( $fields, self::LABELS );
+        if ( ! $fields || ! get_post( $post_id ) ) {
+            return false;
+        }
+        $update = array( 'ID' => $post_id );
+        $seo    = Seo::detect();
+        foreach ( $fields as $field => $text ) {
+            $text = (string) $text;
+            if ( 'title' === $field ) {
+                $update['post_title'] = $text;
+            } elseif ( 'excerpt' === $field || 'short_description' === $field ) {
+                $update['post_excerpt'] = $text;
+            } elseif ( 'slug' === $field ) {
+                $update['post_name'] = $text;
+            } elseif ( 'description' === $field ) {
+                $update['post_content'] = $text;
+            } elseif ( 'product_tags' === $field || 'product_categories' === $field ) {
+                $taxonomy = 'product_tags' === $field ? 'product_tag' : 'product_cat';
+                $names    = array_values( array_filter( array_map( 'trim', explode( ',', $text ) ) ) );
+                if ( ! $names && 'product_cat' === $taxonomy ) {
+                    $names = array( (int) get_option( 'default_product_cat', 0 ) );
+                }
+                wp_set_object_terms( $post_id, $names, $taxonomy, false );
+            } elseif ( $seo ) {
+                $key = $seo[ substr( $field, 4 ) ];
+                '' === $text ? delete_post_meta( $post_id, $key ) : update_post_meta( $post_id, $key, $text );
+            }
+        }
+        if ( count( $update ) > 1 ) {
+            $done = wp_update_post( $update, true );
+            if ( is_wp_error( $done ) ) {
+                return false;
+            }
+        }
+        $now = self::read( $post_id );
+        foreach ( $fields as $field => $text ) {
+            if ( isset( $now[ $field ] ) && 'product_tags' !== $field && 'product_categories' !== $field && (string) $now[ $field ] !== (string) $text ) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * @param array<string,string> $fields field => new text
      * @return array|\WP_Error changes: field, label, before, after, ok
      */

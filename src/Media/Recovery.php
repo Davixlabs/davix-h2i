@@ -236,6 +236,15 @@ final class Recovery {
             return $none;
         }
         $result  = is_array( $row['result'] ) ? $row['result'] : array();
+        // a change that carries its own original (the fields of a post): kept inside the row for the same time
+        if ( ! empty( $result['recover']['kind'] ) ) {
+            $made  = strtotime( $row['created_at'] . ' UTC' );
+            $until = $made ? $made + self::window() : 0;
+            if ( ! empty( $result['recover']['fields'] ) && $until > time() ) {
+                return array( 'state' => 'available', 'kind' => (string) $result['recover']['kind'], 'until' => mysql2date( 'H:i', get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $until ) ) ) );
+            }
+            return array( 'state' => 'expired', 'kind' => (string) $result['recover']['kind'], 'until' => '' );
+        }
         $file    = false;
         foreach ( isset( $result['outputs'] ) && is_array( $result['outputs'] ) ? $result['outputs'] : array() as $output ) {
             $file = $file || ! empty( $output['backup'] );
@@ -279,12 +288,32 @@ final class Recovery {
         if ( 'deleted' === $state['kind'] ) {
             return self::restore_deleted( (int) $row['object_id'] );
         }
+        if ( ! in_array( $state['kind'], array( 'file', 'text' ), true ) ) {
+            // a change that carries its own original: the module that wrote it puts it back
+            return (bool) apply_filters( 'davix_h2i_recover', false, $row, $state['kind'] );
+        }
         return 'file' === $state['kind'] ? BackupStore::restore( (int) $row['object_id'] ) : self::restore_text( (int) $row['object_id'], $row['operation'] );
+    }
+
+    /** The originals a row of History carries are removed once the time has passed (the row stays, and says it cannot be recovered). */
+    private static function purge_rows() {
+        global $wpdb;
+        $table  = \DavixWP\Core\Installer::history_table();
+        $cutoff = gmdate( 'Y-m-d H:i:s', time() - self::window() );
+        $ids    = $wpdb->get_col( $wpdb->prepare( "SELECT id FROM {$table} WHERE created_at < %s AND result LIKE %s", $cutoff, '%"recover"%' ) ); // phpcs:ignore WordPress.DB
+        foreach ( $ids as $id ) {
+            $row = Repository::find( (int) $id );
+            if ( $row && ! empty( $row['result']['recover']['fields'] ) ) {
+                $row['result']['recover']['fields'] = array();
+                Repository::update( $row['id'], array( 'result' => $row['result'] ) );
+            }
+        }
     }
 
     /** Deletes every original that has been kept longer than the setting allows. */
     public static function purge() {
         global $wpdb;
+        self::purge_rows();
         foreach ( self::deleted_all() as $id => $e ) {
             if ( empty( $e['time'] ) || self::expired( $e['time'] ) ) {
                 self::forget_deleted( $id );
