@@ -458,3 +458,6 @@ html.davix-embed, html.davix-embed body.davix-embed-body { background: transpare
 .dvs-drawer-back { flex: 0 0 auto; width: 34px; height: 34px; margin-right: 8px; border: 1px solid var(--dvs-border-strong, rgba(255, 255, 255, 0.24)); border-radius: 10px; background: transparent; color: var(--dvs-text-primary, #fff); font-size: 18px; line-height: 1; cursor: pointer; }
 .dvs-drawer-back:hover { border-color: var(--dvs-blue, #ff64b4); }
 .dvs-drawer-back[hidden], .davix-h2i-actions [data-dvx-drawer-back][hidden] { display: none !important; }
+
+/* the name of the only action of a tab */
+.dvx-op-name { margin: 0 0 12px; font-size: 14px; color: var(--dvs-text-heading, #fff); }
