@@ -1,4 +1,4 @@
-/* The Media Library sidebar. It opens on one or more files ([data-dvx-open-drawer], or the bulk action "Open in Davix H2I") and
+/* The Media Library sidebar. It opens on one or more files ([data-dvx-open-drawer], or the bulk action "Davix H2I") and
    shows one tab per kind of work that fits the files: Image (the chips), Analyze, AI, PDF, Document, Render ...; "History" for a
    single file. A tab of kind "ops" lists the actions of its module that fit every chosen file, and shows the form of the chosen one. */
 (function () {
@@ -7,7 +7,7 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
+    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, createFile = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
@@ -19,6 +19,24 @@
         if (!infos.length) { return []; }
         var first = infos[0].ops;
         return first.filter(function (op) { return infos.every(function (i) { return i.ops.indexOf(op) > -1; }); });
+    }
+
+    /** How many things the open action runs for: the chosen files, the ticked posts, or one (making something new). */
+    function howMany() {
+        if (postMode) { return postMode.multi ? postMode.multi.length : 1; }
+        return creating ? 1 : Math.max(1, ids.length);
+    }
+
+    /**
+     * Whether an action works with this many chosen files on this plan. One call per file (the default) works for any number; an action that takes
+     * several files in one call is limited to what the plan allows per call; comparing works with two.
+     */
+    function countOk(op, n) {
+        var kind = (Dvx.config.opBatch || {})[op] || 'each';
+        if (n < 2 || kind === 'each') { return true; }
+        if (kind === 'pair') { return n === 2; }
+        var info = window.DvxGate ? window.DvxGate.info(op) : null;
+        return !info || n <= info.batch;
     }
 
     function label(op) { return (Dvx.config.opLabels || {})[op] || op; }
@@ -34,7 +52,13 @@
             if (postMode || context === 'post') {
                 // the sidebar of a post: only the tabs made for a post
                 if (!postMode || context !== 'post') { return; }
-                if (tab.id === 'post-product' && !postMode.product) { return; }
+                if (postMode.element) {
+                    // one element of the page: only the actions that suit it
+                    var suit = postMode.element.ops.filter(allowed);
+                    if (tab.id === 'post-write' && suit.length) { tabs.push({ id: tab.id, label: postMode.element.label, ops: suit }); }
+                    return;
+                }
+                if ((tab.id === 'post-product' && !postMode.product) || (postMode.multi && (tab.id === 'post-product' || tab.id === 'post-make'))) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
@@ -52,7 +76,7 @@
             }
             if (t.getAttribute('data-kind') === 'ops') {
                 var any = t.getAttribute('data-any') === '1';
-                var list = (t.getAttribute('data-ops') || '').split(',').filter(Boolean).filter(function (op) { return (any || fits.indexOf(op) > -1) && allowed(op); });
+                var list = (t.getAttribute('data-ops') || '').split(',').filter(Boolean).filter(function (op) { return (any || fits.indexOf(op) > -1) && allowed(op) && countOk(op, ids.length); });
                 if (!list.length || !mimeOk(mimes)) { return; }
                 tab.ops = list; tab.tpl = null;
             } else {
@@ -97,6 +121,7 @@
 
     function selectTab(tab) {
         activeTab = tab;
+        createFile = null;
         extraSel = {};
         flowCtl = null;
         actionOp = '';
@@ -148,9 +173,19 @@
             }
             var f = box.querySelector('[data-op-form]');
             if (f) { f.classList.remove('dvx-hidden'); }
+            if (creating && f && f.getAttribute('data-input') === 'optional') { box.insertBefore(createFilePicker(), f); }
             var each = !f || (f.getAttribute('data-batch') || 'each') === 'each';
-            costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost * (each && !creating && !postMode ? ids.length : 1)) : '';
+            costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost * (each ? howMany() : 1)) : '';
         }).catch(function (err) { box.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
+    }
+
+    /** Making something new with a text action: the text can also come from a file of the Media Library. */
+    function createFilePicker() {
+        var d = document.createElement('div');
+        d.className = 'davix-h2i-field-group';
+        d.innerHTML = '<label class="davix-h2i-label">File (optional)</label><div class="dvx-toolbar"><button type="button" class="dvs-btn" data-dvx-create-file>Choose a file</button><span class="dvx-muted" data-dvx-create-file-name>' +
+            esc(createFile ? createFile.title : 'No file chosen') + '</span></div><p class="description davix-h2i-helptext">Leave it empty to use only what you write.</p>';
+        return d;
     }
 
     /** The actions of one tab: a choice of action (when there are several) and the form of the chosen one. */
@@ -173,7 +208,7 @@
     /** Of a list of actions: the ones that fit every chosen file and that the plan allows. */
     function filterOps(list) {
         var fits = opsForAll();
-        return list.filter(function (op) { return fits.indexOf(op) > -1 && allowed(op); });
+        return list.filter(function (op) { return fits.indexOf(op) > -1 && allowed(op) && countOk(op, ids.length); });
     }
 
     function mountHistory() {
@@ -272,7 +307,7 @@
     function openCreate() {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         postMode = null;
-        ids = []; infos = []; creating = true;
+        ids = []; infos = []; creating = true; createFile = null;
         results.innerHTML = '';
         drawer.hidden = false; backdrop.hidden = false;
         requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
@@ -378,24 +413,35 @@
         var items = [];
         // the first step of each call: the result is kept for the person to look at
         // in a post, a text result is applied to the post (title, excerpt, SEO text ...), not to a file
-        var withPost = function (item) {
+        var withPost = function (item, pc) {
+            pc = pc || postMode;
             if (postMode && window.DvxPost && item.outcome && item.outcome.ok && item.outcome.preview && item.outcome.preview.kind === 'text') {
                 var op = item.op;
-                item.targets = window.DvxPost.targetsFor(op, postMode);
-                item.save = function (picks) { return window.DvxPost.save(op, picks, postMode); };
+                item.targets = window.DvxPost.targetsFor(op, pc);
+                item.current = function (key) { return window.DvxPost.current(op, key, pc); };
+                item.save = function (picks) { return window.DvxPost.save(op, picks, pc); };
             }
             return item;
         };
-        var step = function (label, id, extraBody) {
+        var step = function (label, id, extraBody, pc) {
             return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }, extraBody || {}))
-                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, note: note, outcome: out })); })
+                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, note: note, outcome: out }, pc)); })
                 .catch(function (err) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
         };
         var chain = Promise.resolve();
-        if (postMode) {
+        if (postMode && postMode.multi) {
+            // a list of posts: the same action for each, with that post's own text
+            var has = function (n) { return !!(f && f.querySelector('[data-p="' + n + '"]')); };
+            postMode.multi.forEach(function (pc) {
+                var own = Object.assign({}, params);
+                if (has('text') && !own.text) { own.text = pc.text; }
+                if (has('product_name') && !own.product_name) { own.product_name = pc.title; }
+                chain = chain.then(function () { return step(pc.title, 0, { post_id: pc.id, source: 'editor', params: own }, pc); });
+            });
+        } else if (postMode) {
             chain = step(label(actionOp), 0, { post_id: postMode.id, source: 'editor' });
         } else if (creating) {
-            chain = step(label(actionOp), 0);
+            chain = step(label(actionOp), createFile ? createFile.id : 0);
         } else if (batch === 'all') {
             chain = step(ids.length + ' files', ids[0], { object_ids: ids });
         } else if (batch === 'pair') {
@@ -458,6 +504,17 @@
             });
             frame.open();
         });
+        drawer.addEventListener('click', function (e) {
+            if (!e.target.closest('[data-dvx-create-file]')) { return; }
+            if (!window.wp || !wp.media) { Dvx.toast('The Media Library is not available here.', 'error'); return; }
+            var frame = Dvx.frontFrame(wp.media({ title: Dvx.i18n.chooseFiles, multiple: false, library: {} }));
+            frame.on('select', function () {
+                var a = frame.state().get('selection').first().toJSON();
+                createFile = { id: a.id, title: a.title || a.filename };
+                Dvx.qsa('[data-dvx-create-file-name]', drawer).forEach(function (n) { n.textContent = createFile.title; });
+            });
+            frame.open();
+        });
         backdrop.addEventListener('click', close);
         Dvx.qs('[data-dvx-drawer-close]', drawer).addEventListener('click', close);
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !drawer.hidden) { close(); } });
@@ -494,8 +551,11 @@
             openCreate();
         });
 
-        // The bulk action "Open in Davix H2I" on the Media Library list: open the sidebar on every ticked file.
-        var list = document.getElementById('posts-filter');
+        // A link such as the Overview's "Generate something new" opens the sidebar on what can be made.
+        if (/[?&]davix_h2i=create(&|$)/.test(window.location.search)) { openCreate(); }
+
+        // The bulk action "Davix H2I" on the Media Library list: open the sidebar on every ticked file.
+        var list = document.body.classList.contains('upload-php') ? document.getElementById('posts-filter') : null;
         if (list) {
             list.addEventListener('submit', function (e) {
                 var a = (list.querySelector('select[name="action"]') || {}).value;

@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Runs one action on the files you already have, from the command line (the same runs as the Bulk screen).
+ * Runs one action on the files you already have, from the command line (a run goes on in the background, in small steps).
  */
 final class BulkCommand extends BaseCommand {
 
@@ -29,8 +29,6 @@ final class BulkCommand extends BaseCommand {
      * : todo (files not done yet, the default), all, recent (last 30 days) or products (WooCommerce).
      * [--result=<result>]
      * : replace or copy, for the actions that change the file.
-     * [--policy=<policy>]
-     * : For alt text: review (hold for your OK), empty (fill empty fields) or auto (replace).
      * [--dry-run]
      * : Only count the files and show the cost.
      * [--background]
@@ -40,7 +38,7 @@ final class BulkCommand extends BaseCommand {
      *     wp davix bulk
      *     wp davix bulk modern --dry-run
      *     wp davix bulk optimize --scope=all --result=copy
-     *     wp davix bulk alt --policy=review --background
+     *     wp davix bulk alt --background
      */
     public function __invoke( $args, $assoc ) {
         $actions = Catalog::all();
@@ -65,7 +63,7 @@ final class BulkCommand extends BaseCommand {
         if ( isset( $assoc['dry-run'] ) || ! $count ) {
             return;
         }
-        $plan = Plans::start( $action, array( 'scope' => $scope, 'mode' => isset( $assoc['result'] ) ? (string) $assoc['result'] : '', 'policy' => isset( $assoc['policy'] ) ? (string) $assoc['policy'] : '' ) );
+        $plan = Plans::start( $action, array( 'scope' => $scope, 'mode' => isset( $assoc['result'] ) ? (string) $assoc['result'] : '' ) );
         if ( is_wp_error( $plan ) ) {
             \WP_CLI::error( $plan->get_error_message() );
         }

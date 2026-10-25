@@ -11,6 +11,7 @@
 namespace DavixWP\Core;
 
 use DavixWP\Connection\KeyStore;
+use DavixWP\Jobs\Chain;
 use DavixWP\Jobs\Queue;
 use DavixWP\Media\Guard;
 use DavixWP\Media\StateMarker;
@@ -32,6 +33,7 @@ final class AutoRules {
         add_filter( 'wp_generate_attachment_metadata', array( __CLASS__, 'on_metadata' ), 20, 2 );
         add_action( 'transition_post_status', array( __CLASS__, 'on_publish' ), 20, 3 );
         add_action( 'init', array( __CLASS__, 'maybe_migrate' ), 20 );
+        Chain::hooks();
     }
 
     // ------------------------------------------------------------------ storage
@@ -136,66 +138,73 @@ final class AutoRules {
     }
 
     // ------------------------------------------------------------------ engine
-    /** New uploads only add rows to the queue: nothing here talks to the network, so an upload never waits. */
-    public static function on_metadata( $metadata, $attachment_id ) {
-        if ( Guard::active() || ! KeyStore::has() ) {
-            return $metadata;
+    public static function find( $id ) {
+        foreach ( self::rules() as $rule ) {
+            if ( $rule['id'] === $id ) {
+                return $rule;
+            }
+        }
+        return null;
+    }
+
+    public static function label( array $rule ) {
+        $action = self::action( $rule['action'] );
+        return $action && '' !== $action['label'] ? $action['label'] : $rule['action'];
+    }
+
+    /**
+     * What a rule does to this file now, or why it does nothing (a sentence), when the file is not one it is for: another kind of file, smaller than
+     * the rule's minimum, or already done.
+     *
+     * @return array{operation:string,params:array,then?:array}|string
+     */
+    public static function plan_for( array $rule, $attachment_id ) {
+        $action = self::action( $rule['action'] );
+        if ( ! $action ) {
+            return __( 'This action is no longer available.', 'davix-h2i' );
         }
         $mime = (string) get_post_mime_type( $attachment_id );
-        if ( '' === $mime ) {
+        if ( '' === $mime || ! self::mime_matches( $rule, $action, $mime ) ) {
+            return __( 'The file is not a kind this rule is for.', 'davix-h2i' );
+        }
+        $file    = get_attached_file( $attachment_id );
+        $size_kb = $file && is_file( $file ) ? filesize( $file ) / 1024 : 0;
+        if ( $size_kb < (int) $rule['min_kb'] ) {
+            return __( 'The file is smaller than the rule asks for.', 'davix-h2i' );
+        }
+        if ( is_callable( $action['skip'] ) && call_user_func( $action['skip'], $attachment_id, $rule['params'] ) ) {
+            return __( 'Nothing to do: it is already there.', 'davix-h2i' );
+        }
+        $plan = is_callable( $action['plan'] )
+            ? call_user_func( $action['plan'], $rule['params'], $attachment_id )
+            : array( 'operation' => $rule['action'], 'params' => $rule['params'] );
+        if ( ! $plan || empty( $plan['operation'] ) ) {
+            return __( 'Nothing to do for this file.', 'davix-h2i' );
+        }
+        $params = isset( $plan['params'] ) ? (array) $plan['params'] : array();
+        if ( StateMarker::is_done( $attachment_id, $plan['operation'], self::without_internal( $params ) ) ) {
+            return __( 'Already done.', 'davix-h2i' );
+        }
+        if ( ! empty( $plan['then'] ) ) {
+            $params['_then'] = $plan['then']; // a second step on the result of this one (for example removing location data)
+        }
+        return array( 'operation' => $plan['operation'], 'params' => $params );
+    }
+
+    /** New uploads only add rows to the queue: nothing here talks to the network, so an upload never waits. The rules run as one chain, in list order. */
+    public static function on_metadata( $metadata, $attachment_id ) {
+        if ( Guard::active() || ! KeyStore::has() || '' === (string) get_post_mime_type( $attachment_id ) ) {
             return $metadata;
         }
         $generated = StateMarker::is_generated( $attachment_id );
-        $file      = get_attached_file( $attachment_id );
-        $size_kb   = $file && is_file( $file ) ? filesize( $file ) / 1024 : 0;
-        $user      = get_current_user_id();
-        $todo      = array();
-        foreach ( self::rules() as $i => $rule ) {
+        $ids       = array();
+        foreach ( self::rules() as $rule ) {
             $action = self::action( $rule['action'] );
-            if ( ! $action || empty( $rule['enabled'] ) || 'upload' !== $action['trigger'] ) {
-                continue;
+            if ( $action && ! empty( $rule['enabled'] ) && 'upload' === $action['trigger'] && ( ! $generated || ! empty( $rule['generated'] ) ) ) {
+                $ids[] = $rule['id'];
             }
-            if ( $generated && empty( $rule['generated'] ) ) {
-                continue;
-            }
-            if ( ! self::mime_matches( $rule, $action, $mime ) || $size_kb < (int) $rule['min_kb'] ) {
-                continue;
-            }
-            if ( is_callable( $action['skip'] ) && call_user_func( $action['skip'], $attachment_id, $rule['params'] ) ) {
-                continue;
-            }
-            $plan = is_callable( $action['plan'] )
-                ? call_user_func( $action['plan'], $rule['params'], $attachment_id )
-                : array( 'operation' => $rule['action'], 'params' => $rule['params'] );
-            if ( ! $plan || empty( $plan['operation'] ) ) {
-                continue;
-            }
-            $todo[] = array( 'order' => (int) $action['order'] * 100 + $i, 'rule' => $rule, 'plan' => $plan );
         }
-        usort( $todo, function ( $a, $b ) {
-            return $a['order'] - $b['order'];
-        } );
-        foreach ( $todo as $t ) {
-            $params = isset( $t['plan']['params'] ) ? (array) $t['plan']['params'] : array();
-            if ( ! empty( $t['plan']['then'] ) ) {
-                $params['_then'] = $t['plan']['then']; // a second step on the result (for example removing location data)
-            }
-            if ( StateMarker::is_done( $attachment_id, $t['plan']['operation'], self::without_internal( $params ) ) ) {
-                continue;
-            }
-            if ( '' !== $t['rule']['mode'] ) {
-                $params['_mode'] = $t['rule']['mode'];
-            }
-            Queue::enqueue(
-                array(
-                    'operation' => $t['plan']['operation'],
-                    'object_id' => (int) $attachment_id,
-                    'params'    => $params,
-                    'source'    => 'upload',
-                    'user_id'   => $user,
-                )
-            );
-        }
+        Chain::start( $attachment_id, $ids, get_current_user_id() );
         return $metadata;
     }
 

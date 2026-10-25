@@ -3,27 +3,25 @@
 namespace DavixWP\Modules\Integrations\Posts;
 
 use DavixWP\Admin\Shell;
-use DavixWP\Capabilities\CapabilityGate;
-use DavixWP\Core\Options;
+use DavixWP\Connection\KeyStore;
 use DavixWP\Jobs\Queue;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/** Bulk actions in the Posts, Pages and Products lists: work on the images of the ticked items, in the background. */
+/** The bulk action of the Posts, Pages and Products lists: opens the Davix H2I sidebar on the ticked items (post-list.js does it, nothing is sent from the server). */
 final class ListActions {
-
     const ALT      = 'davix_h2i_alt';
     const OPTIMIZE = 'davix_h2i_optimize';
+    const OPEN     = 'davix_h2i_open';
 
     public static function hooks() {
         add_action( 'admin_init', array( __CLASS__, 'attach' ) );
-        add_action( 'admin_notices', array( __CLASS__, 'notice' ) );
     }
 
     public static function attach() {
-        if ( ! current_user_can( Shell::use_capability() ) ) {
+        if ( ! KeyStore::has() || ! current_user_can( Shell::use_capability() ) ) {
             return;
         }
         foreach ( get_post_types( array( 'show_ui' => true ) ) as $type ) {
@@ -31,26 +29,12 @@ final class ListActions {
                 continue;
             }
             add_filter( 'bulk_actions-edit-' . $type, array( __CLASS__, 'offer' ) );
-            add_filter( 'handle_bulk_actions-edit-' . $type, array( __CLASS__, 'handle' ), 10, 3 );
         }
     }
 
     public static function offer( $actions ) {
-        if ( CapabilityGate::allows( 'ai.content.alt-text' ) ) {
-            $actions[ self::ALT ] = __( 'Write alt text for the images (Davix H2I)', 'davix-h2i' );
-        }
-        if ( CapabilityGate::allows( 'images.auto-optimize' ) ) {
-            $actions[ self::OPTIMIZE ] = __( 'Make the images smaller (Davix H2I)', 'davix-h2i' );
-        }
+        $actions[ self::OPEN ] = __( 'Davix H2I', 'davix-h2i' );
         return $actions;
-    }
-
-    public static function handle( $redirect, $action, $post_ids ) {
-        if ( ! in_array( $action, array( self::ALT, self::OPTIMIZE ), true ) || ! current_user_can( Shell::use_capability() ) ) {
-            return $redirect;
-        }
-        $r = self::queue( $action, (array) $post_ids );
-        return add_query_arg( array( 'davix_h2i_queued' => $r['queued'], 'davix_h2i_skipped' => $r['skipped'] ), $redirect );
     }
 
     /**
@@ -81,7 +65,7 @@ final class ListActions {
                 array(
                     'operation' => $operation,
                     'object_id' => $id,
-                    'params'    => self::ALT === $action ? array( '_policy' => Options::get( 'ai.apply.policy', 'empty' ) ) : array( '_mode' => '', '_policy' => '' ),
+                    'params'    => array( '_mode' => '' ),
                     'source'    => 'bulk',
                     'batch_id'  => $batch,
                     'user_id'   => get_current_user_id(),
@@ -90,21 +74,5 @@ final class ListActions {
             $queued++;
         }
         return array( 'queued' => $queued, 'skipped' => $skipped );
-    }
-
-    public static function notice() {
-        if ( ! isset( $_GET['davix_h2i_queued'] ) || ! current_user_can( Shell::use_capability() ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-            return;
-        }
-        $queued  = (int) $_GET['davix_h2i_queued']; // phpcs:ignore WordPress.Security.NonceVerification
-        $skipped = isset( $_GET['davix_h2i_skipped'] ) ? (int) $_GET['davix_h2i_skipped'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
-        if ( $queued ) {
-            /* translators: 1: images queued, 2: images skipped */
-            $text = sprintf( _n( '%1$d image is being worked on in the background (%2$d skipped: already done).', '%1$d images are being worked on in the background (%2$d skipped: already done).', $queued, 'davix-h2i' ), $queued, $skipped );
-            $link = ' <a href="' . esc_url( admin_url( 'admin.php?page=davix-h2i&tab=activity' ) ) . '">' . esc_html__( 'Follow it in Activity', 'davix-h2i' ) . '</a>';
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html( $text ) . $link . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
-        } else {
-            echo '<div class="notice notice-info is-dismissible"><p>' . esc_html__( 'Nothing to do: the images of these items have no work left for this action.', 'davix-h2i' ) . '</p></div>';
-        }
     }
 }

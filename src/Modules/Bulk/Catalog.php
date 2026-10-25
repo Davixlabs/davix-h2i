@@ -10,12 +10,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * The actions the Bulk screen offers, each with the settings it runs with. Only actions whose operation exists (its module is on) and that the plan
+ * The actions a WP-CLI bulk run offers, each with the settings it runs with. Only actions whose operation exists (its module is on) and that the plan
  * does not lock are listed.
  */
 final class Catalog {
 
-    /** @return array<string,array> id => label, description, operation, params, mimes, done (how "not done yet" is told), result (replace/copy choice), policy (AI text) */
+    /** @return array<string,array> id => label, description, operation, params, mimes, done (how "not done yet" is told), result (replace/copy choice) */
     public static function all() {
         $items = array(
             'optimize' => array(
@@ -42,7 +42,6 @@ final class Catalog {
                 'params'      => array(),
                 'mimes'       => array( 'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif' ),
                 'done'        => 'alt',
-                'policy'      => true,
             ),
             'gps'      => array(
                 'label'       => __( 'Remove location data from photos', 'davix-h2i' ),

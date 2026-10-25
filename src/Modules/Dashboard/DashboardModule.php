@@ -24,6 +24,13 @@ final class DashboardModule extends Module {
             'id' => 'overview', 'label' => __( 'Overview', 'davix-h2i' ), 'icon' => 'dashicons-dashboard', 'group' => 'work', 'order' => 5,
             'desc' => __( 'Your plan, your library and what is happening', 'davix-h2i' ), 'render' => array( $this, 'render' ),
         ) );
+        // The Create and Bulk tabs are gone: making something new and working on many files happen in the sidebar of the Media Library and of the post lists.
+        add_filter(
+            'davix_h2i_tab_alias',
+            function ( $tab ) {
+                return in_array( $tab, array( 'create', 'bulk' ), true ) ? 'overview' : $tab;
+            }
+        );
         $c->add_assets( 'davix-h2i-dashboard', array( 'css' => array( 'core/usage' ), 'js' => array(), 'screens' => array( 'tab:overview' ) ) );
     }
 
@@ -113,11 +120,8 @@ final class DashboardModule extends Module {
 
         Ui::card_open( __( 'Quick actions', 'davix-h2i' ) );
         echo '<div class="dvx-toolbar">';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'optimize' ) ) ) . '">' . esc_html__( 'Make my images smaller', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'modern' ) ) ) . '">' . esc_html__( 'Make WebP copies', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'alt' ) ) ) . '">' . esc_html__( 'Write alt text', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'create', 'render' ) ) . '">' . esc_html__( 'Create a social card', 'davix-h2i' ) . '</a>';
-        echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'pdf' ) ) ) . '">' . esc_html__( 'Compress PDFs', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( admin_url( 'upload.php?mode=list' ) ) . '">' . esc_html__( 'Work on many files in the Media Library', 'davix-h2i' ) . '</a>';
+        echo '<a class="dvs-btn" href="' . esc_url( admin_url( 'upload.php?mode=list&davix_h2i=create' ) ) . '">' . esc_html__( 'Generate something new', 'davix-h2i' ) . '</a>';
         echo '</div>';
         Ui::card_close();
         echo '</div><div>';

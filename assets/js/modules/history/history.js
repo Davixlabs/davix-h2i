@@ -97,6 +97,18 @@
                 if (textKeys.length) {
                     h += '<h4>Text written</h4><dl>' + textKeys.map(function (k) { var v = res.text[k]; return dl(k.replace(/_/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }), esc(Array.isArray(v) ? v.join(', ') : (typeof v === 'object' ? Object.keys(v).map(function (x) { return x + ': ' + v[x]; }).join(', ') : String(v)))); }).join('') + '</dl>';
                 }
+                if (res.steps && res.steps.length) {
+                    var STEP = { done: 'Worked', failed: 'Did not work', skipped: 'Skipped', running: 'Did not finish' };
+                    h += '<h4>Steps, in the order they ran</h4><dl>' + res.steps.map(function (s, i) {
+                        return dl((i + 1) + '. ' + s.label, esc((STEP[s.status] || s.status) + (s.message ? ': ' + s.message : '')));
+                    }).join('') + '</dl>';
+                }
+                if (res.changes && res.changes.length) {
+                    h += '<h4>What changed</h4><dl>' + res.changes.map(function (c) {
+                        var name = String(c.label || c.field).replace(/_/g, ' ');
+                        return dl(name.charAt(0).toUpperCase() + name.slice(1), 'Before: ' + (c.before ? esc(c.before) : '<em>empty</em>') + '<br>After: ' + (c.after ? esc(c.after) : '<em>empty</em>') + '<br>' + (c.ok ? 'Saved' : '<strong>Not saved</strong>'));
+                    }).join('') + '</dl>';
+                }
                 if (r.settings && r.settings.length) {
                     h += '<h4>Settings used</h4><dl>' + r.settings.map(function (s) { return dl(s.label, esc(s.value)); }).join('') + '</dl>';
                 }

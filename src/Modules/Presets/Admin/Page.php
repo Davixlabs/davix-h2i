@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Page {
 
     public static function render() {
-        Ui::panel_open( __( 'Quick setup', 'davix-h2i' ), array( 'lead' => __( 'Pick what you want and it is set up for you. Each setup is a few automatic rules you can see and change afterwards on the Automatic screen. Nothing runs on files you already have: use Bulk for those.', 'davix-h2i' ) ) );
+        Ui::panel_open( __( 'Quick setup', 'davix-h2i' ), array( 'lead' => __( 'Pick what you want and it is set up for you. Each setup is a few automatic rules you can see and change afterwards on the Automatic screen. Nothing runs on files you already have: tick those in the Media Library and choose Davix H2I.', 'davix-h2i' ) ) );
         echo '<div class="dvx-grid-2" data-ps-root>';
         foreach ( Catalog::all() as $id => $preset ) {
             $ok     = Catalog::available( $preset );

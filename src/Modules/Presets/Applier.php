@@ -107,11 +107,6 @@ final class Applier {
                 return new \WP_Error( 'davix_h2i_preset', __( 'There are too many automatic rules already. Remove one first.', 'davix-h2i' ), array( 'status' => 400 ) );
             }
         }
-        if ( ! empty( $all[ $id ]['settings'] ) ) {
-            foreach ( $all[ $id ]['settings'] as $section => $values ) {
-                Options::update( $section, $values );
-            }
-        }
         return array( 'added' => $added, 'kept' => $kept );
     }
 }

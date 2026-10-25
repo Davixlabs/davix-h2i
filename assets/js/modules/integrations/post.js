@@ -68,7 +68,35 @@
         seo_title: 'SEO title', seo_description: 'SEO description', seo_keywords: 'SEO keywords'
     };
 
+    // ------------------------------------------------------------------ one element of the page (a block, a widget)
+    // What suits each kind of element, and where each result can go. The AI is asked for exactly this, nothing else.
+    var ELEMENTS = {
+        heading: { label: 'Heading', ops: ['ai.content.title', 'ai.documents.correct', 'ai.documents.translate'] },
+        text: { label: 'Text', ops: ['ai.documents.correct', 'ai.documents.summarize', 'ai.documents.translate', 'ai.content.social-post'] }
+    };
+    var ELEMENT_KEY = { 'ai.content.title': 'title', 'ai.documents.correct': 'corrected_text', 'ai.documents.translate': 'translated_text', 'ai.documents.summarize': 'summary', 'ai.content.social-post': 'post_text' };
+    var ELEMENT_WHERE = { 'ai.content.title': ['block'], 'ai.documents.correct': ['block', 'below'], 'ai.documents.translate': ['block', 'below'], 'ai.documents.summarize': ['below', 'block'], 'ai.content.social-post': ['below'] };
+    var WHERE = { block: 'Replace the text of this element', below: 'Add as a new paragraph below it' };
+
+    function plain(html) { var d = document.createElement('div'); d.innerHTML = String(html == null ? '' : html); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+
+    function elementTargets(op) {
+        var out = {};
+        var where = ELEMENT_WHERE[op] || [];
+        if (ELEMENT_KEY[op]) { out[ELEMENT_KEY[op]] = where.map(function (id, i) { return { id: id, label: WHERE[id], optional: i > 0 }; }); }
+        return out;
+    }
+
+    /** The sidebar for one element: only the actions that suit it, the element's own text as the input, and the result goes back into the element. */
+    function openElement(el) {
+        var kind = ELEMENTS[el.kind];
+        if (!kind || !window.DvxDrawer) { return; }
+        ctxCache = { element: Object.assign({ ops: kind.ops, label: kind.label }, el), id: postId(), title: currentTitle(), text: el.text, fields: {}, images: [], product: false, seo: null };
+        window.DvxDrawer.openPost(ctxCache);
+    }
+
     function targetsFor(op, ctx) {
+        if (ctx.element) { return elementTargets(op); }
         var product = !!ctx.product;
         var seo = ctx.seo ? ctx.seo.label : '';
         var t = function (id) { return { id: id, optional: id === 'slug' || id === 'content', label: id.indexOf('seo_') === 0 ? LABELS[id].replace('SEO', seo || 'SEO') : (product && id === 'excerpt' ? 'Short description' : LABELS[id]) }; };
@@ -81,19 +109,15 @@
             'ai.content.product-description': { name: withSeo(['title']), short_description: withSeo(['short_description']), long_description: withSeo(['description']) }
         };
         var found = map[op] || {};
-        if (embed) {
+        if (embed || ctx.server) {
             // a builder's page text is not one field: nothing can be replaced as a whole
             Object.keys(found).forEach(function (k) { found[k] = found[k].filter(function (x) { return x.id !== 'content'; }); });
         }
         return found;
     }
 
-    function apply(target, value, ctx) {
-        if (embed) {
-            var fields = {};
-            fields[target] = value;
-            return Dvx.api('integrations/post/apply', { method: 'POST', body: { post_id: ctx.id, fields: fields } });
-        }
+    /** A field of the editor on this page (the post's own fields are changed in the editor and saved with the post). */
+    function apply(target, value) {
         switch (target) {
             case 'title':
                 if (isBlock()) { wp.data.dispatch('core/editor').editPost({ title: value }); } else { var t = field('title'); if (t) { t.value = value; fire(t); } }
@@ -118,39 +142,74 @@
         }
     }
 
-    /** Saves the picks: the post's own fields change in the editor; the SEO plugin's go to the site now. */
-    function save(op, picks, ctx) {
-        if (!picks.length) { return Promise.resolve({ ok: true, message: 'Nothing was chosen to use.', outputs: [] }); }
-        var seo = {};
-        var done = [];
+    /**
+     * Saves the picks. On the server (a builder's frame, or a list of posts) every field is written, read back and reported with what it was and what it is.
+     * In the editor the SEO plugin's fields are saved that way; the post's own fields change in the editor and are saved with the post.
+     */
+    /** Puts the picks into the element, then reads the element back: what it was, what it is, and whether it holds. */
+    function saveElement(picks, el) {
+        var rows = [];
         var chain = Promise.resolve();
         picks.forEach(function (p) {
-            if (p.target.indexOf('seo_') === 0) {
-                seo[p.target === 'seo_title' ? 'title' : (p.target === 'seo_description' ? 'description' : 'keywords')] = p.value;
-                done.push(LABELS[p.target].replace('SEO', ctx.seo ? ctx.seo.label : 'SEO'));
-                return;
-            }
-            chain = chain.then(function () { return apply(p.target, p.value, ctx); });
-            done.push(ctx.product && p.target === 'excerpt' ? 'Short description' : LABELS[p.target]);
+            chain = chain.then(function () { return el.apply(p.target, p.value); }).then(function (r) {
+                rows.push({ field: WHERE[p.target], before: plain(r.before), after: plain(r.after), ok: plain(r.after) === plain(p.value) });
+            });
         });
         return chain.then(function () {
-            if (!Object.keys(seo).length) { return null; }
-            return Dvx.api('integrations/seo/apply', { method: 'POST', body: Object.assign({ post_id: ctx.id }, seo) });
-        }).then(function () {
-            var editorChange = picks.some(function (p) { return p.target.indexOf('seo_') !== 0; });
-            return { ok: true, message: 'Used for: ' + done.join(', ') + '.' + (editorChange && !embed ? ' Update the post to keep it.' : ''), outputs: [] };
+            var ok = rows.every(function (r) { return r.ok; });
+            return { ok: ok, message: ok ? 'Done in the editor. Update the post to keep it.' : 'Some of it did not reach the editor.', changes: rows, outputs: [] };
         }).catch(function (err) { return { ok: false, message: err.message, outputs: [] }; });
+    }
+
+    function save(op, picks, ctx) {
+        if (!picks.length) { return Promise.resolve({ ok: true, message: 'Nothing was chosen to use.', outputs: [] }); }
+        if (ctx.element) { return saveElement(picks, ctx.element); }
+        var remote = {};
+        var local = [];
+        picks.forEach(function (p) {
+            if (embed || ctx.server || p.target.indexOf('seo_') === 0) { remote[p.target] = p.value; } else { local.push(p); }
+        });
+        var chain = Promise.resolve();
+        local.forEach(function (p) { chain = chain.then(function () { return apply(p.target, p.value); }); });
+        return chain.then(function () {
+            if (!Object.keys(remote).length) { return null; }
+            return Dvx.api('integrations/post/apply', { method: 'POST', body: { post_id: ctx.id, operation: op, fields: remote } });
+        }).then(function (res) {
+            var out = res || { ok: true, message: '', outputs: [] };
+            var names = local.map(function (p) { return ctx.product && p.target === 'excerpt' ? 'Short description' : LABELS[p.target]; });
+            out.message = ((out.message && out.message !== 'Saved.') ? out.message + ' ' : '') + (names.length ? 'Put in the editor: ' + names.join(', ') + '. Update the post to keep it.' : (out.message || 'Saved.'));
+            out.changes = (out.changes || []).map(function (c) { return { field: c.label, before: c.before, after: c.after, ok: c.ok }; });
+            return out;
+        }).catch(function (err) { return { ok: false, message: err.message, outputs: [] }; });
+    }
+
+    /** What the post has now where a suggested text would go (shown next to the suggestion). */
+    function current(op, key, ctx) {
+        if (ctx.element) { return (ELEMENT_WHERE[op] || [])[0] === 'block' ? ctx.element.text : ''; }
+        var first = (targetsFor(op, ctx)[key] || []).filter(function (t) { return !t.optional; })[0];
+        if (!first) { return null; }
+        if (!embed && !ctx.server) {
+            if (first.id === 'title') { return currentTitle(); }
+            if (first.id === 'excerpt' || first.id === 'short_description') { return currentExcerpt(); }
+        }
+        var f = ctx.fields || {};
+        return f[first.id] === undefined ? '' : f[first.id];
     }
 
     function prefill(op, box, ctx) {
         var text = box.querySelector('[data-p="text"]');
+        if (ctx.element) {
+            // a title is written for the whole page; everything else works on the text of the element
+            if (text) { text.value = op === 'ai.content.title' ? (ctx.element.context || ctx.element.text) : ctx.element.text; fire(text); }
+            return;
+        }
         if (text && !text.value) { text.value = ctx.text || ''; fire(text); }
         var name = box.querySelector('[data-p="product_name"]');
         if (name && !name.value) { name.value = ctx.title || ''; fire(name); }
         if (op === 'ai.content.product-description' && text && !text.value) { text.value = currentExcerpt(); }
     }
 
-    window.DvxPost = { targetsFor: targetsFor, save: save, prefill: prefill };
+    window.DvxPost = { targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement };
 
     // ------------------------------------------------------------------ opening the sidebar
     function context() {
@@ -168,6 +227,15 @@
         context().then(function (c) { window.DvxDrawer.openPost(Object.assign({}, c, extra || {})); }).catch(function (err) { Dvx.toast(err.message, 'error'); });
     }
     window.DvxPost.open = openSidebar;
+
+    /** The ticked posts of a list: one sidebar for all of them (the same text tools for each, and the images of all of them). */
+    window.DvxPost.openMany = function (posts) {
+        var seen = {};
+        var images = [];
+        posts.forEach(function (p) { (p.images || []).forEach(function (i) { if (!seen[i.id]) { seen[i.id] = true; images.push(i); } }); });
+        ctxCache = { multi: posts.map(function (p) { return Object.assign({}, p, { server: true }); }), server: true, id: 0, title: '', text: '', fields: {}, images: images, product: false, seo: posts[0] ? posts[0].seo : null };
+        window.DvxDrawer.openPost(ctxCache);
+    };
 
     // ------------------------------------------------------------------ the button in the header (block editor) or next to "Add Media" (classic editor)
     /** The black logo on the buttons with words; the coloured one in the header of the editors. */
@@ -205,13 +273,15 @@
     // ------------------------------------------------------------------ the tabs that are not forms
     function imagesTab(host, ctx) {
         var imgs = ctx.images || [];
-        var html = '<div class="dvx-post-tool"><h3>Images in this post</h3>';
-        if (!imgs.length) { host.innerHTML = html + '<p class="dvx-muted">This post has no images yet.</p></div>'; return; }
+        var html = '<div class="dvx-post-tool"><h3>Images in ' + (ctx.multi ? 'these posts' : 'this post') + '</h3>';
+        if (!imgs.length) { host.innerHTML = html + '<p class="dvx-muted">' + (ctx.multi ? 'These posts have' : 'This post has') + ' no images yet.</p></div>'; return; }
         html += '<p class="description">Pick the images, then open the same tools you get in the Media Library.</p><div class="dvx-post-thumbs">' + imgs.map(function (i) {
             return '<label class="dvx-post-thumb"><input type="checkbox" class="dvx-check" checked value="' + i.id + '" /><img src="' + esc(i.thumb) + '" alt="" /><span>' + esc(i.title || ('#' + i.id)) + (i.featured ? ' <em>(featured)</em>' : '') + (i.alt ? '' : ' <em class="dvx-warn">no alt text</em>') + '</span></label>';
         }).join('') + '</div>';
         html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-open>Open the tools for the picked images</button></div>';
-        html += '<h3>For all images of this post</h3><div class="dvx-toolbar"><button type="button" class="dvs-btn" data-bulk="davix_h2i_alt">Write alt text for the ones without it</button><button type="button" class="dvs-btn" data-bulk="davix_h2i_optimize">Make the images smaller</button></div><p class="dvx-muted">Each image costs ' + esc(Dvx.units(window.DvxGate && window.DvxGate.info('ai.content.alt-text') ? window.DvxGate.info('ai.content.alt-text').cost : 1)) + ' for alt text, ' + esc(Dvx.units(window.DvxGate && window.DvxGate.info('images.auto-optimize') ? window.DvxGate.info('images.auto-optimize').cost : 1)) + ' to make smaller, on your plan.</p><p class="dvx-muted" data-msg aria-live="polite"></p></div>';
+        if (!ctx.multi) {
+            html += '<h3>For all images of this post</h3><div class="dvx-toolbar"><button type="button" class="dvs-btn" data-bulk="davix_h2i_alt">Write alt text for the ones without it</button><button type="button" class="dvs-btn" data-bulk="davix_h2i_optimize">Make the images smaller</button></div><p class="dvx-muted">Each image costs ' + esc(Dvx.units(window.DvxGate && window.DvxGate.info('ai.content.alt-text') ? window.DvxGate.info('ai.content.alt-text').cost : 1)) + ' for alt text, ' + esc(Dvx.units(window.DvxGate && window.DvxGate.info('images.auto-optimize') ? window.DvxGate.info('images.auto-optimize').cost : 1)) + ' to make smaller, on your plan.</p><p class="dvx-muted" data-msg aria-live="polite"></p></div>';
+        }
         host.innerHTML = html;
         host.onclick = function (e) {
             var open = e.target.closest('[data-open]');

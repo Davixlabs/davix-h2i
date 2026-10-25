@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * A bulk run is a plan: what to do, to which files, and how far the walk through the library has got. The plan puts the files in the queue in small
  * chunks (never more than a few hundred waiting at a time), so a library of any size is handled without a long request or a flooded queue. Plans are
- * advanced by the Bulk screen while it is open and by the queue's own minute tick otherwise, so closing the tab never stops a run.
+ * advanced by the queue's own minute tick, so a run goes on after the command has ended.
  */
 final class Plans {
 
@@ -47,7 +47,7 @@ final class Plans {
      * Starts a plan. Returns it, or a WP_Error when the action or the scope is unknown or nothing matches.
      *
      * @param string $action Catalog id
-     * @param array  $args   scope (todo|all|recent|products), mode (replace|copy|''), policy (AI text policy or '')
+     * @param array  $args   scope (todo|all|recent|products), mode (replace|copy|'')
      */
     public static function start( $action, array $args ) {
         $item = Catalog::get( $action );
@@ -65,7 +65,6 @@ final class Plans {
             'label'    => $item['label'],
             'scope'    => $scope,
             'mode'     => isset( $args['mode'] ) && in_array( $args['mode'], array( 'replace', 'copy' ), true ) ? $args['mode'] : '',
-            'policy'   => isset( $args['policy'] ) && in_array( $args['policy'], array( 'auto', 'empty', 'review' ), true ) ? $args['policy'] : '',
             'total'    => $total,
             'queued'   => 0,
             'last_id'  => 0,
@@ -97,7 +96,7 @@ final class Plans {
                             array(
                                 'operation' => $item['operation'],
                                 'object_id' => $attachment_id,
-                                'params'    => array_merge( $item['params'], array( '_mode' => $plan['mode'], '_policy' => $plan['policy'] ) ),
+                                'params'    => array_merge( $item['params'], array( '_mode' => $plan['mode'] ) ),
                                 'source'    => 'bulk',
                                 'batch_id'  => $plan['id'],
                                 'user_id'   => $plan['user_id'],
@@ -142,7 +141,7 @@ final class Plans {
         return $plan;
     }
 
-    /** Every minute: keeps the unfinished plans moving, so a run goes on after the Bulk screen is closed. */
+    /** Every minute: keeps the unfinished plans moving, so a run goes on after the command has ended. */
     public static function tick() {
         foreach ( self::all() as $plan ) {
             if ( in_array( $plan['status'], array( 'running', 'queued_all' ), true ) && ! Queue::paused() ) {

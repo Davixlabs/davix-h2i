@@ -1,4 +1,5 @@
-/* A "Davix H2I" button on the toolbar of image blocks (Image, Cover, Media & Text): opens the Media Library sidebar for that picture, with every tool. */
+/* A "Davix H2I" button on the toolbar of image blocks (Image, Cover, Media & Text): opens the Media Library sidebar for that picture, with every tool.
+   On a paragraph or a heading it opens the sidebar for that text: only the actions that suit it, and the result goes back into the block. */
 (function (wp) {
     'use strict';
     if (!wp || !wp.hooks || !wp.compose || !wp.blockEditor) { return; }
@@ -11,8 +12,50 @@
     // which attribute holds the attachment id of each block
     var ID_ATTR = { 'core/image': 'id', 'core/cover': 'id', 'core/media-text': 'mediaId' };
 
+    // the blocks that hold a text of their own, and what kind of element each one is for the sidebar
+    var TEXT_KIND = { 'core/paragraph': 'text', 'core/heading': 'heading' };
+
+    function plain(html) { var d = document.createElement('div'); d.innerHTML = String(html == null ? '' : html); return (d.textContent || '').trim(); }
+    function html(value) { var d = document.createElement('div'); d.textContent = String(value); return d.innerHTML.split('\n').join('<br>'); }
+
+    /** Changes the block, or adds a paragraph under it, and reads it back so the sidebar can say what really happened. */
+    function applyToBlock(clientId, target, value) {
+        var edit = wp.data.dispatch('core/block-editor');
+        var read = wp.data.select('core/block-editor');
+        if (target === 'block') {
+            var before = plain((read.getBlockAttributes(clientId) || {}).content);
+            edit.updateBlockAttributes(clientId, { content: html(value) });
+            return { before: before, after: plain((read.getBlockAttributes(clientId) || {}).content) };
+        }
+        var made = wp.blocks.createBlock('core/paragraph', { content: html(value) });
+        edit.insertBlocks(made, read.getBlockIndex(clientId) + 1, read.getBlockRootClientId(clientId));
+        var now = read.getBlock(made.clientId);
+        return { before: '', after: now ? plain(now.attributes.content) : '' };
+    }
+
+    function openForText(props) {
+        if (!window.DvxPost || !window.DvxPost.openElement) { return; }
+        var page = wp.data.select('core/editor');
+        window.DvxPost.openElement({
+            kind: TEXT_KIND[props.name],
+            text: plain(props.attributes.content),
+            context: page ? plain(page.getEditedPostContent()) : '',
+            apply: function (target, value) { return applyToBlock(props.clientId, target, value); }
+        });
+    }
+
     var withToolbar = wp.compose.createHigherOrderComponent(function (BlockEdit) {
         return function (props) {
+            if (TEXT_KIND[props.name] && props.isSelected && plain(props.attributes.content)) {
+                return el(Fragment, null,
+                    el(BlockEdit, props),
+                    el(wp.blockEditor.BlockControls, { group: 'other' },
+                        el(wp.components.ToolbarButton, {
+                            icon: (cfg.logoBlack || cfg.logo) ? el('img', { src: cfg.logoBlack || cfg.logo, alt: '', style: { width: 20, height: 20 } }) : 'superhero',
+                            label: __('Davix H2I: what can be done with this text', 'davix-h2i'),
+                            onClick: function () { openForText(props); }
+                        })));
+            }
             var attr = ID_ATTR[props.name];
             var id = attr ? props.attributes[attr] : 0;
             if (!attr || !id || !props.isSelected) { return el(BlockEdit, props); }

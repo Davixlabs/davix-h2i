@@ -29,7 +29,7 @@ final class AutomationModule extends Module {
             )
         );
 
-        $lead = __( 'Rules that run on their own, in the background: when a file is uploaded, or a post is published. Uploads never wait for them. Your files are only sent to Davix H2I when a rule uses them. To work on files you already have, use Bulk.', 'davix-h2i' );
+        $lead = __( 'Rules that run on their own, in the background: when a file is uploaded, or a post is published. Uploads never wait for them. They run in the order of the numbers: the result of one rule is the file the next one works on, and if one fails the next one carries on with the last good result. Your files are only sent to Davix H2I when a rule uses them. To work on files you already have, tick them in the Media Library and choose Davix H2I.', 'davix-h2i' );
         // id => array( label, the groups of actions it lists, what it is for )
         $kinds = array(
             'all'    => array( __( 'All rules', 'davix-h2i' ), array(), $lead ),

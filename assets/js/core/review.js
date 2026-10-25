@@ -90,15 +90,20 @@
     function textEditor(item, text) {
         var card = document.createElement('div');
         card.className = 'dvx-rv-text';
-        var html = '<p class="dvx-rv-note">Change anything you like. Nothing is saved until you press Save.</p>';
+        var html = '<p class="dvx-rv-note">Compare with what is there now, change anything you like, and untick what you do not want. Nothing is saved until you press Save.</p>';
+        var now = (item.outcome && item.outcome.preview && item.outcome.preview.current) || {};
         Object.keys(text).forEach(function (k) {
             var v = text[k];
             if (v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length)) { return; }
             if (typeof v === 'object' && !Array.isArray(v)) { return; }
             var isList = Array.isArray(v);
             var value = isList ? v.join(', ') : String(v);
-            html += '<label class="davix-h2i-label">' + esc(words(k)) + '</label><textarea class="davix-h2i-textarea" rows="' + Math.min(8, Math.max(2, Math.ceil(value.length / 60))) + '" data-key="' + esc(k) + '" data-list="' + (isList ? '1' : '0') + '">' + esc(value) + '</textarea>';
             var opts = item.targets && item.targets[k];
+            var was = item.current ? item.current(k) : (now[k] === undefined ? null : now[k]);
+            html += '<label class="davix-h2i-label">' + esc(words(k)) + '</label>';
+            if (was !== null) { html += '<div class="dvx-rv-was"><span>Now</span>' + (String(was).trim() ? esc(String(was)) : '<em>empty</em>') + '</div>'; }
+            if (!item.targets) { html += '<label class="dvx-rv-use"><input type="checkbox" class="dvx-check" data-use="' + esc(k) + '" checked /> Use this</label>'; }
+            html += '<textarea class="davix-h2i-textarea" rows="' + Math.min(8, Math.max(2, Math.ceil(value.length / 60))) + '" data-key="' + esc(k) + '" data-list="' + (isList ? '1' : '0') + '">' + esc(value) + '</textarea>';
             if (opts && opts.length) {
                 html += '<div class="dvx-rv-target"><label>Use it as</label><select class="davix-h2i-select" data-target-for="' + esc(k) + '"><option value="">Do not use it</option>' +
                     opts.map(function (o, i) { return '<option value="' + esc(o.id) + '"' + (i === 0 && !o.optional ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></div>';
@@ -117,6 +122,8 @@
             var out = JSON.parse(JSON.stringify(text));
             Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
                 var k = t.getAttribute('data-key');
+                var use = Dvx.qs('[data-use="' + k + '"]', card);
+                if (use && !use.checked) { out[k] = Array.isArray(text[k]) ? [] : ''; return; }
                 out[k] = t.getAttribute('data-list') === '1' ? t.value.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : t.value;
             });
             return out;

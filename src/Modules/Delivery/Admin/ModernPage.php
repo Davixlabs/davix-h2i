@@ -41,7 +41,7 @@ final class ModernPage {
         Ui::stat( __( 'With modern copies', 'davix-h2i' ), number_format_i18n( $counts['done'] ) );
         Ui::stat( __( 'Still to do', 'davix-h2i' ), number_format_i18n( max( 0, $counts['eligible'] - $counts['done'] ) ) );
         echo '</div>';
-        echo '<div class="dvx-toolbar" style="margin-top:12px"><a class="dvs-btn" href="' . esc_url( Shell::url( 'bulk', '', array( 'do' => 'modern' ) ) ) . '">' . esc_html__( 'Make copies for the images I already have', 'davix-h2i' ) . '</a>';
+        echo '<div class="dvx-toolbar" style="margin-top:12px"><a class="dvs-btn" href="' . esc_url( admin_url( 'upload.php?mode=list' ) ) . '">' . esc_html__( 'Make copies for the images I already have (tick them, then choose Davix H2I)', 'davix-h2i' ) . '</a>';
         echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'automatic' ) ) . '">' . esc_html__( 'Make copies for every new upload', 'davix-h2i' ) . '</a></div>';
         Ui::card_close();
 

@@ -236,7 +236,7 @@ dvx_ok( BackupStore::restore( $id ) && filesize( get_attached_file( $id ) ) === 
 dvx_ok( ! BackupStore::has( $id ), 'restore removes the backup' );
 
 // never keep a larger result
-$fake->answers['__bytes'] = str_repeat( 'x', $orig + 500 );
+$fake->answers['__bytes'] = dvx_small_jpeg_bytes() . str_repeat( " ", $orig + 500 ); // a real image, bigger than the original
 $o = Executor::run( array( 'operation' => 'images.optimize', 'object_id' => $id, 'source' => 'tab' ) );
 dvx_ok( $o['ok'] && filesize( get_attached_file( $id ) ) === $orig && ! empty( $o['outputs'][0]['skipped'] ), 'a larger optimize result is skipped and the original kept' );
 
@@ -249,16 +249,20 @@ dvx_ok( (int) get_post_meta( $o['attachment_ids'][0], '_davix_h2i_source', true 
 // text results (another plugin on the site may give an upload an alt text from its file name; the test starts with none)
 delete_post_meta( $id, '_wp_attachment_image_alt' );
 $fake->answers['ai.content.alt-text'] = array( 200, array( 'result' => array( 'alt_text' => 'A colorful abstract picture', 'long_description' => 'Many colored circles.' ) ) );
-Options::update( 'ai', array( 'apply' => array( 'policy' => 'empty' ) ) );
-$o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'tab' ) );
+$o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'upload' ) );
 LimitsService::set_snapshot( null, null );
 dvx_ok( $o['ok'] && 'A colorful abstract picture' === $o['text']['alt_text'], 'alt text is read from the AI envelope' );
-dvx_ok( 'A colorful abstract picture' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'alt text is written when the field is empty' );
+dvx_ok( 'A colorful abstract picture' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'an automatic rule writes alt text when the field is empty' );
+$fake->answers['ai.content.alt-text'] = array( 200, array( 'result' => array( 'alt_text' => 'Second try', 'long_description' => null ) ) );
+$o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'upload' ) );
+dvx_ok( 'A colorful abstract picture' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'an automatic rule never overwrites existing alt text' );
+$o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'tab' ) );
+dvx_ok( 'pending_review' === $o['status'] && 'A colorful abstract picture' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'a manual run holds the suggestion until it is approved' );
+$fake->answers['ai.content.alt-text'] = array( 200, array( 'result' => array( 'alt_text' => '', 'long_description' => '' ) ) );
+$o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'tab' ) );
+dvx_ok( ! $o['ok'] && 'result_invalid' === $o['error']['code'], 'an empty AI answer fails the result check' );
 $fake->answers['ai.content.alt-text'] = array( 200, array( 'result' => array( 'alt_text' => 'Second try', 'long_description' => null ) ) );
 $o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'source' => 'tab' ) );
-dvx_ok( 'A colorful abstract picture' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'policy "empty" does not overwrite existing alt text' );
-$o = Executor::run( array( 'operation' => 'ai.content.alt-text', 'object_id' => $id, 'policy' => 'review', 'source' => 'tab' ) );
-dvx_ok( 'pending_review' === $o['status'] && 'A colorful abstract picture' === get_post_meta( $id, '_wp_attachment_image_alt', true ), 'review policy holds the suggestion' );
 $hist = Repository::find( $o['history_id'] );
 dvx_ok( 'pending_review' === $hist['status'] && 'Second try' === $hist['result']['pending']['text']['alt_text'], 'a held suggestion is kept in History' );
 TextWriter::apply_approved( 'ai.content.alt-text', $id, $hist['result']['pending']['text'] );
@@ -338,6 +342,39 @@ dvx_ok( 1 === count( $jobs ) && 'images.pipeline' === $jobs[0]['operation'], 'al
 $params = Queue::find( $jobs[0]['id'] )['params'];
 dvx_ok( 'images.metadata-edit' === $params['_then']['operation'] && true === $params['_then']['params']['strip_gps'], 'the privacy chip becomes a second step on the result' );
 dvx_ok( 'copy' === $params['_mode'] && 800 === $params['operations'][0]['width'], 'the rule\'s result mode and settings reach the job' );
+// the rules of an upload run as a chain, in list order: a step starts when the one before it ended, on its result
+AutoRules::save( array(
+    array( 'action' => 'images.chips', 'enabled' => true, 'generated' => true, 'types' => array( 'image/jpeg' ), 'params' => array( 'chips' => array( 'smart' ), 'fields' => array() ) ),
+    array( 'action' => 'ai.content.alt-text', 'enabled' => true, 'generated' => true, 'types' => array(), 'params' => array() ),
+    array( 'action' => 'ai.content.caption', 'enabled' => true, 'generated' => true, 'types' => array(), 'params' => array() ),
+) );
+$chain_rules = AutoRules::rules();
+$fake->answers['__bytes'] = dvx_small_jpeg_bytes();
+$fake->answers['images.auto-optimize'] = array( 200, array( 'results' => array( array( 'url' => 'http://fake.test/image/chain1.jpg', 'format' => 'jpeg', 'sizeBytes' => 10, 'width' => 800, 'height' => 600, 'file_id' => 91 ) ) ) );
+$fake->answers['ai.content.alt-text'] = new \Davix\H2I\Exceptions\ApiException( 'bad', array( 'code' => 'invalid_parameter', 'status' => 400 ) );
+$fake->answers['ai.content.caption'] = array( 200, array( 'result' => array( 'caption' => 'A chained caption' ) ) );
+$up = $dvx_upload( 'dvx-chain.jpg' );
+$mine = function () use ( $up ) {
+    return array_values( array_filter( Queue::query( array(), 1, 50 )['items'], function ( $j ) use ( $up ) { return (int) $j['object_id'] === $up; } ) );
+};
+dvx_ok( 1 === count( $mine() ) && 'images.auto-optimize' === $mine()[0]['operation'], 'an upload queues only the first step of its chain' );
+Worker::run( 20 );
+Worker::run( 20 );
+Worker::run( 20 );
+$ops = array_map( function ( $j ) { return $j['operation'] . ':' . $j['status']; }, array_reverse( $mine() ) );
+dvx_ok( array( 'images.auto-optimize:done', 'ai.content.alt-text:failed', 'ai.content.caption:done' ) === $ops, 'a failed step does not stop the chain: the next step still runs (' . implode( ', ', $ops ) . ')' );
+$report = null;
+foreach ( Repository::query( array(), 1, 20 )['items'] as $row ) {
+    if ( 'automatic.chain' === $row['operation'] && (int) $row['object_id'] === $up ) {
+        $report = $row;
+        break;
+    }
+}
+$st = $report ? array_map( function ( $s ) { return $s['status']; }, $report['result']['steps'] ) : array();
+dvx_ok( $report && 'failed' === $report['status'] && array( 'done', 'failed', 'done' ) === $st, 'History keeps one report of the chain with every step' );
+dvx_ok( $report && false !== strpos( $report['error_message'], 'did not work' ) && ! empty( $report['result']['steps'][1]['message'] ), 'the report says which step failed and why' );
+dvx_ok( ! empty( get_option( \DavixWP\Jobs\Chain::NOTICES ) ), 'a failed step leaves a notice for the person' );
+delete_option( \DavixWP\Jobs\Chain::NOTICES );
 // a rule that runs when a post is published
 AutoRules::save( array( array( 'action' => 'render.social-card', 'enabled' => true, 'types' => array( 'post', 'nope' ), 'params' => array( 'html' => '<h1>{post_title}</h1><script>x()</script>', 'width' => 99999, 'set_featured' => '1' ) ) ) );
 $rules = AutoRules::rules();

@@ -88,7 +88,6 @@ final class Worker {
                 'batch_id'   => $job['batch_id'],
                 'mode'       => isset( $job['params']['_mode'] ) ? $job['params']['_mode'] : '',
                 'name'       => isset( $job['params']['_name'] ) ? (string) $job['params']['_name'] : '',
-                'policy'     => isset( $job['params']['_policy'] ) ? $job['params']['_policy'] : '',
                 'post_id'    => isset( $job['params']['_post_id'] ) ? (int) $job['params']['_post_id'] : 0,
                 'featured'   => ! empty( $job['params']['_featured'] ),
                 'async'      => $remote,
@@ -101,8 +100,6 @@ final class Worker {
             return false;
         }
         if ( $outcome['ok'] ) {
-            Queue::update( $job['id'], array( 'status' => Queue::DONE, 'history_id' => $outcome['history_id'], 'request_id' => $outcome['request_id'], 'error_code' => '', 'error_message' => '' ) );
-            $stats['done']++;
             if ( ! empty( $job['params']['_then']['operation'] ) ) {
                 // The second step (for example removing location data) works on the file the first one made.
                 Queue::enqueue(
@@ -116,6 +113,9 @@ final class Worker {
                     )
                 );
             }
+            // the step after this one (an automatic chain) starts only once the second part is queued, so it works on the finished result
+            Queue::update( $job['id'], array( 'status' => Queue::DONE, 'history_id' => $outcome['history_id'], 'request_id' => $outcome['request_id'], 'error_code' => '', 'error_message' => '' ) );
+            $stats['done']++;
             return false;
         }
 
@@ -183,7 +183,6 @@ final class Worker {
                         'batch_id'   => $job['batch_id'],
                         'mode'       => isset( $job['params']['_mode'] ) ? $job['params']['_mode'] : '',
                 'name'       => isset( $job['params']['_name'] ) ? (string) $job['params']['_name'] : '',
-                        'policy'     => isset( $job['params']['_policy'] ) ? $job['params']['_policy'] : '',
                         'post_id'    => isset( $job['params']['_post_id'] ) ? (int) $job['params']['_post_id'] : 0,
                         'featured'   => ! empty( $job['params']['_featured'] ),
                     ),

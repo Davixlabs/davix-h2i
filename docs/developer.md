@@ -33,7 +33,7 @@ Every route checks a capability (default `upload_files`; settings, connection an
 wp davix verify | limits | queue [run|retry|resume|clear] | history
 wp davix optimize <ids|all> [--queue]
 wp davix alt-text <ids|all> [--queue]
-wp davix bulk [<action>] [--scope=todo|all|recent|products] [--result=replace|copy] [--policy=review|empty|auto] [--dry-run] [--background]
+wp davix bulk [<action>] [--scope=todo|all|recent|products] [--result=replace|copy] [--dry-run] [--background]
 ```
 
 ## Add an operation

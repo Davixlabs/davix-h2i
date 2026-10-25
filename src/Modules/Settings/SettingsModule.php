@@ -84,7 +84,7 @@ final class SettingsModule extends Module {
     public static function section_labels() {
         $names = array(
             'images'  => array( __( 'Images', 'davix-h2i' ), __( 'Chips, sizes, output, auto-optimize and watermark.', 'davix-h2i' ) ),
-            'ai'      => array( __( 'AI', 'davix-h2i' ), __( 'Writing rules, review policy and upload behaviour.', 'davix-h2i' ) ),
+            'ai'      => array( __( 'AI', 'davix-h2i' ), __( 'The language and style the AI writes in.', 'davix-h2i' ) ),
             'pdf'     => array( __( 'PDF & Documents', 'davix-h2i' ), __( 'Default PDF options and upload rules.', 'davix-h2i' ) ),
             'render'  => array( __( 'H2I Render', 'davix-h2i' ), __( 'Your template, social card and defaults.', 'davix-h2i' ) ),
             'auto'    => array( __( 'Automatic rules', 'davix-h2i' ), __( 'What runs by itself when a new file is uploaded.', 'davix-h2i' ) ),

@@ -2,7 +2,6 @@
 
 namespace DavixWP\Modules\Generators;
 
-use DavixWP\Admin\Components\OpPanel;
 use DavixWP\Core\Context;
 use DavixWP\Core\Module;
 
@@ -53,18 +52,6 @@ final class GeneratorsModule extends Module {
             )
         );
 
-        $c->add_subtab(
-            'create',
-            array(
-                'id'         => 'qr',
-                'label'      => __( 'QR code', 'davix-h2i' ),
-                'order'      => 50,
-                'operations' => array( 'images.qr' ),
-                'render'     => function () {
-                    OpPanel::render( array( 'images.qr' ), array( 'title' => __( 'QR code', 'davix-h2i' ), 'lead' => __( 'A QR code for a link or text, with an optional logo. It is added to your Media Library.', 'davix-h2i' ), 'mode_control' => false, 'bulk' => false, 'selected' => 'images.qr', 'source' => 'generator' ) );
-                },
-            )
-        );
         // "Generate" (next to "Add Media File"): a tab of its own for the QR code.
         $c->add_drawer_tab( array( 'id' => 'qr', 'label' => __( 'QR code', 'davix-h2i' ), 'order' => 31, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'create' => array( 'images.qr' ) ) );
         $c->add_drawer_tab(

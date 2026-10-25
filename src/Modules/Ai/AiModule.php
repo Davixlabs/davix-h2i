@@ -2,8 +2,6 @@
 
 namespace DavixWP\Modules\Ai;
 
-use DavixWP\Admin\Components\AutoPanel;
-use DavixWP\Admin\Components\OpPanel;
 use DavixWP\Admin\Ui;
 use DavixWP\Capabilities\CapabilityGate;
 use DavixWP\Capabilities\LimitsService;
@@ -19,13 +17,20 @@ final class AiModule extends Module {
 
     const TONES = array( '' => '', 'neutral' => 'Neutral', 'friendly' => 'Friendly', 'professional' => 'Professional', 'playful' => 'Playful', 'persuasive' => 'Persuasive' );
 
+    /** The languages the AI can be told to write in: code => name. */
+    const LANGUAGES = array(
+        'ar' => 'Arabic', 'bg' => 'Bulgarian', 'cs' => 'Czech', 'da' => 'Danish', 'de' => 'German', 'el' => 'Greek', 'en' => 'English', 'es' => 'Spanish',
+        'fa' => 'Persian', 'fi' => 'Finnish', 'fr' => 'French', 'he' => 'Hebrew', 'hi' => 'Hindi', 'hu' => 'Hungarian', 'id' => 'Indonesian', 'it' => 'Italian',
+        'ja' => 'Japanese', 'ko' => 'Korean', 'nl' => 'Dutch', 'no' => 'Norwegian', 'pl' => 'Polish', 'pt' => 'Portuguese', 'ro' => 'Romanian', 'ru' => 'Russian',
+        'sk' => 'Slovak', 'sv' => 'Swedish', 'th' => 'Thai', 'tr' => 'Turkish', 'uk' => 'Ukrainian', 'vi' => 'Vietnamese', 'zh' => 'Chinese',
+    );
+
     public function register( Context $c ) {
         Options::register(
             'ai',
             array(
                 'language' => '',
                 'tone'     => '',
-                'apply'    => array( 'policy' => 'empty' ),
             ),
             array( __CLASS__, 'sanitize' )
         );
@@ -40,56 +45,31 @@ final class AiModule extends Module {
         $text  = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.content.product-description', 'ai.documents.translate', 'ai.documents.correct' );
         $make  = array( 'ai.generation.generate', 'ai.generation.background', 'ai.generation.social', 'ai.generation.thumbnail' );
 
-        // On this tab: the settings and the status. The rules for new uploads are on the Automatic tab; the work itself is in the Media Library sidebar and in Create.
+        // On this tab: the settings and the status. The rules for new uploads are on the Automatic tab; the work itself is in the Media Library sidebar (and "Generate" for something new).
         $c->add_subtab( 'ai', array( 'id' => 'settings', 'label' => __( 'Settings', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'settings' ) ) );
         $c->add_subtab( 'ai', array( 'id' => 'status', 'label' => __( 'Status', 'davix-h2i' ), 'order' => 20, 'render' => array( $this, 'status' ) ) );
 
-        // Create: writing help and new images.
-        $c->add_subtab( 'create', array( 'id' => 'write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 10, 'operations' => $text,
-            'render' => function () use ( $text ) {
-                OpPanel::render( $text, array( 'title' => __( 'Writing help', 'davix-h2i' ), 'lead' => __( 'Paste a text (or choose a file) and get SEO text, summaries, translations and more.', 'davix-h2i' ), 'mode_control' => false, 'bulk' => false, 'selected' => 'ai.content.seo', 'source' => 'tab' ) );
-            } ) );
-        $c->add_subtab( 'create', array( 'id' => 'ai-images', 'label' => __( 'AI images', 'davix-h2i' ), 'order' => 20, 'operations' => $make,
-            'render' => function () use ( $make ) {
-                OpPanel::render( $make, array( 'title' => __( 'Create images', 'davix-h2i' ), 'lead' => __( 'Describe it and get a new image. It is added to your Media Library.', 'davix-h2i' ), 'mode_control' => false, 'bulk' => false, 'selected' => 'ai.generation.generate', 'source' => 'generator' ) );
-            } ) );
-
-        // Rules for new uploads: the text the AI writes follows the setting "When the AI writes text".
-        $policy_plan = function ( $op ) {
-            return function ( $params ) use ( $op ) {
-                return array( 'operation' => $op, 'params' => array_merge( (array) $params, array( '_policy' => Options::get( 'ai.apply.policy', 'empty' ) ) ) );
-            };
-        };
         $images = array( 'image/jpeg' => 'JPEG', 'image/png' => 'PNG', 'image/webp' => 'WebP', 'image/gif' => 'GIF', 'image/avif' => 'AVIF' );
         $c->add_auto_action( array( 'id' => 'ai.content.alt-text', 'group' => 'ai', 'order' => 30, 'accepts' => array( 'image/' ), 'types' => $images,
-            'plan' => $policy_plan( 'ai.content.alt-text' ),
             'skip' => function ( $id ) {
                 return '' !== (string) get_post_meta( $id, '_wp_attachment_image_alt', true );
             } ) );
-        $c->add_auto_action( array( 'id' => 'ai.content.caption', 'group' => 'ai', 'order' => 31, 'accepts' => array( 'image/' ), 'types' => $images, 'plan' => $policy_plan( 'ai.content.caption' ) ) );
-        $c->add_auto_action( array( 'id' => 'ai.content.tags', 'group' => 'ai', 'order' => 32, 'accepts' => array( 'image/' ), 'types' => $images, 'plan' => $policy_plan( 'ai.content.tags' ) ) );
-        $with_docs = $images + array( 'application/pdf' => 'PDF', 'text/plain' => 'Text' );
-        $c->add_auto_action( array( 'id' => 'ai.content.title', 'label' => __( 'Image title', 'davix-h2i' ), 'description' => __( 'Give new images a clear title.', 'davix-h2i' ), 'group' => 'ai', 'order' => 34, 'accepts' => array( 'image/' ), 'types' => $images,
-            'plan' => function ( $params ) {
-                // A title is only changed when "When the AI writes text" is set to replace; the file name is kept otherwise.
-                return array( 'operation' => 'ai.content.title', 'params' => array_merge( (array) $params, array( '_policy' => Options::get( 'ai.apply.policy', 'empty' ) ) ) );
-            } ) );
-        $c->add_auto_action( array( 'id' => 'ai.content.seo', 'description' => __( 'Write a search title, description and keywords for new images and PDFs.', 'davix-h2i' ), 'group' => 'ai', 'order' => 35, 'accepts' => array( 'image/', 'application/pdf' ), 'types' => $images + array( 'application/pdf' => 'PDF' ),
-            'plan' => $policy_plan( 'ai.content.seo' ) ) );
-        $c->add_auto_action( array( 'id' => 'ai.documents.summarize', 'label' => __( 'Summary of a document', 'davix-h2i' ), 'description' => __( 'Write a short summary of every new PDF or text file.', 'davix-h2i' ), 'group' => 'ai', 'order' => 36, 'accepts' => array( 'application/pdf', 'text/' ), 'types' => array( 'application/pdf' => 'PDF', 'text/plain' => 'Text' ),
-            'plan' => $policy_plan( 'ai.documents.summarize' ) ) );
-        $c->add_auto_action( array( 'id' => 'ai.images.moderate', 'description' => __( 'Check new images for unsafe content.', 'davix-h2i' ), 'group' => 'ai', 'order' => 33, 'accepts' => array( 'image/' ), 'types' => $images,
-            'plan' => function ( $params ) {
-                return array( 'operation' => 'ai.images.moderate', 'params' => array_merge( (array) $params, array( '_policy' => 'auto' ) ) );
-            } ) );
+        $c->add_auto_action( array( 'id' => 'ai.content.caption', 'group' => 'ai', 'order' => 31, 'accepts' => array( 'image/' ), 'types' => $images ) );
+        $c->add_auto_action( array( 'id' => 'ai.content.tags', 'group' => 'ai', 'order' => 32, 'accepts' => array( 'image/' ), 'types' => $images ) );
+        $c->add_auto_action( array( 'id' => 'ai.content.title', 'label' => __( 'Image title', 'davix-h2i' ), 'description' => __( 'Give new images a clear title.', 'davix-h2i' ), 'group' => 'ai', 'order' => 34, 'accepts' => array( 'image/' ), 'types' => $images ) );
+        $c->add_auto_action( array( 'id' => 'ai.content.seo', 'description' => __( 'Write a search title, description and keywords for new images and PDFs.', 'davix-h2i' ), 'group' => 'ai', 'order' => 35, 'accepts' => array( 'image/', 'application/pdf' ), 'types' => $images + array( 'application/pdf' => 'PDF' ) ) );
+        $c->add_auto_action( array( 'id' => 'ai.documents.summarize', 'label' => __( 'Summary of a document', 'davix-h2i' ), 'description' => __( 'Write a short summary of every new PDF or text file.', 'davix-h2i' ), 'group' => 'ai', 'order' => 36, 'accepts' => array( 'application/pdf', 'text/' ), 'types' => array( 'application/pdf' => 'PDF', 'text/plain' => 'Text' ) ) );
+        $c->add_auto_action( array( 'id' => 'ai.images.moderate', 'description' => __( 'Check new images for unsafe content.', 'davix-h2i' ), 'group' => 'ai', 'order' => 33, 'accepts' => array( 'image/' ), 'types' => $images ) );
 
         // The AI actions that make a new picture from the uploaded one.
         $c->auto_operations( array( 'ai.generation.product', 'ai.generation.background', 'ai.enhancement.upscale' ), array( 'group' => 'ai', 'order' => 40 ) );
 
         // The Media Library sidebar: every AI action that fits the chosen files.
         $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.product', 'ai.enhancement.upscale' ) ),
-            // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab is the AI image.
-            'create' => array( 'ai.generation.generate' ) ) );
+            // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab makes a new AI image.
+            'create' => $make ) );
+        // The same sidebar with nothing chosen, to write: paste a text (or choose a file) and get SEO text, a summary, titles, a translation and more.
+        $c->add_drawer_tab( array( 'id' => 'write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 29, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'create' => $text ) );
 
         $c->add_cli( 'alt-text', Cli\AltTextCommand::class );
     }
@@ -110,21 +90,11 @@ final class AiModule extends Module {
 
     public function settings() {
         Ui::form_open( 'ai' );
-        Ui::panel_open( __( 'AI settings', 'davix-h2i' ), array( 'save' => true, 'lead' => __( 'How the AI writes, and what happens to its text.', 'davix-h2i' ) ) );
+        Ui::panel_open( __( 'AI settings', 'davix-h2i' ), array( 'save' => true, 'lead' => __( 'How the AI writes: the language and the style.', 'davix-h2i' ) ) );
         Ui::card_open( __( 'Writing', 'davix-h2i' ) );
         Ui::rows( array(
-            array( 'name' => 'ai.language', 'label' => __( 'Language', 'davix-h2i' ), 'placeholder' => 'en', 'help' => __( 'A language code like en, fr or de. Empty uses the language of the content.', 'davix-h2i' ) ),
-            array( 'name' => 'ai.tone', 'type' => 'select', 'label' => __( 'Tone', 'davix-h2i' ), 'options' => array_merge( array( '' => __( 'Default', 'davix-h2i' ) ), array_slice( self::TONES, 1 ) ) ),
-        ) );
-        Ui::card_close();
-        Ui::card_open( __( 'What happens to the text', 'davix-h2i' ), __( 'This applies to alt text, captions, titles and tags.', 'davix-h2i' ) );
-        Ui::rows( array(
-            array( 'name' => 'ai.apply.policy', 'type' => 'select', 'label' => __( 'When the AI writes text', 'davix-h2i' ), 'options' => array(
-                'empty'  => __( 'Fill it in only if the field is empty', 'davix-h2i' ),
-                'auto'   => __( 'Always replace what is there', 'davix-h2i' ),
-                'review' => __( 'Hold it for my review (Activity > Review)', 'davix-h2i' ),
-                'off'    => __( 'Only show it, never save it', 'davix-h2i' ),
-            ) ),
+            array( 'name' => 'ai.language', 'type' => 'select', 'label' => __( 'Language', 'davix-h2i' ), 'options' => self::language_options(), 'help' => __( 'The main language of your website: the AI writes in it. When it is not set, the AI decides and normally follows the language of the content.', 'davix-h2i' ) ),
+            array( 'name' => 'ai.tone', 'type' => 'select', 'label' => __( 'Tone', 'davix-h2i' ), 'options' => array_merge( array( '' => __( 'Default', 'davix-h2i' ) ), array_slice( self::TONES, 1 ) ), 'help' => __( 'The style of the text. Default leaves it to the AI.', 'davix-h2i' ) ),
         ) );
         Ui::card_close();
         Ui::panel_close();
@@ -162,12 +132,32 @@ final class AiModule extends Module {
         Ui::panel_close();
     }
 
+    /** The Language list: not set first, then the site's own language (when the AI supports it), then every language by name. */
+    private static function language_options() {
+        $options = array( '' => __( 'Not set (the AI decides)', 'davix-h2i' ) );
+        $site    = self::language_code( get_locale() );
+        if ( isset( self::LANGUAGES[ $site ] ) ) {
+            /* translators: %s: language name */
+            $options[ $site ] = sprintf( __( 'My website: %s', 'davix-h2i' ), self::LANGUAGES[ $site ] );
+        }
+        foreach ( self::LANGUAGES as $code => $name ) {
+            if ( ! isset( $options[ $code ] ) ) {
+                $options[ $code ] = $name;
+            }
+        }
+        return $options;
+    }
+
+    /** "fr_CA" or "fr-CA" -> "fr"; '' when it is not a language the list knows. */
+    private static function language_code( $value ) {
+        $code = strtolower( (string) strtok( str_replace( '_', '-', (string) $value ), '-' ) );
+        return isset( self::LANGUAGES[ $code ] ) ? $code : '';
+    }
+
     public static function sanitize( array $v, array $d ) {
-        $policies = array( 'empty', 'auto', 'review', 'off' );
         return array(
-            'language' => isset( $v['language'] ) ? preg_replace( '/[^A-Za-z\-]/', '', (string) $v['language'] ) : '',
+            'language' => isset( $v['language'] ) ? self::language_code( $v['language'] ) : '',
             'tone'     => isset( $v['tone'] ) && isset( self::TONES[ $v['tone'] ] ) ? $v['tone'] : '',
-            'apply'    => array( 'policy' => isset( $v['apply']['policy'] ) && in_array( $v['apply']['policy'], $policies, true ) ? $v['apply']['policy'] : 'empty' ),
         );
     }
 }

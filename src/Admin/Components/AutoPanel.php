@@ -30,8 +30,8 @@ final class AutoPanel {
         $new = '<button type="button" class="dvs-save-button" data-auto-new>' . esc_html__( 'New rule', 'davix-h2i' ) . '</button>';
         Ui::panel_open( $args['title'], array( 'actions' => $new, 'lead' => $args['lead'] ) );
         echo '<div data-auto-root data-actions="' . esc_attr( wp_json_encode( array_values( $action_ids ) ) ) . '"' . ( 1 === count( $action_ids ) ? ' data-single' : '' ) . '>';
-        echo '<div class="dvx-table-wrap"><table class="dvx-table"><thead><tr><th>' . esc_html__( 'What it does', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Applies to', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Status', 'davix-h2i' ) . '</th></tr></thead>';
-        echo '<tbody data-auto-body><tr><td colspan="3"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
+        echo '<div class="dvx-table-wrap"><table class="dvx-table"><thead><tr><th>#</th><th>' . esc_html__( 'What it does', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Applies to', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Status', 'davix-h2i' ) . '</th></tr></thead>';
+        echo '<tbody data-auto-body><tr><td colspan="4"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
 
         echo '<div class="dvs-drawer-backdrop" data-auto-backdrop hidden></div>';
         echo '<aside class="dvs-drawer dvx-side-drawer dvx-side-drawer--wide davix-admin davix-h2i-theme" data-auto-editor hidden role="dialog" aria-modal="true" aria-label="' . esc_attr__( 'Automatic rule', 'davix-h2i' ) . '">';

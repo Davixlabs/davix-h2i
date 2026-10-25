@@ -66,6 +66,9 @@ final class Assets {
                 $screens[] = 'editor';
             }
         }
+        if ( 'edit.php' === $hook ) {
+            $screens = array( 'drawer', 'posts-list' );
+        }
         if ( Embed::SCREEN === $hook ) {
             $screens = array( 'drawer', 'embed' );
         }
@@ -129,8 +132,10 @@ final class Assets {
 
         $ops    = array_keys( $this->context->operations() );
         $labels = array();
+        $batch  = array(); // how each action takes several files: each (one call per file), all (one call for all), pair (two files)
         foreach ( $this->context->operations() as $op_id => $op_def ) {
             $labels[ $op_id ] = $op_def['label'];
+            $batch[ $op_id ]  = isset( $op_def['batch'] ) ? $op_def['batch'] : 'each';
         }
         wp_localize_script(
             'davix-h2i-core',
@@ -144,6 +149,7 @@ final class Assets {
                 'connected' => KeyStore::has(),
                 'gate'      => CapabilityGate::for_js( $ops ),
                 'opLabels'  => $labels,
+                'opBatch'   => $batch,
                 'showUpgrade' => (bool) \DavixWP\Core\Options::get( 'runtime.upgrade_badges', true ),
                 'i18n'      => array(
                     'saved'      => __( 'Settings saved.', 'davix-h2i' ),

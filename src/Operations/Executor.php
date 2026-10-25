@@ -25,6 +25,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Executor {
 
+    /** Sources that run by themselves, with nobody to review the result (automatic rules). */
+    const UNATTENDED = array( 'upload', 'publish' );
+
+    /** The stores that put a file the service made into WordPress: a call that returns no file for them did not do its job. */
+    const FILE_STORES = array( 'replace', 'copy', 'new' );
+
     /**
      * @param array $req operation, object_id, object_ids, extra (field => attachment id), params, source, user_id, batch_id,
      *                   mode (replace|copy), async (bool), record (bool), job_id
@@ -145,11 +151,16 @@ final class Executor {
             if ( 'text' === $def['result'] ) {
                 $result_key      = isset( $data['result'] ) ? $data['result'] : $data;
                 $outcome['text'] = TextWriter::normalize( $def['id'], $result_key );
+                $problem         = ResultCheck::text( $outcome['text'] );
+                if ( '' !== $problem ) {
+                    return self::failure( $req, self::simple_error( 'result_invalid', $problem ), $request_id );
+                }
                 if ( 'text' === $def['store'] && $req['object_id'] ) {
-                    $policy  = isset( $req['policy'] ) && $req['policy'] ? $req['policy'] : '';
-                    $applied = TextWriter::apply( $def['id'], $req['object_id'], $outcome['text'], $policy );
-                    $outcome['applied'] = $applied['applied'];
-                    if ( $applied['held'] ) {
+                    if ( in_array( $req['source'], self::UNATTENDED, true ) ) {
+                        // An automatic rule nobody is watching: only empty fields are filled, a person's text is never replaced.
+                        $outcome['applied'] = TextWriter::apply( $def['id'], $req['object_id'], $outcome['text'] )['applied'];
+                    } else {
+                        // Everything else waits in Activity > Review until the person approves it.
                         $outcome['status'] = 'pending_review';
                     }
                 }
@@ -158,7 +169,9 @@ final class Executor {
                 $outcome['data']    = $data;
                 $outcome['message'] = __( 'Done.', 'davix-h2i' );
             } else {
-                if ( ! $urls ) {
+                if ( ! $urls && in_array( $def['store'], self::FILE_STORES, true ) ) {
+                    return self::failure( $req, self::simple_error( 'result_invalid', __( 'No file came back.', 'davix-h2i' ) ), $request_id );
+                } elseif ( ! $urls ) {
                     $outcome['data']    = $data;
                     $outcome['message'] = __( 'Done.', 'davix-h2i' );
                 } else {
@@ -182,8 +195,15 @@ final class Executor {
             if ( 'text' === $def['result'] ) {
                 $result_key         = isset( $data['result'] ) ? $data['result'] : $data;
                 $outcome['text']    = TextWriter::normalize( $def['id'], $result_key );
-                $outcome['preview'] = array( 'kind' => 'text', 'token' => '', 'files' => array() );
+                $problem            = ResultCheck::text( $outcome['text'] );
+                if ( '' !== $problem ) {
+                    return self::failure( $req, self::simple_error( 'result_invalid', $problem ), (string) $outcome['request_id'] );
+                }
+                $outcome['preview'] = array( 'kind' => 'text', 'token' => '', 'files' => array(), 'current' => 'text' === $def['store'] && $req['object_id'] ? TextWriter::current( $def['id'], $req['object_id'] ) : array() );
                 return $outcome;
+            }
+            if ( ! $urls && 'files' === $def['result'] && in_array( $def['store'], self::FILE_STORES, true ) ) {
+                return self::failure( $req, self::simple_error( 'result_invalid', __( 'No file came back.', 'davix-h2i' ) ), (string) $outcome['request_id'] );
             }
             if ( 'json' === $def['result'] || ! $urls ) {
                 $outcome['data']    = $data;
@@ -200,6 +220,11 @@ final class Executor {
         }
         $files = array();
         foreach ( $staged['files'] as $f ) {
+            $problem = ResultCheck::file( $f['path'], $f['mime'] );
+            if ( '' !== $problem ) {
+                Preview::discard( $staged['token'] );
+                return self::failure( $req, self::simple_error( 'result_invalid', $problem ), (string) $outcome['request_id'] );
+            }
             $outcome['bytes_after'] += $f['size'];
             $files[] = array_intersect_key( $f, array_flip( array( 'name', 'mime', 'size', 'url', 'width', 'height' ) ) );
         }
@@ -256,9 +281,15 @@ final class Executor {
             return self::failure( $req, self::simple_error( 'unknown_operation', __( 'This action is not available.', 'davix-h2i' ) ) );
         }
         $info    = $req['object_id'] ? Selector::info( $req['object_id'] ) : null;
+        $before  = TextWriter::snapshot( $operation, $req['object_id'] );
         $applied = TextWriter::apply_approved( $operation, $req['object_id'], $text );
+        $changes = TextWriter::changes( $before, TextWriter::snapshot( $operation, $req['object_id'] ), $applied['applied'] );
+        $failed  = array_filter( $changes, function ( $c ) {
+            return ! $c['ok'];
+        } );
         $outcome = array(
-            'ok' => true, 'status' => 'success', 'message' => __( 'Saved.', 'davix-h2i' ), 'error' => null, 'outputs' => array(), 'text' => $text,
+            'changes' => $changes,
+            'ok' => ! $failed, 'status' => $failed ? 'failed' : 'success', 'message' => $failed ? __( 'Some of it was not saved. Nothing was changed for those fields.', 'davix-h2i' ) : __( 'Saved.', 'davix-h2i' ), 'error' => null, 'outputs' => array(), 'text' => $text,
             'applied' => $applied['applied'], 'attachment_ids' => array(), 'history_id' => 0, 'request_id' => '', 'remote_job_id' => 0, 'bytes_before' => 0, 'bytes_after' => 0, 'data' => array(),
         );
         $outcome['history_id'] = self::record( $def, $req, $outcome, $info );
@@ -292,6 +323,11 @@ final class Executor {
             $size = (int) filesize( $tmp );
             $name = isset( $file['filename'] ) ? $file['filename'] : ( isset( $file['originalName'] ) && $file['originalName'] ? $file['originalName'] : '' );
             $mime = self::guess_mime( $tmp, $file, $name );
+            $problem = ResultCheck::file( $tmp, $mime );
+            if ( '' !== $problem ) {
+                @unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions
+                throw new \RuntimeException( $problem );
+            }
             $outcome['bytes_after'] += $size;
 
             $entry = array(
@@ -453,7 +489,6 @@ final class Executor {
                 'async'      => false,
                 'record'     => true,
                 'job_id'     => 0,
-                'policy'     => '',
                 'name'       => '',
                 'post_id'    => 0,
                 'featured'   => false,
@@ -677,6 +712,7 @@ final class Executor {
             'applied'  => $outcome['applied'],
             'message'  => $outcome['message'],
             'data'     => isset( $outcome['data'] ) && $outcome['data'] ? self::trim_data( $outcome['data'] ) : array(),
+            'changes'  => isset( $outcome['changes'] ) ? $outcome['changes'] : array(),
         );
         if ( 'pending_review' === $status ) {
             $result['pending'] = array( 'text' => $outcome['text'] );

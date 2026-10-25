@@ -6,6 +6,7 @@
 use DavixWP\Jobs\Queue;
 use DavixWP\Media\AttachmentWriter;
 use DavixWP\Modules\Integrations\Posts\Images;
+use DavixWP\Media\TextWriter;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Seo\Seo;
 
@@ -28,11 +29,12 @@ dvx_ok( array() === Images::images_only( array( $int_post, 0 ) ), 'integrations:
 
 update_post_meta( $int_c, '_wp_attachment_image_alt', 'Has alt' );
 $before = Queue::counts();
-$url    = ListActions::handle( 'http://example.test/edit.php', ListActions::ALT, array( $int_post ) );
+$res    = ListActions::queue( ListActions::ALT, array( $int_post ) );
 $after  = Queue::counts();
-dvx_ok( false !== strpos( $url, 'davix_h2i_queued=2' ) && false !== strpos( $url, 'davix_h2i_skipped=1' ), 'integrations: alt text is queued for the images without it, the others are skipped' );
+dvx_ok( 2 === $res['queued'] && 1 === $res['skipped'], 'integrations: alt text is queued for the images without it, the others are skipped' );
 dvx_ok( $after['queued'] - $before['queued'] === 2, 'integrations: two jobs were queued' );
-dvx_ok( 'http://example.test/edit.php' === ListActions::handle( 'http://example.test/edit.php', 'trash', array( $int_post ) ), 'integrations: other bulk actions are left alone' );
+$bulk = ListActions::offer( array( 'trash' => 'Move to Trash' ) );
+dvx_ok( isset( $bulk['trash'] ) && 'Davix H2I' === $bulk[ ListActions::OPEN ], 'integrations: the lists get one bulk action, Davix H2I, next to the others' );
 
 // the SEO fill: only when a supported plugin is active
 $seo = Seo::detect();
@@ -43,6 +45,27 @@ if ( $seo ) {
 } else {
     dvx_ok( is_wp_error( Seo::apply( $int_post, array( 'title' => 'T' ) ) ), 'integrations: without an SEO plugin the fill is refused' );
 }
+
+// saving into a post: each field is read before, written, read again, and the answer says what it was, what it is and whether it holds
+$fields = \DavixWP\Modules\Integrations\Posts\Fields::write( $int_post, array( 'title' => 'A new <b>title</b>', 'excerpt' => 'A short excerpt', 'nothing' => 'ignored' ) );
+dvx_ok( ! is_wp_error( $fields ) && 2 === count( $fields ), 'integrations: only the fields a post has are written' );
+dvx_ok( 'Integration list' === $fields[0]['before'] && 'A new title' === $fields[0]['after'] && $fields[0]['ok'] && 'A new title' === get_post( $int_post )->post_title, 'integrations: a saved field reports what it was and what it is now' );
+$hold = function ( $data ) {
+    $data['post_title'] = 'Held back';
+    return $data;
+};
+add_filter( 'wp_insert_post_data', $hold );
+$fields = \DavixWP\Modules\Integrations\Posts\Fields::write( $int_post, array( 'title' => 'Another title' ) );
+remove_filter( 'wp_insert_post_data', $hold );
+dvx_ok( ! $fields[0]['ok'] && 'Held back' === $fields[0]['after'], 'integrations: a field that did not take the new text is reported as not saved' );
+
+// text saved on a file is checked the same way
+$before = TextWriter::snapshot( 'ai.content.caption', $int_c );
+$applied = TextWriter::apply_approved( 'ai.content.caption', $int_c, array( 'caption' => 'A new caption', 'hashtags' => array() ) );
+$rows = TextWriter::changes( $before, TextWriter::snapshot( 'ai.content.caption', $int_c ), $applied['applied'] );
+dvx_ok( 1 === count( $rows ) && $rows[0]['ok'] && 'A new caption' === $rows[0]['after'], 'integrations: a saved caption is read back and matches' );
+$current = TextWriter::current( 'ai.content.caption', $int_c );
+dvx_ok( 'A new caption' === $current['caption'], 'integrations: the review can show what the file holds now' );
 
 global $wpdb;
 $wpdb->query( 'DELETE FROM ' . \DavixWP\Core\Installer::jobs_table() . ' WHERE object_id IN (' . implode( ',', array_map( 'intval', $int_ids ) ) . ')' ); // phpcs:ignore WordPress.DB

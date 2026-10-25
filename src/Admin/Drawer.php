@@ -61,7 +61,7 @@ final class Drawer {
 
     private function on_screen() {
         $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-        return $screen && ( in_array( $screen->base, array( 'upload', 'post' ), true ) || Embed::SCREEN === $screen->id );
+        return $screen && ( in_array( $screen->base, array( 'upload', 'post', 'edit' ), true ) || Embed::SCREEN === $screen->id );
     }
 
     public function attachment_field( $fields, $post ) {
@@ -95,7 +95,7 @@ final class Drawer {
     /** The list's bulk action: opens the sidebar on every ticked file (the script does it, nothing is sent to the server). */
     public function bulk_action( $actions ) {
         if ( current_user_can( Shell::use_capability() ) ) {
-            $actions['davix_h2i_open'] = __( 'Open in Davix H2I', 'davix-h2i' );
+            $actions['davix_h2i_open'] = __( 'Davix H2I', 'davix-h2i' );
         }
         return $actions;
     }

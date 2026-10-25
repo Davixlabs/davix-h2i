@@ -60,7 +60,7 @@ final class Routes {
                 }
             }
         }
-        $row['label']     = $def ? $def['label'] : $row['operation'];
+        $row['label']     = $def ? $def['label'] : ( 'automatic.chain' === $row['operation'] ? __( 'Automatic rules', 'davix-h2i' ) : $row['operation'] );
         $row['user_name'] = $user ? $user->display_name : '';
         $row['thumb']     = $thumb;
         $row['when']      = mysql2date( 'Y-m-d H:i', get_date_from_gmt( $row['created_at'] ) );

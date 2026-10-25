@@ -1,12 +1,10 @@
 <?php
 /**
- * Writes AI text results into WordPress (alt text, caption, title, description, tags, SEO), following the user's
- * policy: apply automatically, only fill empty fields, or hold the suggestion for review in History.
+ * Writes AI text results into WordPress (alt text, caption, title, description, tags, SEO). A person's text is never replaced
+ * unless they approved the suggestion; the automatic rules only fill what is empty.
  */
 
 namespace DavixWP\Media;
-
-use DavixWP\Core\Options;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -106,26 +104,20 @@ final class TextWriter {
     }
 
     /**
-     * Applies normalized text to an attachment according to the policy.
+     * Applies normalized text to an attachment.
      *
      * @param string $operation
      * @param int    $attachment_id
-     * @param array  $text   Normalized text.
-     * @param string $policy auto | empty | review | off
-     * @return array{applied:array<string,mixed>,held:bool}
+     * @param array  $text      Normalized text.
+     * @param bool   $overwrite True when the person approved this text: it replaces what is there. Otherwise only empty fields are filled.
+     * @return array{applied:array<string,mixed>}
      */
-    public static function apply( $operation, $attachment_id, array $text, $policy = '' ) {
-        $policy = $policy ? $policy : (string) Options::get( 'ai.apply.policy', 'empty' );
-        $result = array( 'applied' => array(), 'held' => false );
-        if ( ! $attachment_id || 'off' === $policy ) {
+    public static function apply( $operation, $attachment_id, array $text, $overwrite = false ) {
+        $result = array( 'applied' => array() );
+        if ( ! $attachment_id ) {
             return $result;
         }
-        if ( 'review' === $policy ) {
-            $result['held'] = true;
-            return $result;
-        }
-        $overwrite = ( 'auto' === $policy );
-        $post      = get_post( $attachment_id );
+        $post = get_post( $attachment_id );
         if ( ! $post ) {
             return $result;
         }
@@ -149,7 +141,7 @@ final class TextWriter {
                 }
                 break;
             case 'ai.content.title':
-                if ( '' !== $text['title'] && $overwrite ) {
+                if ( '' !== $text['title'] && ( $overwrite || self::has_file_name_title( $post, $attachment_id ) ) ) {
                     wp_update_post( array( 'ID' => $attachment_id, 'post_title' => sanitize_text_field( $text['title'] ) ) );
                     $result['applied']['title'] = $text['title'];
                 }
@@ -161,11 +153,13 @@ final class TextWriter {
                 }
                 break;
             case 'ai.content.seo':
-                update_post_meta( $attachment_id, '_davix_h2i_seo', $text );
-                $result['applied']['seo'] = true;
+                if ( $overwrite || ! get_post_meta( $attachment_id, '_davix_h2i_seo', true ) ) {
+                    update_post_meta( $attachment_id, '_davix_h2i_seo', $text );
+                    $result['applied']['seo'] = true;
+                }
                 break;
             case 'ai.documents.summarize':
-                if ( '' !== $text['summary'] ) {
+                if ( '' !== $text['summary'] && ( $overwrite || ! get_post_meta( $attachment_id, '_davix_h2i_summary', true ) ) ) {
                     update_post_meta( $attachment_id, '_davix_h2i_summary', array( 'summary' => $text['summary'], 'key_points' => $text['key_points'] ) );
                     $result['applied']['summary'] = $text['summary'];
                     if ( $overwrite || '' === trim( $post->post_content ) ) {
@@ -183,8 +177,93 @@ final class TextWriter {
         return $result;
     }
 
-    /** Applies a held suggestion the user approved (always overwrites). */
+    /** What the file holds now, by the names of the text a result has (what the review shows next to each suggestion). */
+    public static function current( $operation, $attachment_id ) {
+        $post = get_post( $attachment_id );
+        if ( ! $post ) {
+            return array();
+        }
+        switch ( $operation ) {
+            case 'ai.content.alt-text':
+                return array( 'alt_text' => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ), 'long_description' => (string) $post->post_content );
+            case 'ai.content.caption':
+                return array( 'caption' => (string) $post->post_excerpt );
+            case 'ai.content.title':
+                return array( 'title' => (string) $post->post_title );
+            case 'ai.content.tags':
+                return array( 'tags' => implode( ', ', array_map( 'strval', (array) get_post_meta( $attachment_id, '_davix_h2i_tags', true ) ) ) );
+            case 'ai.content.seo':
+                $seo = get_post_meta( $attachment_id, '_davix_h2i_seo', true );
+                return is_array( $seo ) ? array_map( function ( $v ) {
+                    return is_array( $v ) ? implode( ', ', array_map( 'strval', $v ) ) : (string) $v;
+                }, $seo ) : array();
+            case 'ai.documents.summarize':
+                $s = get_post_meta( $attachment_id, '_davix_h2i_summary', true );
+                return array( 'summary' => is_array( $s ) && isset( $s['summary'] ) ? (string) $s['summary'] : '' );
+            default:
+                return array();
+        }
+    }
+
+    /** What a file holds now in the fields an operation writes, by the same names as `apply()` reports them. */
+    public static function snapshot( $operation, $attachment_id ) {
+        $post = get_post( $attachment_id );
+        if ( ! $post ) {
+            return array();
+        }
+        switch ( $operation ) {
+            case 'ai.content.alt-text':
+                return array( 'alt' => (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ), 'description' => (string) $post->post_content );
+            case 'ai.content.caption':
+                return array( 'caption' => (string) $post->post_excerpt );
+            case 'ai.content.title':
+                return array( 'title' => (string) $post->post_title );
+            case 'ai.content.tags':
+                return array( 'tags' => (array) get_post_meta( $attachment_id, '_davix_h2i_tags', true ) );
+            case 'ai.content.seo':
+                return array( 'seo' => get_post_meta( $attachment_id, '_davix_h2i_seo', true ) );
+            case 'ai.documents.summarize':
+                $s = get_post_meta( $attachment_id, '_davix_h2i_summary', true );
+                return array( 'summary' => is_array( $s ) && isset( $s['summary'] ) ? (string) $s['summary'] : '' );
+            default:
+                return array();
+        }
+    }
+
+    /**
+     * What changed, field by field, and whether it really holds what was meant to be written.
+     *
+     * @param array $before  snapshot() before the write
+     * @param array $after   snapshot() after the write
+     * @param array $applied what apply() said it wrote (field => the value it meant)
+     * @return array[] field, before, after, ok
+     */
+    public static function changes( array $before, array $after, array $applied ) {
+        $plain = function ( $v ) {
+            return trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( is_array( $v ) ? implode( ', ', array_map( 'strval', $v ) ) : (string) $v ) ) );
+        };
+        $rows = array();
+        foreach ( $applied as $field => $meant ) {
+            $now  = isset( $after[ $field ] ) ? $after[ $field ] : '';
+            $rows[] = array(
+                'field'  => $field,
+                'before' => $plain( isset( $before[ $field ] ) ? $before[ $field ] : '' ),
+                'after'  => $plain( $now ),
+                'ok'     => is_bool( $meant ) ? ! empty( $now ) : $plain( $now ) === $plain( sanitize_text_field( is_array( $meant ) ? implode( ', ', $meant ) : (string) $meant ) ) || $plain( $now ) === $plain( $meant ),
+            );
+        }
+        return $rows;
+    }
+
+    /** An uploaded file's title is its file name until someone writes a better one: that counts as empty. */
+    private static function has_file_name_title( $post, $attachment_id ) {
+        $file = get_attached_file( $attachment_id );
+        $base = $file ? pathinfo( $file, PATHINFO_FILENAME ) : '';
+        return '' === trim( $post->post_title ) || sanitize_title( $post->post_title ) === sanitize_title( $base );
+    }
+
+    /** Applies a suggestion the person approved: it replaces what is there. */
     public static function apply_approved( $operation, $attachment_id, array $text ) {
-        return self::apply( $operation, $attachment_id, $text, 'auto' );
+        return self::apply( $operation, $attachment_id, $text, true );
     }
 }

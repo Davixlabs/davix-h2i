@@ -16,10 +16,8 @@ The work on files you already have happens in the **Media Library**. The plugin'
 |---|---|
 | **Overview** | Your plan and what is left, library health, recent activity, warnings, shortcuts |
 | **Quick setup** | One click sets up what most sites want: faster pages, better SEO, social cards, privacy, an online store |
-| **Bulk** | Do one thing to every file you already have, with a cost estimate, live progress, pause and cancel |
 | **Automatic** | Every rule that runs by itself (on a new upload, when a post is published), in one list |
-| **Create** | Make something new: **Write** (SEO text, summaries, titles, translations ...), **AI images**, **Render** (HTML to image, HTML to PDF, chart), **QR code** |
-| **AI** | **Settings** (language, tone, what happens to the text) and **Status** |
+| **AI** | **Settings** (language and tone) and **Status** |
 | **History** | Everything you did through this plugin |
 | **Activity** | Background jobs, and AI suggestions waiting for your approval |
 | **Library** | Presets and templates saved in your account |
@@ -27,7 +25,7 @@ The work on files you already have happens in the **Media Library**. The plugin'
 
 ## The Media Library sidebar
 
-In **Media > Library** (list view) each file has a **Davix H2I** link, and the file details have an **Optimize and edit…** button. To work on several files, tick them and choose the bulk action **Open in Davix H2I**.
+In **Media > Library** (list view) each file has a **Davix H2I** link, and the file details have an **Optimize and edit…** button. To work on several files, tick them and choose the bulk action **Davix H2I**.
 
 The sidebar shows a tab for each kind of work that fits what you picked:
 
@@ -68,7 +66,8 @@ Add them from the block inserter (Davix H2I), the Elementor panel (Davix H2I) or
 
 ## In your editors and lists
 
-- **Posts, Pages, Products lists**: tick items and choose *Write alt text for the images* or *Make the images smaller* in Bulk actions. The images of each item (featured, attached, in the text, a product gallery) are queued in the background; ones already done are skipped. Follow it in Activity.
+- **Posts, Pages, Products lists**: tick items and choose *Davix H2I* in the bulk actions (see *Working on many files or posts*).
+- **Text and headings**: select a Paragraph or Heading block (Gutenberg) or a Heading or Text Editor widget (Elementor) and press the Davix H2I button: the sidebar shows only the actions that suit that element (a heading: title ideas, grammar, translation; a text: grammar, summary, translation, social post), works on that element's text and puts the result back into it (replace it, or add a paragraph below), then reads it back to confirm.
 - **Image blocks**: select an Image, Cover or Media & Text block and press the Davix H2I button on its toolbar to open the sidebar for that picture.
 - **SEO**: in the editor's Davix H2I panel, *SEO title and description* has a button that saves the suggestion into Yoast SEO, Rank Math or Davix SEO (reload the page to see it there).
 - **WooCommerce**: on a product, the Davix H2I box reads the product photo and name and suggests the short and long descriptions. *Use* puts the text in the product's fields; nothing is saved until you update the product.
@@ -107,16 +106,30 @@ Open **Quick setup** and press **Set it up** on what you want. Each setup is a f
 | Setup | What it does for every new file |
 |---|---|
 | Faster pages | Smart optimization, plus WebP copies that browsers use automatically |
-| Better SEO and accessibility | The AI writes alt text; each suggestion waits for your OK in Activity > Review |
+| Better SEO and accessibility | The AI writes alt text, only into images that have none |
 | Social cards for new posts | A card image for sharing, used as the featured image when the post has none |
 | Privacy for photos | Removes the GPS location from JPEG photos |
-| Online store | Needs WooCommerce. Product photos are resized (at most 2000 px), optimized, get WebP copies and AI alt text for your review |
+| Online store | Needs WooCommerce. Product photos are resized (at most 2000 px), optimized, get WebP copies and AI alt text |
 
-## Bulk
+## Working on many files or posts
 
-**Bulk** works on the files you already have: make images smaller, make WebP and AVIF copies, write alt text, remove location data, compress PDFs. Choose the action and which files (not done yet, all, the last 30 days, WooCommerce product images), see how many files it is and what it costs against what your plan has left, and press **Start**.
+There is no Bulk tab: tick the files in **Media > Library** (list view), or the items in **Posts, Pages or Products**, choose **Davix H2I** in the bulk actions and press Apply. The sidebar opens on everything you ticked and lists only what works for that many items on your plan: actions your plan does not include are hidden, actions that take several files in one call are shown only when the number fits the plan's limit, comparing needs exactly two files, and an action that runs once per file works for any number. Every result waits in the sidebar for your OK before anything is saved (see *Review before saving* below).
 
-A run is put in the queue in small steps (never more than a few hundred waiting at a time), so a library of any size is fine, and it goes on if you close the page. You can **Pause everything**, **Cancel** a run (files already done stay done) and **Retry failed**. From the command line: `wp davix bulk modern --dry-run`, `wp davix bulk optimize --scope=all`.
+In a list of posts, **Write** runs the chosen action for each post with its own text and shows, for each field (title, excerpt, SEO title, SEO description ...), what is there now next to the suggestion. After you save, each field is read back from the site and the sidebar shows what it was, what it is now, and whether it was really saved; History keeps the same list. **Images** opens the tools for the images of all the ticked posts.
+
+From the command line, `wp davix bulk` still works on the whole library.
+
+## Making something new
+
+The **Generate** button (Media > Library, and in the Media Library window) opens the sidebar with nothing chosen: **Write** (SEO text, summaries, titles, a social post, product descriptions, translations, grammar; paste a text or choose a file), **AI** (image, new background, social image, thumbnail), **QR code** and **Render** (HTML to image, HTML to PDF, chart).
+
+## Review before saving
+
+Whatever you run yourself waits for you: the result is checked first (an error, an empty answer or a file that does not open is shown as a failure, never as a result), then shown in the sidebar. Images and PDFs show the preview; written text shows the current value next to the suggestion, with a tick for each field. **Save** applies only what is ticked and then verifies it; **Retry** throws the result away and takes you back to the same options. The only exception is the automatic rules, which run with nobody watching: they only write into empty fields, never over a text you wrote, and keep the original so you can restore it.
+
+## Automatic rules run as a chain
+
+The rules run in the order of the numbers on the Automatic tab (the arrows move a rule). The result of a rule is the file the next rule works on, so two rules never work on the same file at once, and only the first rule can make a copy. A rule that does not fit the file at its turn (another type, too small, already done) is skipped. If a step fails, the next one carries on with the last good result; when the chain ends, History has one row with every step (worked, did not work, skipped, and why), and a notice tells you which step failed.
 
 ## Modern formats (WebP and AVIF)
 

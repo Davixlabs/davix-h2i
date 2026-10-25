@@ -58,6 +58,14 @@
         return Dvx.api('run', { method: 'POST', body: req });
     }
 
+    /** After a save: each field with what it was, what it is now (read back from the site), and whether it holds. */
+    function changesTable(changes) {
+        var rows = changes.map(function (c) {
+            return '<tr><th>' + esc(String(c.field).replace(/_/g, ' ')) + '</th><td>' + (c.before ? esc(c.before) : '<em>empty</em>') + '</td><td>' + (c.after ? esc(c.after) : '<em>empty</em>') + '</td><td class="' + (c.ok ? 'is-good' : 'is-bad') + '">' + (c.ok ? 'Saved' : 'Not saved') + '</td></tr>';
+        }).join('');
+        return '<table class="dvx-changes"><thead><tr><th>Field</th><th>Before</th><th>After</th><th></th></tr></thead><tbody>' + rows + '</tbody></table>';
+    }
+
     function renderResult(box, title, outcome, err) {
         var row = document.createElement('div');
         var failed = err || !outcome || !outcome.ok;
@@ -90,6 +98,7 @@
             });
             if (lines.length) { html += '<div class="dvx-result__text">' + esc(lines.join('\n')) + '</div>'; }
         }
+        if (outcome && outcome.changes && outcome.changes.length) { html += changesTable(outcome.changes); }
         if (!failed && outcome.data && Object.keys(outcome.data).length) {
             html += '<details><summary>Details</summary><pre class="dvx-result__text">' + esc(JSON.stringify(outcome.data, null, 2)) + '</pre></details>';
         }

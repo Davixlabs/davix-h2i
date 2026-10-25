@@ -74,7 +74,11 @@ final class Queue {
         if ( isset( $fields['params'] ) && is_array( $fields['params'] ) ) {
             $fields['params'] = wp_json_encode( $fields['params'] );
         }
-        return false !== $wpdb->update( Installer::jobs_table(), $fields, array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB
+        $ok = false !== $wpdb->update( Installer::jobs_table(), $fields, array( 'id' => (int) $id ) ); // phpcs:ignore WordPress.DB
+        if ( $ok && isset( $fields['status'] ) && in_array( $fields['status'], array( self::DONE, self::FAILED, self::CANCELLED ), true ) ) {
+            do_action( 'davix_h2i_job_ended', (int) $id );
+        }
+        return $ok;
     }
 
     /**

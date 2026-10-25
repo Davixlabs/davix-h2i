@@ -220,7 +220,6 @@ final class CoreRoutes {
             'params'     => is_array( $params ) ? $params : array(),
             'source'     => self::source( (string) $r->get_param( 'source' ) ),
             'mode'       => (string) $r->get_param( 'mode' ),
-            'policy'     => (string) $r->get_param( 'policy' ),
             'name'       => sanitize_text_field( (string) $r->get_param( 'name' ) ),
             // the post the work is for (the editor's sidebar): its title, product data and the like fill the site variables of a template
             'post_id'    => ( (int) $r->get_param( 'post_id' ) && current_user_can( 'edit_post', (int) $r->get_param( 'post_id' ) ) ) ? (int) $r->get_param( 'post_id' ) : 0,
@@ -232,7 +231,7 @@ final class CoreRoutes {
                 array(
                     'operation' => $op,
                     'object_id' => $req['object_id'],
-                    'params'    => array_merge( $req['params'], array( '_mode' => $req['mode'], '_policy' => $req['policy'], '_name' => $req['name'], '_object_ids' => $req['object_ids'], '_extra' => $req['extra'] ) ),
+                    'params'    => array_merge( $req['params'], array( '_mode' => $req['mode'], '_name' => $req['name'], '_object_ids' => $req['object_ids'], '_extra' => $req['extra'] ) ),
                     'source'    => $req['source'],
                 )
             );
@@ -349,7 +348,7 @@ final class CoreRoutes {
                 array(
                     'operation' => $op,
                     'object_id' => $id,
-                    'params'    => array_merge( $params, array( '_mode' => (string) $r->get_param( 'mode' ), '_policy' => (string) $r->get_param( 'policy' ) ) ),
+                    'params'    => array_merge( $params, array( '_mode' => (string) $r->get_param( 'mode' )) ),
                     'source'    => 'bulk',
                     'batch_id'  => $batch,
                 )

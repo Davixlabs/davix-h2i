@@ -42,7 +42,17 @@ final class Installer {
         }
         self::schedule();
         if ( get_option( 'davix_h2i_version' ) !== DAVIX_H2I_VERSION ) {
+            self::drop_text_policy();
             update_option( 'davix_h2i_version', DAVIX_H2I_VERSION, false );
+        }
+    }
+
+    /** The "When the AI writes text" setting is gone: results always wait for the person, automatic rules only fill empty fields. */
+    private static function drop_text_policy() {
+        $ai = get_option( 'davix_h2i_ai' );
+        if ( is_array( $ai ) && isset( $ai['apply'] ) ) {
+            unset( $ai['apply'] );
+            update_option( 'davix_h2i_ai', $ai, false );
         }
     }
 

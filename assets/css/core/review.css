@@ -87,3 +87,14 @@ html body #davix-h2i-modal.dvs-drawer.is-reviewing .davix-h2i-modal-tabs,
 /* tabs with their own buttons have no Run in the footer */
 html body #davix-h2i-modal.dvs-drawer.is-norun [data-dvx-drawer-run],
 html body #davix-h2i-modal.dvs-drawer.is-norun [data-dvx-drawer-cost] { display: none !important; }
+
+/* what is there now, next to what the AI suggests */
+.dvx-rv-was { display: flex; gap: var(--dvs-sp-2, 8px); padding: 8px 10px; border-radius: var(--dvs-radius-sm, 8px); background: var(--dvs-bg-subtle, rgba(127, 127, 127, 0.1)); color: var(--dvs-text-secondary); font-size: 12px; line-height: 1.45; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dvx-rv-was > span { flex: none; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
+.dvx-rv-use { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dvs-text-secondary); }
+
+/* the result of a save: field, before, after, and whether it really holds */
+.dvx-changes { width: 100%; margin-top: 8px; border-collapse: collapse; font-size: 12px; }
+.dvx-changes th, .dvx-changes td { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); overflow-wrap: anywhere; }
+.dvx-changes td.is-bad { color: var(--dvs-danger, #d63638); font-weight: 600; }
+.dvx-changes td.is-good { color: var(--dvs-success, #00a32a); font-weight: 600; }

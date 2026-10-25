@@ -14,7 +14,7 @@ final class Catalog {
 
     const IMG = array( 'image/jpeg', 'image/png', 'image/webp' );
 
-    /** @return array<string,array> id => label, description, icon, rules, settings, requires */
+    /** @return array<string,array> id => label, description, icon, rules, requires */
     public static function all() {
         $smart = array( 'chips' => array( 'smart' ) );
         return array(
@@ -29,12 +29,11 @@ final class Catalog {
             ),
             'seo'     => array(
                 'label'       => __( 'Better SEO and accessibility', 'davix-h2i' ),
-                'description' => __( 'The AI writes alt text for every new image. Each suggestion waits for your OK in Activity > Review before it is saved.', 'davix-h2i' ),
+                'description' => __( 'The AI writes alt text for every new image. It is only written into images that have none.', 'davix-h2i' ),
                 'icon'        => 'dashicons-search',
                 'rules'       => array(
                     array( 'action' => 'ai.content.alt-text', 'types' => array(), 'params' => array() ),
                 ),
-                'settings'    => array( 'ai' => array( 'apply' => array( 'policy' => 'review' ) ) ),
             ),
             'social'  => array(
                 'label'       => __( 'Social cards for new posts', 'davix-h2i' ),
@@ -54,7 +53,7 @@ final class Catalog {
             ),
             'store'   => array(
                 'label'       => __( 'Online store', 'davix-h2i' ),
-                'description' => __( 'Product photos are made smaller (never wider than 2000 px), get WebP copies, and the AI writes their alt text for your review.', 'davix-h2i' ),
+                'description' => __( 'Product photos are made smaller (never wider than 2000 px), get WebP copies, and the AI writes their alt text.', 'davix-h2i' ),
                 'icon'        => 'dashicons-cart',
                 'requires'    => 'WooCommerce',
                 'rules'       => array(
@@ -62,7 +61,6 @@ final class Catalog {
                     array( 'action' => 'delivery.modern', 'types' => array(), 'params' => array() ),
                     array( 'action' => 'ai.content.alt-text', 'types' => array(), 'params' => array() ),
                 ),
-                'settings'    => array( 'ai' => array( 'apply' => array( 'policy' => 'review' ) ) ),
             ),
         );
     }

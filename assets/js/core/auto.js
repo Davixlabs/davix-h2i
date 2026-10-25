@@ -45,17 +45,29 @@
             return rule.types.map(function (t) { return (a.types && a.types[t]) || t; }).join(', ');
         }
 
+        /** The place of a rule in the order it runs: counted among the rules that start the same way (on upload, or on publish). */
+        function position(rule) {
+            var trigger = actionOf(rule).trigger || 'upload';
+            var n = 0;
+            for (var i = 0; i < state.rules.length; i++) {
+                if ((actionOf(state.rules[i]).trigger || 'upload') === trigger) { n++; }
+                if (state.rules[i] === rule) { return n; }
+            }
+            return n;
+        }
+
         function draw() {
             var rows = state.rules.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return mine(x.r); });
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="3"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No automatic rules yet. Press "New rule" to add one.</p></div></td></tr>';
+                body.innerHTML = '<tr><td colspan="4"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No automatic rules yet. Press "New rule" to add one.</p></div></td></tr>';
                 return;
             }
             body.innerHTML = rows.map(function (x) {
                 var a = actionOf(x.r);
-                return '<tr class="dvx-row-click" tabindex="0" role="button" data-i="' + x.i + '"><td><strong>' + esc(a.label) + '</strong>' +
+                return '<tr class="dvx-row-click" tabindex="0" role="button" data-i="' + x.i + '"><td class="dvx-auto-pos">' + position(x.r) + '</td><td><strong>' + esc(a.label) + '</strong>' +
                     (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + (a.cost ? '<div class="dvx-muted">Costs ' + esc(Dvx.units(a.cost)) + ' for each ' + (a.trigger === 'publish' ? 'post' : 'file') + ' on your plan.</div>' : '') + '</td><td>' + esc(typesText(x.r)) + (x.r.min_kb ? '<div class="dvx-muted">Files of ' + esc(x.r.min_kb) + ' KB or more</div>' : '') + '</td>' +
-                    '<td>' + (x.r.enabled ? '<span class="dvs-badge dvs-badge--success">On</span>' : '<span class="dvs-badge dvs-badge--info">Off</span>') + '</td></tr>';
+                    '<td>' + (x.r.enabled ? '<span class="dvs-badge dvs-badge--success">On</span>' : '<span class="dvs-badge dvs-badge--info">Off</span>') +
+                    ' <span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier">&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later">&darr;</button></span></td></tr>';
             }).join('');
         }
 
@@ -78,7 +90,7 @@
                     return '<optgroup label="' + esc(GROUPS[g] || g || 'Other') + '">' + ids.filter(function (id) { return (state.actions[id].group || '') === g; }).map(option).join('') + '</optgroup>';
                 }).join(''));
                 draw();
-            }).catch(function (err) { body.innerHTML = '<tr><td colspan="3">' + esc(err.message) + '</td></tr>'; });
+            }).catch(function (err) { body.innerHTML = '<tr><td colspan="4">' + esc(err.message) + '</td></tr>'; });
         }
 
         // ------------------------------------------------------------ editor
@@ -233,7 +245,20 @@
             persist(state.rules.filter(function (r) { return r.id !== current.id; }), 'Deleted.');
         });
 
-        Dvx.on(body, 'click', '[data-i]', function (e, tr) { edit(state.rules[Number(tr.getAttribute('data-i'))]); });
+        // The rules run in the order of the list: the result of one is the file the next one works on. The arrows swap a rule with its neighbour of the same kind.
+        Dvx.on(body, 'click', '[data-move]', function (e, btn) {
+            e.stopPropagation();
+            var at = Number(btn.closest('[data-i]').getAttribute('data-i'));
+            var step = Number(btn.getAttribute('data-move'));
+            var trigger = actionOf(state.rules[at]).trigger || 'upload';
+            var to = at + step;
+            while (to >= 0 && to < state.rules.length && (actionOf(state.rules[to]).trigger || 'upload') !== trigger) { to += step; }
+            if (to < 0 || to >= state.rules.length) { return; }
+            var rules = state.rules.slice();
+            var moved = rules[at]; rules[at] = rules[to]; rules[to] = moved;
+            persist(rules, 'Order saved.');
+        });
+        Dvx.on(body, 'click', '[data-i]', function (e, tr) { if (e.target.closest('[data-move]')) { return; } edit(state.rules[Number(tr.getAttribute('data-i'))]); });
         body.addEventListener('keydown', function (e) {
             var tr = e.target.closest ? e.target.closest('[data-i]') : null;
             if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.click(); }

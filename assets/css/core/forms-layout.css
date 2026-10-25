@@ -432,3 +432,7 @@ html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:
 .dvx-checklist { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .dvx-checklist li { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--dvs-text-primary); }
 .dvx-checklist .dashicons { color: var(--dvs-success, #3ecf8e); width: 18px; height: 18px; font-size: 18px; }
+
+/* the Automatic table: the order the rules run in, and the arrows that change it */
+.dvx-auto-pos { width: 1%; white-space: nowrap; font-weight: 600; color: var(--dvs-text-secondary); }
+.dvx-auto-move { display: inline-flex; gap: 2px; margin-left: 8px; vertical-align: middle; }

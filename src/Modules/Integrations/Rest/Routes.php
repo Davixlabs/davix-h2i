@@ -3,7 +3,9 @@
 namespace DavixWP\Modules\Integrations\Rest;
 
 use DavixWP\Admin\Shell;
+use DavixWP\History\Repository;
 use DavixWP\Modules\Integrations\Posts\Builder;
+use DavixWP\Modules\Integrations\Posts\Fields;
 use DavixWP\Modules\Integrations\Posts\Images;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Seo\Seo;
@@ -17,20 +19,24 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Routes {
 
     public function register() {
-        Api::route( '/integrations/seo/apply', 'POST', array( $this, 'seo' ) );
         Api::route( '/integrations/woo/describe', 'POST', array( $this, 'describe' ) );
         Api::route( '/integrations/post/context', 'GET', array( $this, 'post_context' ) );
         Api::route( '/integrations/post/bulk', 'POST', array( $this, 'post_bulk' ) );
         Api::route( '/integrations/post/apply', 'POST', array( $this, 'post_apply' ) );
+        Api::route( '/integrations/posts/context', 'GET', array( $this, 'posts_context' ) );
     }
 
     /** What the post sidebar shows: the post, its images, whether it is a product, and the SEO plugin that is in use. */
     public function post_context( \WP_REST_Request $r ) {
         $post_id = (int) $r->get_param( 'post_id' );
-        $post    = $post_id ? get_post( $post_id ) : null;
-        if ( ! $post || ! current_user_can( 'edit_post', $post_id ) ) {
+        if ( ! $post_id || ! get_post( $post_id ) || ! current_user_can( 'edit_post', $post_id ) ) {
             return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
         }
+        return self::context_for( $post_id );
+    }
+
+    private static function context_for( $post_id ) {
+        $post   = get_post( $post_id );
         $images = array();
         foreach ( Images::of( $post_id ) as $id ) {
             $thumb    = wp_get_attachment_image_url( $id, 'thumbnail' );
@@ -40,7 +46,8 @@ final class Routes {
         $builder = Builder::of( $post_id );
         return array(
             'builder' => $builder,
-            'text'    => $builder ? Builder::text( $post_id ) : '',
+            'text'    => Builder::text( $post_id ),
+            'fields'  => Fields::read( $post_id ),
             'excerpt' => $post->post_excerpt,
             'id'      => $post_id,
             'type'    => $post->post_type,
@@ -51,34 +58,54 @@ final class Routes {
         );
     }
 
-    /** Puts texts into the post's own fields, for the page builders (the block editor changes them in the editor and saves them with the post). */
+    /**
+     * Puts texts into the post's fields (title, excerpt, SEO plugin ...), then reads them back and answers with what each one was and is.
+     * The block editor changes its own fields in the editor instead and saves them with the post.
+     */
     public function post_apply( \WP_REST_Request $r ) {
         $post_id = (int) $r->get_param( 'post_id' );
         if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
             return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
         }
-        $fields = (array) $r->get_param( 'fields' );
-        $update = array( 'ID' => $post_id );
-        if ( isset( $fields['title'] ) ) {
-            $update['post_title'] = sanitize_text_field( (string) $fields['title'] );
+        $changes = Fields::write( $post_id, array_map( 'strval', (array) $r->get_param( 'fields' ) ) );
+        if ( is_wp_error( $changes ) ) {
+            return Api::error( $changes->get_error_message(), 400 );
         }
-        if ( isset( $fields['excerpt'] ) || isset( $fields['short_description'] ) ) {
-            $update['post_excerpt'] = wp_kses_post( (string) ( isset( $fields['excerpt'] ) ? $fields['excerpt'] : $fields['short_description'] ) );
+        $bad = array_filter( $changes, function ( $c ) {
+            return ! $c['ok'];
+        } );
+        $out = array(
+            'ok'      => ! $bad,
+            'message' => $bad ? __( 'Some of it was not saved.', 'davix-h2i' ) : __( 'Saved.', 'davix-h2i' ),
+            'changes' => $changes,
+            'outputs' => array(),
+        );
+        $operation = (string) $r->get_param( 'operation' );
+        if ( $changes && $operation && \DavixWP\Core\Services::get( 'context' )->operation( $operation ) ) {
+            Repository::insert(
+                array(
+                    'user_id'      => get_current_user_id(),
+                    'operation'    => $operation,
+                    'source'       => 'editor',
+                    'object_id'    => $post_id,
+                    'object_title' => get_the_title( $post_id ),
+                    'status'       => $bad ? 'failed' : 'success',
+                    'result'       => array( 'changes' => $changes, 'message' => $out['message'] ),
+                )
+            );
         }
-        if ( isset( $fields['slug'] ) ) {
-            $update['post_name'] = sanitize_title( (string) $fields['slug'] );
+        return $out;
+    }
+
+    /** The posts ticked in a list: what the sidebar needs for each (title, text, current fields, images). */
+    public function posts_context( \WP_REST_Request $r ) {
+        $out = array();
+        foreach ( array_slice( array_unique( array_filter( array_map( 'intval', explode( ',', (string) $r->get_param( 'ids' ) ) ) ) ), 0, 100 ) as $id ) {
+            if ( get_post( $id ) && current_user_can( 'edit_post', $id ) ) {
+                $out[] = self::context_for( $id );
+            }
         }
-        if ( isset( $fields['description'] ) && 'product' === get_post_type( $post_id ) ) {
-            $update['post_content'] = wp_kses_post( (string) $fields['description'] );
-        }
-        if ( count( $update ) < 2 ) {
-            return array( 'ok' => true );
-        }
-        $done = wp_update_post( $update, true );
-        if ( is_wp_error( $done ) ) {
-            return Api::error( $done->get_error_message(), 400 );
-        }
-        return array( 'ok' => true );
+        return array( 'posts' => $out );
     }
 
     /** Alt text or smaller files for the images of this post, in the background. */
@@ -89,22 +116,6 @@ final class Routes {
             return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
         }
         return ListActions::queue( $action, array( $post_id ) );
-    }
-
-    /** Saves the AI's SEO text into the active SEO plugin. */
-    public function seo( \WP_REST_Request $r ) {
-        $post_id = (int) $r->get_param( 'post_id' );
-        if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
-            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
-        }
-        return Seo::apply(
-            $post_id,
-            array(
-                'title'       => $r->get_param( 'title' ),
-                'description' => $r->get_param( 'description' ),
-                'keywords'    => $r->get_param( 'keywords' ),
-            )
-        );
     }
 
     /** Suggests a product's descriptions from its photos. Nothing is saved. */
@@ -121,7 +132,7 @@ final class Routes {
                 'operation' => 'ai.content.product-description',
                 'object_id' => $ids[0],
                 'params'    => array_filter( array( 'product_name' => sanitize_text_field( (string) $r->get_param( 'name' ) ), 'text' => sanitize_textarea_field( (string) $r->get_param( 'text' ) ) ) ),
-                'policy'    => 'off',
+                'preview'   => true,
                 'source'    => 'woo',
             )
         );
