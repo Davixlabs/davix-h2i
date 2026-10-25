@@ -443,6 +443,7 @@
         var params;
         try { params = flowCtl ? flowCtl.collect() : Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
         var mode = (Dvx.qs('[data-dvx-drawer-mode]', panel) || {}).value || '';
+        var place = (Dvx.qs('[data-dvx-place]', panel) || {}).value || '';
         var batch = f ? (f.getAttribute('data-batch') || 'each') : 'each';
         var note = flowCtl && flowCtl.summary ? flowCtl.summary() : '';
         var name = mode === 'copy' ? copyName() : '';
@@ -464,7 +465,7 @@
         };
         var step = function (label, id, extraBody, pc) {
             return Dvx.runOperation(Object.assign({}, base, { object_id: id, extra: extraSel }, extraBody || {}))
-                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, note: note, outcome: out }, pc)); })
+                .then(function (out) { items.push(withPost({ title: label, op: actionOp, objectId: id, mode: mode, name: name, place: place, note: note, outcome: out }, pc)); })
                 .catch(function (err) { items.push({ title: label, op: actionOp, objectId: id, mode: mode, name: name, outcome: err.data && err.data.ok === false ? err.data : null, error: err }); });
         };
         var chain = Promise.resolve();

@@ -7,8 +7,6 @@
     if (!window.Dvx || !window.DvxPost) { return; }
     var esc = Dvx.esc;
     var P = window.DvxPost;
-    var CARD_HTML = '<div class="card"><img src="{product_image_url}" alt=""><div class="info"><div class="shop">{site_name}</div><h1>{product_name}</h1><p>{product_short_description}</p><div class="price">{product_price}</div></div></div>';
-    var CARD_CSS = 'body{margin:0;font-family:system-ui,sans-serif}.card{display:flex;width:1200px;height:630px;overflow:hidden;background:#fff;color:#111}.card img{width:50%;height:100%;object-fit:cover}.info{padding:56px;display:flex;flex-direction:column;justify-content:center;gap:16px}.shop{color:#c0007a;font-weight:700;text-transform:uppercase;letter-spacing:.08em}h1{margin:0;font-size:56px}p{margin:0;font-size:24px;color:#444}.price{font-size:44px;font-weight:800}';
     var MAX_PHOTOS = 12;
 
     function allowed(op) { return !window.DvxGate || window.DvxGate.allowed(op); }
@@ -211,44 +209,14 @@
         edit: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>'
     };
 
-    /** What can be made for a post: a new image, and for a product its card image (a new card takes the place of the one made before). */
-    function makes(ctx) {
-        var list = [{ id: 'new', label: 'A new image', note: 'Describe it and the AI makes it. It is added to your Media Library; you see it first.' }];
-        if (ctx.product && allowed('render.html-to-image')) {
-            list.push({ id: 'card', label: 'A card image of the product', note: 'Photo, name, short description and price, ready for social media. You see it first.' + (ctx.card ? ' It takes the place of the card image made before.' : '') });
-        }
-        return list;
-    }
-
-    /** The card image of a product: made, shown for a look, and when saved it replaces the one made before. */
-    function makeCard(ctx, button) {
-        button.disabled = true;
-        Dvx.runOperation({ operation: 'render.html-to-image', params: { html: CARD_HTML, css: CARD_CSS, width: 1200, height: 630 }, post_id: ctx.id, object_id: 0, source: 'editor', preview: true })
-            .then(function (out) {
-                var item = { title: 'Product card', op: 'render.html-to-image', objectId: 0, mode: '', name: '', replace: ctx.card || 0, outcome: out };
-                // the file that holds the card is remembered, so the next card takes its place
-                var saved = function (e) {
-                    document.removeEventListener('dvx:saved', saved);
-                    var id = 0;
-                    ((e.detail && e.detail.done) || []).forEach(function (d) { ((d.out && d.out.outputs) || []).forEach(function (o) { if (!id && o.attachment_id) { id = o.attachment_id; } }); });
-                    if (id) { ctx.card = id; Dvx.api('integrations/post/card', { method: 'POST', body: { post_id: ctx.id, attachment_id: id } }).catch(function () {}); }
-                };
-                document.addEventListener('dvx:saved', saved);
-                document.addEventListener('dvx:drawer-closed', function gone() { document.removeEventListener('dvx:saved', saved); document.removeEventListener('dvx:drawer-closed', gone); });
-                review(item);
-            })
-            .catch(function (err) { Dvx.toast(err.message, 'error'); })
-            .then(function () { button.disabled = false; });
-    }
-
-    /** The images: a tile for each, with small icon buttons for its alternative text, its caption and the Media Library tools; and what can be made. */
+    /** The images: a tile for each, with small icon buttons for its alternative text, its caption and the Media Library tools. */
     function images(host, ctx) {
         var photos = (ctx.images || []).slice(0, MAX_PHOTOS);
         var ops = [{ id: 'alt', label: 'Alternative text', op: 'ai.content.alt-text' }, { id: 'caption', label: 'Caption', op: 'ai.content.caption' }].filter(function (o) { return allowed(o.op); });
         var noun = P.noun(ctx, false);
         var html = '<div class="dvx-post-tool">';
         if (!photos.length) {
-            html += '<p class="dvx-muted">This ' + esc(noun) + ' has no images yet. You can make one.</p>';
+            html += '<p class="dvx-muted">This ' + esc(noun) + ' has no images yet. The Make tab makes them.</p>';
         } else {
             html += '<p class="description">The images of this ' + esc(noun) + '. The buttons write the alternative text or the caption of one image, or open it in the Media Library tools; the suggestion is shown next to what it has now.</p><div class="dvx-ptiles">';
             photos.forEach(function (i) {
@@ -262,14 +230,9 @@
                 html += '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-missing>Write the alternative text of the images that have none</button></div>';
             }
         }
-        var list = makes(ctx);
-        html += '<h4 class="dvx-fields__title">Make</h4><div class="dvx-makebar"><select class="davix-h2i-select" data-make>' + list.map(function (m) { return '<option value="' + m.id + '">' + esc(m.label) + '</option>'; }).join('') + '</select><button type="button" class="dvs-btn" data-make-go>Make</button></div>' +
-            '<p class="description" data-make-note>' + esc(list[0].note) + '</p></div>';
+        html += '</div>';
         host.innerHTML = html;
 
-        host.onchange = function (e) {
-            if (e.target.matches('[data-make]')) { Dvx.qs('[data-make-note]', host).textContent = list.filter(function (m) { return m.id === e.target.value; })[0].note; }
-        };
         host.onclick = function (e) {
             var photoBtn = e.target.closest('[data-photo]');
             var edit = e.target.closest('[data-edit]');
@@ -280,10 +243,6 @@
                 photoItem(ctx, photo, o.op, o.label).then(review).then(function () { photoBtn.disabled = false; });
             }
             if (edit) { window.DvxDrawer.open([Number(edit.getAttribute('data-edit'))], { back: window.DvxPost.backToImages(ctx) }); }
-            var go = e.target.closest('[data-make-go]');
-            if (go) {
-                if (Dvx.qs('[data-make]', host).value === 'card') { makeCard(ctx, go); } else { window.DvxDrawer.openCreate({ back: window.DvxPost.backToImages(ctx) }); }
-            }
             if (e.target.closest('[data-missing]')) {
                 var btn = e.target.closest('[data-missing]');
                 btn.disabled = true;

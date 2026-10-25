@@ -52,6 +52,64 @@ final class LibraryModule extends Module {
         return is_array( $value ) ? $value : null;
     }
 
+    /** The note a variable carries when this plugin fills it in by itself. */
+    const FILLED = 'Filled in by the WordPress plugin. Anywhere else it is asked for.';
+
+    /** A variable the plugin fills in by itself (a site or post detail, the address of an image of a product ...). */
+    private static function is_plugin_variable( $name ) {
+        return (bool) apply_filters( 'davix_h2i_is_plugin_variable', false, (string) $name );
+    }
+
+    /**
+     * A template saved from here: the plugin's own {variables} become {{variables}} of the template, declared with a note, so Studio and the API ask for them
+     * (nothing there can fill them in). Nothing changes for the ones the person wrote as {{variables}}.
+     *
+     * @return array html, css, variables
+     */
+    private static function for_account( $html, $css, array $vars ) {
+        $declared = wp_list_pluck( $vars, 'name' );
+        $turn     = function ( $text ) use ( &$vars, &$declared ) {
+            return preg_replace_callback( '/(?<!\{)\{([a-z][a-z0-9_]*)\}(?!\})/', function ( $m ) use ( &$vars, &$declared ) {
+                if ( ! self::is_plugin_variable( $m[1] ) ) {
+                    return $m[0];
+                }
+                if ( ! in_array( $m[1], $declared, true ) ) {
+                    $declared[] = $m[1];
+                    $vars[]     = array( 'name' => $m[1], 'required' => false, 'description' => self::FILLED );
+                }
+                return '{{' . $m[1] . '}}';
+            }, (string) $text );
+        };
+        return array( 'html' => $turn( $html ), 'css' => $turn( $css ), 'variables' => $vars );
+    }
+
+    /**
+     * A template shown here: the variables the plugin fills in come back as plain {variables} and are not listed, so they are never asked for.
+     * The same template in Studio or through the API still asks for them.
+     */
+    private static function for_plugin( array $t ) {
+        $own = array();
+        foreach ( isset( $t['variables'] ) && is_array( $t['variables'] ) ? $t['variables'] : array() as $v ) {
+            if ( is_array( $v ) && isset( $v['name'] ) && self::is_plugin_variable( $v['name'] ) ) {
+                $own[] = $v['name'];
+            }
+        }
+        if ( ! $own ) {
+            return $t;
+        }
+        foreach ( array( 'html', 'css' ) as $key ) {
+            if ( isset( $t[ $key ] ) && is_string( $t[ $key ] ) ) {
+                foreach ( $own as $name ) {
+                    $t[ $key ] = str_replace( '{{' . $name . '}}', '{' . $name . '}', $t[ $key ] );
+                }
+            }
+        }
+        $t['variables'] = array_values( array_filter( $t['variables'], function ( $v ) use ( $own ) {
+            return ! ( is_array( $v ) && isset( $v['name'] ) && in_array( $v['name'], $own, true ) );
+        } ) );
+        return $t;
+    }
+
     /** Variables as the service wants them: name, default, required, description. */
     private static function clean_variables( $list ) {
         $out = array();
@@ -93,37 +151,46 @@ final class LibraryModule extends Module {
 
         // ---- templates
         Api::route( '/library/templates', 'GET', function () {
-            return $this->call( 'templates', array( 'kind' => 'html' ) );
+            $res = $this->call( 'templates', array( 'kind' => 'html' ) );
+            if ( $res['ok'] && isset( $res['data']['results'] ) ) {
+                $res['data']['results'] = array_map( array( __CLASS__, 'for_plugin' ), (array) $res['data']['results'] );
+            }
+            return $res;
         } );
         Api::route( '/library/templates/(?P<id>[A-Za-z0-9_\-]+)', 'GET', function ( \WP_REST_Request $r ) {
-            return $this->call( 'templates.{id}', array( 'id' => (string) $r['id'] ) );
+            $res = $this->call( 'templates.{id}', array( 'id' => (string) $r['id'] ) );
+            if ( $res['ok'] && is_array( $res['data'] ) ) {
+                $res['data'] = self::for_plugin( $res['data'] );
+            }
+            return $res;
         } );
         Api::route( '/library/templates', 'POST', function ( \WP_REST_Request $r ) {
+            $made = self::for_account( (string) $r->get_param( 'html' ), (string) $r->get_param( 'css' ), self::clean_variables( $r->get_param( 'variables' ) ) );
             $body = array(
                 'name' => sanitize_text_field( $r->get_param( 'name' ) ),
                 'kind' => 'html',
-                'html' => (string) $r->get_param( 'html' ),
-                'css'  => (string) $r->get_param( 'css' ),
+                'html' => $made['html'],
+                'css'  => $made['css'],
             );
             if ( '' !== (string) $r->get_param( 'description' ) ) {
                 $body['description'] = sanitize_text_field( $r->get_param( 'description' ) );
             }
-            $vars = self::clean_variables( $r->get_param( 'variables' ) );
-            if ( $vars ) {
-                $body['variables'] = $vars;
+            if ( $made['variables'] ) {
+                $body['variables'] = $made['variables'];
             }
             return $this->call( 'templates.post', $body );
         }, 'manage' );
         Api::route( '/library/templates/(?P<id>[A-Za-z0-9_\-]+)', 'PUT', function ( \WP_REST_Request $r ) {
+            $made = self::for_account( (string) $r->get_param( 'html' ), (string) $r->get_param( 'css' ), self::clean_variables( $r->get_param( 'variables' ) ) );
             return $this->call(
                 'templates.{id}.put',
                 array(
                     'id'          => (string) $r['id'],
                     'name'        => sanitize_text_field( $r->get_param( 'name' ) ),
                     'description' => sanitize_text_field( (string) $r->get_param( 'description' ) ),
-                    'html'        => (string) $r->get_param( 'html' ),
-                    'css'         => (string) $r->get_param( 'css' ),
-                    'variables'   => self::clean_variables( $r->get_param( 'variables' ) ),
+                    'html'        => $made['html'],
+                    'css'         => $made['css'],
+                    'variables'   => $made['variables'],
                 )
             );
         }, 'manage' );
@@ -135,7 +202,7 @@ final class LibraryModule extends Module {
             if ( ! $res['ok'] ) {
                 return $res;
             }
-            $t = $res['data'];
+            $t = self::for_plugin( (array) $res['data'] );
             Options::update( 'render', array( 'html' => isset( $t['html'] ) ? (string) $t['html'] : '', 'css' => isset( $t['css'] ) ? (string) $t['css'] : '' ) );
             return array( 'ok' => true );
         }, 'manage' );

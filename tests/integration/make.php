@@ -1,0 +1,73 @@
+<?php
+/**
+ * Integration tests for the Make tab of a post: the image variables of a template (filled in by the plugin, asked for everywhere else) and where a new
+ * image is put. Included by run.php.
+ */
+
+use DavixWP\Media\AttachmentWriter;
+use DavixWP\Modules\Integrations\Posts\Placement;
+use DavixWP\Modules\Library\LibraryModule;
+use DavixWP\Modules\Render\Tokens;
+
+wp_set_current_user( 1 );
+
+// which names the plugin fills in by itself
+dvx_ok( Tokens::is_variable( 'site_name' ) && Tokens::is_variable( 'product_image_url' ) && Tokens::is_variable( 'product_gallery_3_url' ) && ! Tokens::is_variable( 'my_own' ) && ! Tokens::is_variable( 'product_gallery_x_url' ), 'variables: the plugin knows the ones it fills in, including any gallery image of a product' );
+dvx_ok( apply_filters( 'davix_h2i_is_plugin_variable', false, 'post_title' ) && ! apply_filters( 'davix_h2i_is_plugin_variable', false, 'my_own' ), 'variables: the library asks the plugin which ones are its own' );
+
+// a template saved from here declares them, so Studio and the API ask for them; shown here they come back as plain {variables} and are not asked for
+$make = new ReflectionMethod( LibraryModule::class, 'for_account' );
+$make->setAccessible( true );
+$show = new ReflectionMethod( LibraryModule::class, 'for_plugin' );
+$show->setAccessible( true );
+$saved = $make->invoke( null, '<img src="{product_image_url}"><p>{site_name} {{my_own}}</p>', '.a{background:url({product_gallery_2_url})}', array( array( 'name' => 'my_own', 'required' => true ) ) );
+$names = wp_list_pluck( $saved['variables'], 'name' );
+dvx_ok( false !== strpos( $saved['html'], '{{product_image_url}}' ) && false !== strpos( $saved['html'], '{{site_name}}' ) && false !== strpos( $saved['html'], '{{my_own}}' ) && false !== strpos( $saved['css'], '{{product_gallery_2_url}}' ), 'variables: saved in the account, the plugin variables are {{variables}} of the template' );
+dvx_ok( array( 'my_own', 'product_image_url', 'site_name', 'product_gallery_2_url' ) === $names && true === $saved['variables'][0]['required'] && ! $saved['variables'][1]['required'], 'variables: each is declared once, and the ones the person wrote are untouched' );
+$back = $show->invoke( null, array( 'html' => $saved['html'], 'css' => $saved['css'], 'variables' => $saved['variables'] ) );
+dvx_ok( '<img src="{product_image_url}"><p>{site_name} {{my_own}}</p>' === $back['html'] && '.a{background:url({product_gallery_2_url})}' === $back['css'] && array( 'my_own' ) === wp_list_pluck( $back['variables'], 'name' ), 'variables: shown here they are plain again, and only the ones the person wrote are asked for' );
+
+if ( class_exists( 'WC_Product_Simple' ) ) {
+    $one = AttachmentWriter::import( dvx_make_jpeg( 300, 200, 90 ), array( 'filename' => 'dvx-make-1.jpg', 'mime' => 'image/jpeg' ) );
+    $two = AttachmentWriter::import( dvx_make_jpeg( 310, 200, 90 ), array( 'filename' => 'dvx-make-2.jpg', 'mime' => 'image/jpeg' ) );
+    $new = AttachmentWriter::import( dvx_make_jpeg( 320, 200, 90 ), array( 'filename' => 'dvx-make-3.jpg', 'mime' => 'image/jpeg' ) );
+    $p   = new WC_Product_Simple();
+    $p->set_name( 'Dvx make' );
+    $p->set_image_id( $one['id'] );
+    $p->set_gallery_image_ids( array( $two['id'] ) );
+    $pid = $p->save();
+
+    // one variable for the main image and one for each gallery image, counted for this product
+    $vars = wp_list_pluck( Tokens::image_variables( $pid ), 'token' );
+    dvx_ok( array( '{product_image_url}', '{product_gallery_1_url}' ) === $vars, 'variables: a product has one for its main image and one for each gallery image' );
+    $expanded = Tokens::expand( '<img src="{product_image_url}"><img src="{product_gallery_1_url}"><img src="{product_gallery_2_url}">', array( 'post_id' => $pid ) );
+    dvx_ok( false !== strpos( $expanded, wp_get_attachment_url( $one['id'] ) ) && false !== strpos( $expanded, wp_get_attachment_url( $two['id'] ) ) && false !== strpos( $expanded, 'src=""' ), 'variables: filled in from the product (a gallery image it does not have is empty)' );
+    $route = new ReflectionMethod( 'DavixWP\Modules\Integrations\Rest\Routes', 'context_for' );
+    $route->setAccessible( true );
+    $ctx = $route->invoke( null, $pid );
+    dvx_ok( 2 === count( $ctx['imageVars'] ) && array( 'featured', 'gallery' ) === wp_list_pluck( $ctx['places'], 'id' ), 'make: the sidebar is told the image variables and where a new image can go' );
+
+    // where a new image goes
+    $outcome = array( 'attachment_ids' => array( $new['id'] ) );
+    Placement::apply( $outcome, array( 'post_id' => $pid, 'place' => 'gallery' ) );
+    dvx_ok( array( $two['id'], $new['id'] ) === wc_get_product( $pid )->get_gallery_image_ids(), 'make: a new image can be added to the product gallery' );
+    Placement::apply( $outcome, array( 'post_id' => $pid, 'place' => 'featured' ) );
+    dvx_ok( (int) $new['id'] === (int) wc_get_product( $pid )->get_image_id(), 'make: or replace the product image' );
+    Placement::apply( array( 'attachment_ids' => array( $two['id'] ) ), array( 'post_id' => $pid, 'place' => 'sidebar' ) );
+    dvx_ok( (int) $new['id'] === (int) wc_get_product( $pid )->get_image_id(), 'make: a place the post does not have is ignored' );
+    wp_delete_post( $pid, true );
+    foreach ( array( $one, $two, $new ) as $dvx_file ) {
+        wp_delete_attachment( $dvx_file['id'], true );
+    }
+}
+
+// a post has a featured image and no gallery
+$post = wp_insert_post( array( 'post_title' => 'Dvx make post', 'post_status' => 'publish' ) );
+$img  = AttachmentWriter::import( dvx_make_jpeg( 300, 200, 90 ), array( 'filename' => 'dvx-make-post.jpg', 'mime' => 'image/jpeg' ) );
+dvx_ok( array( 'featured' ) === wp_list_pluck( Placement::places( get_post( $post ) ), 'id' ), 'make: a post can have a featured image, and no gallery' );
+Placement::apply( array( 'attachment_ids' => array( $img['id'] ) ), array( 'post_id' => $post, 'place' => 'featured' ) );
+dvx_ok( (int) $img['id'] === (int) get_post_thumbnail_id( $post ), 'make: the new image becomes the featured image' );
+Placement::apply( array( 'attachment_ids' => array( $img['id'] ) ), array( 'post_id' => $post, 'place' => 'gallery' ) );
+dvx_ok( (int) $img['id'] === (int) get_post_thumbnail_id( $post ), 'make: a post has no gallery, so nothing else changes' );
+wp_delete_post( $post, true );
+wp_delete_attachment( $img['id'], true );

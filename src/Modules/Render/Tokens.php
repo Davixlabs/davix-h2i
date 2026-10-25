@@ -12,16 +12,16 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Tokens {
 
     /** @return array<string,string> token => description */
-    public static function supported() {
+    public static function supported( array $context = array() ) {
         $out = array();
-        foreach ( self::groups() as $tokens ) {
+        foreach ( self::groups( $context ) as $tokens ) {
             $out += $tokens;
         }
         return $out;
     }
 
     /** The same, in groups for the menu beside the HTML field. @return array<string,array<string,string>> group => token => description */
-    public static function groups() {
+    public static function groups( array $context = array() ) {
         $groups = array(
             __( 'Site', 'davix-h2i' ) => array(
                 '{site_name}'    => __( 'The site title', 'davix-h2i' ),
@@ -56,8 +56,53 @@ final class Tokens {
                 '{product_short_description}' => __( 'The short description', 'davix-h2i' ),
                 '{product_image_url}'         => __( 'The product image address', 'davix-h2i' ),
             );
+            // one variable for each image of the gallery of the product being worked on
+            foreach ( self::gallery_ids( $context ) as $i => $id ) {
+                /* translators: %d: the number of the gallery image */
+                $groups[ __( 'WooCommerce product', 'davix-h2i' ) ][ '{product_gallery_' . ( $i + 1 ) . '_url}' ] = sprintf( __( 'The address of gallery image %d', 'davix-h2i' ), $i + 1 );
+            }
         }
         return apply_filters( 'davix_h2i_render_variables', $groups );
+    }
+
+    /** Whether a name (without braces) is a variable the plugin fills in: a fixed one, or the address of a gallery image of a product. */
+    public static function is_variable( $name ) {
+        return isset( self::supported()[ '{' . $name . '}' ] ) || (bool) preg_match( '/^product_gallery_[1-9][0-9]*_url$/', (string) $name );
+    }
+
+    /** The ids of the gallery images of the product in a context. */
+    private static function gallery_ids( array $context ) {
+        if ( empty( $context['post_id'] ) || ! function_exists( 'wc_get_product' ) || 'product' !== get_post_type( (int) $context['post_id'] ) ) {
+            return array();
+        }
+        $product = wc_get_product( (int) $context['post_id'] );
+        return $product ? array_values( $product->get_gallery_image_ids() ) : array();
+    }
+
+    /**
+     * The variables that hold the address of an image of a post: a product's main image and each gallery image (one variable each), or the featured image.
+     *
+     * @return array[] token, label
+     */
+    public static function image_variables( $post_id ) {
+        $out  = array();
+        $post = get_post( (int) $post_id );
+        if ( ! $post ) {
+            return $out;
+        }
+        if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
+            $product = wc_get_product( $post->ID );
+            if ( $product && $product->get_image_id() ) {
+                $out[] = array( 'token' => '{product_image_url}', 'label' => __( 'Main image', 'davix-h2i' ) );
+            }
+            foreach ( self::gallery_ids( array( 'post_id' => $post->ID ) ) as $i => $id ) {
+                /* translators: %d: the number of the gallery image */
+                $out[] = array( 'token' => '{product_gallery_' . ( $i + 1 ) . '_url}', 'label' => sprintf( __( 'Gallery image %d', 'davix-h2i' ), $i + 1 ) );
+            }
+        } elseif ( has_post_thumbnail( $post ) ) {
+            $out[] = array( 'token' => '{featured_image_url}', 'label' => __( 'Featured image', 'davix-h2i' ) );
+        }
+        return $out;
     }
 
     /** Values for a context: array( 'post_id' => 12, 'attachment_id' => 5 ). */
@@ -91,6 +136,9 @@ final class Tokens {
                         $values['{product_sku}']               = $product->get_sku();
                         $values['{product_short_description}'] = wp_strip_all_tags( $product->get_short_description() );
                         $values['{product_image_url}']         = (string) wp_get_attachment_image_url( $product->get_image_id(), 'full' );
+                        foreach ( array_values( $product->get_gallery_image_ids() ) as $i => $gallery_id ) {
+                            $values[ '{product_gallery_' . ( $i + 1 ) . '_url}' ] = (string) wp_get_attachment_image_url( $gallery_id, 'full' );
+                        }
                     }
                 }
                 $values['{post_content}']       = wpautop( wp_kses_post( do_blocks( strip_shortcodes( (string) $post->post_content ) ) ) );
@@ -100,7 +148,7 @@ final class Tokens {
             $values['{selected_image_url}'] = (string) wp_get_attachment_url( (int) $context['attachment_id'] );
             $values['{attachment_title}']   = get_the_title( (int) $context['attachment_id'] );
         }
-        foreach ( array_keys( self::supported() ) as $token ) {
+        foreach ( array_keys( self::supported( $context ) ) as $token ) {
             if ( ! isset( $values[ $token ] ) ) {
                 $values[ $token ] = '';
             }
@@ -114,10 +162,13 @@ final class Tokens {
         $values = array_map( 'esc_html', $raw );
         $values['{post_content}'] = $raw['{post_content}']; // already cleaned HTML
         // URLs inside src/href/url() must not be HTML-escaped twice; they are plain addresses.
-        foreach ( array( '{site_logo_url}', '{featured_image_url}', '{selected_image_url}', '{post_url}', '{site_url}', '{product_image_url}' ) as $url_token ) {
-            $values[ $url_token ] = esc_url_raw( $raw[ $url_token ] );
+        foreach ( array_keys( $raw ) as $token ) {
+            if ( '_url}' === substr( $token, -5 ) ) {
+                $values[ $token ] = esc_url_raw( $raw[ $token ] ); // an address is not escaped as text
+            }
         }
-        return strtr( (string) $template, $values );
+        // a gallery image the product does not have is an empty address, not the words of the variable
+        return preg_replace( '/\{product_gallery_[1-9][0-9]*_url\}/', '', strtr( (string) $template, $values ) );
     }
 
     /** The groups for the menu in the browser: group => list of { token, label }. */

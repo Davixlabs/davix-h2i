@@ -51,7 +51,7 @@ function davix_h2i_remove_site_data() {
     $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'davix_h2i_jobs' ); // phpcs:ignore WordPress.DB
     $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'davix_h2i_history' ); // phpcs:ignore WordPress.DB
 
-    foreach ( array( '_davix_h2i_state', '_davix_h2i_generated', '_davix_h2i_backup', '_davix_h2i_card', '_davix_h2i_original_text', '_davix_h2i_source', '_davix_h2i_tags', '_davix_h2i_seo', '_davix_h2i_flags', '_davix_h2i_modern' ) as $meta_key ) {
+    foreach ( array( '_davix_h2i_state', '_davix_h2i_generated', '_davix_h2i_backup', '_davix_h2i_original_text', '_davix_h2i_source', '_davix_h2i_tags', '_davix_h2i_seo', '_davix_h2i_flags', '_davix_h2i_modern' ) as $meta_key ) {
         delete_metadata( 'post', 0, $meta_key, '', true );
     }
 

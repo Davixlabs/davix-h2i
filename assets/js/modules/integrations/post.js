@@ -309,7 +309,40 @@
         return f[first.id] === undefined ? '' : f[first.id];
     }
 
+    /** What the sidebar adds to the form of an action in a post: the image variables of a template, and where a new image goes. */
+    function extras(op, box, ctx) {
+        if ((op === 'render.html-to-image' || op === 'render.html-to-pdf') && (ctx.imageVars || []).length && !box.querySelector('.dvx-varbox')) {
+            var html = box.querySelector('[data-p="html"]');
+            var gallery = ctx.imageVars.filter(function (v) { return v.token.indexOf('gallery') > -1; }).length;
+            var main = ctx.imageVars.length - gallery;
+            var count = (main ? main + ' main image' + (main > 1 ? 's' : '') : '') + (main && gallery ? ' and ' : '') + (gallery ? gallery + ' gallery image' + (gallery > 1 ? 's' : '') : '');
+            var info = document.createElement('div');
+            info.className = 'dvx-varbox';
+            info.innerHTML = '<strong>Images of this ' + esc(nounOf(ctx, false)) + '</strong><p>It has ' + esc(count) + '. Press one to put its address in your HTML (for example inside an img tag).</p><div class="dvx-varchips">' +
+                ctx.imageVars.map(function (v) { return '<button type="button" class="dvx-varchip" data-token="' + esc(v.token) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>'; }).join('') + '</div>';
+            var group = html && html.closest('.davix-h2i-field-group');
+            if (group) { group.parentNode.insertBefore(info, group.nextSibling); } else { box.insertBefore(info, box.firstChild); }
+            info.addEventListener('click', function (e) {
+                var chip = e.target.closest('[data-token]');
+                if (!chip || !html) { return; }
+                var at = html.selectionStart == null ? html.value.length : html.selectionStart;
+                html.value = html.value.slice(0, at) + chip.getAttribute('data-token') + html.value.slice(html.selectionEnd == null ? at : html.selectionEnd);
+                html.focus();
+                html.selectionStart = html.selectionEnd = at + chip.getAttribute('data-token').length;
+                fire(html);
+            });
+        }
+        if (op === 'ai.generation.generate' && (ctx.places || []).length && !box.querySelector('[data-dvx-place]')) {
+            var pick = document.createElement('div');
+            pick.className = 'davix-h2i-field-group';
+            pick.innerHTML = '<label class="davix-h2i-label">Put the new image in</label><select class="davix-h2i-select" data-dvx-place><option value="">Only add it to the Media Library</option>' +
+                ctx.places.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.label) + '</option>'; }).join('') + '</select>';
+            box.insertBefore(pick, box.firstChild);
+        }
+    }
+
     function prefill(op, box, ctx) {
+        extras(op, box, ctx);
         var text = box.querySelector('[data-p="text"]');
         if (ctx.element) {
             // a title is written for the whole page; everything else works on the text of the element

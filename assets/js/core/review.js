@@ -307,7 +307,7 @@
                 chain = chain.then(function () {
                     var req;
                     if (c.kind === 'files') {
-                        req = Dvx.api('run/commit', { method: 'POST', body: { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '', replace_id: c.item.replace || 0 } });
+                        req = Dvx.api('run/commit', { method: 'POST', body: { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '', place: c.item.place || '' } });
                     } else if (c.kind === 'text' && c.item.save) {
                         req = c.item.save(c.node.picks());
                     } else if (c.kind === 'text') {

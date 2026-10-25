@@ -8,6 +8,7 @@ use DavixWP\Modules\Integrations\Builders\Bricks;
 use DavixWP\Modules\Integrations\Builders\Elementor;
 use DavixWP\Modules\Integrations\Posts\Fields;
 use DavixWP\Modules\Integrations\Posts\ListActions;
+use DavixWP\Modules\Integrations\Posts\Placement;
 use DavixWP\Modules\Integrations\Rest\Routes;
 use DavixWP\Modules\Integrations\Seo\Seo;
 use DavixWP\Modules\Integrations\Posts\MetaBox;
@@ -48,6 +49,7 @@ final class IntegrationsModule extends Module {
         Elementor::hooks();
         ListActions::hooks();
         MetaBox::hooks();
+        Placement::hooks();
         add_filter( 'davix_h2i_js_config', array( Seo::class, 'js_config' ) );
         // History puts back the fields of a post that this module wrote
         add_filter(

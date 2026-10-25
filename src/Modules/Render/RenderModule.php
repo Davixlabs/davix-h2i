@@ -98,6 +98,14 @@ final class RenderModule extends Module {
             return $config;
         } );
         $c->add_rest( array( $this, 'routes' ) );
+        // the library saves these as variables of a template (so Studio and the API ask for them) and does not ask for them here
+        add_filter( 'davix_h2i_is_plugin_variable', function ( $is, $name ) {
+            return $is || Tokens::is_variable( $name );
+        }, 10, 2 );
+        // the sidebar of a post shows which variables hold the addresses of its images
+        add_filter( 'davix_h2i_post_image_variables', function ( $list, $post_id ) {
+            return array_merge( (array) $list, Tokens::image_variables( $post_id ) );
+        }, 10, 2 );
     }
 
     /** In a template run from the sidebar, {selected_image_url} and the other tokens are filled from the chosen image. */
