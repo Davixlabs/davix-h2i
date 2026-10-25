@@ -43,7 +43,8 @@ final class AiModule extends Module {
         ) );
         $media = array( 'ai.content.alt-text', 'ai.content.caption', 'ai.content.tags', 'ai.images.moderate' );
         $text  = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.content.product-description', 'ai.documents.translate', 'ai.documents.correct' );
-        $make  = array( 'ai.generation.generate', 'ai.generation.background', 'ai.generation.social', 'ai.generation.thumbnail' );
+        // "Generate" only lists what needs nothing to start from: an image made from a description, a social image, a thumbnail.
+        $make  = array( 'ai.generation.generate', 'ai.generation.social', 'ai.generation.thumbnail' );
 
         // On this tab: the settings and the status. The rules for new uploads are on the Automatic tab; the work itself is in the Media Library sidebar (and "Generate" for something new).
         $c->add_subtab( 'ai', array( 'id' => 'settings', 'label' => __( 'Settings', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'settings' ) ) );
@@ -65,11 +66,9 @@ final class AiModule extends Module {
         $c->auto_operations( array( 'ai.generation.product', 'ai.generation.background', 'ai.enhancement.upscale' ), array( 'group' => 'ai', 'order' => 40 ) );
 
         // The Media Library sidebar: every AI action that fits the chosen files.
-        $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.product', 'ai.enhancement.upscale' ) ),
+        $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.background', 'ai.generation.product', 'ai.enhancement.upscale' ) ),
             // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab makes a new AI image.
             'create' => $make ) );
-        // The same sidebar with nothing chosen, to write: paste a text (or choose a file) and get SEO text, a summary, titles, a translation and more.
-        $c->add_drawer_tab( array( 'id' => 'write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 29, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'create' => $text ) );
 
         $c->add_cli( 'alt-text', Cli\AltTextCommand::class );
     }

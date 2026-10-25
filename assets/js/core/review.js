@@ -317,7 +317,7 @@
                 cleanup();
                 var again = document.createElement('button');
                 again.type = 'button';
-                again.className = 'dvs-save-button';
+                again.className = 'dvs-save-button dvx-rv-finish';
                 again.textContent = 'Done';
                 bar.appendChild(again);
                 again.addEventListener('click', function () { bar.removeChild(again); host.innerHTML = ''; opts.onDone(done); });

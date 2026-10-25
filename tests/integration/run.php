@@ -342,6 +342,18 @@ dvx_ok( 1 === count( $jobs ) && 'images.pipeline' === $jobs[0]['operation'], 'al
 $params = Queue::find( $jobs[0]['id'] )['params'];
 dvx_ok( 'images.metadata-edit' === $params['_then']['operation'] && true === $params['_then']['params']['strip_gps'], 'the privacy chip becomes a second step on the result' );
 dvx_ok( 'copy' === $params['_mode'] && 800 === $params['operations'][0]['width'], 'the rule\'s result mode and settings reach the job' );
+// "Generate" (nothing chosen) lists only what can start from nothing: no file and no text to work on
+$needs_input = array();
+foreach ( Services::get( 'context' )->drawer_tabs() as $dvx_tab ) {
+    foreach ( $dvx_tab['create'] as $dvx_op ) {
+        $dvx_def = Services::get( 'context' )->operation( $dvx_op );
+        if ( ! $dvx_def || ( 'none' !== $dvx_def['input'] && empty( $dvx_def['creates'] ) ) ) {
+            $needs_input[] = $dvx_op;
+        }
+    }
+}
+dvx_ok( ! $needs_input, 'Generate lists nothing that needs a file or a text to start from (' . implode( ', ', $needs_input ) . ')' );
+
 // the rules of an upload run as a chain, in list order: a step starts when the one before it ended, on its result
 AutoRules::save( array(
     array( 'action' => 'images.chips', 'enabled' => true, 'generated' => true, 'types' => array( 'image/jpeg' ), 'params' => array( 'chips' => array( 'smart' ), 'fields' => array() ) ),

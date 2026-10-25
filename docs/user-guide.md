@@ -121,7 +121,7 @@ From the command line, `wp davix bulk` still works on the whole library.
 
 ## Making something new
 
-The **Generate** button (Media > Library, and in the Media Library window) opens the sidebar with nothing chosen: **Write** (SEO text, summaries, titles, a social post, product descriptions, translations, grammar; paste a text or choose a file), **AI** (image, new background, social image, thumbnail), **QR code** and **Render** (HTML to image, HTML to PDF, chart).
+The **Generate** button (Media > Library, and in the Media Library window) opens the sidebar with nothing chosen, and lists only what can start from nothing: **AI** (an image from your description, a social image, a thumbnail), **QR code** and **Render** (HTML to image, HTML to PDF, chart). Everything that works on something you already have (SEO text, summaries, titles, translations and grammar for a text; a new background or alt text for an image) is in the sidebar of that file, post, heading or text block.
 
 ## Review before saving
 

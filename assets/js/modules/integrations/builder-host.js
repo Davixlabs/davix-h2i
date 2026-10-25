@@ -52,15 +52,20 @@
 
     function img() { return '<img src="' + cfg.logo + '" alt="" width="20" height="20" />'; }
 
-    /** The builder's script passes its own button classes so the button looks like the others in the bar. */
-    function button(tag, cls, postId) {
+    /** The Davix H2I button, drawn like the builder's other buttons (the builder's script passes its own classes); a click runs onClick. */
+    function icon(tag, cls, onClick) {
         var el = document.createElement(tag);
         el.className = (cls ? cls + ' ' : '') + 'davix-builder-btn';
         el.setAttribute('title', cfg.label);
         el.setAttribute('aria-label', cfg.label);
         el.innerHTML = img();
-        el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); show(typeof postId === 'function' ? postId() : postId); });
+        el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
         return el;
+    }
+
+    /** The button of a builder's bar: it opens the sidebar of the post. */
+    function button(tag, cls, postId) {
+        return icon(tag, cls, function () { show(typeof postId === 'function' ? postId() : postId); });
     }
 
     /** Runs fn now and whenever the builder redraws its bar (the builders are single-page apps that rebuild their bars). */
@@ -71,5 +76,5 @@
         run();
     }
 
-    window.DavixBuilderHost = { open: show, button: button, keep: keep };
+    window.DavixBuilderHost = { open: show, button: button, icon: icon, keep: keep };
 })();

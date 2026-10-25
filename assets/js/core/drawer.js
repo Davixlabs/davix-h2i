@@ -7,7 +7,7 @@
     var handlers = {};     // tab id -> { run(ctx) }
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, createFile = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
+    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
@@ -121,7 +121,6 @@
 
     function selectTab(tab) {
         activeTab = tab;
-        createFile = null;
         extraSel = {};
         flowCtl = null;
         actionOp = '';
@@ -173,19 +172,9 @@
             }
             var f = box.querySelector('[data-op-form]');
             if (f) { f.classList.remove('dvx-hidden'); }
-            if (creating && f && f.getAttribute('data-input') === 'optional') { box.insertBefore(createFilePicker(), f); }
             var each = !f || (f.getAttribute('data-batch') || 'each') === 'each';
             costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost * (each ? howMany() : 1)) : '';
         }).catch(function (err) { box.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
-    }
-
-    /** Making something new with a text action: the text can also come from a file of the Media Library. */
-    function createFilePicker() {
-        var d = document.createElement('div');
-        d.className = 'davix-h2i-field-group';
-        d.innerHTML = '<label class="davix-h2i-label">File (optional)</label><div class="dvx-toolbar"><button type="button" class="dvs-btn" data-dvx-create-file>Choose a file</button><span class="dvx-muted" data-dvx-create-file-name>' +
-            esc(createFile ? createFile.title : 'No file chosen') + '</span></div><p class="description davix-h2i-helptext">Leave it empty to use only what you write.</p>';
-        return d;
     }
 
     /** The actions of one tab: a choice of action (when there are several) and the form of the chosen one. */
@@ -307,7 +296,7 @@
     function openCreate() {
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         postMode = null;
-        ids = []; infos = []; creating = true; createFile = null;
+        ids = []; infos = []; creating = true;
         results.innerHTML = '';
         drawer.hidden = false; backdrop.hidden = false;
         requestAnimationFrame(function () { drawer.classList.add('is-open'); backdrop.classList.add('is-open'); });
@@ -382,6 +371,8 @@
         if (host) { host.hidden = true; host.innerHTML = ''; }
         panel.hidden = false; results.hidden = false; tabsBox.hidden = false; runBtn.hidden = false; costEl.hidden = false;
         drawer.classList.remove('is-reviewing');
+        // the buttons of a review that was left (closed, or another action opened) must not stay in the footer
+        Dvx.qsa('.davix-h2i-actions .dvx-rv-save, .davix-h2i-actions .dvx-rv-retry, .davix-h2i-actions .dvx-rv-finish', drawer).forEach(function (b) { b.remove(); });
         reviewing = null;
         retried = !!again;
         centerActiveTab(false);
@@ -400,6 +391,7 @@
 
     /** Runs the open action on the chosen files: one call per file, one call for all of them, or one call for a pair. */
     function runAction(done) {
+        results.innerHTML = ''; // what an earlier run said is not the answer to this one
         var f = Dvx.qs('[data-op-form]', panel);
         var params;
         try { params = flowCtl ? flowCtl.collect() : Dvx.collectParams(f); } catch (e) { Dvx.toast(e.message, 'error'); done(); return; }
@@ -441,7 +433,7 @@
         } else if (postMode) {
             chain = step(label(actionOp), 0, { post_id: postMode.id, source: 'editor' });
         } else if (creating) {
-            chain = step(label(actionOp), createFile ? createFile.id : 0);
+            chain = step(label(actionOp), 0);
         } else if (batch === 'all') {
             chain = step(ids.length + ' files', ids[0], { object_ids: ids });
         } else if (batch === 'pair') {
@@ -501,17 +493,6 @@
                 extraSel[field] = a.id;
                 var lab = Dvx.qs('[data-extra-label="' + field + '"]', drawer);
                 if (lab) { lab.textContent = a.title || a.filename; }
-            });
-            frame.open();
-        });
-        drawer.addEventListener('click', function (e) {
-            if (!e.target.closest('[data-dvx-create-file]')) { return; }
-            if (!window.wp || !wp.media) { Dvx.toast('The Media Library is not available here.', 'error'); return; }
-            var frame = Dvx.frontFrame(wp.media({ title: Dvx.i18n.chooseFiles, multiple: false, library: {} }));
-            frame.on('select', function () {
-                var a = frame.state().get('selection').first().toJSON();
-                createFile = { id: a.id, title: a.title || a.filename };
-                Dvx.qsa('[data-dvx-create-file-name]', drawer).forEach(function (n) { n.textContent = createFile.title; });
             });
             frame.open();
         });
