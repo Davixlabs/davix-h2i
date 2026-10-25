@@ -264,12 +264,6 @@
 
     /** What the sidebar adds to the form of an action in a post: the image variables of a template, and where a new image goes. */
     function extras(op, box, ctx) {
-        if ((op === 'render.html-to-image' || op === 'render.html-to-pdf') && (ctx.imageVars || []).length) {
-            var gallery = ctx.imageVars.filter(function (v) { return v.token.indexOf('gallery') > -1; }).length;
-            var main = ctx.imageVars.length - gallery;
-            var count = (main ? main + ' main image' + (main > 1 ? 's' : '') : '') + (main && gallery ? ' and ' : '') + (gallery ? gallery + ' gallery image' + (gallery > 1 ? 's' : '') : '');
-            Dvx.varBox(box, ctx.imageVars, 'This ' + nounOf(ctx, false) + ' has ' + count + '. Press one to put its address in your HTML (for example inside an img tag). The plugin fills it in.');
-        }
         if (op === 'ai.generation.generate' && (ctx.places || []).length && !box.querySelector('[data-dvx-place]')) {
             var pick = document.createElement('div');
             pick.className = 'davix-h2i-field-group';

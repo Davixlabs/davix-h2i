@@ -476,11 +476,3 @@ html.davix-embed, html.davix-embed body.davix-embed-body { background: transpare
 html body tr.dvx-vars-row[hidden], html body #davix-h2i-modal .davix-h2i-settings-table tr.dvx-vars-row[hidden] { display: none !important; }
 .dvx-iconbtn--brand { color: var(--dvs-blue, #ff64b4); border-color: rgba(255, 100, 180, 0.4); }
 .dvx-iconbtn.is-gone { opacity: 0.5; cursor: help; }
-
-/* the variables that give a template the address of an image or a file (the plugin fills them in) */
-.dvx-varbox { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; padding: 8px 10px; border: 1px dashed rgba(255, 100, 180, 0.45); border-radius: var(--dvs-radius, 8px); background: rgba(255, 100, 180, 0.05); }
-.dvx-varbox__label { font-size: 11px; font-weight: 600; letter-spacing: 0.02em; color: var(--dvs-text-secondary); }
-.dvx-varchips { display: flex; flex-wrap: wrap; gap: 6px; }
-.dvx-varchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border: 1px solid var(--dvs-border-strong, rgba(255, 255, 255, 0.2)); border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--dvs-text-secondary); font-size: 11px; cursor: pointer; }
-.dvx-varchip code { font-size: 11.5px; color: var(--dvs-blue, #ff64b4); background: transparent; padding: 0; }
-.dvx-varchip:hover, .dvx-varchip:focus-visible { border-color: var(--dvs-blue, #ff64b4); background: rgba(255, 100, 180, 0.12); outline: none; }

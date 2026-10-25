@@ -272,56 +272,27 @@
     }
 
     /**
-     * A box of the variables the plugin fills in with the address of a file or an image: a button for each, which puts the variable in the HTML field
-     * at the cursor. Nothing is added when there are none.
-     *
-     * @param {Element} box   the form of the action
-     * @param {Array}   vars  { token, label }
-     * @param {string}  intro what to say above them (plain text)
-     */
-    function varBox(box, vars, intro) {
-        if (!vars.length || box.querySelector('.dvx-varbox')) { return; }
-        var html = box.querySelector('[data-p="html"]');
-        var info = document.createElement('div');
-        info.className = 'dvx-varbox';
-        info.title = intro;
-        info.innerHTML = '<span class="dvx-varbox__label">Addresses, filled in by the plugin</span><span class="dvx-varchips">' +
-            vars.map(function (v) { return '<button type="button" class="dvx-varchip" data-token="' + esc(v.token) + '" title="' + esc(v.label) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>'; }).join('') + '</span>';
-        // right under the HTML field it is for
-        var row = html && html.closest('tr');
-        if (row) {
-            var tr = document.createElement('tr');
-            tr.className = 'dvx-varbox-row';
-            var td = document.createElement('td');
-            td.colSpan = 2;
-            td.appendChild(info);
-            tr.appendChild(td);
-            row.parentNode.insertBefore(tr, row.nextSibling);
-        } else {
-            box.insertBefore(info, box.firstChild);
-        }
-        info.addEventListener('click', function (e) {
-            var chip = e.target.closest('[data-token]');
-            if (!chip || !html) { return; }
-            var at = html.selectionStart == null ? html.value.length : html.selectionStart;
-            html.value = html.value.slice(0, at) + chip.getAttribute('data-token') + html.value.slice(html.selectionEnd == null ? at : html.selectionEnd);
-            html.focus();
-            html.selectionStart = html.selectionEnd = at + chip.getAttribute('data-token').length;
-            html.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-    }
-
-    /**
      * What the template being written will be run for, so the menu of variables lists only what exists for it: { kind: 'post' | 'media' | 'none', product: bool,
-     * has: string[] }. Null (a settings screen, where a template runs for any post) lists everything.
+     * has: string[], extra: [{ group, token, label }] (variables that exist only for this item, such as one for each gallery image of a product) }.
+     * Null (a settings screen, where a template runs for any post) lists everything.
      */
     var varScope = null;
     function setVarScope(scope) { varScope = scope; }
     function varVisible(v) {
         if (!varScope || !v.scope || v.scope === 'site') { return true; }
-        if (v.scope === 'post') { return varScope.kind === 'post' && (!v.needs || varScope.has.indexOf(v.needs) > -1); }
+        if (v.needs && varScope.has.indexOf(v.needs) < 0) { return false; }
+        if (v.scope === 'post') { return varScope.kind === 'post'; }
         if (v.scope === 'product') { return !!varScope.product; }
         return varScope.kind === 'media';
+    }
+
+    /** The variables of the menu for what is open: the ones that exist for it, then the ones only it has (a variable for each gallery image). */
+    function varList(all) {
+        var list = all.filter(varVisible);
+        var have = {};
+        list.forEach(function (v) { have[v.token] = true; });
+        ((varScope && varScope.extra) || []).forEach(function (v) { if (!have[v.token]) { have[v.token] = true; list.push(v); } });
+        return list;
     }
 
     /** "1 unit", "2 units", "0.5 units": what an action costs on the person's plan. */
@@ -334,9 +305,8 @@
     window.Dvx = {
         config: C,
         units: units,
-        varBox: varBox,
         setVarScope: setVarScope,
-        varVisible: varVisible,
+        varList: varList,
         recoverButton: recoverButton,
         recoverClick: recoverClick,
         i18n: C.i18n || {},

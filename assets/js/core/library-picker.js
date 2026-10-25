@@ -124,7 +124,7 @@
 
     // ------------------------------------------------------------------ site variables (the plugin fills these in)
     function wpMenu(textarea, header, before) {
-        var vars = ((window.DavixH2I && DavixH2I.wpVars) || []).filter(Dvx.varVisible);
+        var vars = Dvx.varList((window.DavixH2I && DavixH2I.wpVars) || []);
         if (!vars.length || Dvx.qs('.dvx-wpvars', header)) { return; }
         var wrap = document.createElement('span');
         wrap.className = 'dvx-wpvars';

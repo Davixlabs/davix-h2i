@@ -154,15 +154,6 @@
         }
     }
 
-    /** The variable that holds the address of the chosen file (an image or a PDF) for the template of a render action. */
-    function fileVars(box) {
-        var pdf = infos.filter(function (i) { return i.mime === 'application/pdf'; }).length;
-        var vars = [];
-        if (infos.length - pdf) { vars.push({ token: '{selected_image_url}', label: 'The address of the image' }); }
-        if (pdf) { vars.push({ token: '{selected_file_url}', label: 'The address of the PDF' }); }
-        Dvx.varBox(box, vars, (infos.length > 1 ? 'The template is made once for each chosen file; ' : '') + 'Press one to put the address of ' + (infos.length > 1 ? 'the chosen file' : 'this file') + ' in your HTML. The plugin fills it in.');
-    }
-
     /** What the forms are filled for, so a template only offers the variables that exist for it. */
     function scopeOfWhatIsOpen() {
         if (postMode) {
@@ -173,9 +164,15 @@
                 (p.taxonomies || []).forEach(function (t) { has.push('tax:' + t.name); });
                 if ((p.places || []).some(function (x) { return x.id === 'featured'; })) { has.push('featured'); }
             });
-            return { kind: 'post', product: list.some(function (p) { return p.product; }), has: has };
+            // a variable for each image of each ticked item (a product's main image, every gallery image), under the name of the kind of image
+            var extra = [];
+            list.forEach(function (p) { (p.imageVars || []).forEach(function (v) { extra.push({ group: 'Images of ' + (p.noun ? 'a ' + p.noun : 'the item'), token: v.token, label: v.label }); }); });
+            return { kind: 'post', product: list.some(function (p) { return p.product; }), has: has, extra: extra };
         }
-        return { kind: creating ? 'none' : 'media', product: false, has: [] };
+        if (creating) { return { kind: 'none', product: false, has: [], extra: [] }; }
+        var kinds = [];
+        infos.forEach(function (i) { var k = i.mime === 'application/pdf' ? 'pdf' : 'image'; if (kinds.indexOf(k) < 0) { kinds.push(k); } });
+        return { kind: 'media', product: false, has: kinds, extra: [] };
     }
 
     function loadForm(op, box) {
@@ -192,7 +189,6 @@
             if (actionOp !== op) { return; }
             box.innerHTML = res.html;
             if (postMode && window.DvxPost) { window.DvxPost.prefill(op, box, postMode); }
-            if (!postMode && !creating && (op === 'render.html-to-image' || op === 'render.html-to-pdf')) { fileVars(box); }
             if (res.flow && flows[res.flow] && ids.length === 1) {
                 // its own screen (the metadata editor): it reads the file first, then lets the person decide what to change
                 var slot = document.createElement('div');

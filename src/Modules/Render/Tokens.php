@@ -193,6 +193,7 @@ final class Tokens {
         '{post_categories}'    => 'tax:category',
         '{post_tags}'          => 'tax:post_tag',
         '{featured_image_url}' => 'featured',
+        '{selected_image_url}' => 'image',
     );
 
     /** The groups for the menu in the browser: list of { group, token, label, scope, needs }. The browser shows only the ones that exist for what is open. */
