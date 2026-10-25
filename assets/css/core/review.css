@@ -24,7 +24,11 @@
 .dvx-rv-rows { padding: 12px 16px 20px; display: flex; flex-direction: column; gap: 8px; background: var(--dvs-surface-1); border: 1px solid var(--dvs-border); border-top: 0; border-radius: 0 0 var(--dvs-radius-lg, 14px) var(--dvs-radius-lg, 14px); }
 .dvx-rr { display: flex; align-items: center; gap: 12px; padding: 8px 10px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); cursor: pointer; min-width: 0; }
 .dvx-rr:hover { border-color: var(--dvs-border-strong); }
-.dvx-rr.is-selected { border-color: var(--dvs-blue, #ff64b4); background: var(--dvs-info-soft); }
+.dvx-rr { transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+.dvx-rr.is-selected { border-color: var(--dvs-blue, #ff64b4); background: rgba(255, 100, 180, 0.16); box-shadow: 0 0 0 1px var(--dvs-blue, #ff64b4), 0 0 16px rgba(255, 100, 180, 0.3); }
+.dvx-rr.is-selected .dvx-rr-name { color: #fff; }
+.dvx-rr.is-selected .dvx-rr-meta { color: var(--dvs-text-primary, #e8eaee); }
+.dvx-rr.is-selected .dvx-rr-thumb.is-data { background: rgba(255, 100, 180, 0.22); color: var(--dvs-blue, #ff64b4); }
 .dvx-rr:focus-visible { outline: 2px solid var(--dvs-blue, #ff64b4); outline-offset: 1px; }
 .dvx-rr-thumb { width: 56px; height: 56px; flex: none; border-radius: 8px; background: var(--dvs-surface-3) center / cover no-repeat; display: flex; align-items: center; justify-content: center; color: var(--dvs-text-muted); position: relative; overflow: hidden; }
 .dvx-rr-thumb .dashicons { font-size: 24px; width: 24px; height: 24px; }
@@ -55,7 +59,6 @@
 .dvx-rv-table td { overflow-wrap: anywhere; }
 .dvx-rv-bar { display: flex; gap: var(--dvs-sp-2, 8px); justify-content: flex-end; padding-top: 12px; }
 .dvs-drawer-footer .davix-h2i-actions .dvx-rv-save { order: 1; }
-.dvs-drawer-footer .davix-h2i-actions .dvx-rv-retry { order: 2; }
 .dvx-rv-note--change { color: var(--dvs-warning-text); }
 
 /* while a result is being reviewed the drawer shows only the result and its Save / Retry */

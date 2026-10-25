@@ -259,7 +259,7 @@ final class Executor {
         if ( ! $m ) {
             return self::failure( self::defaults( array() ), self::simple_error( 'preview_gone', __( 'This result is no longer kept. Run it again.', 'davix-h2i' ) ) );
         }
-        $req = array_merge( $m['req'], array_intersect_key( $over, array_flip( array( 'mode', 'name', 'post_id', 'featured' ) ) ) );
+        $req = array_merge( $m['req'], array_intersect_key( $over, array_flip( array( 'mode', 'name', 'post_id', 'featured', 'replace_id' ) ) ) );
         $req['preview'] = false;
         $staged         = array();
         foreach ( $m['files'] as $f ) {
@@ -341,16 +341,25 @@ final class Executor {
             );
 
             if ( $many || 'new' === $store ) {
-                $saved = AttachmentWriter::import(
-                    $tmp,
-                    array(
-                        'filename'  => self::output_name( $def, $info, $name, $mime, $index ),
-                        'mime'      => $mime,
-                        'parent'    => $info ? (int) wp_get_post_parent_id( $info['id'] ) : (int) $req['post_id'],
-                        'source_id' => $info ? $info['id'] : 0,
-                        'state'     => self::state( $def, $req, $info, $size, $outcome['request_id'] ),
-                    )
+                $replace = 1 === count( $urls ) ? (int) $req['replace_id'] : 0;
+                if ( $replace && ( 'attachment' !== get_post_type( $replace ) || ! current_user_can( 'edit_post', $replace ) ) ) {
+                    $replace = 0;
+                }
+                $made = array(
+                    'filename'  => self::output_name( $def, $info, $name, $mime, $index ),
+                    'mime'      => $mime,
+                    'parent'    => $info ? (int) wp_get_post_parent_id( $info['id'] ) : (int) $req['post_id'],
+                    'source_id' => $info ? $info['id'] : 0,
+                    'state'     => self::state( $def, $req, $info, $size, $outcome['request_id'] ),
                 );
+                if ( $replace ) {
+                    // the older file is kept (for recovery) and takes the new result
+                    $done  = AttachmentWriter::replace( $replace, $tmp, array( 'filename' => $made['filename'], 'mime' => $mime, 'state' => $made['state'] ) );
+                    $saved = is_wp_error( $done ) ? $done : array( 'id' => $replace, 'url' => wp_get_attachment_url( $replace ) );
+                    $entry['backup'] = ! is_wp_error( $done ) && \DavixWP\Media\BackupStore::has( $replace );
+                } else {
+                    $saved = AttachmentWriter::import( $tmp, $made );
+                }
                 if ( is_wp_error( $saved ) ) {
                     @unlink( $tmp ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions
                     throw new \RuntimeException( $saved->get_error_message() );
@@ -495,6 +504,7 @@ final class Executor {
                 'name'       => '',
                 'post_id'    => 0,
                 'featured'   => false,
+                'replace_id' => 0, // a file the result takes the place of (the card image of a product), instead of a new item
                 'then'       => array(), // an action to run on the saved result (a chip plan's second step)
                 'preview'    => false, // keep the result for the person to look at; nothing is saved until commit()
                 'fresh'      => false, // a deliberate retry: never answered from an earlier identical call

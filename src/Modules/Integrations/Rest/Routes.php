@@ -19,9 +19,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Routes {
 
+    const CARD = '_davix_h2i_card';
+
     public function register() {
         Api::route( '/integrations/post/context', 'GET', array( $this, 'post_context' ) );
         Api::route( '/integrations/post/apply', 'POST', array( $this, 'post_apply' ) );
+        Api::route( '/integrations/post/card', 'POST', array( $this, 'post_card' ) );
         Api::route( '/integrations/posts/context', 'GET', array( $this, 'posts_context' ) );
     }
 
@@ -51,6 +54,7 @@ final class Routes {
             'id'      => $post_id,
             'type'    => $post->post_type,
             'noun'    => Noun::of( $post->post_type ),
+            'card'    => self::card_of( $post_id ),
             'title'   => get_the_title( $post ),
             'product' => 'product' === $post->post_type && class_exists( 'WooCommerce' ),
             'images'  => $images,
@@ -98,6 +102,23 @@ final class Routes {
             );
         }
         return $out;
+    }
+
+    /** The card image made for a product, while it is still in the Media Library; a new one takes its place. */
+    private static function card_of( $post_id ) {
+        $id = (int) get_post_meta( $post_id, self::CARD, true );
+        return $id && 'attachment' === get_post_type( $id ) ? $id : 0;
+    }
+
+    /** Remembers which file is the card image of a product. */
+    public function post_card( \WP_REST_Request $r ) {
+        $post_id = (int) $r->get_param( 'post_id' );
+        $file    = (int) $r->get_param( 'attachment_id' );
+        if ( ! $post_id || ! $file || 'attachment' !== get_post_type( $file ) || ! current_user_can( 'edit_post', $post_id ) || ! current_user_can( 'edit_post', $file ) ) {
+            return Api::error( __( 'You are not allowed to do this.', 'davix-h2i' ), 403, 'rest_forbidden' );
+        }
+        update_post_meta( $post_id, self::CARD, $file );
+        return array( 'ok' => true );
     }
 
     /** The posts ticked in a list: what the sidebar needs for each (title, text, current fields, images). */

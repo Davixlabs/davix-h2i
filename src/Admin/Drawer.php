@@ -115,7 +115,7 @@ final class Drawer {
         <div id="dvx-drawer-backdrop" class="dvs-drawer-backdrop" hidden></div>
         <div id="davix-h2i-modal" class="dvs-drawer davix-admin davix-h2i-modal davix-h2i-theme" role="dialog" aria-modal="true" aria-labelledby="dvx-drawer-title" hidden>
             <div class="dvs-drawer-header davix-h2i-modal-header">
-                <button type="button" class="dvs-drawer-back" data-dvx-drawer-back hidden aria-label="<?php esc_attr_e( 'Back', 'davix-h2i' ); ?>">&larr;</button>
+                <button type="button" class="dvs-drawer-back" data-dvx-drawer-back hidden aria-label="<?php esc_attr_e( 'Back', 'davix-h2i' ); ?>"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                 <div class="dvs-drawer-brand davix-h2i-modal-title">
                     <img class="dvs-drawer-brand-logo" src="<?php echo esc_url( Assets::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ) ); ?>" alt="" />
                     <h2 class="dvs-drawer-title" id="dvx-drawer-title">Davix <span><?php esc_html_e( 'H2I', 'davix-h2i' ); ?></span></h2>
@@ -138,7 +138,6 @@ final class Drawer {
             </div>
             <div class="dvs-drawer-footer davix-h2i-drawer-footer">
                 <div class="davix-h2i-actions">
-                    <button type="button" class="dvs-btn" data-dvx-drawer-back hidden><?php esc_html_e( 'Back', 'davix-h2i' ); ?></button>
                     <button type="button" class="dvs-save-button" data-dvx-drawer-run disabled><?php esc_html_e( 'Run', 'davix-h2i' ); ?></button>
                     <span class="dvx-muted" data-dvx-drawer-cost></span>
                 </div>

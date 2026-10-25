@@ -283,13 +283,20 @@
     /** Shows the Back buttons (header and footer) when this sidebar was opened from another one, and leaves them out otherwise. */
     function setBack(back) {
         backTo = back && back.run ? back : null;
+        syncBack();
+    }
+
+    /** The arrow shows while a result is being looked at (it goes back to the options) or when this sidebar was opened from another one. */
+    function syncBack() {
+        var inReview = !!(reviewing && reviewing.canBack());
         Dvx.qsa('[data-dvx-drawer-back]', drawer).forEach(function (b) {
-            b.hidden = !backTo;
-            b.title = backTo && backTo.label ? backTo.label : '';
+            b.hidden = !(inReview || backTo);
+            b.title = inReview ? 'Back to the options' : (backTo && backTo.label ? backTo.label : 'Back');
         });
     }
 
     function goBack() {
+        if (reviewing && reviewing.canBack()) { reviewing.back(); return; }
         var b = backTo;
         if (!b) { return; }
         if (reviewing) { reviewing.discard(); leaveReview(false); }
@@ -394,8 +401,9 @@
             source: 'drawer',
             onRetry: function () { leaveReview(true); },
             onDone: function () { leaveReview(false); },
-            onSaved: function (done) { afterSave(done); }
+            onSaved: function (done) { afterSave(done); syncBack(); }
         });
+        syncBack();
     }
 
     function leaveReview(again) {
@@ -403,9 +411,10 @@
         if (host) { host.hidden = true; host.innerHTML = ''; }
         panel.hidden = false; results.hidden = false; tabsBox.hidden = oneTab; runBtn.hidden = false; costEl.hidden = false;
         drawer.classList.remove('is-reviewing');
-        // the buttons of a review that was left (closed, or another action opened) must not stay in the footer
-        Dvx.qsa('.davix-h2i-actions .dvx-rv-save, .davix-h2i-actions .dvx-rv-retry, .davix-h2i-actions .dvx-rv-finish', drawer).forEach(function (b) { b.remove(); });
         reviewing = null;
+        syncBack();
+        // the buttons of a review that was left (closed, or another action opened) must not stay in the footer
+        Dvx.qsa('.davix-h2i-actions .dvx-rv-save, .davix-h2i-actions .dvx-rv-finish', drawer).forEach(function (b) { b.remove(); });
         retried = !!again;
         centerActiveTab(false);
     }

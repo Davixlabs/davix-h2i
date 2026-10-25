@@ -166,7 +166,7 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
 /* ── MEDIA LIBRARY DRAWER BODY ──────────────────────────────────
    Every tab (Image, Actions, History, ...) gets the same inset, so fields never touch the drawer's edges. */
 #davix-h2i-modal [data-dvx-drawer-panel] { padding: 20px 24px 8px; }
-#davix-h2i-modal .dvx-results { padding: 0 24px 20px; margin-top: 0; }
+#davix-h2i-modal .dvx-results { padding: 24px 24px 20px; margin-top: 0; }
 #davix-h2i-modal .davix-h2i-tab-section { padding: 0; }
 #davix-h2i-modal .form-table,
 #davix-h2i-modal .form-table tbody,

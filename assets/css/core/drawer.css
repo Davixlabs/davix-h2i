@@ -454,10 +454,20 @@ html.davix-embed, html.davix-embed body.davix-embed-body { background: transpare
 /* the Recover button of a row of History when the original is no longer kept */
 .dvs-btn.is-gone { opacity: 0.55; cursor: help; }
 
-/* the way back to the sidebar that opened this one */
-.dvs-drawer-back { flex: 0 0 auto; width: 34px; height: 34px; margin-right: 8px; border: 1px solid var(--dvs-border-strong, rgba(255, 255, 255, 0.24)); border-radius: 10px; background: transparent; color: var(--dvs-text-primary, #fff); font-size: 18px; line-height: 1; cursor: pointer; }
-.dvs-drawer-back:hover { border-color: var(--dvs-blue, #ff64b4); }
-.dvs-drawer-back[hidden], .davix-h2i-actions [data-dvx-drawer-back][hidden] { display: none !important; }
+/* the way back: a small round arrow in the header (to the options of a result, or to the sidebar that opened this one) */
+.dvs-drawer-back { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; margin-right: 10px; padding: 0; border: 1px solid var(--dvs-border-strong, rgba(255, 255, 255, 0.2)); border-radius: 50%; background: rgba(255, 255, 255, 0.04); color: var(--dvs-text-primary, #fff); cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+.dvs-drawer-back:hover, .dvs-drawer-back:focus-visible { border-color: var(--dvs-blue, #ff64b4); color: var(--dvs-blue, #ff64b4); background: rgba(255, 100, 180, 0.12); box-shadow: 0 0 12px rgba(255, 100, 180, 0.3); outline: none; }
+.dvs-drawer-back[hidden] { display: none !important; }
+
+/* small square buttons that hold only an icon (the label is the tooltip) */
+.dvx-iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--dvs-border-strong, rgba(255, 255, 255, 0.2)); border-radius: 10px; background: rgba(255, 255, 255, 0.04); color: var(--dvs-text-secondary, #c9ced6); cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; }
+.dvx-iconbtn:hover:not(:disabled), .dvx-iconbtn:focus-visible { border-color: var(--dvs-blue, #ff64b4); color: var(--dvs-blue, #ff64b4); background: rgba(255, 100, 180, 0.12); box-shadow: 0 0 10px rgba(255, 100, 180, 0.25); outline: none; }
+.dvx-iconbtn:disabled { opacity: 0.45; cursor: progress; }
+.dvx-iconbtn svg { display: block; }
+
+/* the file a result made: a brand button to its place in the Media Library */
+.dvx-openfile { display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; padding: 7px 12px; border: 1px solid rgba(255, 100, 180, 0.45); border-radius: 10px; background: rgba(255, 100, 180, 0.1); color: var(--dvs-blue, #ff64b4) !important; font-size: 12.5px; font-weight: 600; text-decoration: none !important; transition: background 0.15s ease, box-shadow 0.15s ease; }
+.dvx-openfile:hover, .dvx-openfile:focus-visible { background: rgba(255, 100, 180, 0.2); box-shadow: 0 0 12px rgba(255, 100, 180, 0.3); outline: none; }
 
 /* the name of the only action of a tab */
 .dvx-op-name { margin: 0 0 12px; font-size: 14px; color: var(--dvs-text-heading, #fff); }

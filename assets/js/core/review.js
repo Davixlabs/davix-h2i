@@ -2,7 +2,7 @@
 
    - A large preview at the top (an image, a PDF, a text you can edit, or the facts of an answer). Click it to open it full screen, where it can be zoomed.
    - Below it, one row per result (thumbnail, name, details). Click a row and its preview replaces the one at the top.
-   - Save (does what the options said) or Retry (throws the result away and goes back to the options; the original was never touched).
+   - Save (does what the options said) or back (throws the result away and goes back to the options; the original was never touched).
 
    The service made the result; the plugin kept it aside. Nothing is in the Media Library, nothing was replaced and nothing is in History until Save. */
 (function () {
@@ -16,8 +16,11 @@
         return (n / 1048576).toFixed(1) + ' MB';
     }
 
-    function words(key) { var s = String(key).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'); return s.charAt(0).toUpperCase() + s.slice(1); }
+    // the names WordPress gives these fields
+    var NAMES = { alt_text: 'Alternative text', long_description: 'Description', meta_description: 'Meta description', ocr_text: 'Text in the image', rewritten_text: 'Rewritten text', corrected_text: 'Corrected text', translated_text: 'Translation', post_text: 'Post text' };
+    function words(key) { if (NAMES[key]) { return NAMES[key]; } var s = String(key).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'); return s.charAt(0).toUpperCase() + s.slice(1); }
 
+    var ICON_BACK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
     var ICON_FILE = '<span class="dashicons dashicons-media-default" aria-hidden="true"></span>';
     var ICON_DATA = '<span class="dashicons dashicons-editor-code" aria-hidden="true"></span>';
     var ICON_TEXT = '<span class="dashicons dashicons-edit" aria-hidden="true"></span>';
@@ -154,7 +157,7 @@
      *
      * @param {object}   opts.host     where to draw (it is emptied)
      * @param {Array}    opts.items    { title, op, objectId, mode, name, note, outcome, targets, save } - a finished first step per file
-     * @param {Element}  [opts.actions] where the Save / Retry buttons go (the footer); otherwise a bar under the rows
+     * @param {Element}  [opts.actions] where the Save button goes (the footer); otherwise a bar under the rows
      * @param {Function} opts.onRetry  back to the options
      * @param {Function} opts.onDone   after Save, when the person is finished
      * @param {string}   opts.source   where it was started from (for History)
@@ -266,14 +269,20 @@
         saveBtn.type = 'button';
         saveBtn.className = 'dvs-save-button dvx-rv-save';
         saveBtn.textContent = 'Save';
-        var retryBtn = document.createElement('button');
-        retryBtn.type = 'button';
-        retryBtn.className = 'dvs-btn dvx-rv-retry';
-        retryBtn.textContent = saveable ? 'Retry' : 'Back';
+        // the way back to the options: in the sidebar it is the arrow in its header; anywhere else a small arrow button next to Save
+        var retryBtn = null;
+        if (own) {
+            retryBtn = document.createElement('button');
+            retryBtn.type = 'button';
+            retryBtn.className = 'dvx-iconbtn dvx-rv-retry';
+            retryBtn.innerHTML = ICON_BACK;
+            retryBtn.title = 'Back';
+            retryBtn.setAttribute('aria-label', 'Back');
+        }
         if (saveable) { bar.appendChild(saveBtn); }
-        bar.appendChild(retryBtn);
+        if (retryBtn) { bar.appendChild(retryBtn); }
 
-        function cleanup() { if (retryBtn.parentNode === bar) { bar.removeChild(retryBtn); } if (saveBtn.parentNode === bar) { bar.removeChild(saveBtn); } }
+        function cleanup() { if (retryBtn && retryBtn.parentNode === bar) { bar.removeChild(retryBtn); } if (saveBtn.parentNode === bar) { bar.removeChild(saveBtn); } }
 
         function discard() {
             var pending = tokens.slice();
@@ -281,13 +290,16 @@
             return Promise.all(pending.map(function (t) { return Dvx.api('run/discard', { method: 'POST', body: { token: t } }).catch(function () {}); }));
         }
 
-        retryBtn.addEventListener('click', function () {
-            retryBtn.disabled = true;
-            discard().then(function () { cleanup(); host.classList.remove('dvx-rv'); host.innerHTML = ''; opts.onRetry(); });
-        });
+        /** Throws the results away and goes back to the options (the originals were never touched). */
+        function back() {
+            if (retryBtn) { retryBtn.disabled = true; }
+            return discard().then(function () { cleanup(); host.classList.remove('dvx-rv'); host.innerHTML = ''; opts.onRetry(); });
+        }
+        if (retryBtn) { retryBtn.addEventListener('click', back); }
 
         saveBtn.addEventListener('click', function () {
-            saveBtn.disabled = true; retryBtn.disabled = true;
+            saveBtn.disabled = true;
+            if (retryBtn) { retryBtn.disabled = true; }
             saveBtn.textContent = Dvx.i18n.working || 'Working…';
             var done = [];
             var chain = Promise.resolve();
@@ -295,7 +307,7 @@
                 chain = chain.then(function () {
                     var req;
                     if (c.kind === 'files') {
-                        req = Dvx.api('run/commit', { method: 'POST', body: { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '' } });
+                        req = Dvx.api('run/commit', { method: 'POST', body: { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '', replace_id: c.item.replace || 0 } });
                     } else if (c.kind === 'text' && c.item.save) {
                         req = c.item.save(c.node.picks());
                     } else if (c.kind === 'text') {
@@ -325,7 +337,7 @@
             });
         });
 
-        return { discard: function () { return finished ? Promise.resolve() : discard(); }, tokens: function () { return tokens.slice(); } };
+        return { discard: function () { return finished ? Promise.resolve() : discard(); }, tokens: function () { return tokens.slice(); }, back: back, canBack: function () { return !finished; } };
     }
 
     Dvx.review = review;
