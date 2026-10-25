@@ -5,10 +5,13 @@
 .dvx-post-thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: var(--dvs-sp-3, 12px) 0; }
 .dvx-post-thumb { position: relative; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow: hidden; padding: 6px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius, 8px); cursor: pointer; font-size: 11px; color: var(--dvs-text-secondary); }
 .dvx-post-thumb .dvx-check { position: absolute; top: 10px; left: 10px; z-index: 2; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
-/* a picked tile and its box are a plain light neutral, not the brand colour */
-html body .dvx-post-thumb input[type="checkbox"].dvx-check:checked { background: #e8e4dc; border-color: #e8e4dc; }
-html body .dvx-post-thumb input[type="checkbox"].dvx-check:hover:not(:disabled) { border-color: #e8e4dc; }
-.dvx-post-thumb:has(.dvx-check:checked) { border-color: rgba(232, 228, 220, 0.7); background: rgba(232, 228, 220, 0.06); }
+/* the box shows when the pointer is on the tile (or keyboard focus is in it) and stays once the tile is picked; a picked tile lights up */
+html body .dvx-post-thumb input[type="checkbox"].dvx-check { opacity: 0; transition: opacity 0.15s ease, background 0.15s ease, border-color 0.15s ease; }
+html body .dvx-post-thumb:hover input[type="checkbox"].dvx-check,
+html body .dvx-post-thumb:focus-within input[type="checkbox"].dvx-check,
+html body .dvx-post-thumb input[type="checkbox"].dvx-check:checked { opacity: 1; }
+.dvx-post-thumb { transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+.dvx-post-thumb:has(.dvx-check:checked) { border-color: var(--dvs-blue, #ff64b4); background: rgba(255, 100, 180, 0.12); box-shadow: 0 0 0 1px var(--dvs-blue, #ff64b4), 0 0 14px rgba(255, 100, 180, 0.28); }
 .dvx-post-thumb img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--dvs-radius-sm, 6px); background: var(--dvs-surface-1); color: transparent; }
 /* the name and the notes stay inside the tile: a long name breaks where it must and is cut after two lines; the notes sit under it */
 .dvx-post-thumb__name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; max-width: 100%; min-width: 0; overflow: hidden; overflow-wrap: anywhere; word-break: break-word; line-height: 1.35; }
