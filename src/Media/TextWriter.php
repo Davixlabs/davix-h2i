@@ -93,6 +93,28 @@ final class TextWriter {
                 }
                 $out = array( 'categories' => array_slice( array_values( array_unique( array_filter( $labels ) ) ), 0, 3 ) );
                 break;
+            case 'ai.documents.rewrite':
+                $out = array( 'rewritten_text' => isset( $result['rewritten_text'] ) ? (string) $result['rewritten_text'] : '' );
+                break;
+            case 'ai.documents.keywords':
+                $words = array();
+                foreach ( isset( $result['keywords'] ) ? (array) $result['keywords'] : array() as $k ) {
+                    $words[] = is_array( $k ) && isset( $k['keyword'] ) ? (string) $k['keyword'] : (string) $k;
+                }
+                $out = array( 'keywords' => array_values( array_filter( $words ) ) );
+                break;
+            case 'ai.documents.extract':
+                $lines = array();
+                foreach ( isset( $result['fields'] ) ? (array) $result['fields'] : array() as $f ) {
+                    if ( is_array( $f ) && isset( $f['name'] ) && isset( $f['value'] ) && '' !== trim( (string) $f['value'] ) ) {
+                        $lines[] = trim( (string) $f['name'] ) . ': ' . trim( (string) $f['value'] );
+                    }
+                }
+                $out = array( 'attributes' => implode( "\n", $lines ) );
+                break;
+            case 'ai.ocr.text':
+                $out = array( 'ocr_text' => isset( $result['text'] ) ? trim( (string) $result['text'] ) : '' );
+                break;
             case 'ai.documents.correct':
                 $out = array(
                     'corrected_text' => isset( $result['corrected_text'] ) ? (string) $result['corrected_text'] : '',
@@ -178,6 +200,12 @@ final class TextWriter {
                     }
                 }
                 break;
+            case 'ai.ocr.text':
+                if ( '' !== $text['ocr_text'] && ( $overwrite || '' === trim( $post->post_content ) ) ) {
+                    wp_update_post( array( 'ID' => $attachment_id, 'post_content' => wp_kses_post( $text['ocr_text'] ) ) );
+                    $result['applied']['description'] = $text['ocr_text'];
+                }
+                break;
             case 'ai.images.moderate':
                 update_post_meta( $attachment_id, '_davix_h2i_flags', array( 'safe' => ! empty( $text['safe'] ), 'summary' => $text['summary'], 'time' => time() ) );
                 $result['applied']['flags'] = true;
@@ -229,6 +257,8 @@ final class TextWriter {
                 return array( 'caption' => (string) $post->post_excerpt );
             case 'ai.content.title':
                 return array( 'title' => (string) $post->post_title );
+            case 'ai.ocr.text':
+                return array( 'description' => (string) $post->post_content );
             case 'ai.content.tags':
                 return array( 'tags' => (array) get_post_meta( $attachment_id, '_davix_h2i_tags', true ) );
             case 'ai.content.seo':

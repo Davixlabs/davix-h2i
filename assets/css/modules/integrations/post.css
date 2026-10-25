@@ -30,6 +30,8 @@ html body .dvx-post-thumb input[type="checkbox"].dvx-check:checked { opacity: 1;
 .dvx-frow__do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .dvx-frow__do select { flex: 1 1 12em; min-width: 0; }
 .dvx-frow__lang { flex: 0 1 9em !important; }
+.dvx-frow__instr { flex: 1 1 100%; min-width: 0; }
+.dvx-frow__instr[hidden] { display: none !important; }
 .dvx-fields__title { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dvs-text-secondary); }
 .dvx-photo { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); border-radius: var(--dvs-radius, 8px); }
 .dvx-photo img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; flex: none; }

@@ -65,8 +65,8 @@
                     return;
                 }
                 // a list of posts has Write (one action for each) and Images; one post has its fields, its images and what can be made for it
-                var mine = postMode.multi ? ['post-write', 'post-images'] : ['post-text', 'post-seo', 'post-terms', 'post-images', 'post-make'];
-                if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo) || (tab.id === 'post-terms' && !postMode.product)) { return; }
+                var mine = postMode.multi ? ['post-write', 'post-terms', 'post-images'] : ['post-text', 'post-seo', 'post-terms', 'post-images', 'post-make'];
+                if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo) || (tab.id === 'post-terms' && !(window.DvxPost && window.DvxPost.hasTerms(postMode)))) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
                     // for a list of posts only the actions that write into a field of each post: what has no field to go to could not be saved
@@ -74,6 +74,7 @@
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
                 } else {
                     tab.norun = t.getAttribute('data-norun') === '1';
+                    if (tab.id === 'post-terms') { tab.label = window.DvxPost.termsLabel(postMode); } // named after what WordPress calls them here
                     tabs.push(tab);
                 }
                 return;

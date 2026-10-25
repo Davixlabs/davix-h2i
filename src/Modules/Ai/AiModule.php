@@ -45,7 +45,7 @@ final class AiModule extends Module {
             'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'icon' => 'dashicons-superhero', 'group' => 'work', 'order' => 35,
             'desc' => __( 'How the AI writes, and what is ready', 'davix-h2i' ),
         ) );
-        $media = array( 'ai.content.alt-text', 'ai.content.caption', 'ai.content.tags', 'ai.images.moderate' );
+        $media = array( 'ai.content.alt-text', 'ai.content.caption', 'ai.content.tags', 'ai.ocr.text', 'ai.images.moderate' );
         $text  = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.content.product-description', 'ai.documents.translate', 'ai.documents.correct' );
         // "Generate" only lists what needs nothing to start from: an image made from a description, a social image, a thumbnail.
         $make  = array( 'ai.generation.generate', 'ai.generation.social', 'ai.generation.thumbnail' );

@@ -31,21 +31,23 @@
     var SUMMARY = { label: 'Write it from the text', op: 'ai.documents.summarize', key: 'summary', params: function (ctx) { var w = words(ctx); return { text: w.long || w.short || w.all }; } };
     var CORRECT = { label: 'Fix grammar and spelling', op: 'ai.documents.correct', key: 'corrected_text', ofField: true, params: function (ctx, f) { return { text: P.readField(f.target, ctx) }; } };
     var TRANSLATE = { label: 'Translate', op: 'ai.documents.translate', key: 'translated_text', ofField: true, lang: true, params: function (ctx, f, lang) { return { text: P.readField(f.target, ctx), target_language: lang }; } };
+    // Rewrite follows what the person says ("friendlier", "shorter", "for beginners"): the words are asked for, and required.
+    var REWRITE = { label: 'Rewrite…', op: 'ai.documents.rewrite', key: 'rewritten_text', ofField: true, instr: true, required: true, hint: 'How? For example: friendlier, shorter, for beginners', params: function (ctx, f, lang, instr) { return { text: P.readField(f.target, ctx), instructions: instr }; } };
     function seo(key) { return { label: 'Write it', op: 'ai.content.seo', key: key, params: function (ctx) { return { text: words(ctx).all }; } }; }
 
     /** The fields of each tab, with the actions that can write them. */
     function fieldsOf(tab, ctx) {
         if (tab === 'text' && ctx.product) {
             return [
-                { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, TRANSLATE] },
-                { id: 'short', label: 'Short description', target: 'short_description', actions: [write('short_description', 'Write it from the product'), SUMMARY, CORRECT, TRANSLATE] },
-                { id: 'long', label: 'Description', target: 'description', actions: [write('long_description', 'Write it from the product'), CORRECT, TRANSLATE] }
+                { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, REWRITE, TRANSLATE] },
+                { id: 'short', label: 'Short description', target: 'short_description', actions: [write('short_description', 'Write it from the product'), SUMMARY, CORRECT, REWRITE, TRANSLATE] },
+                { id: 'long', label: 'Description', target: 'description', actions: [write('long_description', 'Write it from the product'), CORRECT, REWRITE, TRANSLATE] }
             ];
         }
         if (tab === 'text') {
             return [
-                { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, TRANSLATE] },
-                { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, TRANSLATE] }
+                { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, REWRITE, TRANSLATE] },
+                { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, REWRITE, TRANSLATE] }
             ].filter(function (f) { return f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {}); });
         }
         if (tab === 'seo') {
@@ -58,9 +60,23 @@
         }
         var main = mainPhoto(ctx);
         var list = [];
-        if (main) { list.push({ id: 'tags', label: 'Product tags', target: 'product_tags', note: 'added to the tags it has', actions: [{ label: 'Suggest from the main photo', op: 'ai.content.tags', key: 'tags', object: main.id, params: function () { return {}; } }] }); }
-        if ((ctx.categories || []).length > 1) {
-            list.push({ id: 'cats', label: 'Categories', target: 'product_categories', note: 'only from the categories you already have; added to the ones it has', actions: [{ label: 'Choose from your categories', op: 'ai.documents.classify', key: 'categories', params: function (c) { return { text: words(c).all, labels: c.categories }; } }] });
+        (ctx.taxonomies || []).forEach(function (t) {
+            var actions = [];
+            if (t.terms.length) {
+                actions.push({ label: 'Choose from the ones you have', op: 'ai.documents.classify', key: 'categories', instr: true, hint: 'Optional: what should it look at?', params: function (c, f, lang, instr) { var p = { text: words(c).all, labels: t.terms }; if (instr) { p.instructions = instr; } return p; } });
+            }
+            if (t.flat) {
+                actions.push({ label: 'Suggest from the text', op: 'ai.documents.keywords', key: 'keywords', params: function (c) { return { text: words(c).all, max: 8 }; } });
+            }
+            if (t.name === 'product_tag' && main) {
+                actions.push({ label: 'Suggest from the main photo', op: 'ai.content.tags', key: 'tags', object: main.id, params: function () { return {}; } });
+            }
+            if (actions.length) {
+                list.push({ id: 'tax-' + t.name, label: t.label, target: 'tax:' + t.name, note: t.flat ? 'added to the ones it has' : 'only from the ones you already have; added to the ones it has', actions: actions });
+            }
+        });
+        if ('attributes' in (ctx.fields || {})) {
+            list.push({ id: 'attributes', label: 'Attributes', target: 'attributes', note: 'the details it finds are added to the attributes of the product', actions: [{ label: 'Fill from the description', op: 'ai.documents.extract', key: 'attributes', instr: true, required: true, hint: 'Which details? For example: Material, Size, Color', params: function (c, f, lang, instr) { return { text: words(c).all, fields: instr.split(',').map(function (n) { return n.trim(); }).filter(Boolean).map(function (n) { return { name: n }; }) }; } }] });
         }
         return list;
     }
@@ -71,8 +87,9 @@
     function failed(title, op, err) { return { title: title, op: op, objectId: 0, outcome: err.data && err.data.ok === false ? err.data : null, error: err }; }
 
     /** Runs the chosen action of a field; its answer goes in that field, next to what it holds now, when the person accepts it. */
-    function runField(ctx, f, action, lang, button) {
-        var params = action.params(ctx, f, lang);
+    function runField(ctx, f, action, lang, instr, button) {
+        if (action.required && !instr) { Dvx.toast('Say it first: ' + action.hint.replace(/^[^?:]*[?:]\s*/, ''), 'info'); return; }
+        var params = action.params(ctx, f, lang, instr);
         if (action.ofField && !String(params.text || '').trim()) { Dvx.toast('This field is empty: there is nothing to work on yet.', 'info'); return; }
         if (action.lang && !lang) { Dvx.toast('Choose the language first.', 'info'); return; }
         var title = f.label + ': ' + action.label;
@@ -105,14 +122,56 @@
         var now = shorten(P.readField(f.target, ctx));
         return '<div class="dvx-frow" data-f="' + f.id + '"><div class="dvx-frow__head"><strong>' + esc(f.label) + '</strong><span class="dvx-field__now">' + (now ? esc(now) : '<em>empty</em>') + (f.note ? '<small>' + esc(f.note) + '</small>' : '') + '</span></div>' +
             '<div class="dvx-frow__do">' + (usable.length > 1 ? '<select class="davix-h2i-select" data-action>' + usable.map(function (a, i) { return '<option value="' + i + '">' + esc(a.label) + '</option>'; }).join('') + '</select>' : '<span class="dvx-muted">' + esc(usable[0].label) + '</span><input type="hidden" data-action value="0" />') +
-            languageSelect() + '<button type="button" class="dvs-btn dvx-frow__go" data-write>Write</button><span class="dvx-muted" data-cost></span></div></div>';
+            languageSelect() + '<input type="text" class="davix-h2i-input dvx-frow__instr" data-instr hidden maxlength="200" />' + '<button type="button" class="dvs-btn dvx-frow__go" data-write>Write</button><span class="dvx-muted" data-cost></span></div></div>';
+    }
+
+    /** The terms tab of a list of posts: the taxonomy to file them under, and what the AI should look at; each post is read with its own text. */
+    function bulkTerms(host, ctx) {
+        var kinds = {};
+        ctx.multi.forEach(function (p) { (p.taxonomies || []).forEach(function (t) { if (t.terms.length) { kinds[t.name] = t.label; } }); });
+        var names = Object.keys(kinds);
+        if (!names.length || !allowed('ai.documents.classify')) {
+            host.innerHTML = '<div class="dvx-post-tool"><p class="dvx-muted">' + (names.length ? 'Your plan does not include choosing categories.' : 'These ' + esc(P.noun(ctx, true)) + ' have nothing to be filed under yet. Make some categories or tags first.') + '</p></div>';
+            return;
+        }
+        host.innerHTML = '<div class="dvx-post-tool"><p class="description">The AI reads each of the ticked ' + esc(P.noun(ctx, true)) + ' and chooses from the ones you already have. You see each choice before it is saved.</p>' +
+            '<div class="dvx-frow"><div class="dvx-frow__head"><strong>File them under</strong></div><div class="dvx-frow__do"><select class="davix-h2i-select" data-tax>' + names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(kinds[n]) + '</option>'; }).join('') + '</select>' +
+            '<input type="text" class="davix-h2i-input dvx-frow__instr" data-instr maxlength="200" placeholder="Optional: what should it look at?" /><button type="button" class="dvs-btn dvx-frow__go" data-go>Choose</button><span class="dvx-muted">' + (cost('ai.documents.classify') ? esc(Dvx.units(cost('ai.documents.classify') * ctx.multi.length)) : '') + '</span></div></div></div>';
+        host.onclick = function (e) {
+            var go = e.target.closest('[data-go]');
+            if (!go) { return; }
+            var name = Dvx.qs('[data-tax]', host).value;
+            var instr = Dvx.qs('[data-instr]', host).value.trim();
+            var items = [];
+            var chain = Promise.resolve();
+            go.disabled = true;
+            ctx.multi.forEach(function (p) {
+                var tax = (p.taxonomies || []).filter(function (t) { return t.name === name; })[0];
+                if (!tax || !tax.terms.length) { return; }
+                var params = { text: [p.title, p.text].filter(Boolean).join('\n\n'), labels: tax.terms };
+                if (instr) { params.instructions = instr; }
+                chain = chain.then(function () {
+                    return Dvx.runOperation({ operation: 'ai.documents.classify', object_id: 0, params: params, post_id: p.id, source: 'editor', preview: true }).then(function (out) {
+                        var item = { title: p.title, op: 'ai.documents.classify', objectId: 0, mode: '', name: '', outcome: out };
+                        if (out && out.ok && out.preview && out.preview.kind === 'text') {
+                            item.targets = { categories: [{ id: 'tax:' + name, label: tax.label, optional: false }] };
+                            item.current = function () { return (p.fields || {})['tax:' + name] || ''; };
+                            item.save = function (picks) { return P.save('ai.documents.classify', picks, p); };
+                        }
+                        items.push(item);
+                    }).catch(function (err) { items.push(failed(p.title, 'ai.documents.classify', err)); });
+                });
+            });
+            chain.then(function () { if (items.length) { window.DvxDrawer.enterReview(items); } else { Dvx.toast('None of them has that.', 'info'); } }).then(function () { go.disabled = false; });
+        };
     }
 
     /** One tab of fields (text, seo, terms). */
     function fields(tab, host, ctx) {
+        if (ctx.multi) { bulkTerms(host, ctx); return; }
         var list = fieldsOf(tab, ctx);
         var rows = list.map(function (f) { return row(ctx, f); }).join('');
-        var intro = { text: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'Tags and categories are added to the ones the product already has.' }[tab];
+        var intro = { text: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.' }[tab];
         host.innerHTML = '<div class="dvx-post-tool"><p class="description">' + esc(intro) + '</p>' + (rows || '<p class="dvx-muted">Your plan does not include writing for these fields.</p>') + '</div>';
         var byId = {};
         list.forEach(function (f) { byId[f.id] = f; });
@@ -121,6 +180,9 @@
             var f = byId[box.getAttribute('data-f')];
             var action = f.usable[Number(Dvx.qs('[data-action]', box).value)];
             Dvx.qs('[data-lang]', box).hidden = !action.lang;
+            var instr = Dvx.qs('[data-instr]', box);
+            instr.hidden = !action.instr;
+            instr.placeholder = action.hint || '';
             Dvx.qs('[data-cost]', box).textContent = cost(action.op) ? Dvx.units(cost(action.op)) : '';
         }
         Dvx.qsa('.dvx-frow', host).forEach(sync);
@@ -130,7 +192,7 @@
             if (!go) { return; }
             var box = go.closest('.dvx-frow');
             var f = byId[box.getAttribute('data-f')];
-            runField(ctx, f, f.usable[Number(Dvx.qs('[data-action]', box).value)], Dvx.qs('[data-lang]', box).value, go);
+            runField(ctx, f, f.usable[Number(Dvx.qs('[data-action]', box).value)], Dvx.qs('[data-lang]', box).value, Dvx.qs('[data-instr]', box).value.trim(), go);
         };
     }
 

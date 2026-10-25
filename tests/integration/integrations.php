@@ -125,18 +125,47 @@ if ( class_exists( 'WooCommerce' ) ) {
     $dvx_product = new \WC_Product_Simple();
     $dvx_product->set_name( 'Dvx loaf' );
     $dvx_pid = $dvx_product->save();
-    $rows    = \DavixWP\Modules\Integrations\Posts\Fields::write( $dvx_pid, array( 'product_tags' => 'dvx-one, dvx-two', 'product_categories' => 'Dvx Bakery, Not A Category' ) );
+    $rows    = \DavixWP\Modules\Integrations\Posts\Fields::write( $dvx_pid, array( 'tax:product_tag' => 'dvx-one, dvx-two', 'tax:product_cat' => 'Dvx Bakery, Not A Category' ) );
     dvx_ok( ! is_wp_error( $rows ) && 2 === count( $rows ) && $rows[0]['ok'] && $rows[1]['ok'], 'integrations: tags and categories are saved and read back' );
     dvx_ok( array( 'dvx-one', 'dvx-two' ) === wp_get_object_terms( $dvx_pid, 'product_tag', array( 'fields' => 'names', 'orderby' => 'name' ) ), 'integrations: new tags are created' );
     dvx_ok( array( 'Dvx Bakery' ) === wp_get_object_terms( $dvx_pid, 'product_cat', array( 'fields' => 'names' ) ) && ! term_exists( 'Not A Category', 'product_cat' ), 'integrations: only a category that exists is used, and "Uncategorized" makes way for it' );
     $classified = TextWriter::normalize( 'ai.documents.classify', array( 'label' => 'A', 'confidence' => 0.9, 'alternatives' => array( array( 'label' => 'B', 'confidence' => 0.7 ), array( 'label' => 'C', 'confidence' => 0.2 ) ) ) );
     dvx_ok( array( 'A', 'B' ) === $classified['categories'], 'integrations: the best label and the likely alternatives become the categories' );
+    // the same for any taxonomy: what the AI may choose from, a nested category by its path, a new tag, never a new category
+    $dvx_parent = term_exists( 'Dvx Parent', 'product_cat' ) ? term_exists( 'Dvx Parent', 'product_cat' ) : wp_insert_term( 'Dvx Parent', 'product_cat' );
+    wp_insert_term( 'Dvx Bakery', 'product_cat', array( 'parent' => (int) $dvx_parent['term_id'] ) );
+    $dvx_choices = \DavixWP\Modules\Integrations\Posts\Terms::choices( 'product_cat' );
+    dvx_ok( in_array( 'Dvx Parent > Dvx Bakery', $dvx_choices, true ) && in_array( 'Dvx Parent', $dvx_choices, true ) && ! in_array( 'Uncategorized', $dvx_choices, true ), 'terms: the choices are the terms that exist, a repeated name by its path, never the default' );
+    $dvx_desc = \DavixWP\Modules\Integrations\Posts\Terms::describe( 'product' );
+    $dvx_names = wp_list_pluck( $dvx_desc, 'name' );
+    dvx_ok( in_array( 'product_cat', $dvx_names, true ) && in_array( 'product_tag', $dvx_names, true ) && ! in_array( 'product_type', $dvx_names, true ), 'terms: a product is offered its categories and tags, not its internal types' );
+    $rows = \DavixWP\Modules\Integrations\Posts\Fields::write( $dvx_pid, array( 'tax:product_cat' => 'Dvx Parent > Dvx Bakery, Brand New Category', 'tax:product_tag' => 'dvx-three' ) );
+    dvx_ok( ! is_wp_error( $rows ) && $rows[0]['ok'] && $rows[1]['ok'] && ! term_exists( 'Brand New Category', 'product_cat' ) && term_exists( 'dvx-three', 'product_tag' ), 'terms: a path finds the nested category, a new category is never made, a new tag is' );
+    $dvx_before = \DavixWP\Modules\Integrations\Posts\Fields::read( $dvx_pid );
+    \DavixWP\Modules\Integrations\Posts\Fields::restore( $dvx_pid, array( 'tax:product_tag' => 'dvx-one' ) );
+    dvx_ok( array( 'dvx-one' ) === wp_get_object_terms( $dvx_pid, 'product_tag', array( 'fields' => 'names' ) ), 'terms: recovery puts the terms back as they were' );
+    // product attributes
+    $rows = \DavixWP\Modules\Integrations\Posts\Fields::write( $dvx_pid, array( 'attributes' => "Material: cotton
+Size: M" ) );
+    dvx_ok( ! is_wp_error( $rows ) && $rows[0]['ok'] && "Material: cotton
+Size: M" === \DavixWP\Modules\Integrations\Posts\Attributes::read( $dvx_pid ), 'attributes: the details are saved as the own attributes of the product and read back' );
+    \DavixWP\Modules\Integrations\Posts\Fields::write( $dvx_pid, array( 'attributes' => 'Material: wool' ) );
+    dvx_ok( "Material: wool
+Size: M" === \DavixWP\Modules\Integrations\Posts\Attributes::read( $dvx_pid ), 'attributes: one with the same name has its value replaced, the others stay' );
+    \DavixWP\Modules\Integrations\Posts\Fields::restore( $dvx_pid, array( 'attributes' => 'Material: cotton' ) );
+    dvx_ok( 'Material: cotton' === \DavixWP\Modules\Integrations\Posts\Attributes::read( $dvx_pid ), 'attributes: recovery puts them back' );
+    // the four new results
+    dvx_ok( 'Shorter text.' === TextWriter::normalize( 'ai.documents.rewrite', array( 'rewritten_text' => 'Shorter text.' ) )['rewritten_text'], 'rewrite: the rewritten text is the result' );
+    dvx_ok( array( 'sourdough', 'bread' ) === TextWriter::normalize( 'ai.documents.keywords', array( 'keywords' => array( array( 'keyword' => 'sourdough', 'relevance' => 0.9 ), array( 'keyword' => 'bread', 'relevance' => 0.5 ) ) ) )['keywords'], 'keywords: the key terms become a list' );
+    dvx_ok( "Material: cotton
+Size: M" === TextWriter::normalize( 'ai.documents.extract', array( 'fields' => array( array( 'name' => 'Material', 'value' => 'cotton' ), array( 'name' => 'Color', 'value' => null ), array( 'name' => 'Size', 'value' => 'M' ) ) ) )['attributes'], 'details: only the details that were found become attributes' );
+    dvx_ok( 'Open 9 to 5' === TextWriter::normalize( 'ai.ocr.text', array( 'text' => ' Open 9 to 5 ' ) )['ocr_text'], 'ocr: the words in a picture are the result' );
     wp_delete_post( $dvx_pid, true );
-    foreach ( array( 'Dvx Bakery', 'Dvx Drinks' ) as $dvx_cat ) {
+    foreach ( array( 'Dvx Bakery', 'Dvx Drinks', 'Dvx Parent' ) as $dvx_cat ) {
         $dvx_term = get_term_by( 'name', $dvx_cat, 'product_cat' );
         $dvx_term && wp_delete_term( $dvx_term->term_id, 'product_cat' );
     }
-    foreach ( array( 'dvx-one', 'dvx-two' ) as $dvx_tag ) {
+    foreach ( array( 'dvx-one', 'dvx-two', 'dvx-three' ) as $dvx_tag ) {
         $dvx_term = get_term_by( 'name', $dvx_tag, 'product_tag' );
         $dvx_term && wp_delete_term( $dvx_term->term_id, 'product_tag' );
     }

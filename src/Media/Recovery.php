@@ -25,6 +25,7 @@ final class Recovery {
         'ai.content.alt-text'    => array( 'alt', 'description' ),
         'ai.content.caption'     => array( 'caption' ),
         'ai.content.title'       => array( 'title' ),
+        'ai.ocr.text'            => array( 'description' ),
         'ai.content.tags'        => array( 'tags' ),
         'ai.content.seo'         => array( 'seo' ),
         'ai.documents.summarize' => array( 'summary', 'description' ),

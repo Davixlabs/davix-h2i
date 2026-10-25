@@ -82,17 +82,17 @@
         title: 'Title', excerpt: 'Excerpt', slug: 'Slug', content: 'The text (replaces it)',
         short_description: 'Short description', description: 'Description',
         seo_title: 'SEO title', seo_description: 'Meta description', seo_keywords: 'Keywords',
-        product_tags: 'Product tags', product_categories: 'Categories'
+        attributes: 'Attributes'
     };
 
     // ------------------------------------------------------------------ one element of the page (a block, a widget)
     // What suits each kind of element, and where each result can go. The AI is asked for exactly this, nothing else.
     var ELEMENTS = {
-        heading: { label: 'Heading', ops: ['ai.content.title', 'ai.documents.correct', 'ai.documents.translate'] },
-        text: { label: 'Text', ops: ['ai.documents.correct', 'ai.documents.summarize', 'ai.documents.translate', 'ai.content.social-post'] }
+        heading: { label: 'Heading', ops: ['ai.content.title', 'ai.documents.correct', 'ai.documents.rewrite', 'ai.documents.translate'] },
+        text: { label: 'Text', ops: ['ai.documents.correct', 'ai.documents.rewrite', 'ai.documents.summarize', 'ai.documents.translate', 'ai.content.social-post'] }
     };
-    var ELEMENT_KEY = { 'ai.content.title': 'title', 'ai.documents.correct': 'corrected_text', 'ai.documents.translate': 'translated_text', 'ai.documents.summarize': 'summary', 'ai.content.social-post': 'post_text' };
-    var ELEMENT_WHERE = { 'ai.content.title': ['block'], 'ai.documents.correct': ['block', 'below'], 'ai.documents.translate': ['block', 'below'], 'ai.documents.summarize': ['below', 'block'], 'ai.content.social-post': ['below'] };
+    var ELEMENT_KEY = { 'ai.content.title': 'title', 'ai.documents.correct': 'corrected_text', 'ai.documents.rewrite': 'rewritten_text', 'ai.documents.translate': 'translated_text', 'ai.documents.summarize': 'summary', 'ai.content.social-post': 'post_text' };
+    var ELEMENT_WHERE = { 'ai.content.title': ['block'], 'ai.documents.correct': ['block', 'below'], 'ai.documents.rewrite': ['block', 'below'], 'ai.documents.translate': ['block', 'below'], 'ai.documents.summarize': ['below', 'block'], 'ai.content.social-post': ['below'] };
     var WHERE = { block: 'Replace the text of this element', below: 'Add as a new paragraph below it' };
 
     function plain(html) { var d = document.createElement('div'); d.innerHTML = String(html == null ? '' : html); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
@@ -148,8 +148,6 @@
             'ai.content.title': { title: withSeo(['title']) },
             'ai.documents.correct': { corrected_text: withSeo(['content']) },
             'ai.content.product-description': { name: withSeo(['title']), short_description: withSeo(['short_description']), long_description: withSeo(['description']) },
-            'ai.content.tags': { tags: product ? [t('product_tags')] : [] },
-            'ai.documents.classify': { categories: product ? [t('product_categories')] : [] }
         };
         var found = map[op] || {};
         // a page or a template has no excerpt: nothing is offered for a field that is not there
@@ -194,6 +192,19 @@
             case 'ai.content.seo': return 'SEO title and meta description';
             default: return '';
         }
+    }
+
+    /** Whether a post, or any of a list of posts, has anything to file it under (categories, tags ...) or product attributes. */
+    function hasTerms(ctx) {
+        return (ctx.multi || [ctx]).some(function (p) { return (p.taxonomies || []).length > 0 || 'attributes' in (p.fields || {}); });
+    }
+
+    /** What the tab of terms is called: the names WordPress gives them ("Categories and tags", "Template categories"). */
+    function termsLabel(ctx) {
+        var names = {};
+        (ctx.multi || [ctx]).forEach(function (p) { (p.taxonomies || []).forEach(function (t) { names[t.label] = true; }); });
+        var list = Object.keys(names);
+        return list.length && list.length <= 2 ? list.join(' and ') : 'Categories and tags';
     }
 
     /** A field of the editor on this page (the post's own fields are changed in the editor and saved with the post). */
@@ -276,6 +287,10 @@
 
     /** The name a person knows a field by. */
     function fieldName(target, ctx) {
+        if (target.indexOf('tax:') === 0) {
+            var tax = ((ctx && ctx.taxonomies) || []).filter(function (t) { return 'tax:' + t.name === target; })[0];
+            return tax ? tax.label : 'Categories';
+        }
         if (ctx && ctx.product && target === 'excerpt') { return 'Short description'; }
         if (ctx && ctx.product && target === 'title') { return 'Product name'; }
         return target.indexOf('seo_') === 0 ? LABELS[target].replace('SEO', ctx && ctx.seo ? ctx.seo.label : 'SEO') : LABELS[target];
@@ -307,7 +322,7 @@
         if (op === 'ai.content.product-description' && text && !text.value) { text.value = currentExcerpt(); }
     }
 
-    window.DvxPost = { backToImages: backToImages, label: label, writes: writes, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
+    window.DvxPost = { noun: nounOf, hasTerms: hasTerms, termsLabel: termsLabel, backToImages: backToImages, label: label, writes: writes, targetsFor: targetsFor, save: save, prefill: prefill, current: current, openElement: openElement, makeImage: makeImage, readField: readField, plain: plain, fieldName: fieldName };
 
     // ------------------------------------------------------------------ opening the sidebar
     function context() {
