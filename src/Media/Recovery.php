@@ -7,6 +7,7 @@
 namespace DavixWP\Media;
 
 use DavixWP\Core\Options;
+use DavixWP\History\Repository;
 
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -15,6 +16,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Recovery {
 
     const TEXT_META = '_davix_h2i_original_text';
+
+    /** The originals of files that were deleted from the Media Library, still kept (id of the deleted file => what is needed to bring it back). */
+    const DELETED = 'davix_h2i_deleted_originals';
 
     /** The fields each text action writes. */
     const FIELDS = array(
@@ -123,6 +127,101 @@ final class Recovery {
         return $done;
     }
 
+    // ------------------------------------------------------------------ a file that was deleted from the Media Library
+
+    /** The time of the change Davix H2I made to a file that is still within the time kept, or 0 when it made none. */
+    private static function changed_at( $id ) {
+        $time = 0;
+        foreach ( Repository::query( array( 'object_id' => $id ), 1, 50 )['items'] as $row ) {
+            $made = strtotime( $row['created_at'] . ' UTC' );
+            if ( 'success' === $row['status'] && $made && ! self::expired( $made ) && ( ! $time || $made < $time ) ) {
+                $time = $made;
+            }
+        }
+        return $time;
+    }
+
+    private static function deleted_all() {
+        $all = get_option( self::DELETED, array() );
+        return is_array( $all ) ? $all : array();
+    }
+
+    /** What is kept of a file that was deleted, or null when nothing is (or the time has passed). */
+    public static function deleted_entry( $id ) {
+        $all = self::deleted_all();
+        $e   = isset( $all[ $id ] ) ? $all[ $id ] : null;
+        if ( ! is_array( $e ) || empty( $e['path'] ) || ! is_file( $e['path'] ) || self::expired( $e['time'] ) ) {
+            return null;
+        }
+        return $e;
+    }
+
+    /**
+     * A file is being deleted from the Media Library. When Davix H2I changed it, its original (the kept backup, or the file as it is: a copy that was saved
+     * leaves the original in place) moves to a folder the Media Library knows nothing about, and stays for the time that was set.
+     */
+    public static function keep_deleted( $id ) {
+        $id   = (int) $id;
+        $post = get_post( $id );
+        if ( ! $post || 'attachment' !== $post->post_type ) {
+            return;
+        }
+        $backup = BackupStore::kept( $id );
+        $text   = self::kept_text( $id );
+        $time   = $backup ? (int) $backup['time'] : ( $text ? (int) $text['time'] : self::changed_at( $id ) );
+        $source = $backup ? $backup['path'] : (string) get_attached_file( $id );
+        if ( ! $time || ! $source || ! is_file( $source ) ) {
+            return;
+        }
+        $dir = BackupStore::dir() . '/deleted/' . $id;
+        wp_mkdir_p( $dir );
+        $target = $dir . '/' . wp_basename( $source );
+        $moved  = $backup ? @rename( $source, $target ) : @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+        if ( ! $moved && $backup ) {
+            $moved = @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+        }
+        if ( ! $moved ) {
+            return;
+        }
+        $fields = self::raw( $id );
+        if ( $text ) {
+            $fields = array_merge( $fields, $text['fields'] );
+        }
+        $all        = self::deleted_all();
+        $all[ $id ] = array( 'time' => $time, 'path' => $target, 'filename' => wp_basename( $source ), 'mime' => $backup ? $backup['mime'] : (string) get_post_mime_type( $id ), 'fields' => $fields );
+        update_option( self::DELETED, $all, false );
+        BackupStore::delete( $id );
+    }
+
+    /** Brings a deleted file back as a new item of the Media Library, with its text. */
+    private static function restore_deleted( $id ) {
+        $e = self::deleted_entry( $id );
+        if ( ! $e ) {
+            return false;
+        }
+        $made = AttachmentWriter::import( $e['path'], array( 'filename' => $e['filename'], 'mime' => $e['mime'], 'keep_source' => true, 'title' => $e['fields']['title'] ) );
+        if ( is_wp_error( $made ) ) {
+            return false;
+        }
+        $new = (int) $made['id'];
+        wp_update_post( array( 'ID' => $new, 'post_title' => $e['fields']['title'], 'post_excerpt' => $e['fields']['caption'], 'post_content' => $e['fields']['description'] ) );
+        if ( '' !== $e['fields']['alt'] ) {
+            update_post_meta( $new, '_wp_attachment_image_alt', $e['fields']['alt'] );
+        }
+        self::forget_deleted( $id );
+        return true;
+    }
+
+    private static function forget_deleted( $id ) {
+        $all = self::deleted_all();
+        if ( isset( $all[ $id ] ) ) {
+            @unlink( $all[ $id ]['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions
+            @rmdir( dirname( $all[ $id ]['path'] ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+            unset( $all[ $id ] );
+            update_option( self::DELETED, $all, false );
+        }
+    }
+
     // ------------------------------------------------------------------ what a row of History can do
 
     /**
@@ -141,9 +240,25 @@ final class Recovery {
         foreach ( isset( $result['outputs'] ) && is_array( $result['outputs'] ) ? $result['outputs'] : array() as $output ) {
             $file = $file || ! empty( $output['backup'] );
         }
+        $made_file = $file;
+        foreach ( isset( $result['outputs'] ) && is_array( $result['outputs'] ) ? $result['outputs'] : array() as $output ) {
+            $made_file = $made_file || ! empty( $output['attachment_id'] );
+        }
         $text    = ! $file && ! empty( $result['changes'] ) && ! empty( self::FIELDS[ $row['operation'] ] );
-        if ( ! $file && ! $text ) {
+        if ( ! $made_file && ! $text ) {
             return $none;
+        }
+        if ( ! get_post( $id ) ) {
+            // the file was deleted from the Media Library: what is kept can still bring it back
+            $e = self::deleted_entry( $id );
+            if ( $e ) {
+                return array( 'state' => 'available', 'kind' => 'deleted', 'until' => mysql2date( 'H:i', get_date_from_gmt( gmdate( 'Y-m-d H:i:s', (int) $e['time'] + self::window() ) ) ) );
+            }
+            $made = strtotime( $row['created_at'] . ' UTC' );
+            return $made && self::expired( $made ) ? array( 'state' => 'expired', 'kind' => 'deleted', 'until' => '' ) : $none;
+        }
+        if ( ! $file && ! $text ) {
+            return $none; // a copy was saved: the original was not touched, there is nothing to put back
         }
         $kind  = $file ? 'file' : 'text';
         $until = $file ? BackupStore::until( $id ) : self::text_until( $id );
@@ -161,12 +276,20 @@ final class Recovery {
         if ( 'available' !== $state['state'] ) {
             return false;
         }
+        if ( 'deleted' === $state['kind'] ) {
+            return self::restore_deleted( (int) $row['object_id'] );
+        }
         return 'file' === $state['kind'] ? BackupStore::restore( (int) $row['object_id'] ) : self::restore_text( (int) $row['object_id'], $row['operation'] );
     }
 
     /** Deletes every original that has been kept longer than the setting allows. */
     public static function purge() {
         global $wpdb;
+        foreach ( self::deleted_all() as $id => $e ) {
+            if ( empty( $e['time'] ) || self::expired( $e['time'] ) ) {
+                self::forget_deleted( $id );
+            }
+        }
         $ids = $wpdb->get_col( $wpdb->prepare( "SELECT DISTINCT post_id FROM {$wpdb->postmeta} WHERE meta_key IN (%s, %s)", BackupStore::META, self::TEXT_META ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
         foreach ( $ids as $id ) {
             $id   = (int) $id;

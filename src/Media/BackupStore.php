@@ -22,7 +22,7 @@ final class BackupStore {
     }
 
     /** The backup of an attachment while it is kept; an expired one is deleted and counts as none. */
-    private static function kept( $attachment_id ) {
+    public static function kept( $attachment_id ) {
         $b = get_post_meta( $attachment_id, self::META, true );
         if ( ! is_array( $b ) || empty( $b['path'] ) ) {
             return null;

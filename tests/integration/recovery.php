@@ -78,5 +78,58 @@ update_post_meta( $rc_id, Recovery::TEXT_META, array( 'time' => time() - 5 * HOU
 Recovery::purge();
 dvx_ok( '' === get_post_meta( $rc_id, Recovery::TEXT_META, true ), 'recovery: the purge deletes the originals that were kept long enough' );
 
+
+// the kept original is never an item of the Media Library: a replace adds nothing there, and the file sits in a closed folder
+$count = function () {
+    return (int) ( new WP_Query( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => false ) ) )->found_posts;
+};
+$rc_att2 = AttachmentWriter::import( dvx_make_jpeg( 1200, 900, 98 ), array( 'filename' => 'dvx-recovery2.jpg', 'mime' => 'image/jpeg' ) );
+$rc_id2  = $rc_att2['id'];
+$rc_size2 = filesize( get_attached_file( $rc_id2 ) );
+$before_count = $count();
+$o    = Executor::run( array( 'operation' => 'images.optimize', 'object_id' => $rc_id2, 'source' => 'drawer', 'preview' => true, 'fresh' => true ) );
+$res3 = Executor::commit( $o['preview']['token'], array( 'mode' => 'replace' ) );
+$kept_path = get_post_meta( $rc_id2, BackupStore::META, true )['path'];
+dvx_ok( $count() === $before_count && is_file( $kept_path ) && false !== strpos( $kept_path, '/davix-h2i/backups/' ), 'recovery: the kept original is not an item of the Media Library' );
+
+// replaced, then the file is deleted from the Media Library: its original is still kept, out of sight, and can be brought back
+$row3 = Repository::find( $res3['history_id'] );
+wp_delete_attachment( $rc_id2, true );
+dvx_ok( 'available' === Recovery::state( $row3 )['state'] && 'deleted' === Recovery::state( $row3 )['kind'], 'recovery: a deleted file can still be recovered for the set time' );
+$lib = $count();
+dvx_ok( Recovery::restore( $row3 ), 'recovery: the deleted file is brought back' );
+$back = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => 1, 'orderby' => 'ID', 'order' => 'DESC' ) );
+dvx_ok( $count() === $lib + 1 && $back && filesize( get_attached_file( $back[0]->ID ) ) === $rc_size2, 'recovery: it returns as one new item holding the original file' );
+wp_delete_attachment( $back[0]->ID, true );
+
+// a copy was saved and the original is deleted: the original is kept too
+$rc_att3 = AttachmentWriter::import( dvx_make_jpeg( 1000, 800, 98 ), array( 'filename' => 'dvx-recovery3.jpg', 'mime' => 'image/jpeg' ) );
+$rc_id3  = $rc_att3['id'];
+$rc_size3 = filesize( get_attached_file( $rc_id3 ) );
+$o    = Executor::run( array( 'operation' => 'images.optimize', 'object_id' => $rc_id3, 'source' => 'drawer', 'preview' => true, 'fresh' => true ) );
+$res4 = Executor::commit( $o['preview']['token'], array( 'mode' => 'copy', 'name' => 'dvx-recovery3-small' ) );
+$row4 = Repository::find( $res4['history_id'] );
+dvx_ok( 'none' === Recovery::state( $row4 )['state'], 'recovery: a saved copy leaves the original in place: nothing to recover while it is there' );
+wp_delete_attachment( $rc_id3, true );
+dvx_ok( 'available' === Recovery::state( $row4 )['state'], 'recovery: the original deleted after a copy was saved is kept' );
+dvx_ok( Recovery::restore( $row4 ), 'recovery: and brought back' );
+$back2 = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'posts_per_page' => 1, 'orderby' => 'ID', 'order' => 'DESC' ) );
+dvx_ok( $back2 && filesize( get_attached_file( $back2[0]->ID ) ) === $rc_size3, 'recovery: with the original file' );
+wp_delete_attachment( $back2[0]->ID, true );
+wp_delete_attachment( $res4['attachment_ids'][0], true );
+
+// after the time it is gone for good
+$rc_att4 = AttachmentWriter::import( dvx_make_jpeg( 900, 700, 98 ), array( 'filename' => 'dvx-recovery4.jpg', 'mime' => 'image/jpeg' ) );
+$o    = Executor::run( array( 'operation' => 'images.optimize', 'object_id' => $rc_att4['id'], 'source' => 'drawer', 'preview' => true, 'fresh' => true ) );
+$res5 = Executor::commit( $o['preview']['token'], array( 'mode' => 'copy' ) );
+$row5 = Repository::find( $res5['history_id'] );
+wp_delete_attachment( $rc_att4['id'], true );
+$all = get_option( Recovery::DELETED );
+$all[ $rc_att4['id'] ]['time'] = time() - 5 * HOUR_IN_SECONDS;
+update_option( Recovery::DELETED, $all );
+Recovery::purge();
+dvx_ok( null === Recovery::deleted_entry( $rc_att4['id'] ) && ! isset( get_option( Recovery::DELETED )[ $rc_att4['id'] ] ) && ! Recovery::restore( $row5 ), 'recovery: after the time a deleted file is gone for good' );
+wp_delete_attachment( $res5['attachment_ids'][0], true );
+
 BackupStore::delete( $rc_id );
 wp_delete_attachment( $rc_id, true );

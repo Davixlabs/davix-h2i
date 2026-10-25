@@ -56,6 +56,7 @@ final class Plugin {
         add_action( 'davix_h2i_run_queue', array( $this, 'run_queue' ) );
         add_action( 'davix_h2i_run_queue_now', array( $this, 'run_queue' ) );
         add_action( 'davix_h2i_prune', array( $this, 'prune' ) );
+        add_action( 'delete_attachment', array( \DavixWP\Media\Recovery::class, 'keep_deleted' ) );
         add_action( 'rest_api_init', array( $this, 'rest' ) );
 
         $shell = new Shell( $this->context );
