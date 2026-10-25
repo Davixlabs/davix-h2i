@@ -284,10 +284,22 @@
         var html = box.querySelector('[data-p="html"]');
         var info = document.createElement('div');
         info.className = 'dvx-varbox';
-        info.innerHTML = '<strong>Addresses you can use</strong><p>' + esc(intro) + '</p><div class="dvx-varchips">' +
-            vars.map(function (v) { return '<button type="button" class="dvx-varchip" data-token="' + esc(v.token) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>'; }).join('') + '</div>';
-        var group = html && html.closest('.davix-h2i-field-group');
-        if (group) { group.parentNode.insertBefore(info, group.nextSibling); } else { box.insertBefore(info, box.firstChild); }
+        info.title = intro;
+        info.innerHTML = '<span class="dvx-varbox__label">Addresses, filled in by the plugin</span><span class="dvx-varchips">' +
+            vars.map(function (v) { return '<button type="button" class="dvx-varchip" data-token="' + esc(v.token) + '" title="' + esc(v.label) + '"><code>' + esc(v.token) + '</code><span>' + esc(v.label) + '</span></button>'; }).join('') + '</span>';
+        // right under the HTML field it is for
+        var row = html && html.closest('tr');
+        if (row) {
+            var tr = document.createElement('tr');
+            tr.className = 'dvx-varbox-row';
+            var td = document.createElement('td');
+            td.colSpan = 2;
+            td.appendChild(info);
+            tr.appendChild(td);
+            row.parentNode.insertBefore(tr, row.nextSibling);
+        } else {
+            box.insertBefore(info, box.firstChild);
+        }
         info.addEventListener('click', function (e) {
             var chip = e.target.closest('[data-token]');
             if (!chip || !html) { return; }
