@@ -24,8 +24,9 @@
 .dvx-wz__head h2 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; color: var(--dvs-text-heading, #fff); }
 .dvx-wz__head p { margin: 0; max-width: 62ch; font-size: 14px; line-height: 1.6; color: var(--dvs-text-secondary); }
 .dvx-wz__body { padding: 20px 28px 8px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.dvx-wz__foot { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; padding: 16px 28px 22px; margin-top: 8px; border-top: 1px solid var(--dvs-border); }
-.dvx-wz__foot-left, .dvx-wz__foot-right { display: contents; }
+.dvx-wz__foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 16px 28px 22px; margin-top: 8px; border-top: 1px solid var(--dvs-border); }
+.dvx-wz__foot-left { display: flex; align-items: center; }
+.dvx-wz__foot-right { display: flex; align-items: center; justify-content: flex-end; gap: 16px; flex-wrap: wrap; margin-left: auto; }
 .dvx-wz__leave { padding: 0; font: inherit; font-size: 13px; color: var(--dvs-text-secondary); background: transparent; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .dvx-wz__leave:hover { color: var(--dvs-text-heading); }
 .dvx-wz [data-wz-next]:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -130,7 +131,8 @@
   .dvx-wz__foot { padding: 14px 16px 18px; }
   .dvx-wz-opt__body { padding-left: 16px; }
   /* on a phone the three buttons are one under the other, centered */
-  .dvx-wz__foot { flex-direction: column; align-items: stretch; justify-content: center; }
+  .dvx-wz__foot, .dvx-wz__foot-left, .dvx-wz__foot-right { display: contents; }
+  .dvx-wz__foot { display: flex; flex-direction: column; align-items: stretch; justify-content: center; }
   .dvx-wz__foot .dvs-btn, .dvx-wz__foot .dvs-save-button { width: 100%; justify-content: center; text-align: center; }
   .dvx-wz__leave { align-self: center; }
   .dvx-wz__foot [data-wz-next], .dvx-wz__foot [data-wz-finish] { order: -1; }
