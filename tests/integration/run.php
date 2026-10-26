@@ -102,7 +102,7 @@ $ctx = Services::get( 'context' );
 $dvx_visible = array_filter( array_keys( $ctx->operations() ), function ( $op ) {
     return 0 !== strpos( $op, 'widget.' );
 } );
-dvx_ok( count( $dvx_visible ) === 57, 'exactly 57 operations: the 43 agreed ones, the four text tools (rewrite, keywords, details, text in an image), the four AI picture edits (edit, remove the background, expand, variations), Modern formats, for PDFs and documents the metadata read and edit, and choosing a category (' . count( $dvx_visible ) . '); the widget faces are hidden extras' );
+dvx_ok( count( $dvx_visible ) === 58, 'exactly 58 operations: the 43 agreed ones, the four text tools (rewrite, keywords, details, text in an image), the four AI picture edits (edit, remove the background, expand, variations), the description of a document, Modern formats, for PDFs and documents the metadata read and edit, and choosing a category (' . count( $dvx_visible ) . '); the widget faces are hidden extras' );
 foreach ( $ctx->operations() as $id => $def ) {
     dvx_ok( Contract::has( $def['endpoint'] ), "operation $id (endpoint {$def['endpoint']}) exists in the SDK contract" );
     foreach ( \DavixWP\Operations\Definition::fields( $def ) as $spec ) {

@@ -5,6 +5,7 @@
  */
 
 use DavixWP\Media\AttachmentWriter;
+use DavixWP\Media\TextWriter;
 use DavixWP\Modules\Integrations\Posts\Placement;
 use DavixWP\Modules\Library\LibraryModule;
 use DavixWP\Modules\Render\Tokens;
@@ -94,3 +95,18 @@ $ctx->setAccessible( true );
 $got = $ctx->invoke( null, $file['id'] );
 dvx_ok( true === $got['isFile'] && 'image' === $got['kind'] && 'image' === $got['noun'], 'files: the sidebar is told it is a picture' );
 wp_delete_attachment( $file['id'], true );
+
+// documents: a description and a one-line caption, and what kind of file each one is
+$doc = TextWriter::normalize( 'ai.content.document-description', array( 'description' => 'A price list.', 'one_liner' => 'Prices for 2026', 'audience' => null ) );
+dvx_ok( 'A price list.' === $doc['description'] && 'Prices for 2026' === $doc['one_liner'], 'files: a document gets a description and a one-line caption' );
+$pdf_file = wp_tempnam( 'dvx-kind.pdf' );
+file_put_contents( $pdf_file, '%PDF-1.4 dvx' );
+$pdf = AttachmentWriter::import( $pdf_file, array( 'filename' => 'dvx-kind.pdf', 'mime' => 'application/pdf' ) );
+$kind = new ReflectionMethod( 'DavixWP\Modules\Integrations\Rest\Routes', 'kind_of' );
+$kind->setAccessible( true );
+dvx_ok( 'image' === $kind->invoke( null, 'image/png' ) && 'document' === $kind->invoke( null, 'application/pdf' ) && 'document' === $kind->invoke( null, 'text/plain' ) && 'other' === $kind->invoke( null, 'audio/mpeg' ), 'files: pictures, documents and what the AI cannot read are told apart' );
+$ctx = new ReflectionMethod( 'DavixWP\Modules\Integrations\Rest\Routes', 'context_for' );
+$ctx->setAccessible( true );
+$got = $ctx->invoke( null, $pdf['id'] );
+dvx_ok( 'document' === $got['kind'] && ! isset( $got['fields']['alt'] ) && isset( $got['fields']['description'] ), 'files: a PDF has no alternative text, and has a description' );
+wp_delete_attachment( $pdf['id'], true );

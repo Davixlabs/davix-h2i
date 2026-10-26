@@ -99,7 +99,7 @@ final class PdfModule extends Module {
             array(
                 'id'         => 'pdf',
                 'label'      => __( 'PDF', 'davix-h2i' ),
-                'order'      => 40,
+                'order'      => 10,
                 'kind'       => 'ops',
                 'mimes'      => array( 'application/pdf' ),
                 'operations' => $this->manifest['operations'],

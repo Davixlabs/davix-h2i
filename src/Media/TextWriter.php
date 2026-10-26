@@ -112,6 +112,12 @@ final class TextWriter {
                 }
                 $out = array( 'attributes' => implode( "\n", $lines ) );
                 break;
+            case 'ai.content.document-description':
+                $out = array(
+                    'description' => isset( $result['description'] ) ? (string) $result['description'] : '',
+                    'one_liner'   => isset( $result['one_liner'] ) ? (string) $result['one_liner'] : '',
+                );
+                break;
             case 'ai.ocr.text':
                 $out = array( 'ocr_text' => isset( $result['text'] ) ? trim( (string) $result['text'] ) : '' );
                 break;

@@ -26,6 +26,14 @@ final class Routes {
         Api::route( '/integrations/posts/context', 'GET', array( $this, 'posts_context' ) );
     }
 
+    /** What the AI can read of a file: a picture, a document (a PDF, a text, an office file), or something it cannot (audio, video, an archive). */
+    private static function kind_of( $mime ) {
+        if ( 0 === strpos( $mime, 'image/' ) ) {
+            return 'image';
+        }
+        return 'application/pdf' === $mime || 0 === strpos( $mime, 'text/' ) ? 'document' : 'other';
+    }
+
     /** What the post sidebar shows: the post, its images, whether it is a product, and the SEO plugin that is in use. */
     public function post_context( \WP_REST_Request $r ) {
         $post_id = (int) $r->get_param( 'post_id' );
@@ -49,7 +57,7 @@ final class Routes {
                 'id'         => $post_id,
                 'type'       => 'attachment',
                 'noun'       => 0 === strpos( $mime, 'image/' ) ? 'image' : 'file',
-                'kind'       => 0 === strpos( $mime, 'image/' ) ? 'image' : 'document',
+                'kind'       => self::kind_of( $mime ),
                 'isFile'     => true,
                 'title'      => get_the_title( $post ),
                 'text'       => (string) $post->post_content,

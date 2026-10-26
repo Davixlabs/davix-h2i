@@ -26,6 +26,7 @@ return array(
         'ai.documents.correct',
         'ai.documents.classify',
         'ai.documents.rewrite',
+        'ai.content.document-description',
         'ai.documents.keywords',
         'ai.documents.extract',
         'ai.ocr.text',

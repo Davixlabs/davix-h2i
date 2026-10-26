@@ -77,6 +77,7 @@
     'ai.documents.rewrite': ['Says a text again the way you ask (friendlier, shorter, for beginners) without adding facts. ' + AI_NOTE],
     'ai.documents.keywords': ['The key terms of a text, most important first. Used to suggest tags. ' + AI_NOTE],
     'ai.documents.extract': ['Finds named details in a text, such as the material or size of a product. ' + AI_NOTE],
+    'ai.content.document-description': ['Writes a description and a one-line caption for a PDF or a text document. ' + AI_NOTE],
     'ai.ocr.text': ['Reads the words that are written in a picture and puts them in the description of the file. ' + AI_NOTE],
     'ai.generation.edit': ['Changes a picture the way you say (a new background, remove or replace an object, another colour). The AI draws the new picture, so it can differ from the original in places you did not ask about; you see it before it is saved, and it is saved as a new copy. ' + AI_NOTE],
     'ai.generation.remove-background': ['Cuts the subject out of a picture with AI. The result keeps a transparent background unless you choose a colour. ' + AI_NOTE],

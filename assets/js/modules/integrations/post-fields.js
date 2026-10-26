@@ -39,14 +39,18 @@
 
     /** The fields of a file of the Media Library: a row for each, with what can write it, and the terms it can be filed under. */
     function fileRows(ctx) {
-        var rows = [{ id: 'title', label: 'Title', target: 'title', actions: [fromFile('Suggest titles from the file', 'ai.content.title', 'title'), CORRECT, REWRITE, TRANSLATE] }];
+        var rows = [{ id: 'title', label: 'Title', target: 'title', actions: (ctx.kind === 'other' ? [] : [fromFile('Suggest titles from the file', 'ai.content.title', 'title')]).concat([CORRECT, REWRITE, TRANSLATE]) }];
         if (ctx.kind === 'image') {
             rows.push({ id: 'alt', label: 'Alternative text', target: 'alt', actions: [fromFile('Write it from the picture', 'ai.content.alt-text', 'alt_text'), CORRECT, REWRITE, TRANSLATE] });
             rows.push({ id: 'caption', label: 'Caption', target: 'excerpt', actions: [fromFile('Write it from the picture', 'ai.content.caption', 'caption'), CORRECT, REWRITE, TRANSLATE] });
             rows.push({ id: 'description', label: 'Description', target: 'description', actions: [fromFile('Write it from the picture', 'ai.content.alt-text', 'long_description'), fromFile('Read the text in the picture', 'ai.ocr.text', 'ocr_text'), CORRECT, REWRITE, TRANSLATE] });
+        } else if (ctx.kind === 'document') {
+            rows.push({ id: 'caption', label: 'Caption', target: 'excerpt', actions: [fromFile('Write a one-line caption from the document', 'ai.content.document-description', 'one_liner'), CORRECT, REWRITE, TRANSLATE] });
+            rows.push({ id: 'description', label: 'Description', target: 'description', actions: [fromFile('Write it from the document', 'ai.content.document-description', 'description'), fromFile('Summarize the document', 'ai.documents.summarize', 'summary'), CORRECT, REWRITE, TRANSLATE] });
         } else {
+            // a file the AI cannot read (audio, video ...): only what is already written can be worked on
             rows.push({ id: 'caption', label: 'Caption', target: 'excerpt', actions: [CORRECT, REWRITE, TRANSLATE] });
-            rows.push({ id: 'description', label: 'Description', target: 'description', actions: [fromFile('Summarize the document', 'ai.documents.summarize', 'summary'), CORRECT, REWRITE, TRANSLATE] });
+            rows.push({ id: 'description', label: 'Description', target: 'description', actions: [CORRECT, REWRITE, TRANSLATE] });
         }
         return rows.concat(termRows(ctx));
     }
@@ -197,7 +201,7 @@
         all.forEach(function (g, gi) {
             fieldsOf(tab, g.ctx).forEach(function (f) {
                 f.id = 'g' + gi + '-' + f.id;
-                if (all.length > 1 && g.ctx.isFile) { f.label += ' (' + (g.ctx.kind === 'image' ? 'images' : 'documents') + ')'; }
+                if (all.length > 1 && g.ctx.isFile) { f.label += ' (' + (g.ctx.kind === 'image' ? 'images' : (g.ctx.kind === 'document' ? 'documents' : 'other files')) + ')'; }
                 f.group = g;
                 var html = row(g, f);
                 if (html) { rows += html; byId[f.id] = f; }
