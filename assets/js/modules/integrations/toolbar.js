@@ -46,6 +46,45 @@
         return out.join('\n\n');
     }
 
+    // the names a block gives its texts; any other text of a block is named after its attribute
+    var NAMES = { 'core/button': { text: 'Button text' }, 'core/quote': { value: 'Quote', citation: 'Citation' }, 'core/pullquote': { value: 'Quote', citation: 'Citation' }, 'core/verse': { content: 'Verse' }, 'core/preformatted': { content: 'Text' }, 'core/details': { summary: 'Summary' }, 'core/paragraph': { content: 'Text' }, 'core/heading': { content: 'Heading' }, 'core/read-more': { content: 'Link text' }, 'core/post-excerpt': { moreText: 'Link text' }, 'core/search': { label: 'Label', buttonText: 'Button text', placeholder: 'Placeholder' } };
+    function humanize(name) { return name.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').replace(/^./, function (c) { return c.toUpperCase(); }); }
+
+    /** Every text a block holds that is written in the block itself (rich text or plain text; not lists, which are made of items), with the name for it. */
+    function textFields(props) {
+        var type = wp.blocks.getBlockType(props.name);
+        if (!type || IMAGE_ATTRS[props.name]) { return []; }
+        var out = [];
+        Object.keys(type.attributes || {}).forEach(function (name) {
+            var def = type.attributes[name] || {};
+            var writes = def.source === 'html' || def.source === 'text' || def.source === 'rich-text' || def.type === 'rich-text';
+            var value = props.attributes[name];
+            if (!writes || def.multiline === 'li' || typeof value !== 'string' && !(value && typeof value.toString === 'function' && value.originalHTML !== undefined)) { return; }
+            var text = plain(value && value.originalHTML !== undefined ? value.originalHTML : value);
+            if (!text) { return; }
+            out.push({ id: name, label: (NAMES[props.name] || {})[name] || ((type.title || '') + ' ' + humanize(name)).trim(), text: text, heading: props.name === 'core/heading' });
+        });
+        return out;
+    }
+
+    function openForFields(props, fields) {
+        if (!window.DvxPost || !window.DvxPost.openElement) { return; }
+        window.DvxPost.openElement({
+            kind: 'fields',
+            label: wp.blocks.getBlockType(props.name).title,
+            fields: fields,
+            context: pageText(),
+            apply: function (target, value) {
+                var name = target.replace(/^el:/, '');
+                var before = plain((wp.data.select('core/block-editor').getBlockAttributes(props.clientId) || {})[name]);
+                var change = {};
+                change[name] = html(value);
+                wp.data.dispatch('core/block-editor').updateBlockAttributes(props.clientId, change);
+                return { before: before, after: plain((wp.data.select('core/block-editor').getBlockAttributes(props.clientId) || {})[name]) };
+            }
+        });
+    }
+
     function openForText(props) {
         if (!window.DvxPost || !window.DvxPost.openElement) { return; }
         window.DvxPost.openElement({
@@ -58,14 +97,15 @@
 
     var withToolbar = wp.compose.createHigherOrderComponent(function (BlockEdit) {
         return function (props) {
-            if (TEXT_KIND[props.name] && props.isSelected && plain(props.attributes.content)) {
+            var fields = props.isSelected ? textFields(props) : [];
+            if (fields.length) {
                 return el(Fragment, null,
                     el(BlockEdit, props),
                     el(wp.blockEditor.BlockControls, { group: 'other' },
                         el(wp.components.ToolbarButton, {
                             icon: (cfg.logoBlack || cfg.logo) ? el('img', { src: cfg.logoBlack || cfg.logo, alt: '', style: { width: 20, height: 20 } }) : 'superhero',
                             label: __('Davix H2I: what can be done with this text', 'davix-h2i'),
-                            onClick: function () { openForText(props); }
+                            onClick: function () { openForFields(props, textFields(props)); }
                         })));
             }
             var image = IMAGE_ATTRS[props.name];

@@ -8,7 +8,7 @@
     var pending = null; // the element the frame is asked to show when it is ready
 
     /** Only what can travel to the frame; the way back into the builder (apply) stays here. */
-    function sendable(element) { return { kind: element.kind, text: element.text, context: element.context || '', attachment: element.attachment || 0 }; }
+    function sendable(element) { return { kind: element.kind, label: element.label || '', fields: element.fields || null, text: element.text, context: element.context || '', attachment: element.attachment || 0 }; }
 
     /**
      * @param {number} postId
@@ -49,15 +49,15 @@
         }
     });
 
-    function img() { return '<img src="' + cfg.logo + '" alt="" width="20" height="20" />'; }
+    function img(white) { return '<img src="' + (white && cfg.logoWhite ? cfg.logoWhite : cfg.logo) + '" alt="" width="20" height="20" />'; }
 
     /** The Davix H2I button, drawn like the builder's other buttons (the builder's script passes its own classes); a click runs onClick. */
-    function icon(tag, cls, onClick) {
+    function icon(tag, cls, onClick, white) {
         var el = document.createElement(tag);
         el.className = (cls ? cls + ' ' : '') + 'davix-builder-btn';
         el.setAttribute('title', cfg.label);
         el.setAttribute('aria-label', cfg.label);
-        el.innerHTML = img();
+        el.innerHTML = img(white);
         el.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); onClick(); });
         return el;
     }

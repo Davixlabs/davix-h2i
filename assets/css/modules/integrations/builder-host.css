@@ -3,3 +3,6 @@
 .davix-builder-frame[hidden] { display: none; }
 .davix-builder-btn img { display: block; width: 20px; height: 20px; object-fit: contain; pointer-events: none; }
 .davix-builder-btn { cursor: pointer; }
+
+/* Bricks: the white mark, the size of the builder's own icons */
+.davix-element-btn img { width: 16px; height: 16px; }

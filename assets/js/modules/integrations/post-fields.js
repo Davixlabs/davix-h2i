@@ -58,6 +58,7 @@
     /** The fields of each tab, with the actions that can write them. */
     function fieldsOf(tab, ctx) {
         if (tab === 'file') { return fileRows(ctx); }
+        if (tab === 'text' && ctx.element && ctx.element.fields) { return elementRows(ctx); }
         if (tab === 'text' && ctx.product) {
             return [
                 { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, REWRITE, TRANSLATE] },
@@ -80,6 +81,22 @@
             ];
         }
         return termRows(ctx);
+    }
+
+    /** The fields of one element of a page (a block, a widget): a row for each text it holds, named as the builder names it, with what can write it. */
+    var SUMMARIZE = { label: 'Summarize', op: 'ai.documents.summarize', key: 'summary', ofField: true, params: function (ctx, f) { return { text: P.readField(f.target, ctx) }; } };
+    var SOCIAL = { label: 'Make a social post from it', op: 'ai.content.social-post', key: 'post_text', ofField: true, params: function (ctx, f) { return { text: P.readField(f.target, ctx) }; } };
+    var TITLE_FROM = { label: 'Suggest a title', op: 'ai.content.title', key: 'title', ofField: true, params: function (ctx, f) { return { text: ctx.element.context || P.readField(f.target, ctx) }; } };
+    function elementRows(ctx) {
+        return ctx.element.fields.map(function (x) {
+            var long = String(x.text || '').length > 240;
+            var actions = [CORRECT, REWRITE];
+            if (long) { actions.push(SUMMARIZE); }
+            actions.push(TRANSLATE);
+            if (x.heading) { actions.unshift(TITLE_FROM); }
+            if (long) { actions.push(SOCIAL); }
+            return { id: 'el-' + x.id, label: x.label, target: 'el:' + x.id, actions: actions };
+        });
     }
 
     /** A row for each list of terms the item can be filed under (categories, tags ...), and for the attributes of a product. */
@@ -114,7 +131,7 @@
 
     /** Whether a post has the field a row writes. */
     function hasField(p, target) {
-        if (target === 'title') { return true; }
+        if (target === 'title' || target.indexOf('el:') === 0) { return true; }
         if (target.indexOf('tax:') === 0) { return (p.taxonomies || []).some(function (t) { return 'tax:' + t.name === target; }); }
         return target in (p.fields || {});
     }
@@ -208,6 +225,7 @@
             });
         });
         var intro = { text: 'Choose what to do for each field (the text, and the categories and tags) and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.', file: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.' }[tab];
+        if (ctx.element && ctx.element.fields) { intro = 'Choose what to do with each text and press Write. The suggestion is shown next to what is there now, and goes in only when you accept it.'; }
         var none = { text: 'Your plan does not include writing for these fields.', seo: 'Your plan does not include writing for these fields.', terms: 'There is nothing to file ' + (ctx.multi ? 'these' : 'this') + ' under yet. Make some categories or tags first.', file: 'Your plan does not include writing for these fields.' }[tab];
         host.innerHTML = '<div class="dvx-post-tool"><p class="description">' + esc(intro + (ctx.multi ? ' Each ticked ' + P.noun(ctx, false) + ' is read on its own, and you look at all the suggestions together before anything is saved.' : '')) + '</p>' + (rows || '<p class="dvx-muted">' + esc(none) + '</p>') + '</div>';
 

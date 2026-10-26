@@ -52,6 +52,10 @@
 
     /** What a field of the post holds right now (in the editor, not yet saved) as plain text: the same names the suggestions go into. */
     function readField(target, ctx) {
+        if (target.indexOf('el:') === 0 && ctx && ctx.element && ctx.element.fields) {
+            var one = ctx.element.fields.filter(function (x) { return 'el:' + x.id === target; })[0];
+            return one ? one.text : '';
+        }
         var f = (ctx && ctx.fields) || {};
         if (ctx && ctx.server) {
             // the item is not open in an editor here: what the site holds for it
@@ -137,9 +141,9 @@
             if (el.attachment) { window.DvxDrawer.open([el.attachment]); } else { makeImage(function (image) { el.apply('image', image); }); }
             return;
         }
-        var kind = ELEMENTS[el.kind];
+        var kind = el.fields ? { ops: [], label: 'Text' } : ELEMENTS[el.kind];
         if (!kind || !window.DvxDrawer) { return; }
-        ctxCache = { element: Object.assign({ ops: kind.ops, label: kind.label }, el), id: postId(), title: currentTitle(), text: el.text, fields: {}, images: [], product: false, seo: null };
+        ctxCache = { element: Object.assign({ ops: kind.ops, label: el.label || kind.label }, el), id: postId(), title: currentTitle(), text: el.text, fields: {}, images: [], product: false, seo: null };
         window.DvxDrawer.openPost(ctxCache);
     }
 
@@ -195,12 +199,12 @@
     }
 
     /** Puts the picks into the element, then reads the element back: what it was, what it is, and whether it holds. */
-    function saveElement(picks, el) {
+    function saveElement(picks, el, ctx) {
         var rows = [];
         var chain = Promise.resolve();
         picks.forEach(function (p) {
             chain = chain.then(function () { return el.apply(p.target, p.value); }).then(function (r) {
-                rows.push({ field: WHERE[p.target], before: plain(r.before), after: plain(r.after), ok: plain(r.after) === plain(p.value) });
+                rows.push({ field: WHERE[p.target] || fieldName(p.target, ctx), before: plain(r.before), after: plain(r.after), ok: plain(r.after) === plain(p.value) });
             });
         });
         return chain.then(function () {
@@ -215,7 +219,7 @@
      */
     function save(op, picks, ctx) {
         if (!picks.length) { return Promise.resolve({ ok: true, message: 'Nothing was chosen to use.', outputs: [] }); }
-        if (ctx.element) { return saveElement(picks, ctx.element); }
+        if (ctx.element) { return saveElement(picks, ctx.element, ctx); }
         var remote = {};
         var local = [];
         picks.forEach(function (p) {
@@ -248,6 +252,10 @@
 
     /** The name a person knows a field by. */
     function fieldName(target, ctx) {
+        if (target.indexOf('el:') === 0) {
+            var own = (((ctx && ctx.element && ctx.element.fields) || []).filter(function (f) { return 'el:' + f.id === target; })[0]);
+            return own ? own.label : 'Text';
+        }
         if (target.indexOf('tax:') === 0) {
             var tax = ((ctx && ctx.taxonomies) || []).filter(function (t) { return 'tax:' + t.name === target; })[0];
             return tax ? tax.label : 'Categories';

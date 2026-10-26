@@ -493,3 +493,7 @@ html body tr.dvx-vars-row[hidden], html body #davix-h2i-modal .davix-h2i-setting
 /* the only action of a tab: its name and what it does */
 .dvx-op-name { margin: 0 0 4px; }
 .dvx-op-hint { margin: 0 0 14px; font-size: 12px; color: var(--dvs-text-secondary); }
+
+/* a sidebar with one tab shows its name as plain text: nothing to choose, nothing to click */
+html body #davix-h2i-modal [data-dvx-drawer-tabs].is-label { border-bottom: 0 !important; padding: 14px 20px 0 !important; background: transparent !important; }
+html body #davix-h2i-modal .dvx-one-label { margin: 0; font-size: 15px; font-weight: 600; color: var(--dvs-text-heading, #fff); }

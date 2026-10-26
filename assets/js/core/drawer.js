@@ -59,6 +59,11 @@
                 if (!postMode || context !== 'post') { return; }
                 if (postMode.element) {
                     // one element of the page: only the actions that suit it
+                    if (postMode.element.fields) {
+                        // an element with texts of its own: one list of its fields, named as the builder names them
+                        if (tab.id === 'post-text') { tabs.push({ id: tab.id, label: postMode.element.label, tpl: t, norun: true }); }
+                        return;
+                    }
                     var suit = postMode.element.ops.filter(allowed);
                     if (tab.id === 'post-write' && suit.length) { tabs.push({ id: tab.id, label: postMode.element.label, ops: suit }); }
                     return;
@@ -375,7 +380,10 @@
         };
         // one tab is not a choice: no bar
         oneTab = tabs.length < 2;
-        tabsBox.hidden = oneTab;
+        // in a post's sidebar the only tab is shown as a label, not as a tab to choose
+        tabsBox.classList.toggle('is-label', oneTab && !!postMode);
+        tabsBox.hidden = oneTab && !postMode;
+        if (oneTab && postMode) { tabsBox.innerHTML = '<h3 class="dvx-one-label">' + esc(tabs[0].label) + '</h3>'; }
         selectTab(tabs[0]);
     }
 
@@ -434,7 +442,7 @@
     function leaveReview(again) {
         var host = Dvx.qs('[data-dvx-drawer-review]', drawer);
         if (host) { host.hidden = true; host.innerHTML = ''; }
-        panel.hidden = false; results.hidden = false; tabsBox.hidden = oneTab; runBtn.hidden = false; costEl.hidden = false;
+        panel.hidden = false; results.hidden = false; tabsBox.hidden = oneTab && !postMode; runBtn.hidden = false; costEl.hidden = false;
         drawer.classList.remove('is-reviewing');
         reviewing = null;
         syncBack();

@@ -36,6 +36,7 @@ final class Host {
                 array(
                     'frameUrl' => Embed::url( 0 ),
                     'logo'     => Assets::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ),
+                    'logoWhite' => Assets::url( 'image/logo/davix-h2i-logo-monochrome-white-transparent.svg' ),
                     'label'    => 'Davix H2I',
                 )
             ) . ';',
