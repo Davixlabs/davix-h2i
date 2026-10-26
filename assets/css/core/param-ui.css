@@ -29,7 +29,7 @@ html body .dvx-range input[type=number] { width: 84px !important; flex: none; mi
 
 .dvx-req { color: var(--dvs-danger, #e5484d); margin-left: 3px; font-weight: 700; }
 /* back to default: a small icon button, as the others beside a field's name */
-.dvx-reset { width: 28px; height: 28px; margin: -4px 0 -4px 4px; vertical-align: middle; flex: 0 0 auto; }
+.dvx-reset { width: 28px; height: 28px; margin: 0 0 0 4px; vertical-align: middle; flex: 0 0 auto; }
 .dvx-reset[hidden] { display: none; }
 
 /* the { } variables button beside a label, and its menu */
@@ -80,3 +80,8 @@ html body #davix-h2i-modal .dvx-range input[type=range]::-webkit-slider-thumb, h
 html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-range input[type=number] { flex: none !important; width: 84px !important; max-width: 84px !important; min-width: 0 !important; }
 html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-range input[type=range] { flex: 1 1 auto !important; width: auto !important; min-width: 80px !important; }
 html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-color > input[type=text] { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; }
+
+/* the name of a field and the icons beside it (reset, preview, variables, expand) share one centre line */
+html body .davix-h2i-field-header { display: flex; align-items: center; }
+html body .davix-h2i-field-header > label, html body .davix-h2i-field-header > .davix-h2i-label { margin: 0 !important; line-height: 1.2; align-items: center; }
+html body .davix-h2i-field-header > .dvx-reset { margin: 0 0 0 4px; }
