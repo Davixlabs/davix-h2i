@@ -24,3 +24,21 @@
 @media (min-width: 640px) {
   .dvx-md-row { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto; align-items: center; }
 }
+
+/* the first step: the file and the options of the reading */
+.dvx-md-read { display: flex; align-items: center; gap: 14px; margin-bottom: var(--dvs-sp-3, 12px); padding: 12px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); }
+.dvx-md-prev { flex: 0 0 72px; width: 72px; height: 72px; overflow: hidden; border-radius: 8px; background: var(--dvs-surface-3); display: flex; align-items: center; justify-content: center; }
+.dvx-md-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.dvx-md-read__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dvx-md-read__body strong { overflow-wrap: anywhere; color: var(--dvs-text-heading); font-size: 14px; }
+.dvx-md-opts { display: flex; flex-direction: column; gap: 10px; margin: var(--dvs-sp-3, 12px) 0; }
+.dvx-md-opt { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--dvs-text-primary); cursor: pointer; }
+
+/* room between the parts of the tags screen */
+.dvx-md-head { margin: 22px 0 14px; padding-top: 4px; }
+.dvx-md-groups { gap: 12px; margin-top: 4px; }
+.dvx-md-group > summary { padding: 12px 14px; }
+.dvx-md-row { padding: 12px 14px; gap: 8px; }
+.dvx-md-row__name { gap: 6px 10px; }
+.dvx-md-summary { margin: 16px 0 4px; padding: 10px 14px; }
+.dvx-md-lock { display: inline-flex; align-items: center; justify-content: center; color: var(--dvs-text-muted); width: 22px; }

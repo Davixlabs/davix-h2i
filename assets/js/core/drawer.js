@@ -196,7 +196,7 @@
                 box.insertBefore(slot, box.firstChild);
                 runBtn.disabled = true;
                 costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost) : '';
-                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, ready: function () { if (actionOp === op) { runBtn.disabled = false; } } });
+                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, info: infos[0], setRun: function (on) { if (actionOp === op) { runBtn.disabled = !on; } }, stage: syncBack });
                 return;
             }
             var f = box.querySelector('[data-op-form]');
@@ -306,15 +306,17 @@
 
     /** The arrow shows while a result is being looked at (it goes back to the options) or when this sidebar was opened from another one. */
     function syncBack() {
-        var inReview = !!(reviewing && reviewing.canBack());
+        var inReview = !!(reviewing && reviewing.canBack()) || !!(flowCtl && flowCtl.canBack && flowCtl.canBack());
         Dvx.qsa('[data-dvx-drawer-back]', drawer).forEach(function (b) {
             b.hidden = !(inReview || backTo);
-            b.title = inReview ? 'Back to the options' : (backTo && backTo.label ? backTo.label : 'Back');
+            b.title = inReview ? 'Back' : (backTo && backTo.label ? backTo.label : 'Back');
         });
     }
 
     function goBack() {
         if (reviewing && reviewing.canBack()) { reviewing.back(); return; }
+        // a screen of an action that has steps (the metadata): back to its first step
+        if (flowCtl && flowCtl.canBack && flowCtl.canBack()) { flowCtl.back(); return; }
         var b = backTo;
         if (!b) { return; }
         if (reviewing) { reviewing.discard(); leaveReview(false); }
