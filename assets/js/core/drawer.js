@@ -8,6 +8,7 @@
 
     var drawer, backdrop, tabsBox, panel, results, runBtn, costEl;
     var oneTab = false;
+    var runLabel = 'Run'; // what the main button says: an action with steps (the metadata) says Read first
     var backTo = null; // where the Back button leads: { label, run } of the sidebar that opened this one
     var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
@@ -177,6 +178,8 @@
 
     function loadForm(op, box) {
         Dvx.setVarScope(scopeOfWhatIsOpen());
+        runLabel = 'Run';
+        runBtn.textContent = runLabel;
         actionOp = op;
         extraSel = {};
         flowCtl = null;
@@ -196,7 +199,7 @@
                 box.insertBefore(slot, box.firstChild);
                 runBtn.disabled = true;
                 costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost) : '';
-                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, info: infos[0], setRun: function (on) { if (actionOp === op) { runBtn.disabled = !on; } }, stage: syncBack });
+                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, info: infos[0], setRun: function (on, label) { if (actionOp === op) { runBtn.disabled = !on; runLabel = label || 'Run'; runBtn.textContent = runLabel; } }, stage: syncBack });
                 return;
             }
             var f = box.querySelector('[data-op-form]');
@@ -454,6 +457,8 @@
     /** Runs the open action on the chosen files: one call per file, one call for all of them, or one call for a pair. */
     function runAction(done) {
         results.innerHTML = ''; // what an earlier run said is not the answer to this one
+        // an action with steps: the main button moves it to its next step (the first one reads the file) before anything runs
+        if (flowCtl && flowCtl.advance && flowCtl.advance(done)) { return; }
         if (!postMode && !creating && ids.length > (Dvx.config.maxReview || 50)) {
             // each result waits for the person's OK, so a very long list is done in several runs
             Dvx.toast('Choose up to ' + (Dvx.config.maxReview || 50) + ' files at a time: each result waits for your OK.', 'error');
@@ -517,7 +522,7 @@
         var ctx = { ids: ids.slice(), infos: infos, box: results, source: 'drawer', panel: panel, review: enterReview, fresh: retried, runAction: runAction, actionOp: function () { return actionOp; }, done: done };
         retried = false;
         runBtn.disabled = true; runBtn.textContent = Dvx.i18n.working;
-        var done = function () { runBtn.disabled = false; runBtn.textContent = 'Run'; };
+        var done = function () { runBtn.disabled = false; runBtn.textContent = runLabel; };
         if (activeTab && activeTab.ops) {
             if (!actionOp) { Dvx.toast('Choose an action first.', 'info'); done(); return; }
             runAction(done);

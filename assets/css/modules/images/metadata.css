@@ -42,3 +42,8 @@
 .dvx-md-row__name { gap: 6px 10px; }
 .dvx-md-summary { margin: 16px 0 4px; padding: 10px 14px; }
 .dvx-md-lock { display: inline-flex; align-items: center; justify-content: center; color: var(--dvs-text-muted); width: 22px; }
+
+/* the first step of the metadata: the file, the words, the options in a container of their own, then what follows */
+.dvx-md-read { margin-bottom: 16px; }
+.dvx-md-read + .description { margin: 0 0 16px; }
+.dvx-md-opts { margin: 0 0 20px; padding: 14px 16px; gap: 14px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); }

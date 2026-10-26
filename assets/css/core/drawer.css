@@ -480,3 +480,9 @@ html body tr.dvx-vars-row[hidden], html body #davix-h2i-modal .davix-h2i-setting
 /* small brand pill buttons (select all / deselect all) */
 .dvx-pill { display: inline-flex; align-items: center; padding: 5px 12px; border: 1px solid rgba(255, 100, 180, 0.45); border-radius: 999px; background: rgba(255, 100, 180, 0.08); color: var(--dvs-blue, #ff64b4); font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease; }
 .dvx-pill:hover, .dvx-pill:focus-visible { background: rgba(255, 100, 180, 0.18); box-shadow: 0 0 10px rgba(255, 100, 180, 0.25); outline: none; }
+
+/* even room between the parts of every screen in the sidebar: a container, the text above it, and the next container */
+#davix-h2i-modal .description { margin: 0 0 14px; line-height: 1.5; }
+#davix-h2i-modal .davix-h2i-field-group + .description, #davix-h2i-modal .dvx-toolbar { margin-top: 16px; }
+#davix-h2i-modal .dvx-frow { margin-bottom: 12px; }
+#davix-h2i-modal .davix-h2i-label { margin-bottom: 8px; }

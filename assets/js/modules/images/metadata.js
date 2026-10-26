@@ -36,33 +36,31 @@
         /** Step 1: the file and the options of the reading (the same the service offers in Studio), then Read. */
         function readScreen() {
             stage = 1;
-            ctx.setRun(false);
+            ctx.setRun(true, 'Read');
             ctx.stage();
             var mime = String(info.mime || '');
             var raw = ctx.read === 'images.metadata';
             slot.innerHTML = '<div class="dvx-md-read"><div class="dvx-md-prev">' + (info.thumb ? '<img src="' + esc(info.thumb) + '" alt="" />' : '') + '</div>' +
                 '<div class="dvx-md-read__body"><strong>' + esc(info.filename || info.title || 'This file') + '</strong><span class="dvx-muted">' + esc([mime.split('/').pop().toUpperCase(), size(info.size)].filter(Boolean).join(' · ')) + '</span></div></div>' +
-                '<p class="description">First the file is read and you see every tag it carries. Nothing is changed until you choose what to change and press Run. You can also just read it and go back.</p>' +
+                '<p class="description">First the file is read and you see every tag it carries. Nothing is changed until you choose what to change and press Run. Press Read to read it; you can also just read it and go back.</p>' +
                 (raw ? '<div class="davix-h2i-field-group dvx-md-opts"><label class="dvx-md-opt"><input type="checkbox" class="dvx-check" data-md-opt="includeRawExif"' + (options.includeRawExif ? ' checked' : '') + ' /> <span>Include the raw EXIF data</span></label>' +
-                    '<label class="dvx-md-opt"><input type="checkbox" class="dvx-check" data-md-opt="normalizeOrientation"' + (options.normalizeOrientation ? ' checked' : '') + ' /> <span>Report the size as the picture is shown (after its EXIF turn)</span></label></div>' : '') +
-                '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-md-read>Read the metadata</button></div>';
+                    '<label class="dvx-md-opt"><input type="checkbox" class="dvx-check" data-md-opt="normalizeOrientation"' + (options.normalizeOrientation ? ' checked' : '') + ' /> <span>Report the size as the picture is shown (after its EXIF turn)</span></label></div>' : '');
         }
 
-        function read(button) {
-            button.disabled = true;
-            button.textContent = 'Reading…';
+        function read(done) {
             var params = {};
             Object.keys(options).forEach(function (k) { if (options[k]) { params[k] = true; } });
-            Dvx.runOperation({ operation: ctx.read, object_id: ctx.id, params: params, source: 'drawer' }).then(function (out) {
+            Dvx.runOperation({ operation: ctx.read, object_id: ctx.id, params: params, source: 'drawer', fresh: true }).then(function (out) {
                 var file = out && out.ok ? findFile(out.data) : null;
-                if (!file) { Dvx.toast((out && out.message) || 'The metadata could not be read.', 'error'); button.disabled = false; button.textContent = 'Read the metadata'; return; }
+                if (!file) { Dvx.toast((out && out.message) || 'The metadata could not be read.', 'error'); done(); return; }
                 state = { tags: file.tags, writable: file.writable !== false, risks: file.risks || {}, groups: file.groups || [], clean: '', removedGroups: {}, removed: {}, changed: {}, filter: '' };
                 stage = 2;
                 draw();
-                ctx.setRun(true);
+                ctx.setRun(true, 'Run');
+                done();
                 ctx.stage();
                 addPreset();
-            }).catch(function (err) { Dvx.toast(err.message, 'error'); button.disabled = false; button.textContent = 'Read the metadata'; });
+            }).catch(function (err) { Dvx.toast(err.message, 'error'); done(); });
         }
 
         /** A preset of this endpoint decides what to remove, change or clean: it is applied to the choices on screen, which can still be changed. */
@@ -176,11 +174,6 @@
             refreshSummary();
         }
 
-        slot.addEventListener('click', function (e) {
-            var rd = e.target.closest('[data-md-read]');
-            if (rd) { read(rd); }
-        });
-
         slot.addEventListener('input', function (e) {
             var row = e.target.closest('.dvx-md-row');
             if (e.target.matches('[data-md-value]') && row) {
@@ -220,6 +213,8 @@
         return {
             /** From the tags back to the reading options. */
             back: function () { readScreen(); },
+            /** The main button of the sidebar, at the first step: read the file. */
+            advance: function (done) { if (stage !== 1) { return false; } read(done); return true; },
             canBack: function () { return stage === 2; },
             /** Only what the person decided is sent. */
             collect: function () {

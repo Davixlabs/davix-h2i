@@ -45,3 +45,7 @@ html body .dvx-frow__do select.dvx-frow__lang { flex: 0 0 13em !important; width
 /* the language list is drawn by the plugin's own dropdown (a button and a menu next to the real select): they get the same width */
 html body .dvx-frow__do .dvs-select-trigger:has(~ select.dvx-frow__lang),
 html body .dvx-frow__do .dvs-select-menu:has(~ select.dvx-frow__lang) { flex: 0 0 13em !important; width: 13em !important; min-width: 0 !important; max-width: 100% !important; }
+
+/* the language list is only there for an action that needs a language (the button the plugin draws for it follows the real list) */
+html body .dvx-frow__do .dvs-select-trigger:has(~ select.dvx-frow__lang[hidden]),
+html body .dvx-frow__do .dvs-select-menu:has(~ select.dvx-frow__lang[hidden]) { display: none !important; }
