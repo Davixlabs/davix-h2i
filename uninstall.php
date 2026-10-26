@@ -38,13 +38,13 @@ function davix_h2i_remove_site_data() {
         }
     }
 
-    foreach ( array( 'connection', 'runtime', 'images', 'ai', 'pdf', 'render', 'auto', 'delivery', 'notify' ) as $section ) {
+    foreach ( array( 'connection', 'runtime', 'images', 'ai', 'pdf', 'render', 'auto', 'delivery', 'notify', 'wizard' ) as $section ) {
         delete_option( 'davix_h2i_' . $section );
     }
     foreach ( array( 'davix_h2i_key', 'davix_h2i_version', 'davix_h2i_db_version', 'davix_h2i_limits_at', 'davix_h2i_auto_migrated', 'davix_h2i_usage_told', 'davix_h2i_bulk_plans', 'davix_h2i_deleted_originals' ) as $option ) {
         delete_option( $option );
     }
-    foreach ( array( 'davix_h2i_limits', 'davix_h2i_ai_caps', 'davix_h2i_usage', 'davix_h2i_health', 'davix_h2i_queue_paused', 'davix_h2i_worker_lock', 'davix_h2i_latest_release', 'davix_h2i_modern_counts', 'davix_h2i_nt_failed', 'davix_h2i_nt_failed_count', 'davix_h2i_nt_paused_quota', 'davix_h2i_nt_paused_auth' ) as $transient ) {
+    foreach ( array( 'davix_h2i_activated', 'davix_h2i_limits', 'davix_h2i_ai_caps', 'davix_h2i_usage', 'davix_h2i_health', 'davix_h2i_queue_paused', 'davix_h2i_worker_lock', 'davix_h2i_latest_release', 'davix_h2i_modern_counts', 'davix_h2i_nt_failed', 'davix_h2i_nt_failed_count', 'davix_h2i_nt_paused_quota', 'davix_h2i_nt_paused_auth' ) as $transient ) {
         delete_transient( $transient );
     }
 

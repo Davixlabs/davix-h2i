@@ -106,7 +106,7 @@ dvx_ok( false !== strpos( $button, 'davix-admin-header-setup' ) && false !== str
 ob_start();
 ( new \DavixWP\Modules\Setup\SetupModule( array() ) )->overview_notice();
 $notice = ob_get_clean();
-dvx_ok( false !== strpos( $notice, 'not finished' ) && false !== strpos( $notice, 'tab=setup' ), 'wizard: Overview says the setup is not finished and links to it' );
+dvx_ok( false !== strpos( $notice, 'not finished' ) && false !== strpos( $notice, 'page=davix-h2i-setup' ), 'wizard: Overview says the setup is not finished and links to it' );
 
 update_option( 'davix_h2i_wizard', array( 'status' => 'new', 'step' => 0, 'answers' => array() ), false );
 Options::flush_cache();
@@ -123,9 +123,12 @@ dvx_ok( State::DONE === $st['status'] && $st['finished_at'] > 0, 'wizard: finish
 State::save( 2, array() );
 dvx_ok( State::DONE === State::status(), 'wizard: a finished setup is not started again by a stray save' );
 
-// the Quick setup tab is gone, the wizard is in its place
+// the wizard is a page of its own, not a tab
 $tabs = \DavixWP\Core\Services::get( 'context' )->tabs();
-dvx_ok( isset( $tabs['setup'] ) && 'Setup wizard' === $tabs['setup']['label'], 'wizard: the setup tab is the wizard (Quick setup is gone)' );
+dvx_ok( ! isset( $tabs['setup'] ), 'wizard: there is no setup tab (it is a full page)' );
+dvx_ok( false !== strpos( \DavixWP\Modules\Setup\Admin\Page::url(), 'page=davix-h2i-setup' ), 'wizard: the page has its own address' );
+$uninstall = (string) file_get_contents( dirname( __DIR__, 2 ) . '/uninstall.php' );
+dvx_ok( false !== strpos( $uninstall, 'wizard' ), 'wizard: removing the plugin with its data removes the wizard state, so it shows again after a new install' );
 delete_option( 'davix_h2i_wizard' );
 Options::flush_cache();
 AutoRules::save( array() );

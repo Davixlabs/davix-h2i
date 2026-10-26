@@ -289,6 +289,10 @@
                 '<p class="dvx-wz-done__hint">Pictures you already have are not changed. Tick them in the Media Library and choose Davix H2I to work on them.</p></div>';
         }
 
+        // leaving by the link at the top saves the answers first
+        var exit = Dvx.qs('[data-wz-exit]');
+        if (exit) { exit.addEventListener('click', function (e) { e.preventDefault(); save(true).then(function () { window.location.href = exit.href; }); }); }
+
         render();
     }
 })();

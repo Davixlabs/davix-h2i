@@ -73,6 +73,8 @@ final class Assets {
         if ( Embed::SCREEN === $hook ) {
             $screens = array( 'drawer', 'embed' );
         }
+        // a module with a page of its own (the setup wizard) says which screens that page is
+        $screens = (array) apply_filters( 'davix_h2i_screens_for_hook', $screens, $hook );
         if ( ! $screens ) {
             return;
         }

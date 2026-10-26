@@ -15,7 +15,6 @@ The work on files you already have happens in the **Media Library**. The plugin'
 | Tab | What it does |
 |---|---|
 | **Overview** | Your plan and what is left (with buttons to the full usage and your subscription in the customer portal), library health, recent activity, warnings, shortcuts |
-| **Setup wizard** | Step by step: connect, how files are changed, pictures, alt text, posts, PDFs and alerts |
 | **Automatic** | Every rule that runs by itself, in a tab for images, PDFs, other files, posts, pages, products and templates |
 | **AI** | **Settings** (language and tone) and **Status** |
 | **History** | Everything you did through this plugin |
@@ -114,7 +113,7 @@ On the edit screen of a post, page or product there is a **Davix H2I** box (in t
 
 ## Setup wizard
 
-The **Setup wizard** takes you from the API key to a plugin that works by itself, in steps. Nothing on your site changes until you press **Finish** on the last step, and your answers are saved at every step, so you can leave (**Save and leave**) and come back to the same place.
+The **Setup wizard** is a full page of its own, not a tab. It opens by itself the first time after the plugin is activated. Until you finish it, a **Finish setup** button in the header and a notice on Overview lead back to it. Once finished it is never shown again (unless the plugin is removed with all its data and installed again). It takes you from the API key to a plugin that works by itself, in steps. Nothing on your site changes until you press **Finish** on the last step, and your answers are saved at every step, so you can leave (**Save and leave**) and come back to the same place.
 
 1. **Welcome**: what you will get.
 2. **Connect**: paste the API key from your Dashboard and press **Test**. You can only go on once it works. A key that is already saved is shown as connected, and you can test it again or use another one.

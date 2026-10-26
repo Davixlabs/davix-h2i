@@ -420,8 +420,9 @@ body.davix-h2i-admin-page .wrap > h1.wp-heading-inline {
 }
 
 /* The setup button: in the header, between the plan and the docs, for as long as the setup wizard is not finished. It is never hidden, at any width. */
-.davix-admin-header-setup { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; font-size: var(--dvs-text-sm); font-weight: 700; color: #fff; text-decoration: none; white-space: nowrap; background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #4da3ff)); border-radius: 999px; box-shadow: 0 0 14px rgba(255, 100, 180, 0.35); flex: none; transition: transform .15s ease, box-shadow .15s ease; }
-.davix-admin-header-setup:hover, .davix-admin-header-setup:focus-visible { color: #fff; transform: translateY(-1px); box-shadow: 0 0 20px rgba(255, 100, 180, 0.55); outline: 0; text-decoration: none; }
+.davix-admin-header-setup { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 10px; font-size: var(--dvs-text-sm); font-weight: 700; color: #000; text-decoration: none; white-space: nowrap; background: linear-gradient(135deg, var(--dvs-blue, #ff64b4), var(--dvs-pink, #4da3ff)); border-radius: 999px; box-shadow: 0 0 14px rgba(255, 100, 180, 0.35); flex: none; transition: transform .15s ease, box-shadow .15s ease; }
+.davix-admin-header-setup:hover, .davix-admin-header-setup:focus-visible { color: #000; transform: translateY(-1px); box-shadow: 0 0 20px rgba(255, 100, 180, 0.55); outline: 0; text-decoration: none; }
+.davix-admin-header-setup .dashicons, .davix-admin-header-setup__long, .davix-admin-header-setup__short { color: #000; }
 .davix-admin-header-setup .dashicons { width: 16px; height: 16px; font-size: 16px; }
 .davix-admin-header-setup__dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; background: #ffd23f; border: 2px solid var(--dvs-bg-dark, #0b0d10); border-radius: 50%; }
 .davix-admin-header-setup__short { display: none; }

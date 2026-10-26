@@ -28,6 +28,7 @@ final class Installer {
         self::create_tables();
         self::schedule();
         update_option( 'davix_h2i_version', DAVIX_H2I_VERSION, false );
+        set_transient( 'davix_h2i_activated', 1, 60 ); // the first screen after activation can be a guided setup
     }
 
     public static function deactivate() {
