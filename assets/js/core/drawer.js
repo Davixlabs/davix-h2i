@@ -117,7 +117,8 @@
             // the mode choice that sits next to this field (the Image tab has two: one for the steps, one for the single action)
             var scope = box.parentNode;
             var select = Dvx.qs('[data-dvx-drawer-mode], #dvx-drawer-image-mode', scope);
-            box.hidden = !(select && select.value === 'copy' && ids.length === 1);
+            var result = select && select.closest('[data-dvx-result]');
+            box.hidden = !(select && select.value === 'copy' && ids.length === 1) || !!(result && result.hidden);
         });
     }
 
@@ -199,7 +200,7 @@
                 box.insertBefore(slot, box.firstChild);
                 runBtn.disabled = true;
                 costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost) : '';
-                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, info: infos[0], setRun: function (on, label) { if (actionOp === op) { runBtn.disabled = !on; runLabel = label || 'Run'; runBtn.textContent = runLabel; } }, stage: syncBack });
+                flowCtl = flows[res.flow].mount(slot, { id: ids[0], op: op, read: res.read, info: infos[0], setRun: function (on, label) { if (actionOp === op) { runBtn.disabled = !on; runLabel = label || 'Run'; runBtn.textContent = runLabel; } }, stage: syncBack, output: function (on) { var g = Dvx.qs('[data-dvx-result]', box); if (g) { g.hidden = !on; } syncCopyName(); } });
                 return;
             }
             var f = box.querySelector('[data-op-form]');

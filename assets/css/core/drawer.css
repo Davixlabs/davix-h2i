@@ -486,3 +486,6 @@ html body tr.dvx-vars-row[hidden], html body #davix-h2i-modal .davix-h2i-setting
 #davix-h2i-modal .davix-h2i-field-group + .description, #davix-h2i-modal .dvx-toolbar { margin-top: 16px; }
 #davix-h2i-modal .dvx-frow { margin-bottom: 12px; }
 #davix-h2i-modal .davix-h2i-label { margin-bottom: 8px; }
+
+/* what the Result choice holds is not shown when the step has no file to make */
+#davix-h2i-modal [data-dvx-result][hidden] { display: none !important; }

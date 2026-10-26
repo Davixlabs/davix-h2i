@@ -37,6 +37,7 @@
         function readScreen() {
             stage = 1;
             ctx.setRun(true, 'Read');
+            ctx.output(false); // reading makes no file: there is nothing to say about where it goes
             ctx.stage();
             var mime = String(info.mime || '');
             var raw = ctx.read === 'images.metadata';
@@ -57,6 +58,7 @@
                 stage = 2;
                 draw();
                 ctx.setRun(true, 'Run');
+                ctx.output(true);
                 done();
                 ctx.stage();
                 addPreset();
