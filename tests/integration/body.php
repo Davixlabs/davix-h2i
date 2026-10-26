@@ -31,3 +31,18 @@ dvx_ok( ! is_wp_error( $changes ) && $changes[0]['ok'] && false !== strpos( get_
 $changes = Fields::write( $body_post, array( 'content' => 'One paragraph only.' ) );
 dvx_ok( ! is_wp_error( $changes ) && ! $changes[0]['ok'], 'body: a text with another number of paragraphs is reported as not saved' );
 wp_delete_post( $body_post, true );
+
+// links and formatting inside a paragraph are kept as marks, and go back where the words are
+$inline = '<!-- wp:paragraph --><p>See <a href="https://example.com/a?x=1&amp;y=2" target="_blank">our shop</a> for <strong>good</strong> thing.<br>Bye.</p><!-- /wp:paragraph -->';
+$marked = Body::text( $inline );
+dvx_ok( 'See [[1]]our shop[[/1]] for [[2]]good[[/2]] thing.[[br]]Bye.' === $marked, 'body: links and formatting are marks in the text' );
+$back = Body::replace( $inline, 'Visit [[1]]our shop[[/1]] for [[2]]great[[/2]] things.[[br]]Bye.' );
+dvx_ok( is_string( $back ) && false !== strpos( $back, '<a href="https://example.com/a?x=1&amp;y=2" target="_blank">our shop</a>' ) && false !== strpos( $back, '<strong>great</strong> things.<br>Bye.' ), 'body: the link, the bold and the line break come back with the new words' );
+$moved = Body::replace( $inline, 'Pour [[2]]de bonnes[[/2]] choses, voir [[1]]notre boutique[[/1]].[[br]]Salut.' );
+dvx_ok( is_string( $moved ) && false !== strpos( $moved, '<a href="https://example.com/a?x=1&amp;y=2" target="_blank">notre boutique</a>' ) && false !== strpos( $moved, '<strong>de bonnes</strong>' ), 'body: the tags move with the words' );
+$lost = Body::replace( $inline, 'Visit our shop for great things. Bye.' );
+dvx_ok( is_string( $lost ) && false === strpos( $lost, '<a ' ) && false !== strpos( $lost, 'Visit our shop for great things. Bye.' ), 'body: when the marks are gone the words are written as plain text' );
+$half = Body::replace( $inline, 'Visit [[1]]our shop for [[2]]great[[/2]] things.[[br]]Bye.' );
+dvx_ok( is_string( $half ) && false === strpos( $half, '<a ' ) && false === strpos( $half, '[[' ), 'body: marks that do not match are dropped, never written as they are' );
+$req = \DavixWP\Modules\Ai\Writer::request( array( 'task' => 'translate', 'field' => 'content', 'text' => $marked, 'language' => 'French' ) );
+dvx_ok( false !== strpos( $req['messages'][0]['content'], 'keep every one of them' ), 'body: the writing prompt tells the service to keep the marks' );

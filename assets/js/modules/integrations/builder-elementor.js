@@ -63,7 +63,34 @@
             if (!text) { return; }
             out.push({ id: name, label: c.label || name, text: text, heading: type === 'heading', wysiwyg: c.type === 'wysiwyg' });
         });
+        // the texts of repeater items (the tabs of tabs, the items of an accordion or an icon list ...): one row for each text of each item
+        Object.keys(controls).forEach(function (name) {
+            var c = controls[name];
+            if (!c || c.type !== 'repeater' || SKIP[name] || c.tab !== 'content') { return; }
+            var items = container.settings.get(name);
+            var models = items && items.models ? items.models : [];
+            var fields = Array.isArray(c.fields) ? c.fields : Object.keys(c.fields || {}).map(function (k) { var f = c.fields[k]; f.name = f.name || k; return f; });
+            models.forEach(function (item, i) {
+                fields.forEach(function (f) {
+                    if (!f || SKIP[f.name] || f.name.charAt(0) === '_' || /css_id|video_link|_custom|_url$/.test(f.name) || ['text', 'textarea', 'wysiwyg'].indexOf(f.type) < 0) { return; }
+                    var value = item.get(f.name);
+                    var text = typeof value === 'string' ? plain(value) : '';
+                    if (!text) { return; }
+                    out.push({ id: name + '--' + i + '--' + f.name, label: (c.label || name) + ' ' + (i + 1) + ' – ' + (f.label || f.name), text: text, wysiwyg: f.type === 'wysiwyg', repeater: { name: name, index: i, field: f.name } });
+                });
+            });
+        });
         return out;
+    }
+
+    /** The settings of the thing a text field lives in (the widget, or one item of a repeater) and the setting's name. */
+    function holder(container, meta, name) {
+        if (meta.repeater) {
+            var list = container.repeaters && container.repeaters[meta.repeater.name];
+            var item = list && list.children && list.children[meta.repeater.index];
+            return item ? { box: item, key: meta.repeater.field, read: function () { return plain(item.settings.get(meta.repeater.field)); } } : null;
+        }
+        return { box: container, key: name, read: function () { var v = container.settings.get(name); return plain(meta.atomic ? unwrap(v) : v); } };
     }
 
     /** Puts a made image into the image widget. */
@@ -113,11 +140,13 @@
             apply: function (target, value) {
                 var name = target.replace(/^el:/, '');
                 var meta = fields.filter(function (f) { return f.id === name; })[0] || {};
-                var read = function () { var v = container.settings.get(name); return plain(meta.atomic ? unwrap(v) : v); };
+                var at = holder(container, meta, name);
+                if (!at) { return { before: '', after: '' }; }
+                var read = at.read;
                 var before = read();
                 var settings = {};
-                settings[name] = meta.atomic ? { $$type: 'escaped-html', value: escaped(value) } : (meta.wysiwyg ? '<p>' + escaped(value) + '</p>' : String(value));
-                $e.run('document/elements/settings', { container: container, settings: settings });
+                settings[at.key] = meta.atomic ? { $$type: 'escaped-html', value: escaped(value) } : (meta.wysiwyg ? '<p>' + escaped(value) + '</p>' : String(value));
+                $e.run('document/elements/settings', { container: at.box, settings: settings });
                 return { before: before, after: read() };
             }
         });

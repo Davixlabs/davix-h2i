@@ -233,7 +233,7 @@ final class CoreRoutes {
     public static function run_commit( \WP_REST_Request $r ) {
         $out = Executor::commit(
             (string) $r->get_param( 'token' ),
-            array( 'mode' => (string) $r->get_param( 'mode' ), 'name' => sanitize_text_field( (string) $r->get_param( 'name' ) ), 'place' => sanitize_key( (string) $r->get_param( 'place' ) ), 'only' => is_array( $r->get_param( 'only' ) ) ? array_map( 'intval', $r->get_param( 'only' ) ) : null )
+            array( 'mode' => (string) $r->get_param( 'mode' ), 'name' => sanitize_text_field( (string) $r->get_param( 'name' ) ), 'place' => preg_replace( '/[^a-z0-9_:\-]/', '', strtolower( (string) $r->get_param( 'place' ) ) ), 'only' => is_array( $r->get_param( 'only' ) ) ? array_map( 'intval', $r->get_param( 'only' ) ) : null )
         );
         return self::present( $out );
     }

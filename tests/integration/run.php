@@ -478,6 +478,7 @@ require __DIR__ . '/recovery.php'; // keeping the original of a changed file, an
 require __DIR__ . '/make.php'; // the image variables of a template, and where a new image goes
 require __DIR__ . '/chips-more.php'; // every chip setting
 require __DIR__ . '/render-variables.php'; // site variables of the render actions
+require __DIR__ . '/swap.php'; // the files of a post, and putting a new file in the place of an old one
 require __DIR__ . '/social.php'; // the social image of a post (last: it defines the SEO plugin's constant)
 
 false !== $dvx_saved_raw ? update_option( KeyStore::OPTION, $dvx_saved_raw, false ) : delete_option( KeyStore::OPTION );

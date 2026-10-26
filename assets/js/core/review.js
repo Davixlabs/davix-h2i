@@ -249,6 +249,9 @@
             if (f.mime.indexOf('image/') === 0) {
                 preview.innerHTML = '<img class="dvx-rv-img" src="' + esc(f.url) + '" alt="' + esc(r.title) + '" title="Click to open full screen" />';
                 preview.firstChild.addEventListener('click', open);
+                // a small picture is shown big and sharp; a normal one smoothly; one that cannot be loaded says so
+                preview.firstChild.addEventListener('load', function () { if (this.naturalWidth > 160 || this.naturalHeight > 160) { this.classList.add('is-large'); } });
+                preview.firstChild.addEventListener('error', function () { preview.innerHTML = '<div class="dvx-rv-plain">' + ICON_FILE + '<span>' + esc(f.name) + '</span></div>'; });
             } else if (f.mime === 'application/pdf') {
                 preview.innerHTML = '<iframe class="dvx-rv-pdf" src="' + esc(f.url) + '#view=FitH" title="' + esc(r.title) + '"></iframe><button type="button" class="dvs-btn dvx-rv-expand">Open full screen</button>';
                 preview.querySelector('.dvx-rv-expand').addEventListener('click', open);

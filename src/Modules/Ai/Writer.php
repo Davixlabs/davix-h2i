@@ -78,6 +78,7 @@ final class Writer {
         $system = 'You are the writing tool inside a website editor. ' . $job . ' ' . $what . ' '
             . 'Answer with the text only: no quotes around it, no label, no explanation, no markdown. '
             . ( in_array( $task, array( 'rewrite', 'fix', 'translate', 'shorter', 'longer' ), true ) && false !== strpos( $text, "\n\n" ) ? 'Keep exactly the same number of paragraphs, separated by a blank line. ' : '' )
+            . ( false !== strpos( $text, '[[' ) ? 'Marks like [[1]], [[/1]] and [[br]] stand for links and formatting: keep every one of them exactly, around the same words (move them with the words if the words move). ' : '' )
             . ( '' !== $lang && 'translate' !== $task ? 'Write in ' . $lang . '. ' : '' );
         $user = '';
         if ( '' !== $text ) {

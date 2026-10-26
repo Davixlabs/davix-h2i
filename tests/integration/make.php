@@ -46,7 +46,7 @@ if ( class_exists( 'WC_Product_Simple' ) ) {
     $route = new ReflectionMethod( 'DavixWP\Modules\Integrations\Rest\Routes', 'context_for' );
     $route->setAccessible( true );
     $ctx = $route->invoke( null, $pid );
-    dvx_ok( 2 === count( $ctx['imageVars'] ) && array( 'featured', 'gallery' ) === wp_list_pluck( $ctx['places'], 'id' ), 'make: the sidebar is told the image variables and where a new image can go' );
+    dvx_ok( 2 === count( $ctx['imageVars'] ) && array( 'featured', 'gallery' ) === array_values( array_filter( wp_list_pluck( $ctx['places'], 'id' ), function ( $id ) { return 0 !== strpos( $id, 'replace:' ); } ) ), 'make: the sidebar is told the image variables and where a new image can go' );
 
     // where a new image goes
     $outcome = array( 'attachment_ids' => array( $new['id'] ) );
@@ -65,7 +65,7 @@ if ( class_exists( 'WC_Product_Simple' ) ) {
 // a post has a featured image and no gallery
 $post = wp_insert_post( array( 'post_title' => 'Dvx make post', 'post_status' => 'publish' ) );
 $img  = AttachmentWriter::import( dvx_make_jpeg( 300, 200, 90 ), array( 'filename' => 'dvx-make-post.jpg', 'mime' => 'image/jpeg' ) );
-dvx_ok( array( 'featured' ) === wp_list_pluck( Placement::places( get_post( $post ) ), 'id' ), 'make: a post can have a featured image, and no gallery' );
+dvx_ok( array( 'featured' ) === array_values( array_filter( wp_list_pluck( Placement::places( get_post( $post ) ), 'id' ), function ( $id ) { return 0 !== strpos( $id, 'replace:' ); } ) ), 'make: a post can have a featured image, and no gallery' );
 Placement::apply( array( 'attachment_ids' => array( $img['id'] ) ), array( 'post_id' => $post, 'place' => 'featured' ) );
 dvx_ok( (int) $img['id'] === (int) get_post_thumbnail_id( $post ), 'make: the new image becomes the featured image' );
 Placement::apply( array( 'attachment_ids' => array( $img['id'] ) ), array( 'post_id' => $post, 'place' => 'gallery' ) );

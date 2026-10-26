@@ -30,6 +30,15 @@ final class Placement {
         if ( self::social_keys() ) {
             $out[] = array( 'id' => 'social', 'label' => __( 'Social image (shown when shared)', 'davix-h2i' ) );
         }
+        // or the place of a picture this post already uses: the new one is used everywhere that one was, and the old one stays in the Media Library
+        $shown = 0;
+        foreach ( Files::describe( $post->ID ) as $file ) {
+            if ( 'image' === $file['kind'] && $shown < 20 ) {
+                /* translators: %s: the name of a picture */
+                $out[] = array( 'id' => 'replace:' . $file['id'], 'label' => sprintf( __( 'Replace “%s” everywhere on this page', 'davix-h2i' ), $file['title'] ? $file['title'] : $file['file'] ) );
+                $shown++;
+            }
+        }
         return $out;
     }
 
@@ -53,6 +62,10 @@ final class Placement {
         }
         $allowed = wp_list_pluck( self::places( $post ), 'id' );
         if ( ! in_array( $req['place'], $allowed, true ) ) {
+            return;
+        }
+        if ( 0 === strpos( (string) $req['place'], 'replace:' ) ) {
+            Swap::replace( $post->ID, (int) substr( $req['place'], 8 ), $ids[0] );
             return;
         }
         if ( 'social' === $req['place'] ) {

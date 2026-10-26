@@ -13,7 +13,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Files {
 
-    const MAX_PER_POST = 80;
+    const MAX_PER_POST = 120;
 
     /** @return int[] attachment ids, of any kind of file */
     public static function ids( $post_id ) {
@@ -25,6 +25,10 @@ final class Files {
         $ids[] = (int) get_post_thumbnail_id( $post );
         foreach ( get_children( array( 'post_parent' => $post->ID, 'post_type' => 'attachment', 'fields' => 'ids', 'numberposts' => self::MAX_PER_POST ) ) as $child ) {
             $ids[] = (int) $child;
+        }
+        $ids = array_merge( $ids, MetaFiles::ids( $post->ID ) );
+        if ( preg_match_all( '/"(?:mediaId|attachmentId|imageId)":\s*(\d+)/', (string) $post->post_content, $mm ) ) {
+            $ids = array_merge( $ids, array_map( 'intval', $mm[1] ) );
         }
         // files the text links to or embeds: the address is looked up in the Media Library
         $haystack = (string) $post->post_content . ' ' . wp_json_encode( Builder::data( $post->ID ) );

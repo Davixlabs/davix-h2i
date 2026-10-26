@@ -77,13 +77,13 @@ final class Body {
             $refs   = array();
             self::refs( $blocks, $refs );
             foreach ( $refs as $block ) {
-                $out[] = array( 'text' => self::plain( (string) $block['innerHTML'] ) );
+                $out[] = array( 'text' => self::marked( (string) $block['innerHTML'] ) );
             }
             return $out;
         }
         foreach ( preg_split( '/\R{2,}/', $content ) as $chunk ) {
             if ( self::is_words( $chunk ) ) {
-                $out[] = array( 'text' => self::plain( $chunk ) );
+                $out[] = array( 'text' => self::marked( $chunk ) );
             }
         }
         return $out;
@@ -115,12 +115,123 @@ final class Body {
         return trim( preg_replace( '/\s+/', ' ', html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES, 'UTF-8' ) ) );
     }
 
+    /** The inline tags that are kept (a link, bold, italic ...): in the text they are marks like [[1]]word[[/1]], so the words can be written again and the tags put back. */
+    const INLINE = 'a|strong|b|em|i|u|s|del|ins|mark|code|sub|sup|small|span|kbd|abbr|cite|q';
+
+    /**
+     * The inline tags of a piece of markup, in order: kind (open, close, br, or drop for a tag with no partner), number, the tag as it was, where it is, how long.
+     *
+     * @return array[]
+     */
+    private static function scan( $html ) {
+        $out   = array();
+        $stack = array();
+        $n     = 0;
+        preg_match_all( '/<(\/?)(' . self::INLINE . ')\b[^>]*>|<br\s*\/?>/i', $html, $m, PREG_SET_ORDER | PREG_OFFSET_CAPTURE );
+        foreach ( $m as $hit ) {
+            $tag = $hit[0][0];
+            $row = array( 'kind' => 'br', 'id' => 0, 'tag' => $tag, 'pos' => $hit[0][1], 'len' => strlen( $tag ) );
+            if ( 0 !== stripos( $tag, '<br' ) ) {
+                if ( '' !== $hit[1][0] ) {
+                    $open = array_pop( $stack );
+                    if ( null === $open ) {
+                        $row['kind'] = 'drop';
+                    } else {
+                        $row['kind'] = 'close';
+                        $row['id']   = $open;
+                        $row['tag']  = '</' . strtolower( $hit[2][0] ) . '>';
+                    }
+                } else {
+                    $n++;
+                    $stack[]    = $n;
+                    $row['kind'] = 'open';
+                    $row['id']   = $n;
+                }
+            }
+            $out[] = $row;
+        }
+        // an opening tag that was never closed is not a mark
+        foreach ( $out as $i => $row ) {
+            if ( 'open' === $row['kind'] && in_array( $row['id'], $stack, true ) ) {
+                $out[ $i ]['kind'] = 'drop';
+            }
+        }
+        // closes of a dropped open (cannot happen once the stack is balanced) stay as they are
+        return $out;
+    }
+
+    private static function mark_of( $row ) {
+        return 'br' === $row['kind'] ? 'br' : ( 'close' === $row['kind'] ? '/' . $row['id'] : (string) $row['id'] );
+    }
+
+    /** The words of a paragraph with its inline tags as marks. */
+    private static function marked( $html ) {
+        $rows = self::scan( $html );
+        if ( ! $rows ) {
+            return self::plain( $html );
+        }
+        $text = '';
+        $at   = 0;
+        foreach ( $rows as $row ) {
+            $text .= substr( $html, $at, $row['pos'] - $at );
+            $text .= 'drop' === $row['kind'] ? '' : "\x01" . self::mark_of( $row ) . "\x02";
+            $at    = $row['pos'] + $row['len'];
+        }
+        $text .= substr( $html, $at );
+        return preg_replace( '/\x01(\/?\w+)\x02/', '[[$1]]', self::plain( $text ) );
+    }
+
     /** The same piece of markup with new words inside its paragraph or heading tag. */
     private static function inner( $html, $words ) {
-        $safe = esc_html( $words );
+        $wrap = array( '', '' );
+        $in   = $html;
         if ( preg_match( '/^(\s*<(p|h[1-6])\b[^>]*>)(.*)(<\/\2>\s*)$/is', $html, $m ) ) {
-            return $m[1] . $safe . $m[4];
+            $wrap = array( $m[1], $m[4] );
+            $in   = $m[3];
         }
-        return $safe;
+        return $wrap[0] . self::words( $in, $words ) . $wrap[1];
+    }
+
+    /** New words as markup: the marks go back to the tags they were made from, when they are all there; otherwise the words are plain. */
+    private static function words( $original, $words ) {
+        $by   = array();
+        $want = array();
+        foreach ( self::scan( $original ) as $row ) {
+            if ( 'drop' !== $row['kind'] ) {
+                $by[ self::mark_of( $row ) ] = $row['tag'];
+                $want[]                      = self::mark_of( $row );
+            }
+        }
+        $pieces = preg_split( '/(\[\[\/?(?:\d+|br)\]\])/', (string) $words, -1, PREG_SPLIT_DELIM_CAPTURE );
+        $marks  = array();
+        foreach ( $pieces as $piece ) {
+            if ( preg_match( '/^\[\[(\/?(?:\d+|br))\]\]$/', $piece, $mm ) ) {
+                $marks[] = $mm[1];
+            }
+        }
+        $a = $marks;
+        $b = $want;
+        sort( $a );
+        sort( $b );
+        $ok = $a === $b;
+        if ( $ok ) {
+            // every tag opens before it closes
+            $seen = array();
+            foreach ( $marks as $mk ) {
+                if ( '/' === $mk[0] && empty( $seen[ substr( $mk, 1 ) ] ) ) {
+                    $ok = false;
+                }
+                $seen[ $mk ] = true;
+            }
+        }
+        $html = '';
+        foreach ( $pieces as $piece ) {
+            if ( preg_match( '/^\[\[(\/?(?:\d+|br))\]\]$/', $piece, $mm ) ) {
+                $html .= $ok ? $by[ $mm[1] ] : '';
+            } else {
+                $html .= esc_html( $piece );
+            }
+        }
+        return $html;
     }
 }
