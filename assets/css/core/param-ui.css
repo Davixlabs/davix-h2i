@@ -85,3 +85,5 @@ html body #davix-h2i-modal .dvs-drawer-body table.form-table td .dvx-color > inp
 html body .davix-h2i-field-header { display: flex; align-items: center; }
 html body .davix-h2i-field-header > label, html body .davix-h2i-field-header > .davix-h2i-label { margin: 0 !important; line-height: 1.2; align-items: center; }
 html body .davix-h2i-field-header > .dvx-reset { margin: 0 0 0 4px; }
+/* beside a name that sits above its field (the name has a margin under it), the reset button carries the same margin, so both centre on one line */
+html body th > .dvx-reset, html body .davix-h2i-field-group > .dvx-reset { margin: 0 0 8px 4px; }

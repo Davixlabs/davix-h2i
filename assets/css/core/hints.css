@@ -21,3 +21,11 @@
 .hint-example code{display:block;padding:7px 9px;border-radius:8px;white-space:pre-wrap;word-break:break-word;}
 .hint-tip{margin-top:10px;display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:9px;background:var(--dvs-info-soft);color:var(--dvs-blue-light);font-size:12px;}
 .hint-tip svg{width:14px;height:14px;flex:none;margin-top:2px;}
+
+/* every scrolling area of the sidebar and its pop-ups (hints, menus, previews) uses the brand scrollbar, never the white native one */
+.hint-pop, .hint-pop *, #davix-h2i-modal, #davix-h2i-modal *, .dvx-tokmenu, .dvx-tokmenu *, .dvx-cp, .dvx-cp *, .dvx-wpvars__menu { color-scheme: dark; scrollbar-width: thin; scrollbar-color: var(--dvs-border-strong, #3a3f4b) transparent; }
+.hint-pop ::-webkit-scrollbar, #davix-h2i-modal ::-webkit-scrollbar, .dvx-tokmenu ::-webkit-scrollbar, .dvx-cp ::-webkit-scrollbar { width: 8px; height: 8px; }
+.hint-pop ::-webkit-scrollbar-thumb, #davix-h2i-modal ::-webkit-scrollbar-thumb, .dvx-tokmenu ::-webkit-scrollbar-thumb, .dvx-cp ::-webkit-scrollbar-thumb { background: var(--dvs-border-strong, #3a3f4b); border-radius: 8px; }
+.hint-pop ::-webkit-scrollbar-thumb:hover, #davix-h2i-modal ::-webkit-scrollbar-thumb:hover, .dvx-cp ::-webkit-scrollbar-thumb:hover { background: var(--dvs-text-muted, #6b7280); }
+.hint-pop ::-webkit-scrollbar-track, #davix-h2i-modal ::-webkit-scrollbar-track, .dvx-tokmenu ::-webkit-scrollbar-track, .dvx-cp ::-webkit-scrollbar-track { background: transparent; }
+.hint-pop ::-webkit-scrollbar-button, #davix-h2i-modal ::-webkit-scrollbar-button, .dvx-tokmenu ::-webkit-scrollbar-button, .dvx-cp ::-webkit-scrollbar-button { display: none; }
