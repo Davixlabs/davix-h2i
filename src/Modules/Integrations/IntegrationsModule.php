@@ -36,9 +36,9 @@ final class IntegrationsModule extends Module {
         $c->add_drawer_tab( array( 'id' => 'post-images', 'label' => __( 'Files', 'davix-h2i' ), 'order' => 5, 'mimes' => array(), 'context' => 'post', 'norun' => true, 'render' => function () {
             echo '<div data-dvx-post-images></div>';
         } ) );
-        $c->add_drawer_tab( array( 'id' => 'post-make', 'label' => __( 'Make', 'davix-h2i' ), 'order' => 6, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array( 'render.html-to-image', 'render.html-to-pdf', 'images.qr', 'ai.generation.generate' ) ) );
+        $c->add_drawer_tab( array( 'id' => 'post-make', 'label' => __( 'Make', 'davix-h2i' ), 'order' => 6, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array( 'ai.generation.generate', 'ai.generation.social', 'ai.generation.thumbnail', 'render.html-to-image', 'images.qr', 'render.html-to-pdf' ) ) );
         $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post', 'modules/integrations/post-fields', 'modules/integrations/post-files' ), 'deps' => array(), 'screens' => array( 'editor', 'embed', 'posts-list', 'drawer' ) ) );
-        $c->add_assets( 'davix-h2i-toolbar', array( 'css' => array(), 'js' => array( 'modules/integrations/toolbar' ), 'deps' => array( 'wp-hooks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-compose', 'wp-i18n', 'wp-data', 'wp-blocks' ), 'screens' => array( 'editor' ) ) );
+        $c->add_assets( 'davix-h2i-toolbar', array( 'css' => array(), 'js' => array( 'modules/integrations/toolbar' ), 'deps' => array( 'wp-hooks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-compose', 'wp-i18n', 'wp-data', 'wp-blocks', 'wp-plugins', 'wp-editor' ), 'screens' => array( 'editor' ) ) );
         // inside the sidebar's frame over a page builder, and the button in the builders' own bars
         $c->add_assets( 'davix-h2i-embed', array( 'css' => array(), 'js' => array( 'modules/integrations/embed' ), 'deps' => array( 'davix-h2i-post-0' ), 'screens' => array( 'embed' ) ) );
         // The bulk action "Davix H2I" of the Posts, Pages and Products lists.

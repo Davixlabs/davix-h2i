@@ -26,7 +26,22 @@ final class Placement {
         } elseif ( post_type_supports( $post->post_type, 'thumbnail' ) ) {
             $out[] = array( 'id' => 'featured', 'label' => __( 'Featured image (replaces the current one)', 'davix-h2i' ) );
         }
+        // the picture search engines and social networks show when the page is shared, in the SEO plugin that is in use
+        if ( self::social_keys() ) {
+            $out[] = array( 'id' => 'social', 'label' => __( 'Social image (shown when shared)', 'davix-h2i' ) );
+        }
         return $out;
+    }
+
+    /** @return array|null the meta keys of the SEO plugin's social image: url, id */
+    private static function social_keys() {
+        if ( defined( 'WPSEO_VERSION' ) ) {
+            return array( 'url' => '_yoast_wpseo_opengraph-image', 'id' => '_yoast_wpseo_opengraph-image-id' );
+        }
+        if ( defined( 'RANK_MATH_VERSION' ) ) {
+            return array( 'url' => 'rank_math_facebook_image', 'id' => 'rank_math_facebook_image_id' );
+        }
+        return null;
     }
 
     /** A new image was saved: it goes where the person said. */
@@ -40,7 +55,14 @@ final class Placement {
         if ( ! in_array( $req['place'], $allowed, true ) ) {
             return;
         }
-        if ( 'featured' === $req['place'] ) {
+        if ( 'social' === $req['place'] ) {
+            $keys = self::social_keys();
+            $url  = wp_get_attachment_url( $ids[0] );
+            if ( $keys && $url ) {
+                update_post_meta( $post->ID, $keys['url'], esc_url_raw( $url ) );
+                update_post_meta( $post->ID, $keys['id'], $ids[0] );
+            }
+        } elseif ( 'featured' === $req['place'] ) {
             set_post_thumbnail( $post->ID, $ids[0] );
         } elseif ( 'gallery' === $req['place'] ) {
             $product = wc_get_product( $post->ID );

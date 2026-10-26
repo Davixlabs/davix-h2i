@@ -348,8 +348,8 @@
                     } else if (c.kind === 'text') {
                         req = Dvx.api('run/commit-text', { method: 'POST', body: { operation: c.item.op, object_id: c.item.objectId, text: c.node.collect(), source: opts.source || 'drawer' } });
                     } else { return null; }
-                    return Promise.resolve(req).then(function (out) { done.push({ title: c.item.title, out: out, err: null }); })
-                        .catch(function (err) { done.push({ title: c.item.title, out: err.data && err.data.ok === false ? err.data : null, err: err }); });
+                    return Promise.resolve(req).then(function (out) { done.push({ title: c.item.title, out: out, err: null, place: c.item.place || '' }); })
+                        .catch(function (err) { done.push({ title: c.item.title, out: err.data && err.data.ok === false ? err.data : null, err: err, place: c.item.place || '' }); });
                 });
             });
             chain.then(function () {

@@ -31,6 +31,11 @@ final class MetaBox {
         if ( ! CapabilityGate::allows( 'ai.content.title' ) && ! CapabilityGate::allows( 'ai.content.product-description' ) ) {
             return;
         }
+        // the block editor has the button in its header bar; the classic editor has this box
+        $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+        if ( $screen && method_exists( $screen, 'is_block_editor' ) && $screen->is_block_editor() ) {
+            return;
+        }
         add_meta_box( 'davix-h2i-post', 'Davix H2I', array( __CLASS__, 'render' ), $post_type, 'side', 'default' );
     }
 

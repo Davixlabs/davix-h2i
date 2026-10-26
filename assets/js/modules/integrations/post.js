@@ -172,6 +172,15 @@
         window.DvxDrawer.openPost(ctxCache);
     }
 
+    // a new image saved as the featured image: the block editor holds the post in its own store, and would save the old one back over it
+    document.addEventListener('dvx:saved', function (e) {
+        if (!isBlock()) { return; }
+        ((e.detail && e.detail.done) || []).forEach(function (d) {
+            if (d.place !== 'featured') { return; }
+            ((d.out && d.out.outputs) || []).forEach(function (o) { if (o.attachment_id) { wp.data.dispatch('core/editor').editPost({ featured_media: Number(o.attachment_id) }); } });
+        });
+    });
+
     function targetsFor(op) { return elementTargets(op); }
 
     /** What to call these posts: "posts", "pages", "products", or "items" when they are of different kinds. */
@@ -296,9 +305,12 @@
         return (ELEMENT_WHERE[op] || [])[0] === 'block' ? ctx.element.text : '';
     }
 
+    var MAKES_IMAGE = ['ai.generation.generate', 'ai.generation.social', 'ai.generation.thumbnail', 'render.html-to-image', 'images.qr'];
+
     /** What the sidebar adds to the form of an action in a post: the image variables of a template, and where a new image goes. */
     function extras(op, box, ctx) {
-        if (op === 'ai.generation.generate' && (ctx.places || []).length && !box.querySelector('[data-dvx-place]')) {
+        // every action that makes a picture can put it where this page needs one
+        if (MAKES_IMAGE.indexOf(op) > -1 && (ctx.places || []).length && !box.querySelector('[data-dvx-place]')) {
             var pick = document.createElement('div');
             pick.className = 'davix-h2i-field-group';
             pick.innerHTML = '<label class="davix-h2i-label">Put the new image in</label><select class="davix-h2i-select" data-dvx-place><option value="">Only add it to the Media Library</option>' +

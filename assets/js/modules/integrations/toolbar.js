@@ -138,4 +138,24 @@
     }, 'withDavixToolbar');
 
     wp.hooks.addFilter('editor.BlockEdit', 'davix-h2i/toolbar', withToolbar);
+
+    // the button of the whole page, in the header bar of the editor next to the other pinned buttons
+    if (wp.plugins && wp.plugins.registerPlugin) {
+        wp.plugins.registerPlugin('davix-h2i-header', {
+            render: function () {
+                // the header bar keeps its pinned buttons in a slot of this name: whatever fills it shows next to them
+                var Pinned = (wp.editor && wp.editor.PinnedItems) || (wp.editPost && wp.editPost.PinnedItems);
+                if (!Pinned && wp.components.Fill) { Pinned = function (p) { return el(wp.components.Fill, { name: 'PinnedItems/' + p.scope }, p.children); }; }
+                if (!Pinned) { return null; }
+                var mark = cfg.logoBlack || cfg.logo;
+                return el(Pinned, { scope: 'core' },
+                    el(wp.components.Button, {
+                        className: 'davix-h2i-header-btn',
+                        icon: mark ? el('img', { src: mark, alt: '', style: { width: 20, height: 20 } }) : 'superhero',
+                        label: __('Davix H2I: text, files and what can be made for this page', 'davix-h2i'),
+                        onClick: function () { if (window.DvxPost && window.DvxPost.open) { window.DvxPost.open({ tab: 'post-text' }); } }
+                    }));
+            }
+        });
+    }
 })(window.wp);

@@ -192,3 +192,34 @@
         if (heads.length > 1) { controls.insertBefore(row, heads[1]); } else { controls.appendChild(row); }
     });
 })();
+
+/* The Davix H2I button of the whole page, in the top bar of Elementor after its own icons on the left: the page's text, its files, and what can be made for it. */
+(function () {
+    'use strict';
+    var host = window.DavixBuilderHost;
+    if (!host) { return; }
+    host.keep(function () {
+        var grid = document.querySelector('#elementor-editor-wrapper-v2 header .MuiGrid-container');
+        var stack = grid && grid.children[1];
+        if (!stack || stack.querySelector('.davix-el-top')) { return; }
+        // made like the icons beside it: the same classes, so it has their size, colour and hover
+        var model = stack.querySelector('button[aria-label="History"], button[aria-label="Angie"]');
+        if (!model) { return; }
+        var cfg = window.DavixBuilder || {};
+        var span = document.createElement('span');
+        span.className = model.parentNode.className + ' davix-el-top';
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = model.className.replace(/\bMui-selected\b/g, '').trim();
+        btn.setAttribute('aria-label', 'Davix H2I');
+        btn.setAttribute('title', 'Davix H2I: text, files and what can be made for this page');
+        btn.innerHTML = '<img src="' + (cfg.logoWhite || cfg.logo) + '" alt="" width="18" height="18" style="display:block" />';
+        btn.addEventListener('click', function (e) {
+            e.preventDefault();
+            var id = window.elementor && elementor.config && elementor.config.document ? parseInt(elementor.config.document.id, 10) || 0 : 0;
+            host.open(id, { kind: 'post' });
+        });
+        span.appendChild(btn);
+        stack.appendChild(span);
+    });
+})();

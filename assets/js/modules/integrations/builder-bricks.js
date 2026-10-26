@@ -118,3 +118,20 @@
         actions.appendChild(li);
     });
 })();
+
+/* The Davix H2I button of the whole page, in the toolbar at the top of Bricks, after the + button: always the last of its icons on the left: the page's text, its files, and what can be made for it. */
+(function () {
+    'use strict';
+    var host = window.DavixBuilderHost;
+    if (!host) { return; }
+    host.keep(function () {
+        var group = document.querySelector('#bricks-toolbar-top ul.group-wrapper.start');
+        if (!group || group.querySelector('.davix-post-btn')) { return; }
+        var li = host.icon('li', 'davix-post-btn', function () { host.open(window.bricksData ? parseInt(window.bricksData.postId, 10) || 0 : 0, { kind: 'post' }); }, true);
+        li.setAttribute('data-balloon', 'Davix H2I: text, files and what can be made for this page');
+        li.setAttribute('data-balloon-pos', 'bottom-left');
+        li.setAttribute('tabindex', '0');
+        li.style.order = '700'; // after Bricks' own buttons on the left (after the + that adds elements): always the last icon
+        group.appendChild(li);
+    });
+})();
