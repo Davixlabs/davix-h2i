@@ -97,3 +97,8 @@ html body #davix-h2i-modal.dvs-drawer.is-norun [data-dvx-drawer-cost] { display:
 .dvx-changes th, .dvx-changes td { padding: 6px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--dvs-border, rgba(127, 127, 127, 0.25)); overflow-wrap: anywhere; }
 .dvx-changes td.is-bad { color: var(--dvs-danger, #d63638); font-weight: 600; }
 .dvx-changes td.is-good { color: var(--dvs-success, #00a32a); font-weight: 600; }
+
+/* a box beside each result, and select all / deselect all above them */
+.dvx-rv-pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 0; font-size: 12px; }
+.dvx-rv-pick__links { display: inline-flex; gap: 14px; }
+.dvx-rr-check { flex: 0 0 auto; display: inline-flex; align-items: center; cursor: pointer; }

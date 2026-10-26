@@ -262,6 +262,10 @@ final class Executor {
         $req = array_merge( $m['req'], array_intersect_key( $over, array_flip( array( 'mode', 'name', 'post_id', 'featured', 'place' ) ) ) );
         $req['preview'] = false;
         $staged         = array();
+        // only some of the files were chosen: the others are not saved (they are thrown away with the rest of the preview)
+        if ( isset( $over['only'] ) && is_array( $over['only'] ) ) {
+            $m['files'] = array_values( array_intersect_key( $m['files'], array_flip( array_map( 'intval', $over['only'] ) ) ) );
+        }
         foreach ( $m['files'] as $f ) {
             $staged[] = array_merge( (array) $f['file'], array( 'local' => $f['path'], 'filename' => $f['name'], 'mimeType' => $f['mime'] ) );
         }

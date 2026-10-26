@@ -476,3 +476,7 @@ html.davix-embed, html.davix-embed body.davix-embed-body { background: transpare
 html body tr.dvx-vars-row[hidden], html body #davix-h2i-modal .davix-h2i-settings-table tr.dvx-vars-row[hidden] { display: none !important; }
 .dvx-iconbtn--brand { color: var(--dvs-blue, #ff64b4); border-color: rgba(255, 100, 180, 0.4); }
 .dvx-iconbtn.is-gone { opacity: 0.5; cursor: help; }
+
+/* small brand pill buttons (select all / deselect all) */
+.dvx-pill { display: inline-flex; align-items: center; padding: 5px 12px; border: 1px solid rgba(255, 100, 180, 0.45); border-radius: 999px; background: rgba(255, 100, 180, 0.08); color: var(--dvs-blue, #ff64b4); font-size: 12px; font-weight: 600; line-height: 1.2; cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease; }
+.dvx-pill:hover, .dvx-pill:focus-visible { background: rgba(255, 100, 180, 0.18); box-shadow: 0 0 10px rgba(255, 100, 180, 0.25); outline: none; }

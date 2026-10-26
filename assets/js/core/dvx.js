@@ -203,19 +203,24 @@
             var keys = Array.isArray(map) ? map : Object.keys(map);
             return keys.map(function (k) { return '<option value="' + esc(k) + '"' + (k === current ? ' selected' : '') + '>' + esc(Array.isArray(map) ? k.toUpperCase() : map[k]) + '</option>'; }).join('');
         }
+        var TRASH = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>';
+        function field(label, control, wide) { return '<label class="dvx-size__field' + (wide ? ' is-wide' : '') + '"><span>' + label + '</span>' + control + '</label>'; }
         function rowHtml(r) {
             r = r || { name: '', width: '', height: '', fit: 'fit', format: 'webp', quality: 80 };
-            return '<tr><td><input class="davix-h2i-input" data-s="name" value="' + esc(r.name || '') + '" placeholder="small" /></td>' +
-                '<td><input class="davix-h2i-input" type="number" min="1" data-s="width" value="' + esc(r.width || '') + '" /></td>' +
-                '<td><input class="davix-h2i-input" type="number" min="0" data-s="height" value="' + esc(r.height || '') + '" /></td>' +
-                '<td><select class="davix-h2i-select" data-s="fit">' + opts(FIT, r.fit || 'fit') + '</select></td>' +
-                '<td><select class="davix-h2i-select" data-s="format">' + opts(FORMAT, r.format || 'webp') + '</select></td>' +
-                '<td><input class="davix-h2i-input" type="number" min="1" max="100" data-s="quality" value="' + esc(r.quality || 80) + '" /></td>' +
-                '<td><button type="button" class="dvs-btn" data-dvx-sizes-del aria-label="Remove">&times;</button></td></tr>';
+            return '<div class="dvx-size"><div class="dvx-size__head"><b class="dvx-size__no"></b>' +
+                '<button type="button" class="dvx-iconbtn" data-dvx-sizes-del title="Remove this size" aria-label="Remove this size">' + TRASH + '</button></div><div class="dvx-size__grid">' +
+                field('Name', '<input class="davix-h2i-input" data-s="name" value="' + esc(r.name || '') + '" placeholder="small" />', true) +
+                field('Width', '<input class="davix-h2i-input" type="number" min="1" data-s="width" value="' + esc(r.width || '') + '" />') +
+                field('Height', '<input class="davix-h2i-input" type="number" min="0" data-s="height" value="' + esc(r.height || '') + '" placeholder="auto" />') +
+                field('Fit', '<select class="davix-h2i-select" data-s="fit">' + opts(FIT, r.fit || 'fit') + '</select>') +
+                field('Format', '<select class="davix-h2i-select" data-s="format">' + opts(FORMAT, r.format || 'webp') + '</select>') +
+                field('Quality', '<input class="davix-h2i-input" type="number" min="1" max="100" data-s="quality" value="' + esc(r.quality || 80) + '" />') +
+                '</div></div>';
         }
         function sync(box) {
             var out = [];
-            qsa('tbody tr', box).forEach(function (tr) {
+            qsa('.dvx-size', box).forEach(function (tr, i) {
+                qs('.dvx-size__no', tr).textContent = 'Size ' + (i + 1);
                 var get = function (k) { return qs('[data-s="' + k + '"]', tr).value; };
                 var name = get('name').trim().replace(/[^A-Za-z0-9_-]/g, '');
                 if (!name || !Number(get('width'))) { return; }
@@ -230,7 +235,7 @@
             box.setAttribute('data-built', '1');
             var rows = [];
             try { rows = JSON.parse(qs('textarea', box).value || '[]'); } catch (e) { rows = []; }
-            qs('tbody', box).innerHTML = rows.map(rowHtml).join('');
+            qs('[data-dvx-sizes-body]', box).innerHTML = rows.map(rowHtml).join('');
             sync(box);
         }
         function scan() { qsa('[data-dvx-sizes]').forEach(build); }
@@ -239,9 +244,9 @@
         document.addEventListener('click', function (e) {
             var b = e.target.closest ? e.target.closest('[data-dvx-sizes]') : null;
             if (!b) { return; }
-            if (e.target.closest('[data-dvx-sizes-add]')) { qs('tbody', b).insertAdjacentHTML('beforeend', rowHtml()); sync(b); }
+            if (e.target.closest('[data-dvx-sizes-add]')) { qs('[data-dvx-sizes-body]', b).insertAdjacentHTML('beforeend', rowHtml()); sync(b); }
             var del = e.target.closest('[data-dvx-sizes-del]');
-            if (del) { del.closest('tr').remove(); sync(b); }
+            if (del) { del.closest('.dvx-size').remove(); sync(b); }
         });
         // Forms are loaded on demand (the sidebar, side panels), so look again whenever the page changes.
         new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });

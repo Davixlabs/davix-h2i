@@ -192,15 +192,15 @@
                     if (p.save === 'replace') { note = (p.optimize && orig && orig.size && f.size >= orig.size) ? 'This is not smaller than the original, so Save keeps the original as it is.' : 'Save replaces the original. A backup is kept, so you can restore it from History.'; }
                     else if (p.save === 'copy') { note = item.name ? 'Save adds a new copy named "' + item.name + '". The original is not changed.' : 'Save adds a new copy. The original is not changed.'; }
                     else { note = 'Save adds it to your Media Library.'; }
-                    rows.push({ type: 'file', item: item, f: f, orig: orig, title: item.title + (p.files.length > 1 ? ' (' + (n + 1) + ')' : ''), meta: facts.filter(Boolean).join(' · '), note: [item.note, note].filter(Boolean).join(' ') });
+                    rows.push({ type: 'file', item: item, n: n, picked: true, f: f, orig: orig, title: item.title + (p.files.length > 1 ? ' (' + (n + 1) + ')' : ''), meta: facts.filter(Boolean).join(' · '), note: [item.note, note].filter(Boolean).join(' ') });
                 });
             } else if (p.kind === 'text') {
                 var editor = textEditor(item, item.outcome.text || {});
                 cards.push({ item: item, kind: 'text', node: editor });
-                rows.push({ type: 'text', item: item, node: editor, title: item.title, meta: 'Text · you can edit it', note: '' });
+                rows.push({ type: 'text', item: item, picked: true, node: editor, title: item.title, meta: 'Text · you can edit it', note: '' });
             } else {
                 cards.push({ item: item, kind: 'data' });
-                rows.push({ type: 'data', item: item, node: dataView(item.outcome), title: item.title, meta: 'Details', note: '' });
+                rows.push({ type: 'data', item: item, picked: true, node: dataView(item.outcome), title: item.title, meta: 'Details', note: '' });
             }
         });
 
@@ -211,7 +211,13 @@
         var noteEl = wrap.querySelector('[data-note]');
         var list = document.createElement('div');
         list.className = 'dvx-rv-rows';
-        if (rows.length) { host.appendChild(wrap); host.appendChild(list); }
+        var picker = null;
+        if (rows.length > 1) {
+            picker = document.createElement('div');
+            picker.className = 'dvx-rv-pick';
+            picker.innerHTML = '<span class="dvx-muted" data-pick-count></span><span class="dvx-rv-pick__links"><button type="button" class="dvx-pill" data-pick-all="1">Select all</button><button type="button" class="dvx-pill" data-pick-all="0">Deselect all</button></span>';
+        }
+        if (rows.length) { host.appendChild(wrap); if (picker) { host.appendChild(picker); } host.appendChild(list); }
 
         function thumb(r) {
             if (r.type === 'file' && r.f.mime.indexOf('image/') === 0) { return '<div class="dvx-rr-thumb" style="background-image:url(\'' + esc(r.f.url) + '\')"></div>'; }
@@ -225,7 +231,7 @@
             row.tabIndex = 0;
             row.setAttribute('role', 'button');
             row.setAttribute('data-row', String(i));
-            row.innerHTML = thumb(r) + '<div class="dvx-rr-main"><div class="dvx-rr-name" title="' + esc(r.title) + '">' + esc(r.title) + '</div><div class="dvx-rr-meta">' + esc(r.meta) + '</div></div>' +
+            row.innerHTML = (rows.length > 1 ? '<label class="dvx-rr-check" title="Save this one"><input type="checkbox" class="dvx-check" data-pick="' + i + '" checked aria-label="Save ' + esc(r.title) + '" /></label>' : '') + thumb(r) + '<div class="dvx-rr-main"><div class="dvx-rr-name" title="' + esc(r.title) + '">' + esc(r.title) + '</div><div class="dvx-rr-meta">' + esc(r.meta) + '</div></div>' +
                 '<div class="dvx-rr-actions">' + (r.type === 'file' ? '<a class="dvs-btn" href="' + esc(r.f.url) + '" target="_blank" rel="noopener">Open ↗</a>' : '') + '</div>';
             list.appendChild(row);
             r.row = row;
@@ -252,7 +258,7 @@
         }
 
         list.addEventListener('click', function (e) {
-            if (e.target.closest('a, button')) { return; }
+            if (e.target.closest('a, button, label, input')) { return; }
             var row = e.target.closest('.dvx-rr');
             if (row) { select(Number(row.getAttribute('data-row'))); wrap.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
         });
@@ -262,11 +268,32 @@
         });
         if (rows.length) { select(0); }
 
+        /** What is ticked decides what Save keeps; with nothing ticked there is nothing to save. */
+        var saveBtn;
+        function picked() { return rows.filter(function (r) { return r.picked; }); }
+        function sync() {
+            if (!picker) { return; }
+            Dvx.qsa('[data-pick]', list).forEach(function (c) { c.checked = rows[Number(c.getAttribute('data-pick'))].picked; });
+            var n = picked().length;
+            Dvx.qs('[data-pick-count]', picker).textContent = n + ' of ' + rows.length + ' will be saved';
+            if (saveBtn) { saveBtn.disabled = n === 0 || finished; }
+        }
+        list.addEventListener('change', function (e) {
+            var c = e.target.closest('[data-pick]');
+            if (c) { rows[Number(c.getAttribute('data-pick'))].picked = c.checked; sync(); }
+        });
+        if (picker) {
+            picker.addEventListener('click', function (e) {
+                var b = e.target.closest('[data-pick-all]');
+                if (b) { rows.forEach(function (r) { r.picked = b.getAttribute('data-pick-all') === '1'; }); sync(); }
+            });
+        }
+
         var saveable = cards.some(function (c) { return c.kind === 'files' || c.kind === 'text'; });
         var bar = opts.actions || document.createElement('div');
         var own = !opts.actions;
         if (own) { bar.className = 'dvx-rv-bar'; host.appendChild(bar); }
-        var saveBtn = document.createElement('button');
+        saveBtn = document.createElement('button');
         saveBtn.type = 'button';
         saveBtn.className = 'dvs-save-button dvx-rv-save';
         saveBtn.textContent = 'Save';
@@ -281,6 +308,7 @@
             retryBtn.setAttribute('aria-label', 'Back');
         }
         if (saveable) { bar.appendChild(saveBtn); }
+        sync();
         if (retryBtn) { bar.appendChild(retryBtn); }
 
         function cleanup() { if (retryBtn && retryBtn.parentNode === bar) { bar.removeChild(retryBtn); } if (saveBtn.parentNode === bar) { bar.removeChild(saveBtn); } }
@@ -305,10 +333,16 @@
             var done = [];
             var chain = Promise.resolve();
             cards.forEach(function (c) {
+                // the rows of this one that are ticked; none ticked: it is not saved (its result is thrown away)
+                var mine = rows.filter(function (r) { return r.item === c.item && r.picked; });
+                var all = rows.filter(function (r) { return r.item === c.item; });
                 chain = chain.then(function () {
                     var req;
+                    if (c.kind !== 'data' && !mine.length) { return null; }
                     if (c.kind === 'files') {
-                        req = Dvx.api('run/commit', { method: 'POST', body: { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '', place: c.item.place || '' } });
+                        var body = { token: c.item.outcome.preview.token, mode: c.item.mode || '', name: c.item.name || '', place: c.item.place || '' };
+                        if (mine.length < all.length) { body.only = mine.map(function (r) { return r.n; }); }
+                        req = Dvx.api('run/commit', { method: 'POST', body: body });
                     } else if (c.kind === 'text' && c.item.save) {
                         req = c.item.save(c.node.picks());
                     } else if (c.kind === 'text') {

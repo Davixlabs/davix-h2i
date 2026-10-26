@@ -202,11 +202,7 @@ final class Ui {
                 $rows = is_array( $value ) ? $value : ( is_string( $value ) && '' !== $value ? (array) json_decode( $value, true ) : array() );
                 echo '<div class="dvx-sizes" data-dvx-sizes>';
                 echo '<textarea hidden id="' . esc_attr( $id ) . '" name="' . esc_attr( $field ) . '" ' . $attrs . '>' . esc_textarea( wp_json_encode( array_values( $rows ) ) ) . '</textarea>'; // phpcs:ignore WordPress.Security.EscapeOutput
-                echo '<div class="dvx-table-wrap"><table class="dvx-table"><thead><tr>';
-                foreach ( array( __( 'Name', 'davix-h2i' ), __( 'Width', 'davix-h2i' ), __( 'Height', 'davix-h2i' ), __( 'Fit', 'davix-h2i' ), __( 'Format', 'davix-h2i' ), __( 'Quality', 'davix-h2i' ), '' ) as $h ) {
-                    echo '<th>' . esc_html( $h ) . '</th>';
-                }
-                echo '</tr></thead><tbody data-dvx-sizes-body></tbody></table></div>';
+                echo '<div class="dvx-sizes__list" data-dvx-sizes-body></div>';
                 echo '<button type="button" class="dvs-btn" data-dvx-sizes-add>' . esc_html__( 'Add a size', 'davix-h2i' ) . '</button>';
                 echo '</div>';
                 break;

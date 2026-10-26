@@ -437,3 +437,15 @@ html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:
 
 /* a field that is hidden stays hidden (the display rules above would show it) */
 .davix-h2i-field-group[hidden], .dvx-side-drawer .davix-h2i-field-group[hidden] { display: none !important; }
+
+/* the sizes of an image: a card for each, every field with its name above it, the remove button in the corner */
+.dvx-sizes__list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px; }
+.dvx-size { padding: 12px 14px 16px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 12px); }
+.dvx-size__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.dvx-size__no { font-size: 13px; color: var(--dvs-text-heading); }
+.dvx-size__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.dvx-size__field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dvx-size__field > span { font-size: 12px; font-weight: 600; color: var(--dvs-text-secondary); }
+.dvx-size__field.is-wide { grid-column: 1 / -1; }
+.dvx-size__field .davix-h2i-input, .dvx-size__field .davix-h2i-select { width: 100%; min-width: 0; }
+@media (max-width: 480px) { .dvx-size__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
