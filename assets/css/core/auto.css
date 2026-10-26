@@ -2,7 +2,8 @@
 .dvx-auto-table td { vertical-align: top; }
 .dvx-auto-table .dvx-auto-pos { width: 1%; white-space: nowrap; font-weight: 700; color: var(--dvs-blue, #ff64b4); }
 .dvx-auto-table__move { width: 1%; white-space: nowrap; text-align: right; }
-.dvx-auto-table tr.is-off { opacity: 0.6; }
+.dvx-auto-table tr.is-off td:not(.dvx-auto-on):not(.dvx-auto-table__move) { opacity: 0.55; }
+.dvx-auto-table .dvx-auto-on { width: 1%; white-space: nowrap; }
 .dvx-auto-move { display: inline-flex; gap: 2px; flex: none; }
 .dvx-auto-move button:disabled { opacity: 0.3; cursor: default; }
 .dvx-auto-how { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--dvs-text-secondary); }
@@ -11,6 +12,7 @@
   .dvx-auto-table, .dvx-auto-table tbody, .dvx-auto-table tr, .dvx-auto-table td { display: block; width: 100%; box-sizing: border-box; }
   .dvx-auto-table tr { padding: 12px 14px; margin: 0 0 10px; border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); background: var(--dvs-surface-2); position: relative; }
   .dvx-auto-table td { padding: 2px 0; border: 0; }
-  .dvx-auto-table .dvx-auto-pos { position: absolute; top: 12px; right: 14px; width: auto; }
+  .dvx-auto-table .dvx-auto-pos { position: absolute; top: 12px; right: 60px; width: auto; }
+  .dvx-auto-table .dvx-auto-on { position: absolute; top: 10px; right: 12px; width: auto; }
   .dvx-auto-table__move { text-align: left; margin-top: 6px; }
 }

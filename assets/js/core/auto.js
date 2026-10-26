@@ -41,6 +41,7 @@
         var genEl = Dvx.qs('[data-auto-generated]', editor);
         var modeEl = Dvx.qs('[data-auto-mode]', editor);
         var modeWrap = Dvx.qs('[data-auto-modebox]', editor);
+        var enabledEl = Dvx.qs('[data-auto-enabled]', editor);
         var saveBtn = Dvx.qs('[data-auto-save]', editor);
         var delBtn = Dvx.qs('[data-auto-delete]', editor);
         var state = { rules: [], actions: {} };
@@ -140,11 +141,11 @@
             var shown = all.filter(function (r) { return matches(r, f); });
             totalEl.textContent = all.length ? (shown.length === all.length ? all.length + (all.length === 1 ? ' rule' : ' rules') : shown.length + ' of ' + all.length) : '';
             if (!all.length) {
-                body.innerHTML = '<tr><td colspan="6"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div></td></tr>';
+                body.innerHTML = '<tr><td colspan="7"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div></td></tr>';
                 return;
             }
             if (!shown.length) {
-                body.innerHTML = '<tr><td colspan="6"><div class="dvs-empty-state"><p>No rule matches these filters.</p></div></td></tr>';
+                body.innerHTML = '<tr><td colspan="7"><div class="dvs-empty-state"><p>No rule matches these filters.</p></div></td></tr>';
                 return;
             }
             body.innerHTML = shown.map(function (r) {
@@ -153,11 +154,12 @@
                 var k = pipeKey(r);
                 var first = place[r.id] === 1, last = place[r.id] === pos[k];
                 return '<tr class="dvx-row-click' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '">' +
+                    '<td class="dvx-auto-on"><label class="dvs-switch" title="' + (r.enabled ? 'On: it runs. Switch off to stop it.' : 'Off: it does not run. Switch on to use it.') + '"><input type="checkbox" class="davix-h2i-checkbox" data-toggle aria-label="' + esc(a.label) + ' is on"' + (r.enabled ? ' checked' : '') + ' /><span class="dvs-switch-ui" aria-hidden="true"></span></label></td>' +
                     '<td class="dvx-auto-pos">' + place[r.id] + '</td>' +
                     '<td><strong>' + esc(a.label) + '</strong>' + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td>' +
                     '<td>' + esc(t.group && r.target === 'file' ? t.label : 'A ' + nounOf(t)) + '<div class="dvx-muted">' + esc(whenText(r)) + '</div></td>' +
                     '<td>' + esc(targetLabel(r)) + '</td>' +
-                    '<td class="dvx-muted">' + esc(summary(r)) + (r.enabled ? '' : ' <span class="dvs-badge dvs-badge--info">Off</span>') + '</td>' +
+                    '<td class="dvx-muted">' + esc(summary(r)) + '</td>' +
                     '<td class="dvx-auto-table__move"><span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier"' + (first ? ' disabled' : '') + '>&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later"' + (last ? ' disabled' : '') + '>&darr;</button></span></td></tr>';
             }).join('');
         }
@@ -167,7 +169,7 @@
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
                 draw();
-            }).catch(function (err) { body.innerHTML = '<tr><td colspan="6">' + esc(err.message) + '</td></tr>'; });
+            }).catch(function (err) { body.innerHTML = '<tr><td colspan="7">' + esc(err.message) + '</td></tr>'; });
         }
 
         var typing;
@@ -335,6 +337,7 @@
             minEl.value = rule && rule.min_kb ? rule.min_kb : '';
             genEl.checked = rule ? !!rule.generated : false;
             modeEl.value = rule ? rule.mode : '';
+            enabledEl.checked = rule ? !!rule.enabled : true;
             delBtn.hidden = !rule;
             settingsBox.hidden = true;
             filtersBox.hidden = true;
@@ -375,7 +378,7 @@
             return {
                 id: current ? current.id : '',
                 action: actionSel.value,
-                enabled: true,
+                enabled: enabledEl.checked,
                 target: target,
                 on: isFile ? ['upload'] : (w === 'both' ? ['publish', 'update'] : [w]),
                 kind: chosenKind(),
@@ -436,8 +439,21 @@
             rules[a] = other; rules[b] = rule;
             persist(rules, 'Order saved.');
         });
+        // The switch of a row turns a rule on or off at once, without opening it: a rule that is off never runs.
+        body.addEventListener('change', function (e) {
+            var sw = e.target.closest ? e.target.closest('[data-toggle]') : null;
+            if (!sw) { return; }
+            var id = sw.closest('[data-id]').getAttribute('data-id');
+            var rules = state.rules.map(function (r) { return r.id === id ? Object.assign({}, r, { enabled: sw.checked }) : r; });
+            sw.disabled = true;
+            Dvx.api('auto/rules', { method: 'POST', body: { rules: rules } }).then(function (res) {
+                state.rules = res.rules || [];
+                draw();
+                Dvx.toast(sw.checked ? 'Rule on.' : 'Rule off. It will not run.', 'success');
+            }).catch(function (err) { sw.checked = !sw.checked; sw.disabled = false; Dvx.toast(err.message, 'error'); });
+        });
         Dvx.on(body, 'click', '[data-id]', function (e, row) {
-            if (e.target.closest('[data-move]')) { return; }
+            if (e.target.closest('[data-move]') || e.target.closest('.dvs-switch')) { return; }
             var id = row.getAttribute('data-id');
             edit(state.rules.filter(function (r) { return r.id === id; })[0] || null);
         });

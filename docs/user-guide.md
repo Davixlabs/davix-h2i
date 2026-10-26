@@ -53,7 +53,7 @@ Press **New rule** and choose, in this order:
 3. **What to do**: only actions that fit, organized like the tabs of the Media Library sidebar: *Image* (or *PDF*, or *File*), *Write*, *Analyze* and *Render*. For pictures, *Several steps* comes first: choose it to combine as many image steps as you like (optimize, resize, convert, crop, watermark ...), which run one after the other; the single image actions are below it. For the post's own text: write a missing text, fix grammar and spelling, rewrite, make shorter or longer, summarize the page into a field, or translate. A text that is there is never replaced by *write* or *summarize*; the others change it in place, keep the old text in History, and never redo a text they already did.
 4. **Settings**, and for files: the types, the smallest file, whether files this plugin made are included, and whether the result replaces the original (a backup is kept) or is saved as a copy.
 
-Click a rule to change it. Rules that start the same way run from the first number to the last (the arrows change the order). Rules run in the background; an upload or a save never waits for them. There is no on/off switch: delete a rule to stop it.
+Click a rule to change it. Rules that start the same way run from the first number to the last (the arrows change the order). Rules run in the background; an upload or a save never waits for them. Every rule has an on/off switch (in the table, and at the top of its side panel). A rule that is off never runs, wherever it would start; it is kept, so you can switch it on again.
 
 **The filter button everywhere.** History, Background jobs, Presets and Templates all have a search box and the same Filter button. On a phone the filters open as a sheet at the bottom of the screen. Background jobs can be filtered by status, kind of work, where the job started, and dates; presets by kind of work, action and date; templates by whether they have variables, and by date.
 
@@ -113,12 +113,15 @@ On the edit screen of a post, page or product there is a **Davix H2I** box (in t
 
 ## Quick setup
 
-Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying a setup never changes a rule you made yourself, and applying it twice adds nothing.
+Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying it twice adds nothing, and **Turn off** only switches its rules off (they are kept).
+
+**When you already have rules.** If other rules are on when you set up something, a dialog asks what to do with them: **switch them off** (they are kept, and only the new setup runs), **delete them** (you start clean), or **keep them and add the setup beside them** (you are warned that some rules may not work well together, for example two that both resize the same picture, so check the Automatic page afterwards). Nothing changes until you choose.
 
 | Setup | What it does for every new file |
 |---|---|
 | Faster pages | Smart optimization, plus WebP copies that browsers use automatically |
 | Better SEO and accessibility | The AI writes alt text, only into images that have none |
+| Complete new posts | When a post is published without an excerpt, the AI writes one (a text that is there is never replaced) |
 | Social cards for new posts | A card image for sharing, used as the featured image when the post has none |
 | Privacy for photos | Removes the GPS location from JPEG photos |
 | Online store | Needs WooCommerce. Product photos are resized (at most 2000 px), optimized, get WebP copies and AI alt text |

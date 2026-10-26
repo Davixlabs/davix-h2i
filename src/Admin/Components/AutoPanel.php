@@ -41,8 +41,8 @@ final class AutoPanel {
             )
         );
 
-        echo '<div class="dvx-table-wrap"><table class="dvx-table dvx-auto-table"><thead><tr><th>#</th><th>' . esc_html__( 'What it does', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Starts when', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Works on', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Options', 'davix-h2i' ) . '</th><th class="dvx-auto-table__move"><span class="screen-reader-text">' . esc_html__( 'Order', 'davix-h2i' ) . '</span></th></tr></thead>';
-        echo '<tbody data-auto-body><tr><td colspan="6"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
+        echo '<div class="dvx-table-wrap"><table class="dvx-table dvx-auto-table"><thead><tr><th>' . esc_html__( 'On', 'davix-h2i' ) . '</th><th>#</th><th>' . esc_html__( 'What it does', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Starts when', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Works on', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Options', 'davix-h2i' ) . '</th><th class="dvx-auto-table__move"><span class="screen-reader-text">' . esc_html__( 'Order', 'davix-h2i' ) . '</span></th></tr></thead>';
+        echo '<tbody data-auto-body><tr><td colspan="7"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
         echo '<p class="description dvx-auto-how">' . esc_html__( 'Rules that start the same way run from the first number to the last. Each one works on the result of the one before it. If a rule fails, the next one carries on with the last good result. The arrows change the order.', 'davix-h2i' ) . '</p>';
 
         echo '<div class="dvs-drawer-backdrop" data-auto-backdrop hidden></div>';
@@ -51,6 +51,10 @@ final class AutoPanel {
         echo '<button type="button" class="dvs-drawer-close" data-auto-close aria-label="' . esc_attr__( 'Close', 'davix-h2i' ) . '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
         echo '<div class="dvs-drawer-body dvx-side-drawer__body">';
 
+        // 0. on or off: a rule that is off never runs
+        echo '<div class="davix-h2i-field-group dvx-auto-row"><label class="davix-h2i-label" for="dvx-auto-enabled">' . esc_html__( 'This rule is on', 'davix-h2i' ) . '</label>';
+        Ui::control( 'switch', 'dvx-auto-enabled', 'auto_enabled', 1, array( 'attrs' => 'data-auto-enabled' ) );
+        echo '</div>';
         // 1. what starts it
         echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="dvx-auto-trigger">' . esc_html__( 'Starts when', 'davix-h2i' ) . '</label><select id="dvx-auto-trigger" class="davix-h2i-select" data-auto-trigger></select></div>';
         // 2. for a post: when, and what it works on

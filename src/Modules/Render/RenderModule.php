@@ -151,7 +151,7 @@ final class RenderModule extends Module {
                 }
                 $rule = array();
                 foreach ( \DavixWP\Core\AutoRules::rules() as $candidate ) {
-                    if ( 'render.social-card' === $candidate['action'] ) {
+                    if ( 'render.social-card' === $candidate['action'] && ! empty( $candidate['enabled'] ) ) {
                         $rule = $candidate['params'];
                         break;
                     }

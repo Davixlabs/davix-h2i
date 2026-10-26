@@ -31,12 +31,13 @@ final class Page {
                 echo '<li><span class="dashicons dashicons-yes" aria-hidden="true"></span> ' . esc_html( $action && ! empty( $action['label'] ) ? $action['label'] : $rule['action'] ) . '</li>';
             }
             echo '</ul>';
-            echo '<div class="dvx-toolbar" data-ps-card="' . esc_attr( $id ) . '">';
+            echo '<div class="dvx-toolbar" data-ps-card="' . esc_attr( $id ) . '" data-ps-title="' . esc_attr( $preset['label'] ) . '">';
             if ( ! $ok ) {
                 /* translators: %s: plugin name */
                 echo Ui::badge( sprintf( __( 'Needs %s', 'davix-h2i' ), $preset['requires'] ), 'warning' ); // phpcs:ignore WordPress.Security.EscapeOutput
             } elseif ( $active ) {
-                echo Ui::badge( __( 'On for every new upload', 'davix-h2i' ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput
+                /* translators: %s: what starts it, for example "every new upload" */
+                echo Ui::badge( sprintf( __( 'On for %s', 'davix-h2i' ), Applier::when( $preset ) ), 'success' ); // phpcs:ignore WordPress.Security.EscapeOutput
                 echo '<button type="button" class="dvs-btn" data-ps-remove="' . esc_attr( $id ) . '">' . esc_html__( 'Turn off', 'davix-h2i' ) . '</button>';
                 echo '<a class="dvs-btn" href="' . esc_url( Shell::url( 'automatic' ) ) . '">' . esc_html__( 'See the rules', 'davix-h2i' ) . '</a>';
             } else {

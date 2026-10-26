@@ -214,6 +214,9 @@ final class AutoRules {
         if ( ! $action ) {
             return __( 'This action is no longer available.', 'davix-h2i' );
         }
+        if ( empty( $rule['enabled'] ) ) {
+            return __( 'This rule is off.', 'davix-h2i' );
+        }
         $mime = (string) get_post_mime_type( $attachment_id );
         if ( '' === $mime || ! self::mime_matches( $rule, $action, $mime ) ) {
             return __( 'The file is not a kind this rule is for.', 'davix-h2i' );
