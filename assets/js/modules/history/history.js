@@ -39,7 +39,7 @@
 
         function filters() {
             var f = {};
-            Dvx.qsa('[data-hx-filter]', root).forEach(function (el) { if (el.value) { f[el.getAttribute('data-hx-filter')] = el.value; } });
+            Dvx.qsa('[data-hx-filter]', root).forEach(function (el) { var v = (window.DvxFilterBar ? window.DvxFilterBar.value(el) : el.value); if (v) { f[el.getAttribute('data-hx-filter')] = v; } });
             return f;
         }
 

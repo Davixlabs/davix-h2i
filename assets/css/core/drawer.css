@@ -404,7 +404,7 @@ body.dvx-media-front .media-modal-backdrop { z-index: calc(var(--dvx-front-z, ca
   border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08));
   border-radius: 10px;
 }
-#davix-h2i-modal .dvs-drawer-body .davix-h2i-field-group:last-child { margin-bottom: 0; }
+#davix-h2i-modal .dvs-drawer-body > .davix-h2i-field-group:last-child { margin-bottom: 0; }
 
 @media (max-width: 600px) {
   #davix-h2i-modal .dvs-drawer-body table.form-table tr,

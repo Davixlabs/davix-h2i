@@ -50,7 +50,7 @@
         /** The filters of the list (the search and the filter button), as they are now. */
         function wanted() {
             var f = {};
-            Dvx.qsa('[data-lb-filter]', root).forEach(function (el) { if (el.value) { f[el.getAttribute('data-lb-filter')] = el.value.toLowerCase(); } });
+            Dvx.qsa('[data-lb-filter]', root).forEach(function (el) { var v = (window.DvxFilterBar ? window.DvxFilterBar.value(el) : el.value); if (v) { f[el.getAttribute('data-lb-filter')] = String(v).toLowerCase(); } });
             return f;
         }
         function groupOf(endpoint) {

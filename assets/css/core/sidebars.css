@@ -166,8 +166,8 @@
   border-radius: 10px;
 }
 
-.dvx-side-drawer .dvs-drawer-body .davix-h2i-field-group:last-child {
-  margin-bottom: 0;
+.dvx-side-drawer .dvs-drawer-body > .davix-h2i-field-group:last-child {
+  margin-bottom: 0; /* only the very last card; a card at the end of a wrapper still has room before the next one */
 }
 
 @media (max-width: 600px) {

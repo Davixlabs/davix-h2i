@@ -40,10 +40,13 @@ final class AutoText {
             'title'           => __( 'Title', 'davix-h2i' ),
             'excerpt'         => __( 'Excerpt', 'davix-h2i' ),
             'content'         => __( 'Body text', 'davix-h2i' ),
-            'seo_title'       => __( 'Search engine title', 'davix-h2i' ),
-            'seo_description' => __( 'Search engine description', 'davix-h2i' ),
-            'seo_keywords'    => __( 'Search engine keyword', 'davix-h2i' ),
         );
+        // the search engine texts exist only when a search engine plugin is active (it keeps them)
+        if ( \DavixWP\Modules\Integrations\Seo\Seo::detect() ) {
+            $fields['seo_title']       = __( 'Search engine title', 'davix-h2i' );
+            $fields['seo_description'] = __( 'Search engine description', 'davix-h2i' );
+            $fields['seo_keywords']    = __( 'Search engine keyword', 'davix-h2i' );
+        }
         return $fields;
     }
 

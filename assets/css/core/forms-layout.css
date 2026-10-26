@@ -449,3 +449,16 @@ html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:
 .dvx-size__field.is-wide { grid-column: 1 / -1; }
 .dvx-size__field .davix-h2i-input, .dvx-size__field .davix-h2i-select { width: 100%; min-width: 0; }
 @media (max-width: 480px) { .dvx-size__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Date and time fields wear the brand colours, not the browser's white. */
+.davix-h2i-input[type="date"], .davix-h2i-input[type="datetime-local"], .davix-h2i-input[type="time"], .davix-h2i-input[type="month"] {
+  color-scheme: dark; min-height: 40px; padding: 0 12px; color: var(--dvs-text-primary, #e8eaee);
+  background: var(--dvs-surface-3, #232935); border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.12)); border-radius: var(--dvs-radius-md, 10px);
+}
+.davix-h2i-input[type="date"]:hover, .davix-h2i-input[type="datetime-local"]:hover { border-color: var(--dvs-border-strong, rgba(255, 255, 255, 0.25)); }
+.davix-h2i-input[type="date"]:focus, .davix-h2i-input[type="datetime-local"]:focus, .davix-h2i-input[type="time"]:focus { outline: 0; border-color: var(--dvs-blue, #ff64b4); box-shadow: 0 0 0 1px var(--dvs-blue, #ff64b4), 0 0 12px rgba(255, 100, 180, 0.25); }
+.davix-h2i-input[type="date"]::-webkit-datetime-edit, .davix-h2i-input[type="datetime-local"]::-webkit-datetime-edit { color: var(--dvs-text-primary, #e8eaee); }
+.davix-h2i-input[type="date"]::-webkit-datetime-edit-fields-wrapper { padding: 0; }
+.davix-h2i-input[type="date"]::-webkit-datetime-edit-month-field:focus, .davix-h2i-input[type="date"]::-webkit-datetime-edit-day-field:focus, .davix-h2i-input[type="date"]::-webkit-datetime-edit-year-field:focus { background: rgba(255, 100, 180, 0.28); color: #fff; outline: 0; }
+.davix-h2i-input[type="date"]::-webkit-calendar-picker-indicator, .davix-h2i-input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.85; filter: invert(62%) sepia(55%) saturate(2400%) hue-rotate(290deg) brightness(1.05); }
+.davix-h2i-input[type="date"]::-webkit-calendar-picker-indicator:hover { opacity: 1; }

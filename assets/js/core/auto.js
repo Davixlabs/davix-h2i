@@ -94,7 +94,7 @@
         // ------------------------------------------------------------ the table
         function wanted() {
             var f = {};
-            Dvx.qsa('[data-auto-filter]', root).forEach(function (el) { if (el.value) { f[el.getAttribute('data-auto-filter')] = el.value.toLowerCase(); } });
+            Dvx.qsa('[data-auto-filter]', root).forEach(function (el) { var v = (window.DvxFilterBar ? window.DvxFilterBar.value(el) : el.value); if (v) { f[el.getAttribute('data-auto-filter')] = String(v).toLowerCase(); } });
             return f;
         }
 

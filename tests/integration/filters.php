@@ -12,10 +12,12 @@ global $wpdb;
 ob_start();
 FilterBar::render( array( 'id' => 'demo', 'search' => array( 'attr' => 'data-x="search"', 'placeholder' => 'Search' ), 'fields' => array( array( 'label' => 'Status', 'attr' => 'data-x="status"', 'options' => array( '' => 'All', 'a' => 'A' ) ), array( 'label' => 'From', 'type' => 'date', 'attr' => 'data-x="from"' ) ) ) );
 $html = ob_get_clean();
-dvx_ok( false !== strpos( $html, 'data-fbar-toggle' ) && false !== strpos( $html, '<svg' ) && false !== strpos( $html, 'data-x="status"' ) && false !== strpos( $html, 'type="date"' ) && false !== strpos( $html, 'data-fbar-clear' ), 'filters: the filter button has its icon, its panel with every filter, and a way to clear them' );
+dvx_ok( false !== strpos( $html, 'data-fbar-toggle' ) && false !== strpos( $html, '<svg' ) && false !== strpos( $html, 'data-x="status"' ) && false !== strpos( $html, 'type="date"' ) && false !== strpos( $html, 'data-fbar-clear' ) && false !== strpos( $html, 'data-fbar-apply' ), 'filters: the filter button has its icon, a container with every filter, a way to clear them and Apply' );
 ob_start();
 FilterBar::render( array( 'id' => 'plain', 'search' => array( 'attr' => 'data-x="search"', 'placeholder' => 'Search' ) ) );
-dvx_ok( false === strpos( ob_get_clean(), 'data-fbar-toggle' ), 'filters: a list with only a search has no filter button' );
+$plain = ob_get_clean();
+dvx_ok( false !== strpos( $plain, 'data-fbar-toggle' ) && false !== strpos( $plain, 'data-fbar-apply' ), 'filters: a list with only a search also has the filter button and Apply' );
+dvx_ok( strpos( $plain, 'data-fbar-panel' ) < strpos( $plain, 'data-x="search"' ) && strpos( $html, 'data-fbar-toggle' ) < strpos( $html, 'data-x="search"' ), 'filters: the search box is inside the container the button opens, never outside it' );
 
 $jobs = \DavixWP\Core\Installer::jobs_table();
 $wpdb->query( "DELETE FROM {$jobs}" ); // phpcs:ignore

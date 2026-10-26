@@ -13,7 +13,7 @@
 
             var load = function () {
                 var query = { per_page: 50 };
-                Dvx.qsa('[data-ac-filter]', root).forEach(function (el) { if (el.value) { query[el.getAttribute('data-ac-filter')] = el.value; } });
+                Dvx.qsa('[data-ac-filter]', root).forEach(function (el) { var v = (window.DvxFilterBar ? window.DvxFilterBar.value(el) : el.value); if (v) { query[el.getAttribute('data-ac-filter')] = v; } });
                 Dvx.api('jobs', { query: query }).then(function (res) {
                     if (!res.items.length) {
                         body.innerHTML = '<tr><td colspan="6"><div class="dvs-empty-state"><p>No jobs.</p></div></td></tr>';
