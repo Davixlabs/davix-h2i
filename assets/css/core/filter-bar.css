@@ -1,15 +1,14 @@
 /* The filter bar of every list: a Filter button, and below it one container with the search box and the filters. It grows downward, so nothing floats over the
    page and it works at every screen size. */
 .dvx-fbar { margin: 0 0 16px; min-width: 0; }
-.dvx-fbar__top { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
-.dvx-fbar__btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--dvs-text-secondary); background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
+.dvx-fbar__top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; min-width: 0; }
+.dvx-fbar__btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; padding: 0; flex: none; color: var(--dvs-text-secondary); background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); cursor: pointer; transition: border-color .15s ease, color .15s ease; }
 .dvx-fbar__btn:hover, .dvx-fbar__btn:focus-visible { color: var(--dvs-text-heading); border-color: var(--dvs-border-strong, rgba(255, 255, 255, 0.25)); outline: 0; }
 .dvx-fbar__btn.is-on { color: var(--dvs-blue, #ff64b4); border-color: var(--dvs-blue, #ff64b4); }
-.dvx-fbar__chev { transition: transform .18s ease; }
-.dvx-fbar.is-open .dvx-fbar__chev { transform: rotate(180deg); }
+.dvx-fbar.is-open .dvx-fbar__btn { color: var(--dvs-blue, #ff64b4); border-color: var(--dvs-blue, #ff64b4); }
 .dvx-fbar__count[hidden] { display: none; }
-.dvx-fbar__count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: var(--dvs-blue, #ff64b4); }
-.dvx-fbar__total { font-size: 12px; white-space: nowrap; }
+.dvx-fbar__count { position: absolute; top: -6px; right: -6px; display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: var(--dvs-blue, #ff64b4); }
+.dvx-fbar__total { order: -1; margin-right: auto; font-size: 12px; white-space: nowrap; }
 .dvx-fpanel { margin-top: 10px; padding: 16px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-lg, 14px); box-sizing: border-box; }
 .dvx-fpanel[hidden] { display: none; }
 .dvx-fpanel__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 14px; }

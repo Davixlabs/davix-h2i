@@ -1,7 +1,7 @@
 <?php
 /**
  * The one way every list in the plugin is filtered: a button with a filter icon, and nothing else on the page. The button opens one container below it with the
- * search box and every other filter of that list (it grows downward; nothing floats over the page). The filters are applied when the person presses Apply. The script (assets/js/core/filter-bar.js) does
+ * search box and every other filter of that list (it grows downward; nothing floats over the page). Every change is applied at once; the only button in the container is Clear all. The script (assets/js/core/filter-bar.js) does
  * the opening, the count and "Clear all"; the lists read the controls themselves, through the attributes given here.
  */
 
@@ -23,7 +23,7 @@ final class FilterBar {
         $args = array_merge( array( 'id' => 'filters', 'search' => array(), 'fields' => array(), 'extra' => '' ), $args );
         $id = esc_attr( $args['id'] );
         echo '<div class="dvx-fbar" data-dvx-fbar="' . $id . '"><div class="dvx-fbar__top">';
-        echo '<button type="button" class="dvx-fbar__btn" data-fbar-toggle aria-expanded="false" aria-controls="dvx-fpanel-' . $id . '">' . self::ICON . '<span>' . esc_html__( 'Filter', 'davix-h2i' ) . '</span><span class="dvx-fbar__count" data-fbar-count hidden></span><svg class="dvx-fbar__chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
+        echo '<button type="button" class="dvx-fbar__btn" data-fbar-toggle aria-expanded="false" aria-controls="dvx-fpanel-' . $id . '" aria-label="' . esc_attr__( 'Filter', 'davix-h2i' ) . '" title="' . esc_attr__( 'Filter', 'davix-h2i' ) . '">' . self::ICON . '<span class="dvx-fbar__count" data-fbar-count hidden></span></button>'; // phpcs:ignore WordPress.Security.EscapeOutput
         echo $args['extra']; // phpcs:ignore WordPress.Security.EscapeOutput
         echo '</div>';
         echo '<div class="dvx-fpanel" id="dvx-fpanel-' . $id . '" data-fbar-panel hidden>';
@@ -45,7 +45,7 @@ final class FilterBar {
             }
             echo '</label>';
         }
-        echo '</div><div class="dvx-fpanel__foot"><button type="button" class="dvs-btn" data-fbar-clear>' . esc_html__( 'Clear all', 'davix-h2i' ) . '</button><button type="button" class="dvs-save-button" data-fbar-apply>' . esc_html__( 'Apply', 'davix-h2i' ) . '</button></div></div>';
+        echo '</div><div class="dvx-fpanel__foot"><button type="button" class="dvs-btn" data-fbar-clear>' . esc_html__( 'Clear all', 'davix-h2i' ) . '</button></div></div>';
         echo '</div>';
     }
 }

@@ -1,5 +1,4 @@
 /* The Automatic screen: one table of every rule. */
-.dvx-fbar__total { margin-left: auto; font-size: 12px; }
 .dvx-auto-table td { vertical-align: top; }
 .dvx-auto-table .dvx-auto-pos { width: 1%; white-space: nowrap; font-weight: 700; color: var(--dvs-blue, #ff64b4); }
 .dvx-auto-table__move { width: 1%; white-space: nowrap; text-align: right; }
