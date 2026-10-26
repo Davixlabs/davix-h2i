@@ -66,8 +66,12 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
   html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.is-active,
   html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar .davix-admin-nav-item.active,
   html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .davix-admin-nav-item.is-active {
+    /* a tab bar: the active tab has one pink line under it (no bar on its left side) */
     border-bottom-color: #ff64b4 !important;
-    background: rgba(255, 100, 180, 0.06) !important;
+    border-left-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 10px 10px 0 0 !important;
+    background: rgba(255, 100, 180, 0.1) !important;
   }
 }
 
