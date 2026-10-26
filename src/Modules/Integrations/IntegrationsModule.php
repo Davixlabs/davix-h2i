@@ -38,7 +38,7 @@ final class IntegrationsModule extends Module {
             echo '<div data-dvx-post-images></div>';
         } ) );
         $c->add_drawer_tab( array( 'id' => 'post-make', 'label' => __( 'Make', 'davix-h2i' ), 'order' => 6, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'context' => 'post', 'post' => array( 'render.html-to-image', 'render.html-to-pdf', 'images.qr', 'ai.generation.generate' ) ) );
-        $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post', 'modules/integrations/post-fields' ), 'deps' => array(), 'screens' => array( 'editor', 'embed', 'posts-list' ) ) );
+        $c->add_assets( 'davix-h2i-post', array( 'css' => array( 'modules/integrations/post' ), 'js' => array( 'modules/integrations/post', 'modules/integrations/post-fields' ), 'deps' => array(), 'screens' => array( 'editor', 'embed', 'posts-list', 'drawer' ) ) );
         $c->add_assets( 'davix-h2i-toolbar', array( 'css' => array(), 'js' => array( 'modules/integrations/toolbar' ), 'deps' => array( 'wp-hooks', 'wp-element', 'wp-components', 'wp-block-editor', 'wp-compose', 'wp-i18n', 'wp-data', 'wp-blocks' ), 'screens' => array( 'editor' ) ) );
         // inside the sidebar's frame over a page builder, and the button in the builders' own bars
         $c->add_assets( 'davix-h2i-embed', array( 'css' => array(), 'js' => array( 'modules/integrations/embed' ), 'deps' => array( 'davix-h2i-post-0' ), 'screens' => array( 'embed' ) ) );

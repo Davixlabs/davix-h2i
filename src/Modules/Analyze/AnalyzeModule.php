@@ -55,7 +55,7 @@ final class AnalyzeModule extends Module {
                 'order'      => 20,
                 'kind'       => 'ops',
                 'mimes'      => array( 'image/' ),
-                'operations' => array( 'images.inspect', 'images.compare' ),
+                'operations' => array( 'images.inspect', 'images.compare', 'ai.images.moderate' ),
             )
         );
     }

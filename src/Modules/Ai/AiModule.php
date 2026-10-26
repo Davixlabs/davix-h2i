@@ -45,8 +45,6 @@ final class AiModule extends Module {
             'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'icon' => 'dashicons-superhero', 'group' => 'work', 'order' => 35,
             'desc' => __( 'How the AI writes, and what is ready', 'davix-h2i' ),
         ) );
-        $media = array( 'ai.content.alt-text', 'ai.content.caption', 'ai.content.tags', 'ai.ocr.text', 'ai.images.moderate' );
-        $text  = array( 'ai.content.seo', 'ai.documents.summarize', 'ai.content.title', 'ai.content.social-post', 'ai.content.product-description', 'ai.documents.translate', 'ai.documents.correct' );
         // "Generate" only lists what needs nothing to start from: an image made from a description, a social image, a thumbnail.
         $make  = array( 'ai.generation.generate', 'ai.generation.social', 'ai.generation.thumbnail' );
 
@@ -69,10 +67,12 @@ final class AiModule extends Module {
         // The AI actions that make a new picture from the uploaded one.
         $c->auto_operations( array( 'ai.generation.product', 'ai.generation.background', 'ai.enhancement.upscale' ), array( 'group' => 'ai', 'order' => 40 ) );
 
-        // The Media Library sidebar: every AI action that fits the chosen files.
-        $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array_merge( $media, $text, array( 'ai.generation.edit', 'ai.generation.remove-background', 'ai.generation.expand', 'ai.generation.variations', 'ai.generation.background', 'ai.generation.product', 'ai.enhancement.upscale' ) ),
-            // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab makes a new AI image.
-            'create' => $make ) );
+        // The Media Library sidebar: the AI actions that change a picture are in its Image tab and Analyze tab; what is written about a file is in the Write tab.
+        $c->add_drawer_tab( array( 'id' => 'write', 'label' => __( 'Write', 'davix-h2i' ), 'order' => 15, 'mimes' => array(), 'norun' => true, 'render' => function () {
+            echo '<div data-dvx-file-fields></div>';
+        } ) );
+        // "Generate" (next to "Add Media File") opens the sidebar with nothing chosen: this tab makes a new AI image.
+        $c->add_drawer_tab( array( 'id' => 'ai', 'label' => __( 'AI', 'davix-h2i' ), 'order' => 30, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'create' => $make ) );
 
         $c->add_cli( 'alt-text', Cli\AltTextCommand::class );
     }

@@ -19,7 +19,8 @@
         var name = P.readField('title', ctx);
         var shortText = P.readField(ctx.product ? 'short_description' : 'excerpt', ctx);
         var longText = P.readField(ctx.product ? 'description' : 'content', ctx);
-        return { name: name, short: shortText, long: longText, all: [name, shortText, longText].filter(Boolean).join('\n\n') };
+        var alt = (ctx.fields && ctx.fields.alt) || '';
+        return { name: name, short: shortText, long: longText, all: [name, shortText, longText, alt].filter(Boolean).join('\n\n') };
     }
     function mainPhoto(ctx) { var list = ctx.images || []; return list.filter(function (i) { return i.featured; })[0] || list[0] || null; }
 
@@ -33,8 +34,26 @@
     var REWRITE = { label: 'Rewrite…', op: 'ai.documents.rewrite', key: 'rewritten_text', ofField: true, instr: true, required: true, hint: 'How? For example: friendlier, shorter, for beginners', params: function (ctx, f, lang, instr) { return { text: P.readField(f.target, ctx), instructions: instr }; } };
     function seo(key) { return { label: 'Write it', op: 'ai.content.seo', key: key, params: function (ctx) { return { text: words(ctx).all }; } }; }
 
+    /** An action that works from the file itself (the picture, the document), not from a text. */
+    function fromFile(label, op, key) { return { label: label, op: op, key: key, file: true, params: function () { return {}; } }; }
+
+    /** The fields of a file of the Media Library: a row for each, with what can write it, and the terms it can be filed under. */
+    function fileRows(ctx) {
+        var rows = [{ id: 'title', label: 'Title', target: 'title', actions: [fromFile('Suggest titles from the file', 'ai.content.title', 'title'), CORRECT, REWRITE, TRANSLATE] }];
+        if (ctx.kind === 'image') {
+            rows.push({ id: 'alt', label: 'Alternative text', target: 'alt', actions: [fromFile('Write it from the picture', 'ai.content.alt-text', 'alt_text'), CORRECT, REWRITE, TRANSLATE] });
+            rows.push({ id: 'caption', label: 'Caption', target: 'excerpt', actions: [fromFile('Write it from the picture', 'ai.content.caption', 'caption'), CORRECT, REWRITE, TRANSLATE] });
+            rows.push({ id: 'description', label: 'Description', target: 'description', actions: [fromFile('Write it from the picture', 'ai.content.alt-text', 'long_description'), fromFile('Read the text in the picture', 'ai.ocr.text', 'ocr_text'), CORRECT, REWRITE, TRANSLATE] });
+        } else {
+            rows.push({ id: 'caption', label: 'Caption', target: 'excerpt', actions: [CORRECT, REWRITE, TRANSLATE] });
+            rows.push({ id: 'description', label: 'Description', target: 'description', actions: [fromFile('Summarize the document', 'ai.documents.summarize', 'summary'), CORRECT, REWRITE, TRANSLATE] });
+        }
+        return rows.concat(termRows(ctx));
+    }
+
     /** The fields of each tab, with the actions that can write them. */
     function fieldsOf(tab, ctx) {
+        if (tab === 'file') { return fileRows(ctx); }
         if (tab === 'text' && ctx.product) {
             return [
                 { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, REWRITE, TRANSLATE] },
@@ -56,6 +75,11 @@
                 { id: 'seo_keywords', label: seoName + ' keywords', target: 'seo_keywords', actions: [seo('keywords')] }
             ];
         }
+        return termRows(ctx);
+    }
+
+    /** A row for each list of terms the item can be filed under (categories, tags ...), and for the attributes of a product. */
+    function termRows(ctx) {
         var main = mainPhoto(ctx);
         var list = [];
         (ctx.taxonomies || []).forEach(function (t) {
@@ -108,8 +132,9 @@
             if (action.ofField && !String(params.text || '').trim()) { skipped += 1; return; }
             var title = (many ? p.title + ': ' : '') + f.label + (many ? '' : ': ' + action.label);
             chain = chain.then(function () {
-                return Dvx.runOperation({ operation: action.op, object_id: action.object || 0, params: params, post_id: p.id, source: 'editor', preview: true }).then(function (out) {
-                    var item = { title: title, op: action.op, objectId: action.object || 0, mode: '', name: '', outcome: out };
+                var object = action.file ? p.id : (action.object || 0);
+                return Dvx.runOperation({ operation: action.op, object_id: object, params: params, post_id: p.isFile ? 0 : p.id, source: 'editor', preview: true }).then(function (out) {
+                    var item = { title: title, op: action.op, objectId: object, mode: '', name: '', outcome: out };
                     if (out && out.ok && out.preview && out.preview.kind === 'text') {
                         var targets = {};
                         targets[action.key] = [{ id: f.target, label: P.fieldName(f.target, p), optional: false }];
@@ -150,7 +175,8 @@
     function groups(ctx) {
         if (!ctx.multi) { return [{ ctx: ctx, posts: [ctx] }]; }
         var kinds = {};
-        ctx.multi.forEach(function (p) { (kinds[p.product ? 'product' : 'post'] = kinds[p.product ? 'product' : 'post'] || []).push(p); });
+        var kindOf = function (p) { return p.isFile ? p.kind : (p.product ? 'product' : 'post'); };
+        ctx.multi.forEach(function (p) { (kinds[kindOf(p)] = kinds[kindOf(p)] || []).push(p); });
         return Object.keys(kinds).map(function (k) {
             var posts = kinds[k];
             var fieldsOf = {};
@@ -159,7 +185,7 @@
                 Object.keys(p.fields || {}).forEach(function (n) { fieldsOf[n] = ''; });
                 (p.taxonomies || []).forEach(function (t) { if (!taxes[t.name]) { taxes[t.name] = t; } });
             });
-            return { ctx: { multi: posts, product: k === 'product', fields: fieldsOf, taxonomies: Object.keys(taxes).map(function (n) { return taxes[n]; }), seo: posts[0].seo, images: [], noun: posts[0].noun }, posts: posts };
+            return { ctx: { multi: posts, product: k === 'product', isFile: posts[0].isFile, kind: posts[0].kind, fields: fieldsOf, taxonomies: Object.keys(taxes).map(function (n) { return taxes[n]; }), seo: posts[0].seo, images: [], noun: posts[0].noun }, posts: posts };
         });
     }
 
@@ -167,16 +193,18 @@
     function fields(tab, host, ctx) {
         var rows = '';
         var byId = {};
-        groups(ctx).forEach(function (g, gi) {
+        var all = groups(ctx);
+        all.forEach(function (g, gi) {
             fieldsOf(tab, g.ctx).forEach(function (f) {
                 f.id = 'g' + gi + '-' + f.id;
+                if (all.length > 1 && g.ctx.isFile) { f.label += ' (' + (g.ctx.kind === 'image' ? 'images' : 'documents') + ')'; }
                 f.group = g;
                 var html = row(g, f);
                 if (html) { rows += html; byId[f.id] = f; }
             });
         });
-        var intro = { text: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.' }[tab];
-        var none = { text: 'Your plan does not include writing for these fields.', seo: 'Your plan does not include writing for these fields.', terms: 'There is nothing to file ' + (ctx.multi ? 'these' : 'this') + ' under yet. Make some categories or tags first.' }[tab];
+        var intro = { text: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.', file: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.' }[tab];
+        var none = { text: 'Your plan does not include writing for these fields.', seo: 'Your plan does not include writing for these fields.', terms: 'There is nothing to file ' + (ctx.multi ? 'these' : 'this') + ' under yet. Make some categories or tags first.', file: 'Your plan does not include writing for these fields.' }[tab];
         host.innerHTML = '<div class="dvx-post-tool"><p class="description">' + esc(intro + (ctx.multi ? ' Each ticked ' + P.noun(ctx, false) + ' is read on its own, and you look at all the suggestions together before anything is saved.' : '')) + '</p>' + (rows || '<p class="dvx-muted">' + esc(none) + '</p>') + '</div>';
 
         function sync(box) {
@@ -260,5 +288,16 @@
         };
     }
 
-    window.DvxPostFields = { fields: fields, images: images };
+    /** The Write tab of the Media Library: the fields of the chosen files, read from the site, as rows. */
+    function files(host, ids) {
+        if (!host) { return; }
+        if (!ids.length) { host.innerHTML = '<p class="dvx-muted">Choose a file first.</p>'; return; }
+        host.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
+        Dvx.api('integrations/posts/context', { query: { ids: ids.join(',') } }).then(function (res) {
+            if (!res.posts.length) { host.innerHTML = '<p class="dvx-muted">You are not allowed to change these files.</p>'; return; }
+            fields('file', host, { multi: res.posts.map(function (p) { return Object.assign({}, p, { server: true }); }) });
+        }).catch(function (err) { host.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
+    }
+
+    window.DvxPostFields = { fields: fields, images: images, files: files };
 })();

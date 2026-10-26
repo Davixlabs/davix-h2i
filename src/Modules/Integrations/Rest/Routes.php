@@ -42,6 +42,26 @@ final class Routes {
             $thumb    = wp_get_attachment_image_url( $id, 'thumbnail' );
             $images[] = array( 'id' => $id, 'title' => get_the_title( $id ), 'thumb' => $thumb ? $thumb : wp_get_attachment_url( $id ), 'alt' => (string) get_post_meta( $id, '_wp_attachment_image_alt', true ), 'featured' => (int) get_post_thumbnail_id( $post ) === $id );
         }
+        if ( 'attachment' === $post->post_type ) {
+            // a file of the Media Library: the fields it has and what can be done with them
+            $mime = (string) $post->post_mime_type;
+            return array(
+                'id'         => $post_id,
+                'type'       => 'attachment',
+                'noun'       => 0 === strpos( $mime, 'image/' ) ? 'image' : 'file',
+                'kind'       => 0 === strpos( $mime, 'image/' ) ? 'image' : 'document',
+                'isFile'     => true,
+                'title'      => get_the_title( $post ),
+                'text'       => (string) $post->post_content,
+                'fields'     => Fields::read( $post_id ),
+                'taxonomies' => Terms::describe( 'attachment' ),
+                'product'    => false,
+                'seo'        => null,
+                'images'     => array(),
+                'places'     => array(),
+                'imageVars'  => array(),
+            );
+        }
         $seo     = Seo::detect();
         $builder = Builder::of( $post_id );
         return array(

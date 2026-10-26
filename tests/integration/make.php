@@ -80,3 +80,17 @@ foreach ( Tokens::for_menu() as $row ) {
 dvx_ok( 'site' === $menu['{site_name}']['scope'] && 'post' === $menu['{post_title}']['scope'] && 'excerpt' === $menu['{post_excerpt}']['needs'] && 'tax:category' === $menu['{post_categories}']['needs'], 'variables: a site detail is always there, a post detail needs a post, and some need what the post type has' );
 dvx_ok( ( ! class_exists( 'WooCommerce' ) || 'product' === $menu['{product_sku}']['scope'] ) && 'media' === $menu['{selected_image_url}']['scope'] && 'media' === $menu['{selected_file_url}']['scope'], 'variables: a product detail is for products, the address of a file is for a chosen file' );
 dvx_ok( Tokens::is_variable( 'selected_file_url' ), 'variables: the address of the chosen file (an image or a PDF) is filled in by the plugin' );
+
+// the fields of a file of the Media Library: written and read back like those of a post, and put back from History
+$file = AttachmentWriter::import( dvx_make_jpeg( 300, 200, 90 ), array( 'filename' => 'dvx-file-fields.jpg', 'mime' => 'image/jpeg' ) );
+$read = \DavixWP\Modules\Integrations\Posts\Fields::read( $file['id'] );
+dvx_ok( isset( $read['title'], $read['excerpt'], $read['description'], $read['alt'] ), 'files: a picture has a title, a caption, a description and an alternative text' );
+$rows = \DavixWP\Modules\Integrations\Posts\Fields::write( $file['id'], array( 'alt' => 'A red barn', 'excerpt' => 'The barn in June', 'description' => 'A barn by a lake.' ) );
+dvx_ok( ! is_wp_error( $rows ) && 3 === count( $rows ) && $rows[0]['ok'] && $rows[1]['ok'] && $rows[2]['ok'] && 'Caption' === $rows[1]['label'] && 'A red barn' === get_post_meta( $file['id'], '_wp_attachment_image_alt', true ), 'files: the fields are saved and read back, the caption is called a caption' );
+\DavixWP\Modules\Integrations\Posts\Fields::restore( $file['id'], array( 'alt' => '', 'excerpt' => '' ) );
+dvx_ok( '' === get_post_meta( $file['id'], '_wp_attachment_image_alt', true ) && '' === get_post( $file['id'] )->post_excerpt, 'files: recovery puts them back' );
+$ctx = new ReflectionMethod( 'DavixWP\Modules\Integrations\Rest\Routes', 'context_for' );
+$ctx->setAccessible( true );
+$got = $ctx->invoke( null, $file['id'] );
+dvx_ok( true === $got['isFile'] && 'image' === $got['kind'] && 'image' === $got['noun'], 'files: the sidebar is told it is a picture' );
+wp_delete_attachment( $file['id'], true );

@@ -24,11 +24,15 @@ final class Fields {
         'seo_title'         => 'SEO title',
         'seo_description'   => 'Meta description',
         'seo_keywords'      => 'Keywords',
+        'alt'               => 'Alternative text',
         'attributes'        => 'Attributes',
     );
 
     /** The name a person knows a field by. */
-    public static function label( $field ) {
+    public static function label( $field, $post_type = '' ) {
+        if ( 'excerpt' === $field && 'attachment' === $post_type ) {
+            return 'Caption'; // what WordPress calls the excerpt of a file
+        }
         return isset( self::LABELS[ $field ] ) ? self::LABELS[ $field ] : Terms::label( Terms::taxonomy_of( $field ) );
     }
 
@@ -42,7 +46,14 @@ final class Fields {
             'title' => (string) $post->post_title,
             'slug'  => (string) $post->post_name,
         );
-        if ( post_type_supports( $post->post_type, 'excerpt' ) ) {
+        if ( 'attachment' === $post->post_type ) {
+            // a file: its caption, its description and, for a picture, its alternative text
+            $out['excerpt']     = (string) $post->post_excerpt;
+            $out['description'] = (string) $post->post_content;
+            if ( 0 === strpos( (string) $post->post_mime_type, 'image/' ) ) {
+                $out['alt'] = (string) get_post_meta( $post_id, '_wp_attachment_image_alt', true );
+            }
+        } elseif ( post_type_supports( $post->post_type, 'excerpt' ) ) {
             $out['excerpt'] = (string) $post->post_excerpt; // a page or a template has none: there is nowhere to see it
         }
         if ( 'product' === $post->post_type ) {
@@ -55,7 +66,7 @@ final class Fields {
         foreach ( array_keys( Terms::of_type( $post->post_type ) ) as $taxonomy ) {
             $out[ Terms::field( $taxonomy ) ] = Terms::names( $post_id, $taxonomy );
         }
-        $seo = Seo::detect();
+        $seo = 'attachment' === $post->post_type ? null : Seo::detect();
         if ( $seo ) {
             $out['seo_title']       = (string) get_post_meta( $post_id, $seo['title'], true );
             $out['seo_description'] = (string) get_post_meta( $post_id, $seo['description'], true );
@@ -86,6 +97,8 @@ final class Fields {
                 $update['post_name'] = $text;
             } elseif ( 'description' === $field ) {
                 $update['post_content'] = $text;
+            } elseif ( 'alt' === $field ) {
+                '' === $text ? delete_post_meta( $post_id, '_wp_attachment_image_alt' ) : update_post_meta( $post_id, '_wp_attachment_image_alt', $text );
             } elseif ( Terms::taxonomy_of( $field ) ) {
                 Terms::set( $post_id, Terms::taxonomy_of( $field ), $text );
             } elseif ( Attributes::FIELD === $field ) {
@@ -130,6 +143,8 @@ final class Fields {
                 $update['post_name'] = sanitize_title( $value );
             } elseif ( 'description' === $field ) {
                 $update['post_content'] = wp_kses_post( $value );
+            } elseif ( 'alt' === $field ) {
+                update_post_meta( $post_id, '_wp_attachment_image_alt', sanitize_text_field( $value ) );
             } elseif ( Terms::taxonomy_of( $field ) ) {
                 $added[ $field ] = Terms::add( $post_id, Terms::taxonomy_of( $field ), $value );
             } elseif ( Attributes::FIELD === $field ) {
@@ -161,7 +176,7 @@ final class Fields {
                 $have      = array_map( 'strtolower', array_map( 'trim', explode( "\n", $after[ $field ] ) ) );
                 $changes[] = array(
                     'field'  => $field,
-                    'label'  => self::label( $field ),
+                    'label'  => self::label( $field, get_post_type( $post_id ) ),
                     'before' => $before[ $field ],
                     'after'  => $after[ $field ],
                     'ok'     => (bool) $added[ $field ] && ! array_diff( array_map( 'strtolower', $added[ $field ] ), array_map( function ( $l ) {
@@ -175,7 +190,7 @@ final class Fields {
                 $have      = array_map( 'strtolower', Terms::listed( $after[ $field ] ) );
                 $changes[] = array(
                     'field'  => $field,
-                    'label'  => self::label( $field ),
+                    'label'  => self::label( $field, get_post_type( $post_id ) ),
                     'before' => $before[ $field ],
                     'after'  => $after[ $field ],
                     'ok'     => (bool) $added[ $field ] && ! array_diff( array_map( 'strtolower', $added[ $field ] ), $have ),
@@ -191,7 +206,7 @@ final class Fields {
             }
             $changes[] = array(
                 'field'  => $field,
-                'label'  => self::label( $field ),
+                'label'  => self::label( $field, get_post_type( $post_id ) ),
                 'before' => $plain( $before[ $field ] ),
                 'after'  => $plain( $after[ $field ] ),
                 'ok'     => $plain( $after[ $field ] ) === $plain( $meant ) || $plain( $after[ $field ] ) === $plain( sanitize_text_field( $meant ) ),

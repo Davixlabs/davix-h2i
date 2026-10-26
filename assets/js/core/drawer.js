@@ -147,7 +147,7 @@
         } else if (tab.tpl) {
             panel.appendChild(tab.tpl.content.cloneNode(true));
             if (window.DvxChips) { Dvx.qsa('[data-chip-row]', panel).forEach(function (r) { window.DvxChips.sync(r.getAttribute('data-chip-row')); }); }
-            document.dispatchEvent(new CustomEvent('dvx:drawer-tab', { detail: { id: tab.id } }));
+            document.dispatchEvent(new CustomEvent('dvx:drawer-tab', { detail: { id: tab.id, ids: ids.slice() } }));
         } else if (tab.id === 'history') {
             runBtn.disabled = true;
             mountHistory();

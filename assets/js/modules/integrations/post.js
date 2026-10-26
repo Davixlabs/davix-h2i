@@ -89,7 +89,7 @@
         title: 'Title', excerpt: 'Excerpt', slug: 'Slug', content: 'The text (replaces it)',
         short_description: 'Short description', description: 'Description',
         seo_title: 'SEO title', seo_description: 'Meta description', seo_keywords: 'Keywords',
-        attributes: 'Attributes'
+        attributes: 'Attributes', alt: 'Alternative text'
     };
 
     // ------------------------------------------------------------------ one element of the page (a block, a widget)
@@ -252,6 +252,7 @@
             var tax = ((ctx && ctx.taxonomies) || []).filter(function (t) { return 'tax:' + t.name === target; })[0];
             return tax ? tax.label : 'Categories';
         }
+        if (ctx && ctx.isFile && target === 'excerpt') { return 'Caption'; }
         if (ctx && ctx.product && target === 'excerpt') { return 'Short description'; }
         if (ctx && ctx.product && target === 'title') { return 'Product name'; }
         return target.indexOf('seo_') === 0 ? LABELS[target].replace('SEO', ctx && ctx.seo ? ctx.seo.label : 'SEO') : LABELS[target];
@@ -341,9 +342,11 @@
     }
 
     document.addEventListener('dvx:drawer-tab', function (e) {
+        var drawer = document.getElementById('davix-h2i-modal');
+        // the Write tab of a file of the Media Library
+        if (e.detail && e.detail.id === 'write' && window.DvxPostFields) { window.DvxPostFields.files(Dvx.qs('[data-dvx-file-fields]', drawer), e.detail.ids || []); return; }
         var c = ctxCache;
         if (!e.detail || !c) { return; }
-        var drawer = document.getElementById('davix-h2i-modal');
         if (e.detail.id === 'post-images' && c.multi) { imagesTab(Dvx.qs('[data-dvx-post-images]', drawer), c); }
         if (e.detail.id === 'post-images' && !c.multi && window.DvxPostFields) { window.DvxPostFields.images(Dvx.qs('[data-dvx-post-images]', drawer), c); }
         var fields = e.detail.id.indexOf('post-') === 0 ? Dvx.qs('[data-dvx-post-fields="' + e.detail.id.slice(5) + '"]', drawer) : null;

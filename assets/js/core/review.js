@@ -102,6 +102,7 @@
             var isList = Array.isArray(v);
             var value = isList ? v.join(', ') : String(v);
             var opts = item.targets && item.targets[k];
+            if (item.targets && !(opts && opts.length)) { return; } // a part of the answer that has no field to go to is not shown
             var was = item.current ? item.current(k) : (now[k] === undefined ? null : now[k]);
             html += '<label class="davix-h2i-label">' + esc(words(k)) + '</label>';
             if (was !== null) { html += '<div class="dvx-rv-was"><span>Now</span>' + (String(was).trim() ? esc(String(was)) : '<em>empty</em>') + '</div>'; }
