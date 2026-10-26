@@ -24,6 +24,20 @@
         }
         return null;
     }
+    /** The canvas is its own Bricks app (in a frame) and draws a picture only when asked there: the builder's own call does not reach it. */
+    function redraw(id) {
+        try {
+            var frame = document.getElementById('bricks-builder-iframe');
+            var nodes = frame && frame.contentDocument ? frame.contentDocument.querySelectorAll('*') : [];
+            for (var i = 0; i < nodes.length; i++) {
+                if (nodes[i].__vue_app__) {
+                    var gp = nodes[i].__vue_app__.config.globalProperties;
+                    if (gp && typeof gp.$_forceRender === 'function') { gp.$_forceRender(0, id); }
+                    return;
+                }
+            }
+        } catch (e) { /* the canvas is not there: nothing to redraw */ }
+    }
     function find(gp, id) { return (gp.$_state.content || []).filter(function (e) { return e.id === id; })[0] || null; }
 
     // the settings of an element that hold words of the page (not a tag, a class, an address ...)
@@ -78,6 +92,7 @@
                 attachment: (el.settings && el.settings.image && el.settings.image.id) || 0,
                 apply: function (target, made) {
                     gp.$_updateSetting(id, 'image', { id: made.id, url: made.url, size: 'full' });
+                    redraw(id);
                     return { before: '', after: ((find(gp, id).settings || {}).image || {}).url || '' };
                 }
             });
