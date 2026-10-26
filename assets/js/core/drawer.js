@@ -154,6 +154,9 @@
             panel.appendChild(tab.tpl.content.cloneNode(true));
             if (window.DvxChips) { Dvx.qsa('[data-chip-row]', panel).forEach(function (r) { window.DvxChips.sync(r.getAttribute('data-chip-row')); }); }
             document.dispatchEvent(new CustomEvent('dvx:drawer-tab', { detail: { id: tab.id, ids: ids.slice() } }));
+        } else if (tab.mount) {
+            // a tab made by whoever opened the sidebar (the Make tab of a page builder's image)
+            tab.mount(panel);
         } else if (tab.id === 'history') {
             runBtn.disabled = true;
             mountHistory();
@@ -404,6 +407,7 @@
             infos = res.items;
             ids = infos.map(function (i) { return i.id; });
             var tabs = buildTabs();
+            ((opts && opts.extraTabs) || []).forEach(function (t) { tabs.push({ id: t.id, label: t.label, norun: true, mount: t.mount }); });
             if (!tabs.length) { panel.innerHTML = '<div class="dvs-empty-state"><p>Nothing here fits these files.</p></div>'; runBtn.disabled = true; tabsBox.innerHTML = ''; return; }
             showTabs(tabs);
         }).catch(function (err) { panel.innerHTML = '<div class="dvs-empty-state"><p>' + esc(err.message) + '</p></div>'; });

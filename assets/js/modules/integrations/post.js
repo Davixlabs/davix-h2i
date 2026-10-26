@@ -134,11 +134,36 @@
         window.DvxDrawer.openCreate({ back: back });
     }
 
+    /**
+     * The file a widget already holds: the Media Library sidebar for its kind (picture, PDF ...), with one more tab, Make, that makes a new picture
+     * and puts it in the widget in place of this file.
+     */
+    function openFile(el) {
+        var again = { label: 'Back to this file', run: function () { openFile(el); } };
+        window.DvxDrawer.open([el.attachment], {
+            extraTabs: [{
+                id: 'make-new',
+                label: 'Make',
+                mount: function (host) {
+                    host.innerHTML = '<div class="dvx-post-tool"><h3>Make a new one</h3><p class="description">Make a new picture, a QR code or a rendered page. When you save it, it takes the place of this file in the widget.</p>' +
+                        '<div class="dvx-toolbar"><button type="button" class="dvs-save-button" data-make-new>Make a new one</button></div></div>';
+                    Dvx.qs('[data-make-new]', host).addEventListener('click', function () {
+                        makeImage(function (image) {
+                            el.apply('image', image);
+                            window.DvxDrawer.close();
+                            Dvx.toast('The new file is in the widget.', 'success');
+                        }, again);
+                    });
+                }
+            }]
+        });
+    }
+
     /** The sidebar for one element: only the actions that suit it, the element's own text as the input, and the result goes back into the element. */
     function openElement(el) {
         if (el.kind === 'image') {
             // an image that is there is edited in the Media Library sidebar (in place, so every place that shows it shows the change); an empty one is made
-            if (el.attachment) { window.DvxDrawer.open([el.attachment]); } else { makeImage(function (image) { el.apply('image', image); }); }
+            if (el.attachment) { openFile(el); } else { makeImage(function (image) { el.apply('image', image); }); }
             return;
         }
         var kind = el.fields ? { ops: [], label: 'Text' } : ELEMENTS[el.kind];

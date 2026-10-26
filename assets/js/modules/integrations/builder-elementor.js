@@ -12,12 +12,31 @@
     function plain(html) { var d = document.createElement('div'); d.innerHTML = String(html == null ? '' : html); return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
     function escaped(text) { var d = document.createElement('div'); d.textContent = String(text); return d.innerHTML.split('\n').join('<br>'); }
 
+    // the new widgets (Elementor 4) keep each setting as { $$type, value }: the widgets that hold a text, and the setting that holds it
+    var ATOMIC_TEXT = { 'e-heading': { key: 'title', label: 'Heading', heading: true }, 'e-paragraph': { key: 'paragraph', label: 'Paragraph' }, 'e-button': { key: 'text', label: 'Button text' } };
+    function isAtomic(type) { return String(type).indexOf('e-') === 0; }
+    function unwrap(v) { return v && typeof v === 'object' && '$$type' in v ? v.value : v; }
+    /** The Media Library id of the picture an image widget holds (the old widget keeps it as { id, url }, the new one nested). */
+    function imageId(container) {
+        var v = container.settings.get('image');
+        if (container.model.get('widgetType') === 'e-image') {
+            var src = unwrap(unwrap(v) && unwrap(v).src);
+            var id = src && unwrap(src.id);
+            return parseInt(id, 10) || 0;
+        }
+        return (v || {}).id || 0;
+    }
+    function isImageWidget(type) { return type === 'image' || type === 'e-image'; }
+
     /** The words of the whole page, in reading order: what a title is written for. */
     function pageText(container, out) {
         out = out || [];
         (container.children || []).forEach(function (child) {
-            var spec = WIDGETS[child.model.get('widgetType')];
+            var type = child.model.get('widgetType');
+            var spec = WIDGETS[type];
+            var own = ATOMIC_TEXT[type];
             if (spec && spec.kind !== 'image') { out.push(plain(child.settings.get(spec.key))); }
+            if (own) { out.push(plain(unwrap(child.settings.get(own.key)))); }
             pageText(child, out);
         });
         return out.filter(Boolean).join('\n\n');
@@ -27,6 +46,11 @@
     var SKIP = { _element_id: 1, _css_classes: 1, custom_css: 1, html_tag: 1, header_size: 1 };
     function textFields(container) {
         var type = container.model.get('widgetType');
+        if (ATOMIC_TEXT[type]) {
+            var one = ATOMIC_TEXT[type];
+            var t = plain(unwrap(container.settings.get(one.key)));
+            return t ? [{ id: one.key, label: one.label, text: t, heading: !!one.heading, atomic: true }] : [];
+        }
         var def = window.elementor && elementor.widgetsCache && elementor.widgetsCache[type];
         var controls = (def && def.controls) || {};
         var out = [];
@@ -44,9 +68,17 @@
 
     /** Puts a made image into the image widget. */
     function applyImage(container, image) {
-        var before = (container.settings.get('image') || {}).url || '';
+        if (container.model.get('widgetType') === 'e-image') {
+            var held = unwrap(container.settings.get('image')) || {};
+            var before = imageId(container);
+            var size = held.size || { $$type: 'string', value: 'full' };
+            $e.run('document/elements/settings', { container: container, settings: { image: { $$type: 'image', value: { src: { $$type: 'image-src', value: { id: { $$type: 'image-attachment-id', value: Number(image.id) }, url: null } }, size: size } } } });
+            var after = imageId(container);
+            return { before: before ? String(before) : '', after: after ? image.url || String(after) : '' };
+        }
+        var was = (container.settings.get('image') || {}).url || '';
         $e.run('document/elements/settings', { container: container, settings: { image: { id: image.id, url: image.url } } });
-        return { before: before, after: (container.settings.get('image') || {}).url || '' };
+        return { before: was, after: (container.settings.get('image') || {}).url || '' };
     }
 
     /** Changes the widget, or adds a text widget under it, and reads it back so the sidebar can say what really happened. */
@@ -67,9 +99,8 @@
     /** Opens the sidebar for a widget: its image, or the texts it holds. */
     function openFor(container) {
         var type = container.model.get('widgetType');
-        var spec = WIDGETS[type];
-        if (spec && spec.kind === 'image') {
-            host.open(postId(), { kind: 'image', attachment: (container.settings.get('image') || {}).id || 0, apply: function (target, image) { return applyImage(container, image); } });
+        if (isImageWidget(type)) {
+            host.open(postId(), { kind: 'image', attachment: imageId(container), apply: function (target, image) { return applyImage(container, image); } });
             return;
         }
         var fields = textFields(container);
@@ -82,11 +113,12 @@
             apply: function (target, value) {
                 var name = target.replace(/^el:/, '');
                 var meta = fields.filter(function (f) { return f.id === name; })[0] || {};
-                var before = plain(container.settings.get(name));
+                var read = function () { var v = container.settings.get(name); return plain(meta.atomic ? unwrap(v) : v); };
+                var before = read();
                 var settings = {};
-                settings[name] = meta.wysiwyg ? '<p>' + escaped(value) + '</p>' : String(value);
+                settings[name] = meta.atomic ? { $$type: 'escaped-html', value: escaped(value) } : (meta.wysiwyg ? '<p>' + escaped(value) + '</p>' : String(value));
                 $e.run('document/elements/settings', { container: container, settings: settings });
-                return { before: before, after: plain(container.settings.get(name)) };
+                return { before: before, after: read() };
             }
         });
     }
@@ -111,21 +143,49 @@
         return box;
     }
 
-    // the row sits at the end of the Content tab; Elementor redraws the panel when another widget or tab is chosen
-    host.keep(function () {
-        if (!window.elementor || !elementor.getPanelView) { return; }
-        var controls = document.querySelector('#elementor-controls');
-        var mine = document.querySelector('.davix-el-section');
-        var tab = document.querySelector('.elementor-panel-navigation .elementor-tab-control-content');
+    /** The row for the new widgets' panel: made like the list rows of that panel (a divider, then the name and the button). */
+    function atomicRow(container, isImage) {
+        var box = document.createElement('div');
+        box.className = 'davix-el-section davix-el-atomic';
+        box.setAttribute('data-id', container.id);
+        box.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid rgba(127,127,127,.25)';
+        box.innerHTML = '<span style="display:inline-flex;align-items:center;font-size:12px;font-weight:500">' + LOGO + 'Davix H2I</span><button type="button" class="davix-el-open">' + (isImage ? 'Picture tools' : 'Open') + '</button>';
+        box.querySelector('button').addEventListener('click', function () { openFor(container); });
+        return box;
+    }
+
+    /** The widget that is open in the panel. */
+    function current() {
+        var chosen = elementor.selection && elementor.selection.getElements ? elementor.selection.getElements() : [];
+        if (chosen && chosen.length === 1) { return chosen[0]; }
         var view = elementor.getPanelView().getCurrentPageView && elementor.getPanelView().getCurrentPageView();
         var model = view && view.model;
-        var container = model && model.get && model.get('widgetType') && elementor.getContainer ? elementor.getContainer(model.id) : null;
-        var spec = container ? WIDGETS[container.model.get('widgetType')] : null;
-        var isImage = !!spec && spec.kind === 'image';
-        var wanted = controls && container && tab && tab.classList.contains('elementor-active') && (isImage || textFields(container).length);
+        return model && model.get && model.get('widgetType') && elementor.getContainer ? elementor.getContainer(model.id) : null;
+    }
+
+    // the row sits in the panel of the widget: at the end of the Content tab (the old widgets), or of the General tab (the new ones); Elementor redraws the panel when another widget or tab is chosen
+    host.keep(function () {
+        if (!window.elementor || !elementor.getPanelView) { return; }
+        var mine = document.querySelector('.davix-el-section');
+        var container = current();
+        var type = container ? container.model.get('widgetType') : '';
+        var isImage = isImageWidget(type);
+        var wanted = container && (isImage || textFields(container).length);
+        var list = null;
+        var controls = document.querySelector('#elementor-controls');
+        if (isAtomic(type)) {
+            var open = document.querySelector('#elementor-panel [role=tabpanel]:not([hidden])');
+            list = open && open.querySelector('.MuiList-root');
+            wanted = wanted && !!list && !!document.querySelector('#elementor-panel [role=tab][aria-selected=true]') && /settings/.test(document.querySelector('#elementor-panel [role=tab][aria-selected=true]').id);
+        } else {
+            var tab = document.querySelector('.elementor-panel-navigation .elementor-tab-control-content');
+            wanted = wanted && !!controls && !!tab && tab.classList.contains('elementor-active');
+        }
         if (!wanted) { if (mine) { mine.remove(); } return; }
-        if (mine && mine.getAttribute('data-id') === container.id && mine.parentNode === controls) { return; }
+        var parent = isAtomic(type) ? list : controls;
+        if (mine && mine.getAttribute('data-id') === container.id && mine.parentNode === parent) { return; }
         if (mine) { mine.remove(); }
+        if (isAtomic(type)) { list.appendChild(atomicRow(container, isImage)); return; }
         // at the end of the first section (the widget's own content), before the next section heading
         var heads = controls.querySelectorAll('.elementor-control-type-section');
         var row = section(container, isImage);
