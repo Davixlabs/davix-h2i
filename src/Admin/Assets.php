@@ -42,10 +42,11 @@ final class Assets {
         return DAVIX_H2I_URL . 'assets/' . ltrim( $relative, '/' );
     }
 
-    /** The file's own time while debugging (so edits show at once), the plugin version otherwise. */
+    /** The file's own time while debugging, or when a site asks for it with the filter davix_h2i_assets_by_file_time (so edits show at once); the plugin version otherwise. */
     private static function ver( $relative ) {
         $file = DAVIX_H2I_DIR . 'assets/' . ltrim( $relative, '/' );
-        return defined( 'WP_DEBUG' ) && WP_DEBUG && is_file( $file ) ? DAVIX_H2I_VERSION . '.' . filemtime( $file ) : DAVIX_H2I_VERSION;
+        $by_time = ( defined( 'WP_DEBUG' ) && WP_DEBUG ) || (bool) apply_filters( 'davix_h2i_assets_by_file_time', false );
+        return $by_time && is_file( $file ) ? DAVIX_H2I_VERSION . '.' . filemtime( $file ) : DAVIX_H2I_VERSION;
     }
 
     private static function exists( $relative ) {

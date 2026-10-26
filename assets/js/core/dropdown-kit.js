@@ -82,6 +82,7 @@
 
   function buildSelectMenu(select, menu) {
     menu.innerHTML = '';
+    var lastGroup = null;
     Array.prototype.forEach.call(select.querySelectorAll('option'), function (opt) {
       // Skip options another script hid via inline style/[hidden] — e.g.
       // updateCredentialDropdownsForProvider() in Engine's davix-admin.js
@@ -91,6 +92,18 @@
       // every provider still listed here, even though the real <select>
       // had correctly hidden the non-matching ones.
       if (opt.style.display === 'none' || opt.hidden) { return; }
+      // Davix H2I: the groups of the select (an <optgroup>) are shown as headings, so a long list is organized
+      var group = opt.parentNode && opt.parentNode.tagName === 'OPTGROUP' ? opt.parentNode : null;
+      if (group !== lastGroup) {
+        lastGroup = group;
+        if (group) {
+          var head = document.createElement('li');
+          head.className = 'dvs-select-group';
+          head.setAttribute('role', 'presentation');
+          head.textContent = group.label;
+          menu.appendChild(head);
+        }
+      }
       var li = document.createElement('li');
       li.className = 'dvs-select-option';
       li.setAttribute('role', 'option');

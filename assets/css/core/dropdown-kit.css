@@ -176,3 +176,7 @@
 html body.dvs-drawer-open .dvs-select-menu:not([hidden]) {
   z-index: var(--dvx-menu-z, 200000) !important;
 }
+
+/* The headings of the groups of a menu (Image, Write, Analyze, Render ...). */
+.dvs-select-group { margin: 6px 0 2px; padding: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dvs-blue, #ff64b4); border-top: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.08)); cursor: default; pointer-events: none; list-style: none; }
+.dvs-select-group:first-child { margin-top: 0; border-top: 0; }
