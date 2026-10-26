@@ -7,13 +7,14 @@
         var root = Dvx.qs('[data-ac-root]');
         if (root) {
             var body = Dvx.qs('[data-ac-body]', root);
-            var statusSel = Dvx.qs('[data-ac-status]', root);
             var stats = Dvx.qsa('.dvx-stat__value', root);
             var timer;
             var myGen = Dvx.gen();
 
             var load = function () {
-                Dvx.api('jobs', { query: { status: statusSel.value, per_page: 50 } }).then(function (res) {
+                var query = { per_page: 50 };
+                Dvx.qsa('[data-ac-filter]', root).forEach(function (el) { if (el.value) { query[el.getAttribute('data-ac-filter')] = el.value; } });
+                Dvx.api('jobs', { query: query }).then(function (res) {
                     if (!res.items.length) {
                         body.innerHTML = '<tr><td colspan="6"><div class="dvs-empty-state"><p>No jobs.</p></div></td></tr>';
                     } else {
@@ -34,7 +35,10 @@
                 });
                 if (myGen === Dvx.gen()) { timer = setTimeout(load, 6000); }
             };
-            statusSel.addEventListener('change', function () { clearTimeout(timer); load(); });
+            var typing;
+            Dvx.qsa('[data-ac-filter]', root).forEach(function (el) {
+                el.addEventListener(el.type === 'search' ? 'input' : 'change', function () { clearTimeout(typing); typing = setTimeout(function () { clearTimeout(timer); load(); }, 250); });
+            });
             Dvx.on(document, 'click', '[data-cancel]', function (e, b) { Dvx.api('jobs/cancel', { method: 'POST', body: { id: Number(b.getAttribute('data-cancel')) } }).then(function () { clearTimeout(timer); load(); }); });
             var act = function (sel, fn) { var el = Dvx.qs(sel); if (el) { el.addEventListener('click', fn); } };
             act('[data-ac-run]', function () { Dvx.api('jobs/run-now', { method: 'POST' }).then(function () { Dvx.toast('Ran the queue.', 'success'); clearTimeout(timer); load(); }); });

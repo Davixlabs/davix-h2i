@@ -2,6 +2,7 @@
 
 namespace DavixWP\Modules\Activity;
 
+use DavixWP\Admin\Components\FilterBar;
 use DavixWP\Admin\Ui;
 use DavixWP\Core\Context;
 use DavixWP\Core\Module;
@@ -40,7 +41,21 @@ final class ActivityModule extends Module {
             Ui::stat( $label, number_format_i18n( $counts[ $key ] + ( 'running' === $key ? $counts['waiting_remote'] : 0 ) ) );
         }
         echo '</div>';
-        echo '<div class="dvx-toolbar" style="margin-top:16px"><select class="davix-h2i-select" data-ac-status><option value="">' . esc_html__( 'All', 'davix-h2i' ) . '</option><option value="queued">' . esc_html__( 'Waiting', 'davix-h2i' ) . '</option><option value="running">' . esc_html__( 'Running', 'davix-h2i' ) . '</option><option value="waiting_remote">' . esc_html__( 'In the cloud', 'davix-h2i' ) . '</option><option value="done">' . esc_html__( 'Done', 'davix-h2i' ) . '</option><option value="failed">' . esc_html__( 'Failed', 'davix-h2i' ) . '</option><option value="cancelled">' . esc_html__( 'Cancelled', 'davix-h2i' ) . '</option></select></div>';
+        echo '<div style="margin-top:16px">';
+        FilterBar::render(
+            array(
+                'id'     => 'jobs',
+                'search' => array( 'attr' => 'data-ac-filter="search"', 'placeholder' => __( 'Search a file or an action', 'davix-h2i' ) ),
+                'fields' => array(
+                    array( 'label' => __( 'Status', 'davix-h2i' ), 'attr' => 'data-ac-filter="status"', 'options' => array( '' => __( 'All', 'davix-h2i' ), 'queued' => __( 'Waiting', 'davix-h2i' ), 'running' => __( 'Running', 'davix-h2i' ), 'waiting_remote' => __( 'In the cloud', 'davix-h2i' ), 'done' => __( 'Done', 'davix-h2i' ), 'failed' => __( 'Failed', 'davix-h2i' ), 'cancelled' => __( 'Cancelled', 'davix-h2i' ) ) ),
+                    array( 'label' => __( 'Kind of work', 'davix-h2i' ), 'attr' => 'data-ac-filter="group"', 'options' => array( '' => __( 'All kinds', 'davix-h2i' ), 'images' => __( 'Images', 'davix-h2i' ), 'ai' => __( 'AI', 'davix-h2i' ), 'pdfs' => __( 'PDF', 'davix-h2i' ), 'render' => __( 'Render', 'davix-h2i' ), 'documents' => __( 'Documents', 'davix-h2i' ), 'delivery' => __( 'Modern formats', 'davix-h2i' ) ) ),
+                    array( 'label' => __( 'Started from', 'davix-h2i' ), 'attr' => 'data-ac-filter="source"', 'options' => array( '' => __( 'Any source', 'davix-h2i' ), 'upload' => __( 'Uploads', 'davix-h2i' ), 'publish' => __( 'Posts published or updated', 'davix-h2i' ), 'bulk' => __( 'Bulk runs', 'davix-h2i' ), 'library' => __( 'Media Library', 'davix-h2i' ), 'editor' => __( 'Editor', 'davix-h2i' ) ) ),
+                    array( 'label' => __( 'From', 'davix-h2i' ), 'type' => 'date', 'attr' => 'data-ac-filter="from"' ),
+                    array( 'label' => __( 'To', 'davix-h2i' ), 'type' => 'date', 'attr' => 'data-ac-filter="to"' ),
+                ),
+            )
+        );
+        echo '</div>';
         echo '<div class="dvx-table-wrap"><table class="dvx-table"><thead><tr><th>' . esc_html__( 'File', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Action', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Status', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Tries', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Updated', 'davix-h2i' ) . '</th><th></th></tr></thead><tbody data-ac-body><tr><td colspan="6"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
         echo '</div>';
         Ui::panel_close();

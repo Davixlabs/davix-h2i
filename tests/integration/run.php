@@ -478,6 +478,7 @@ require __DIR__ . '/recovery.php'; // keeping the original of a changed file, an
 require __DIR__ . '/make.php'; // the image variables of a template, and where a new image goes
 require __DIR__ . '/chips-more.php'; // every chip setting
 require __DIR__ . '/render-variables.php'; // site variables of the render actions
+require __DIR__ . '/filters.php'; // the filter button of the lists, and the filters of the jobs list
 require __DIR__ . '/auto-scopes.php'; // rules that start from an upload or from a post, and the order they run in
 require __DIR__ . '/swap.php'; // the files of a post, and putting a new file in the place of an old one
 require __DIR__ . '/social.php'; // the social image of a post (last: it defines the SEO plugin's constant)

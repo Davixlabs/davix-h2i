@@ -43,14 +43,54 @@
                     var limit = res.data && res.data.limit;
                     limitEl.textContent = limit ? list.length + ' / ' + limit + ' ' + (kind === 'presets' ? 'presets' : 'templates') : '';
                 }
-                if (!list.length) { body.innerHTML = '<tr><td colspan="' + cols + '"><div class="dvs-empty-state"><p>Nothing saved yet.</p></div></td></tr>'; return; }
-                body.innerHTML = list.map(function (p, i) {
+                draw();
+            }).catch(function (err) { body.innerHTML = '<tr><td colspan="' + cols + '">' + esc(err.message) + '</td></tr>'; });
+        }
+
+        /** The filters of the list (the search and the filter button), as they are now. */
+        function wanted() {
+            var f = {};
+            Dvx.qsa('[data-lb-filter]', root).forEach(function (el) { if (el.value) { f[el.getAttribute('data-lb-filter')] = el.value.toLowerCase(); } });
+            return f;
+        }
+        function groupOf(endpoint) {
+            var ops = JSON.parse(root.getAttribute('data-ops') || '[]');
+            var hit = ops.filter(function (o) { return o.id === endpoint; })[0];
+            return hit ? (hit.group || '') : '';
+        }
+        function matches(p, f) {
+            var text = ((p.name || '') + ' ' + (p.description || '') + ' ' + (kind === 'presets' ? opLabel(p.endpoint) : (p.variables || []).map(function (v) { return v.name; }).join(' '))).toLowerCase();
+            if (f.search && text.indexOf(f.search) < 0) { return false; }
+            if (f.group && groupOf(p.endpoint).toLowerCase() !== f.group) { return false; }
+            if (f.endpoint && String(p.endpoint).toLowerCase() !== f.endpoint) { return false; }
+            var has = (p.variables || []).length > 0;
+            if (f.vars === 'with' && !has) { return false; }
+            if (f.vars === 'without' && has) { return false; }
+            var day = (p.updatedAt || '').slice(0, 10);
+            if (f.from && day < f.from) { return false; }
+            if (f.to && day > f.to) { return false; }
+            return true;
+        }
+
+        function draw() {
+            var f = wanted();
+            var shown = list.map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return matches(x.p, f); });
+            if (!list.length) { body.innerHTML = '<tr><td colspan="' + cols + '"><div class="dvs-empty-state"><p>Nothing saved yet.</p></div></td></tr>'; return; }
+            if (!shown.length) { body.innerHTML = '<tr><td colspan="' + cols + '"><div class="dvs-empty-state"><p>Nothing matches these filters.</p></div></td></tr>'; return; }
+            {
+                body.innerHTML = shown.map(function (x) {
+                    var p = x.p, i = x.i;
                     var second = kind === 'presets' ? '<td>' + esc(opLabel(p.endpoint)) + '</td>' : '<td>' + esc((p.variables || []).map(function (v) { return v.name; }).join(', ') || '-') + '</td>';
                     return '<tr class="dvx-row-click" tabindex="0" role="button" data-i="' + i + '"><td>' + esc(p.name) + (p.description ? '<div class="dvx-muted">' + esc(p.description) + '</div>' : '') + '</td>' + second +
                         '<td class="dvx-muted">' + esc((p.updatedAt || '').slice(0, 10)) + '</td></tr>';
                 }).join('');
-            }).catch(function (err) { body.innerHTML = '<tr><td colspan="' + cols + '">' + esc(err.message) + '</td></tr>'; });
+            }
         }
+
+        var typing;
+        Dvx.qsa('[data-lb-filter]', root).forEach(function (el) {
+            el.addEventListener(el.type === 'search' ? 'input' : 'change', function () { clearTimeout(typing); typing = setTimeout(draw, 150); });
+        });
 
         // ----------------------------------------------------------- editor shell
         function openEditor(item) {

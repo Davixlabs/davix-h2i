@@ -44,16 +44,18 @@ Every action shows its own options and, under **More options**, everything else 
 
 ## Automatic rules
 
-The Automatic tab has one tab for each thing that can start a rule: **Images**, **PDFs** and **Other files** start when a new file of that kind is uploaded; **Posts**, **Pages**, **Products** and **Templates** start when one is published or updated. Each tab shows only what can be done for it.
+The Automatic tab is one page: a **New rule** button, and a table of every rule. The **Filter** button (a funnel icon) next to the search box opens the filters: what starts a rule, when it happens (upload, publish, update), what it works on, and the kind of work. A number on the button says how many filters are on, and **Clear all** puts them back.
 
-Press **New rule** and choose:
+Press **New rule** and choose, in this order:
 
-1. **Starts when**: for a file, its upload; for a post, page, product or template, *published*, *updated* or *published or updated*.
-2. **What to work on** (posts, pages, products and templates only): *the post itself* (a social card, a PDF copy), or *its pictures*, *its PDFs*, *its other files*. Each file the post uses goes through the rules of its kind; files that were already done are left alone.
-3. **What to do**: only the actions that fit are listed (a picture tab never lists a PDF action). The settings are the same as in the Media Library sidebar.
-4. **Which files**: the types, the smallest file, whether files this plugin made are included, and whether the result replaces the original (a backup is kept) or is saved as a copy.
+1. **Starts when**: an image, a PDF or another file is uploaded; or a post, a page, a product or a template is published or updated. Only what fits that start is offered from here on.
+2. For a post, page, product or template: **when** (published, updated, or both) and **what to work on**: the *post itself* (write or fix its title, excerpt, body text or search engine texts; make a social card or a PDF copy), or *its pictures*, *its PDFs*, *its other files* (each file the post uses goes through the rules of its kind; files that were already done are left alone).
+3. **What to do**: only actions that fit. For the post's own text: write a missing text, fix grammar and spelling, rewrite, make shorter or longer, summarize the page into a field, or translate. A text that is there is never replaced by *write* or *summarize*; the others change it in place, keep the old text in History, and never redo a text they already did.
+4. **Settings**, and for files: the types, the smallest file, whether files this plugin made are included, and whether the result replaces the original (a backup is kept) or is saved as a copy.
 
-A tab can have many rules. Click a rule to change it. Rules run in the background; an upload or a save never waits for them. There is no on/off switch: delete a rule to stop it.
+Click a rule to change it. Rules that start the same way run from the first number to the last (the arrows change the order). Rules run in the background; an upload or a save never waits for them. There is no on/off switch: delete a rule to stop it.
+
+**The filter button everywhere.** History, Background jobs, Presets and Templates all have a search box and the same Filter button. On a phone the filters open as a sheet at the bottom of the screen. Background jobs can be filtered by status, kind of work, where the job started, and dates; presets by kind of work, action and date; templates by whether they have variables, and by date.
 
 ## Moving around
 

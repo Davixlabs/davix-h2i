@@ -124,7 +124,7 @@ final class Queue {
     }
 
     /**
-     * @param array $filters status, batch_id, object_id, source
+     * @param array $filters status, batch_id, object_id, source, operation, group (images, ai ...), search (action or file name), from and to (YYYY-MM-DD)
      * @return array{items:array,total:int,page:int,per_page:int}
      */
     public static function query( array $filters = array(), $page = 1, $per_page = 25 ) {
@@ -137,6 +137,24 @@ final class Queue {
                 $parts[] = "{$key} = {$format}";
                 $args[]  = $filters[ $key ];
             }
+        }
+        // the kind of work (the first word of the action: images, ai, pdfs ...), a word of the action or of the file's name, and the days
+        if ( ! empty( $filters['group'] ) ) {
+            $parts[] = 'operation LIKE %s';
+            $args[]  = $wpdb->esc_like( (string) $filters['group'] ) . '.%';
+        }
+        if ( ! empty( $filters['search'] ) ) {
+            $like    = '%' . $wpdb->esc_like( (string) $filters['search'] ) . '%';
+            $parts[] = "(operation LIKE %s OR object_id IN (SELECT ID FROM {$wpdb->posts} WHERE post_title LIKE %s OR post_name LIKE %s))";
+            array_push( $args, $like, $like, $like );
+        }
+        if ( ! empty( $filters['from'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $filters['from'] ) ) {
+            $parts[] = 'created_at >= %s';
+            $args[]  = $filters['from'] . ' 00:00:00';
+        }
+        if ( ! empty( $filters['to'] ) && preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) $filters['to'] ) ) {
+            $parts[] = 'created_at <= %s';
+            $args[]  = $filters['to'] . ' 23:59:59';
         }
         $where    = $parts ? 'WHERE ' . implode( ' AND ', $parts ) : '';
         $page     = max( 1, (int) $page );

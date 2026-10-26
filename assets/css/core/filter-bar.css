@@ -1,0 +1,22 @@
+/* The filter button of every list, and its panel. On a phone the panel is a sheet at the bottom of the screen. */
+.dvx-fbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 16px; min-width: 0; }
+.dvx-fbar__search { flex: 1 1 220px; min-width: 0; max-width: 420px; }
+.dvx-fbar__wrap { position: relative; }
+.dvx-fbar__btn { display: inline-flex; align-items: center; gap: 8px; }
+.dvx-fbar__btn.is-on { border-color: var(--dvs-blue, #ff64b4); color: var(--dvs-blue, #ff64b4); }
+.dvx-fbar__count[hidden] { display: none; }
+.dvx-fbar__count { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; font-size: 11px; font-weight: 700; color: #fff; background: var(--dvs-blue, #ff64b4); }
+.dvx-fpanel { position: absolute; z-index: 50; top: calc(100% + 8px); left: 0; width: min(92vw, 520px); padding: 16px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border-strong, var(--dvs-border)); border-radius: var(--dvs-radius-lg, 14px); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45); box-sizing: border-box; }
+.dvx-fpanel[hidden] { display: none; }
+.dvx-fpanel__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.dvx-fpanel__field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dvx-fpanel__label { font-size: 12px; font-weight: 600; color: var(--dvs-text-secondary); }
+.dvx-fpanel .davix-h2i-select, .dvx-fpanel .davix-h2i-input { width: 100%; min-width: 0; max-width: none; }
+.dvx-fpanel__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--dvs-border); }
+@media (max-width: 640px) {
+  .dvx-fbar__wrap { position: static; }
+  .dvx-fpanel { position: fixed; z-index: 100000; left: 8px; right: 8px; bottom: 8px; top: auto; width: auto; max-height: 78vh; overflow-y: auto; }
+  .dvx-fpanel__grid { grid-template-columns: minmax(0, 1fr); }
+  .dvx-fbar__search { max-width: none; }
+  html.dvx-fsheet-open body::after { content: ''; position: fixed; inset: 0; z-index: 99999; background: rgba(0, 0, 0, 0.5); }
+}

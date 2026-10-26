@@ -90,6 +90,7 @@ final class Worker {
                 'name'       => isset( $job['params']['_name'] ) ? (string) $job['params']['_name'] : '',
                 'post_id'    => isset( $job['params']['_post_id'] ) ? (int) $job['params']['_post_id'] : 0,
                 'featured'   => ! empty( $job['params']['_featured'] ),
+                'apply'      => isset( $job['params']['_apply'] ) && is_array( $job['params']['_apply'] ) ? $job['params']['_apply'] : array(),
                 'async'      => $remote,
                 'job_id'     => $final ? 0 : $job['id'],
             )
@@ -185,6 +186,7 @@ final class Worker {
                 'name'       => isset( $job['params']['_name'] ) ? (string) $job['params']['_name'] : '',
                         'post_id'    => isset( $job['params']['_post_id'] ) ? (int) $job['params']['_post_id'] : 0,
                         'featured'   => ! empty( $job['params']['_featured'] ),
+                'apply'      => isset( $job['params']['_apply'] ) && is_array( $job['params']['_apply'] ) ? $job['params']['_apply'] : array(),
                     ),
                     isset( $remote['result'] ) && is_array( $remote['result'] ) ? $remote['result'] : array(),
                     (string) $job['request_id']

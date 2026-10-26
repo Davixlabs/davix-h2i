@@ -1,18 +1,17 @@
-/* The Automatic screens: a pipeline of rule cards (they run from the first to the last), and the note that says so. */
-.dvx-auto-how { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 18px; padding: 10px 14px; font-size: 12.5px; line-height: 1.5; color: var(--dvs-text-secondary); background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); }
-.dvx-auto-how__dot { flex: none; width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--dvs-blue, #ff64b4); box-shadow: 0 0 8px rgba(255, 100, 180, 0.6); }
-.dvx-auto-group { margin: 0 0 24px; }
-.dvx-auto-group__title { margin: 0 0 10px; font-size: 14px; color: var(--dvs-text-heading); }
-.dvx-auto-pipe { display: flex; flex-direction: column; align-items: stretch; }
-.dvx-auto-card { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-lg, 14px); cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
-.dvx-auto-card:hover, .dvx-auto-card:focus-visible { border-color: var(--dvs-blue, #ff64b4); box-shadow: 0 0 0 1px var(--dvs-blue, #ff64b4), 0 0 14px rgba(255, 100, 180, 0.18); outline: 0; }
-.dvx-auto-card.is-off { opacity: 0.6; }
-.dvx-auto-card__n { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--dvs-blue, #ff64b4); background: rgba(255, 100, 180, 0.14); border: 1px solid rgba(255, 100, 180, 0.4); }
-.dvx-auto-card__main { flex: 1; min-width: 0; }
-.dvx-auto-card__main strong { font-size: 14px; color: var(--dvs-text-heading); }
-.dvx-auto-card__meta { margin-top: 4px; font-size: 11.5px; color: var(--dvs-text-muted); font-family: var(--dvs-font-mono, monospace); overflow-wrap: anywhere; }
-.dvx-auto-card__meta:empty { display: none; }
-.dvx-auto-link { display: flex; align-items: center; gap: 8px; height: 26px; margin-left: 30px; font-size: 11px; color: var(--dvs-text-muted); }
-.dvx-auto-link::before { content: ''; width: 2px; height: 100%; background: linear-gradient(var(--dvs-border-strong, rgba(255, 255, 255, 0.2)), var(--dvs-blue, #ff64b4)); border-radius: 2px; }
+/* The Automatic screen: one table of every rule. */
+.dvx-fbar__total { margin-left: auto; font-size: 12px; }
+.dvx-auto-table td { vertical-align: top; }
+.dvx-auto-table .dvx-auto-pos { width: 1%; white-space: nowrap; font-weight: 700; color: var(--dvs-blue, #ff64b4); }
+.dvx-auto-table__move { width: 1%; white-space: nowrap; text-align: right; }
+.dvx-auto-table tr.is-off { opacity: 0.6; }
 .dvx-auto-move { display: inline-flex; gap: 2px; flex: none; }
 .dvx-auto-move button:disabled { opacity: 0.3; cursor: default; }
+.dvx-auto-how { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--dvs-text-secondary); }
+@media (max-width: 782px) {
+  .dvx-auto-table thead { display: none; }
+  .dvx-auto-table, .dvx-auto-table tbody, .dvx-auto-table tr, .dvx-auto-table td { display: block; width: 100%; box-sizing: border-box; }
+  .dvx-auto-table tr { padding: 12px 14px; margin: 0 0 10px; border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); background: var(--dvs-surface-2); position: relative; }
+  .dvx-auto-table td { padding: 2px 0; border: 0; }
+  .dvx-auto-table .dvx-auto-pos { position: absolute; top: 12px; right: 14px; width: auto; }
+  .dvx-auto-table__move { text-align: left; margin-top: 6px; }
+}

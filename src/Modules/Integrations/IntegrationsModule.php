@@ -6,6 +6,7 @@ use DavixWP\Core\Context;
 use DavixWP\Core\Module;
 use DavixWP\Modules\Integrations\Builders\Bricks;
 use DavixWP\Modules\Integrations\Builders\Elementor;
+use DavixWP\Modules\Integrations\Posts\AutoText;
 use DavixWP\Modules\Integrations\Posts\Fields;
 use DavixWP\Modules\Integrations\Posts\ListActions;
 use DavixWP\Modules\Integrations\Posts\Placement;
@@ -48,6 +49,7 @@ final class IntegrationsModule extends Module {
         ListActions::hooks();
         MetaBox::hooks();
         Placement::hooks();
+        AutoText::register( $c );
         // the files a post uses, for the Automatic rules that start from a post
         add_filter( 'davix_h2i_post_file_ids', function ( $ids, $post_id ) {
             return array_merge( (array) $ids, \DavixWP\Modules\Integrations\Posts\Files::ids( (int) $post_id ) );

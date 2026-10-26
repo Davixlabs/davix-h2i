@@ -2,6 +2,7 @@
 
 namespace DavixWP\Modules\History;
 
+use DavixWP\Admin\Components\FilterBar;
 use DavixWP\Admin\Ui;
 use DavixWP\Core\Context;
 use DavixWP\Core\Module;
@@ -55,35 +56,22 @@ final class HistoryModule extends Module {
                 Ui::stat( __( 'Space saved', 'davix-h2i' ), size_format( $stats['saved_bytes'] ) );
                 ?>
             </div>
-            <div class="dvx-toolbar" style="margin-top:16px">
-                <input type="search" class="davix-h2i-input" data-hx-filter="search" placeholder="<?php esc_attr_e( 'Search file, action or request ID', 'davix-h2i' ); ?>" />
-                <select class="davix-h2i-select" data-hx-filter="group">
-                    <option value=""><?php esc_html_e( 'All kinds', 'davix-h2i' ); ?></option>
-                    <option value="images"><?php esc_html_e( 'Images', 'davix-h2i' ); ?></option>
-                    <option value="ai"><?php esc_html_e( 'AI', 'davix-h2i' ); ?></option>
-                    <option value="pdfs"><?php esc_html_e( 'PDF', 'davix-h2i' ); ?></option>
-                    <option value="render"><?php esc_html_e( 'Render', 'davix-h2i' ); ?></option>
-                    <option value="documents"><?php esc_html_e( 'Documents', 'davix-h2i' ); ?></option>
-                </select>
-                <select class="davix-h2i-select" data-hx-filter="status">
-                    <option value=""><?php esc_html_e( 'Any result', 'davix-h2i' ); ?></option>
-                    <option value="success"><?php esc_html_e( 'Done', 'davix-h2i' ); ?></option>
-                    <option value="failed"><?php esc_html_e( 'Failed', 'davix-h2i' ); ?></option>
-                    <option value="pending_review"><?php esc_html_e( 'Needs review', 'davix-h2i' ); ?></option>
-                    <option value="restored"><?php esc_html_e( 'Restored', 'davix-h2i' ); ?></option>
-                </select>
-                <select class="davix-h2i-select" data-hx-filter="source">
-                    <option value=""><?php esc_html_e( 'Any source', 'davix-h2i' ); ?></option>
-                    <option value="tab"><?php esc_html_e( 'Plugin screens', 'davix-h2i' ); ?></option>
-                    <option value="drawer"><?php esc_html_e( 'Media Library', 'davix-h2i' ); ?></option>
-                    <option value="editor"><?php esc_html_e( 'Editor', 'davix-h2i' ); ?></option>
-                    <option value="upload"><?php esc_html_e( 'Uploads', 'davix-h2i' ); ?></option>
-                    <option value="publish"><?php esc_html_e( 'Posts published', 'davix-h2i' ); ?></option>
-                    <option value="bulk"><?php esc_html_e( 'Bulk runs', 'davix-h2i' ); ?></option>
-                    <option value="generator"><?php esc_html_e( 'Generators', 'davix-h2i' ); ?></option>
-                </select>
-                <input type="date" class="davix-h2i-input" data-hx-filter="from" aria-label="<?php esc_attr_e( 'From', 'davix-h2i' ); ?>" />
-                <input type="date" class="davix-h2i-input" data-hx-filter="to" aria-label="<?php esc_attr_e( 'To', 'davix-h2i' ); ?>" />
+            <div style="margin-top:16px">
+            <?php
+            FilterBar::render(
+                array(
+                    'id'     => 'history',
+                    'search' => array( 'attr' => 'data-hx-filter="search"', 'placeholder' => __( 'Search file, action or request ID', 'davix-h2i' ) ),
+                    'fields' => array(
+                        array( 'label' => __( 'Kind of work', 'davix-h2i' ), 'attr' => 'data-hx-filter="group"', 'options' => array( '' => __( 'All kinds', 'davix-h2i' ), 'images' => __( 'Images', 'davix-h2i' ), 'ai' => __( 'AI', 'davix-h2i' ), 'pdfs' => __( 'PDF', 'davix-h2i' ), 'render' => __( 'Render', 'davix-h2i' ), 'documents' => __( 'Documents', 'davix-h2i' ) ) ),
+                        array( 'label' => __( 'Result', 'davix-h2i' ), 'attr' => 'data-hx-filter="status"', 'options' => array( '' => __( 'Any result', 'davix-h2i' ), 'success' => __( 'Done', 'davix-h2i' ), 'failed' => __( 'Failed', 'davix-h2i' ), 'pending_review' => __( 'Needs review', 'davix-h2i' ), 'restored' => __( 'Restored', 'davix-h2i' ) ) ),
+                        array( 'label' => __( 'Started from', 'davix-h2i' ), 'attr' => 'data-hx-filter="source"', 'options' => array( '' => __( 'Any source', 'davix-h2i' ), 'tab' => __( 'Plugin screens', 'davix-h2i' ), 'drawer' => __( 'Media Library', 'davix-h2i' ), 'editor' => __( 'Editor', 'davix-h2i' ), 'upload' => __( 'Uploads', 'davix-h2i' ), 'publish' => __( 'Posts published', 'davix-h2i' ), 'bulk' => __( 'Bulk runs', 'davix-h2i' ), 'generator' => __( 'Generators', 'davix-h2i' ) ) ),
+                        array( 'label' => __( 'From', 'davix-h2i' ), 'type' => 'date', 'attr' => 'data-hx-filter="from"' ),
+                        array( 'label' => __( 'To', 'davix-h2i' ), 'type' => 'date', 'attr' => 'data-hx-filter="to"' ),
+                    ),
+                )
+            );
+            ?>
             </div>
             <div class="dvx-table-wrap">
                 <table class="dvx-table">

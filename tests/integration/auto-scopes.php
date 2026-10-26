@@ -55,3 +55,27 @@ wp_delete_post( $post, true );
 wp_delete_post( $page, true );
 wp_delete_attachment( $img['id'], true );
 AutoRules::save( array() );
+
+// rules that write a text of the post itself
+use DavixWP\Modules\Integrations\Posts\AutoText;
+
+$tp = wp_insert_post( array( 'post_title' => 'Welcom home', 'post_status' => 'publish', 'post_content' => 'We sell good thing.', 'post_excerpt' => '' ) );
+$write = AutoText::plan( 'write', array( 'field' => 'excerpt' ), $tp );
+dvx_ok( $write && 'ai.write' === $write['operation'] && 'write' === $write['params']['task'] && '' === $write['params']['text'] && 'excerpt' === $write['params']['_apply']['field'], 'auto text: an empty excerpt is written from what the page says' );
+dvx_ok( null === AutoText::plan( 'write', array( 'field' => 'title' ), $tp ), 'auto text: a text that is there is never replaced by a write rule' );
+$fix = AutoText::plan( 'fix', array( 'field' => 'title' ), $tp );
+dvx_ok( $fix && 'fix' === $fix['params']['task'] && 'Welcom home' === $fix['params']['text'], 'auto text: a rule that corrects works on the text that is there' );
+dvx_ok( null === AutoText::plan( 'fix', array( 'field' => 'excerpt' ), $tp ), 'auto text: an empty field has nothing to correct' );
+$sum = AutoText::plan( 'summarize', array( 'field' => 'excerpt' ), $tp );
+dvx_ok( $sum && 'summarize' === $sum['params']['task'] && false !== strpos( $sum['params']['text'], 'We sell good thing' ), 'auto text: a summary is made from the words of the page' );
+
+AutoText::apply( array( 'ok' => true, 'text' => array( 'written_text' => 'Welcome home' ) ), array( 'apply' => $fix['params']['_apply'] ) );
+dvx_ok( 'Welcome home' === get_the_title( $tp ), 'auto text: the text that came back goes into the field' );
+dvx_ok( null === AutoText::plan( 'fix', array( 'field' => 'title' ), $tp ), 'auto text: a text the rule already did is not done again' );
+$late = AutoText::plan( 'rewrite', array( 'field' => 'title' ), $tp );
+wp_update_post( array( 'ID' => $tp, 'post_title' => 'A person wrote this' ) );
+AutoText::apply( array( 'ok' => true, 'text' => array( 'written_text' => 'Machine title' ) ), array( 'apply' => $late['params']['_apply'] ) );
+dvx_ok( 'A person wrote this' === get_the_title( $tp ), 'auto text: a text changed by a person in the meantime is left alone' );
+AutoText::apply( array( 'ok' => true, 'text' => array( 'written_text' => 'A short note.' ) ), array( 'apply' => $write['params']['_apply'] ) );
+dvx_ok( 'A short note.' === get_post_field( 'post_excerpt', $tp ), 'auto text: an empty excerpt is filled' );
+wp_delete_post( $tp, true );

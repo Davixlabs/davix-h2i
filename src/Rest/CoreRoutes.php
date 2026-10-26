@@ -331,6 +331,11 @@ final class CoreRoutes {
             array(
                 'status'   => (string) $r->get_param( 'status' ),
                 'batch_id' => (string) $r->get_param( 'batch_id' ),
+                'source'   => sanitize_key( (string) $r->get_param( 'source' ) ),
+                'group'    => sanitize_key( (string) $r->get_param( 'group' ) ),
+                'search'   => sanitize_text_field( (string) $r->get_param( 'search' ) ),
+                'from'     => sanitize_text_field( (string) $r->get_param( 'from' ) ),
+                'to'       => sanitize_text_field( (string) $r->get_param( 'to' ) ),
             ),
             (int) $r->get_param( 'page' ),
             (int) ( $r->get_param( 'per_page' ) ? $r->get_param( 'per_page' ) : 25 )

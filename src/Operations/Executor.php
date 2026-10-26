@@ -500,6 +500,7 @@ final class Executor {
                 'post_id'    => 0,
                 'featured'   => false,
                 'place'      => '', // where a new image is put in a post (featured, gallery); the module that knows the post type does it
+                'apply'      => array(), // what to do with the text that comes back, for a rule that writes a text of a post (the module that knows posts does it)
                 'then'       => array(), // an action to run on the saved result (a chip plan's second step)
                 'preview'    => false, // keep the result for the person to look at; nothing is saved until commit()
                 'fresh'      => false, // a deliberate retry: never answered from an earlier identical call

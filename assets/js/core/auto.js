@@ -1,20 +1,20 @@
-/* The "Automatic" screen of one scope: the rules that start when a kind of file is uploaded (images, PDFs, other files), or when a kind of post is
-   published or updated (posts, pages, products, templates). The rules are a pipeline: they run from the first card to the last, each one on the result
-   of the one before. "New rule" opens a side panel: what starts it, what to work on (for a post), what to do (only what fits), and its settings. */
+/* The "Automatic" screen: one table of every rule, a filter button, and one "New rule" button. A rule always starts with what starts it: a file of one kind that
+   is uploaded, or a post, page, product or template that is published or updated. The side panel then lists only what can be done for that start. Rules that
+   start the same way run as a pipeline, from the first number to the last, each on the result of the one before. */
 (function () {
     'use strict';
     var esc = Dvx.esc;
 
-    var KIND_WORD = { image: 'image', pdf: 'PDF', other: 'file' };
     var KIND_MIME = function (mime) { return mime.indexOf('image/') === 0 ? 'image' : (mime === 'application/pdf' ? 'pdf' : 'other'); };
+    var GROUPS = { images: 'Images', ai: 'AI', text: 'Text of a post', pdf: 'PDF', documents: 'Documents', render: 'Render: HTML to image or PDF' };
+    var TARGET_ORDER = ['file', 'post', 'files:image', 'files:pdf', 'files:other'];
 
     Dvx.ready(function () {
         var root = Dvx.qs('[data-auto-root]');
         if (!root) { return; }
-        var scope = JSON.parse(root.getAttribute('data-scope') || '{}');
-        var isFile = !!scope.kind;
-        var noun = scope.noun || 'post';
-        var list = Dvx.qs('[data-auto-list]', root);
+        var triggers = JSON.parse(root.getAttribute('data-triggers') || '[]');
+        var body = Dvx.qs('[data-auto-body]', root);
+        var totalEl = Dvx.qs('[data-auto-total]', root);
         var editor = Dvx.qs('[data-auto-editor]', root);
         var backdrop = Dvx.qs('[data-auto-backdrop]', root);
         // On <body>, so no sticky panel or header can sit above the side panel (the ones of the screen that was left are removed).
@@ -23,10 +23,12 @@
         document.body.appendChild(editor);
         var newBtn = Dvx.qs('[data-auto-new]');
         var titleEl = Dvx.qs('[data-auto-title]', editor);
+        var triggerSel = Dvx.qs('[data-auto-trigger]', editor);
+        var postBox = Dvx.qs('[data-auto-postbox]', editor);
         var whenSel = Dvx.qs('[data-auto-when]', editor);
-        var targetBox = Dvx.qs('[data-auto-targetbox]', editor);
         var targetSel = Dvx.qs('[data-auto-target]', editor);
         var targetNote = Dvx.qs('[data-auto-targetnote]', editor);
+        var actionBox = Dvx.qs('[data-auto-actionbox]', editor);
         var actionSel = Dvx.qs('[data-auto-action]', editor);
         var descEl = Dvx.qs('[data-auto-desc]', editor);
         var costEl = Dvx.qs('[data-auto-cost]', editor);
@@ -46,78 +48,117 @@
         var virtual = false;     // the open form belongs to a made-up action (the image chips)
         var extraSel = {};       // files chosen from the Media Library for the action (a logo, a mask ...): field => attachment id
 
-        var TARGETS = [
-            ['post', 'The ' + noun + ' itself'],
-            ['files:image', 'Its pictures'],
-            ['files:pdf', 'Its PDFs'],
-            ['files:other', 'Its other files']
-        ];
-        var GROUPS = { images: 'Images', ai: 'AI', pdf: 'PDF', documents: 'Documents', render: 'Render: HTML to image or PDF' };
-
         function actionOf(rule) { return state.actions[rule.action] || { label: rule.action, types: {}, kinds: [] }; }
-        function inScope(rule) {
-            if (isFile) { return rule.target === 'file' && rule.kind === scope.kind; }
-            return rule.target !== 'file' && (rule.post_types || []).some(function (t) { return scope.post_types.indexOf(t) > -1; });
+        function triggerById(id) { return triggers.filter(function (t) { return t.id === id; })[0] || null; }
+
+        /** The start of a rule, as one of the triggers the page offers. */
+        function triggerOf(rule) {
+            if (rule.target === 'file') { return triggerById('file:' + rule.kind) || triggerById('file:image'); }
+            var hit = triggers.filter(function (t) { return t.post_types && (rule.post_types || []).some(function (p) { return t.post_types.indexOf(p) > -1; }); })[0];
+            return hit || triggers.filter(function (t) { return !!t.post_types; })[0];
         }
-        function targetOf() { return isFile ? 'file' : targetSel.value; }
-        function kindOf(target) { return target === 'file' ? scope.kind : (target.indexOf('files:') === 0 ? target.slice(6) : ''); }
+        function nounOf(trigger) { return (trigger && trigger.noun) || 'post'; }
+
+        function targetsFor(trigger) {
+            var n = nounOf(trigger);
+            return [['post', 'The ' + n + ' itself'], ['files:image', 'Its pictures'], ['files:pdf', 'Its PDFs'], ['files:other', 'Its other files']];
+        }
+        function targetLabel(rule) {
+            var t = triggerOf(rule);
+            if (rule.target === 'file') { return 'The uploaded ' + nounOf(t); }
+            return targetsFor(t).filter(function (x) { return x[0] === rule.target; }).map(function (x) { return x[1]; })[0] || rule.target;
+        }
+        function whenText(rule) {
+            var on = rule.on || [];
+            if (rule.target === 'file') { return 'Uploaded'; }
+            return on.length > 1 ? 'Published or updated' : (on[0] === 'update' ? 'Updated' : 'Published');
+        }
+        /** Rules in one pipeline: the same start and the same thing worked on. */
+        function pipeKey(rule) { return (triggerOf(rule) || {}).id + '|' + rule.target; }
 
         /** The actions that fit what the rule works on: a file of one kind, or the post itself. */
-        function actionsFor(target) {
+        function actionsFor(trigger, target) {
+            if (!trigger) { return []; }
             return Object.keys(state.actions).map(function (id) { return state.actions[id]; }).filter(function (a) {
                 if (a.legacy) { return false; }
                 if (target === 'post') {
                     if (a.trigger !== 'publish') { return false; }
                     var keys = Object.keys(a.types || {});
-                    return !keys.length || keys.some(function (t) { return scope.post_types.indexOf(t) > -1; });
+                    return !keys.length || keys.some(function (t) { return (trigger.post_types || []).indexOf(t) > -1; });
                 }
-                return a.trigger === 'upload' && (a.kinds || []).indexOf(kindOf(target)) > -1;
+                var kind = target === 'file' ? trigger.kind : target.slice(6);
+                return a.trigger === 'upload' && (a.kinds || []).indexOf(kind) > -1;
             });
         }
 
-        // ------------------------------------------------------------ the pipeline
-        function whenText(rule) {
-            var on = rule.on || [];
-            if (isFile) { return ''; }
-            return on.length > 1 ? 'Published or updated' : (on[0] === 'update' ? 'Updated' : 'Published');
+        // ------------------------------------------------------------ the table
+        function wanted() {
+            var f = {};
+            Dvx.qsa('[data-auto-filter]', root).forEach(function (el) { if (el.value) { f[el.getAttribute('data-auto-filter')] = el.value.toLowerCase(); } });
+            return f;
+        }
+
+        function matches(rule, f) {
+            var a = actionOf(rule);
+            var t = triggerOf(rule) || {};
+            if (f.search && (a.label + ' ' + (a.description || '')).toLowerCase().indexOf(f.search) < 0) { return false; }
+            if (f.trigger && (t.id || '').toLowerCase() !== f.trigger) { return false; }
+            if (f.target && (f.target === 'file' ? rule.target !== 'file' : rule.target.toLowerCase() !== f.target)) { return false; }
+            if (f.group && String(a.group || '').toLowerCase() !== f.group) { return false; }
+            if (f.event && (rule.on || []).indexOf(f.event) < 0) { return false; }
+            return true;
         }
 
         function summary(rule) {
             var a = actionOf(rule);
             var bits = [];
-            var w = whenText(rule);
-            if (w) { bits.push(w); }
             if (rule.types && rule.types.length) { bits.push('Only ' + rule.types.map(function (t) { return (a.types && a.types[t]) || t; }).join(', ')); }
-            if (rule.min_kb) { bits.push('Files of ' + rule.min_kb + ' KB or more'); }
-            if (a.choose_mode) { bits.push(rule.mode === 'copy' ? 'Saves a new copy' : 'Replaces the original'); }
-            if (rule.generated) { bits.push('Also files this plugin made'); }
-            if (a.cost) { bits.push('Costs ' + Dvx.units(a.cost) + ' for each ' + (rule.target === 'post' ? noun : 'file')); }
+            if (rule.min_kb) { bits.push(rule.min_kb + ' KB or more'); }
+            if (a.choose_mode && rule.target !== 'post') { bits.push(rule.mode === 'copy' ? 'New copy' : 'Replaces the original'); }
+            if (rule.generated) { bits.push('Also files made here'); }
+            if (a.cost) { bits.push(Dvx.units(a.cost) + ' each'); }
             return bits.join(' · ');
         }
 
-        function cards(rules) {
-            return rules.map(function (r, n) {
-                var a = actionOf(r);
-                var first = n === 0, last = n === rules.length - 1;
-                return (first ? '' : '<div class="dvx-auto-link" aria-hidden="true"><span>then</span></div>') +
-                    '<div class="dvx-auto-card' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '">' +
-                    '<span class="dvx-auto-card__n">' + (n + 1) + '</span>' +
-                    '<div class="dvx-auto-card__main"><strong>' + esc(a.label) + '</strong>' + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '<div class="dvx-auto-card__meta">' + esc(summary(r)) + '</div></div>' +
-                    (r.enabled ? '' : '<span class="dvs-badge dvs-badge--info">Off</span>') +
-                    '<span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier"' + (first ? ' disabled' : '') + '>&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later"' + (last ? ' disabled' : '') + '>&darr;</button></span></div>';
-            }).join('');
+        /** Every rule in the order they run: by start, by what they work on, then by place in the list. */
+        function ordered() {
+            var keys = triggers.map(function (t) { return t.id; });
+            return state.rules.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
+                var ka = keys.indexOf((triggerOf(a.r) || {}).id), kb = keys.indexOf((triggerOf(b.r) || {}).id);
+                if (ka !== kb) { return ka - kb; }
+                var ta = TARGET_ORDER.indexOf(a.r.target), tb = TARGET_ORDER.indexOf(b.r.target);
+                return ta !== tb ? ta - tb : a.i - b.i;
+            }).map(function (x) { return x.r; });
         }
 
         function draw() {
-            var mine = state.rules.filter(inScope);
-            if (!mine.length) {
-                list.innerHTML = '<div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div>';
+            var f = wanted();
+            var all = ordered();
+            var pos = {};
+            var place = {}; // the place of each rule in its pipeline, and how many there are
+            all.forEach(function (r) { var k = pipeKey(r); pos[k] = (pos[k] || 0) + 1; place[r.id] = pos[k]; });
+            var shown = all.filter(function (r) { return matches(r, f); });
+            totalEl.textContent = all.length ? (shown.length === all.length ? all.length + (all.length === 1 ? ' rule' : ' rules') : shown.length + ' of ' + all.length) : '';
+            if (!all.length) {
+                body.innerHTML = '<tr><td colspan="6"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div></td></tr>';
                 return;
             }
-            if (isFile) { list.innerHTML = '<div class="dvx-auto-pipe">' + cards(mine) + '</div>'; return; }
-            list.innerHTML = TARGETS.map(function (t) {
-                var rules = mine.filter(function (r) { return r.target === t[0]; });
-                return rules.length ? '<section class="dvx-auto-group"><h3 class="dvx-auto-group__title">' + esc(t[1]) + '</h3><div class="dvx-auto-pipe">' + cards(rules) + '</div></section>' : '';
+            if (!shown.length) {
+                body.innerHTML = '<tr><td colspan="6"><div class="dvs-empty-state"><p>No rule matches these filters.</p></div></td></tr>';
+                return;
+            }
+            body.innerHTML = shown.map(function (r) {
+                var a = actionOf(r);
+                var t = triggerOf(r) || {};
+                var k = pipeKey(r);
+                var first = place[r.id] === 1, last = place[r.id] === pos[k];
+                return '<tr class="dvx-row-click' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '">' +
+                    '<td class="dvx-auto-pos">' + place[r.id] + '</td>' +
+                    '<td><strong>' + esc(a.label) + '</strong>' + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td>' +
+                    '<td>' + esc(t.group && r.target === 'file' ? t.label : 'A ' + nounOf(t)) + '<div class="dvx-muted">' + esc(whenText(r)) + '</div></td>' +
+                    '<td>' + esc(targetLabel(r)) + '</td>' +
+                    '<td class="dvx-muted">' + esc(summary(r)) + (r.enabled ? '' : ' <span class="dvs-badge dvs-badge--info">Off</span>') + '</td>' +
+                    '<td class="dvx-auto-table__move"><span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier"' + (first ? ' disabled' : '') + '>&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later"' + (last ? ' disabled' : '') + '>&darr;</button></span></td></tr>';
             }).join('');
         }
 
@@ -126,8 +167,13 @@
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
                 draw();
-            }).catch(function (err) { list.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
+            }).catch(function (err) { body.innerHTML = '<tr><td colspan="6">' + esc(err.message) + '</td></tr>'; });
         }
+
+        var typing;
+        Dvx.qsa('[data-auto-filter]', root).forEach(function (el) {
+            el.addEventListener(el.type === 'search' ? 'input' : 'change', function () { clearTimeout(typing); typing = setTimeout(draw, 120); });
+        });
 
         // ------------------------------------------------------------ the side panel
         function open() {
@@ -154,6 +200,10 @@
             });
         }
 
+        function chosenTrigger() { return triggerById(triggerSel.value); }
+        function chosenTarget() { var t = chosenTrigger(); return !t ? '' : (t.kind ? 'file' : targetSel.value); }
+        function chosenKind() { var t = chosenTrigger(); var target = chosenTarget(); return !t ? '' : (target === 'file' ? t.kind : (target.indexOf('files:') === 0 ? target.slice(6) : '')); }
+
         function showTypes(action, chosen, kind) {
             var types = (action && action.types) || {};
             var keys = Object.keys(types).filter(function (t) { return !kind || KIND_MIME(t) === kind; });
@@ -163,8 +213,8 @@
             }).join('');
         }
 
-        function setActions(target, chosen) {
-            var ids = actionsFor(target);
+        function setActions(chosen) {
+            var ids = actionsFor(chosenTrigger(), chosenTarget());
             var groups = [];
             ids.forEach(function (a) { if (groups.indexOf(a.group || '') < 0) { groups.push(a.group || ''); } });
             var order = Object.keys(GROUPS);
@@ -182,24 +232,27 @@
             descEl.textContent = '';
             costEl.textContent = '';
             var action = state.actions[actionId];
-            var target = targetOf();
+            var target = chosenTarget();
             settingsBox.hidden = !action;
             filtersBox.hidden = !action || target === 'post';
             if (!action) { return Promise.resolve(); }
-            showTypes(action, rule ? rule.types : [], kindOf(target));
+            showTypes(action, rule ? rule.types : [], chosenKind());
             modeWrap.hidden = !action.choose_mode;
             descEl.textContent = action.description || '';
-            costEl.textContent = action.cost ? 'Costs ' + Dvx.units(action.cost) + ' for each ' + (target === 'post' ? noun : 'file') + ' on your plan.' : '';
+            costEl.textContent = action.cost ? 'Costs ' + Dvx.units(action.cost) + ' for each ' + (target === 'post' ? nounOf(chosenTrigger()) : 'file') + ' on your plan.' : '';
             formBox.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
             return Dvx.api('auto/form', { query: { action: actionId, rule: rule ? rule.id : '' } }).then(function (res) {
                 virtual = !!res.virtual;
                 formBox.innerHTML = res.html;
                 Dvx.qsa('.dvx-hidden', formBox).forEach(function (n) { n.classList.remove('dvx-hidden'); });
                 if (window.DvxChips) { Dvx.qsa('[data-chip-row]', formBox).forEach(function (r) { window.DvxChips.sync(r.getAttribute('data-chip-row')); }); }
-                if (!virtual) { fillParams(rule ? rule.params : null); }
+                if (!virtual) { fillParams(rule ? rule.params : null); } else { fillVirtual(rule ? rule.params : null); }
                 Object.keys(extraSel).forEach(function (field) { showExtra(field, extraSel[field]); });
             }).catch(function (err) { formBox.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
         }
+
+        /** A made-up action prints its own form already filled with the rule's values: nothing to fill here. */
+        function fillVirtual() { /* the form of the action is rendered with the rule's settings */ }
 
         function showExtra(field, id) {
             var lab = Dvx.qs('[data-extra-label="' + field + '"]', formBox);
@@ -226,45 +279,63 @@
             frame.open();
         });
 
-        function setupWhen(rule) {
-            if (isFile) {
-                whenSel.innerHTML = '<option value="upload">A new ' + KIND_WORD[scope.kind] + ' is uploaded</option>';
-                whenSel.disabled = true;
-                targetBox.hidden = true;
-                return;
+        /** After a start is chosen: for a post, when it happens and what to work on; then what can be done. */
+        function startChosen(rule) {
+            var t = chosenTrigger();
+            var isPost = !!(t && t.post_types);
+            postBox.hidden = !isPost;
+            actionBox.hidden = !t;
+            if (isPost) {
+                var n = nounOf(t);
+                whenSel.innerHTML = '<option value="publish">A ' + n + ' is published</option><option value="update">A ' + n + ' is updated</option><option value="both">A ' + n + ' is published or updated</option>';
+                var on = rule ? rule.on || [] : ['publish'];
+                whenSel.value = on.length > 1 ? 'both' : (on[0] === 'update' ? 'update' : 'publish');
+                targetSel.innerHTML = targetsFor(t).map(function (x) { return '<option value="' + x[0] + '">' + esc(x[1]) + '</option>'; }).join('');
+                targetSel.value = rule ? rule.target : 'post';
+                targetSel.disabled = !!rule;
+                targetNote.textContent = noteFor(targetSel.value, n);
             }
-            whenSel.disabled = false;
-            whenSel.innerHTML = '<option value="publish">A ' + noun + ' is published</option><option value="update">A ' + noun + ' is updated</option><option value="both">A ' + noun + ' is published or updated</option>';
-            var on = rule ? rule.on || [] : ['publish'];
-            whenSel.value = on.length > 1 ? 'both' : (on[0] === 'update' ? 'update' : 'publish');
-            targetBox.hidden = false;
-            targetSel.innerHTML = TARGETS.map(function (t) { return '<option value="' + t[0] + '">' + esc(t[1]) + '</option>'; }).join('');
-            targetSel.value = rule ? rule.target : 'post';
-            targetSel.disabled = !!rule;
-            targetNote.textContent = noteFor(targetSel.value);
+            setActions(rule ? rule.action : '');
         }
 
-        function noteFor(target) {
-            if (target === 'post') { return 'What is made from the ' + noun + ' itself, such as a social card or a PDF copy.'; }
-            return 'Each ' + (target === 'files:image' ? 'picture' : (target === 'files:pdf' ? 'PDF' : 'other file')) + ' the ' + noun + ' uses goes through these rules, one after the other. Files that were already done are left alone.';
+        function noteFor(target, n) {
+            if (target === 'post') { return 'What is made for the ' + n + ' itself: a text of it (title, excerpt, search engine texts ...), a social card or a PDF copy.'; }
+            return 'Each ' + (target === 'files:image' ? 'picture' : (target === 'files:pdf' ? 'PDF' : 'other file')) + ' the ' + n + ' uses goes through these rules, one after the other. Files that were already done are left alone.';
         }
 
         function edit(rule) {
             current = rule;
             titleEl.textContent = rule ? actionOf(rule).label : 'New rule';
-            setupWhen(rule);
+            triggerSel.innerHTML = '<option value="">Choose what starts it…</option>' + groupsOfTriggers().map(function (g) {
+                return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>'; }).join('') + '</optgroup>';
+            }).join('');
+            triggerSel.value = rule ? (triggerOf(rule) || {}).id : '';
+            triggerSel.disabled = !!rule;
             actionSel.disabled = !!rule;
-            setActions(targetOf(), rule ? rule.action : '');
             minEl.value = rule && rule.min_kb ? rule.min_kb : '';
             genEl.checked = rule ? !!rule.generated : false;
             modeEl.value = rule ? rule.mode : '';
             delBtn.hidden = !rule;
+            settingsBox.hidden = true;
+            filtersBox.hidden = true;
+            startChosen(rule);
             loadForm(rule ? rule.action : '', rule);
             open();
         }
 
+        function groupsOfTriggers() {
+            var out = [];
+            triggers.forEach(function (t) {
+                var g = out.filter(function (x) { return x.label === t.group; })[0];
+                if (!g) { g = { label: t.group, items: [] }; out.push(g); }
+                g.items.push(t);
+            });
+            return out;
+        }
+
         function gather() {
-            var target = targetOf();
+            var t = chosenTrigger();
+            var target = chosenTarget();
             var params = {};
             if (virtual && Dvx.qs('[data-auto-plain]', formBox)) {
                 Dvx.qsa('[data-vp]', formBox).forEach(function (el) {
@@ -280,14 +351,15 @@
                 if (Object.keys(extraSel).length) { params._extra = Object.assign({}, extraSel); }
             }
             var w = whenSel.value;
+            var isFile = target === 'file';
             return {
                 id: current ? current.id : '',
                 action: actionSel.value,
                 enabled: true,
                 target: target,
                 on: isFile ? ['upload'] : (w === 'both' ? ['publish', 'update'] : [w]),
-                kind: kindOf(target),
-                post_types: isFile ? [] : scope.post_types,
+                kind: chosenKind(),
+                post_types: isFile ? [] : t.post_types,
                 types: target === 'post' ? [] : Dvx.qsa('input[type=checkbox]', typesBox).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
                 min_kb: target === 'post' ? 0 : (Number(minEl.value) || 0),
                 generated: target === 'post' ? false : genEl.checked,
@@ -304,14 +376,16 @@
             }).catch(function (err) { Dvx.toast(err.message, 'error'); });
         }
 
-        actionSel.addEventListener('change', function () { loadForm(actionSel.value, null); });
+        triggerSel.addEventListener('change', function () { startChosen(null); loadForm('', null); });
         targetSel.addEventListener('change', function () {
-            targetNote.textContent = noteFor(targetSel.value);
-            setActions(targetSel.value, '');
+            targetNote.textContent = noteFor(targetSel.value, nounOf(chosenTrigger()));
+            setActions('');
             loadForm('', null);
         });
+        actionSel.addEventListener('change', function () { loadForm(actionSel.value, null); });
 
         saveBtn.addEventListener('click', function () {
+            if (!triggerSel.value) { Dvx.toast('Choose what starts the rule first.', 'error'); return; }
             if (!actionSel.value) { Dvx.toast('Choose what to do first.', 'error'); return; }
             var rule;
             try { rule = gather(); } catch (e) { Dvx.toast(e.message, 'error'); return; }
@@ -328,29 +402,28 @@
             persist(state.rules.filter(function (r) { return r.id !== current.id; }), 'Deleted.');
         });
 
-        // The rules run in the order of the cards. An arrow swaps a rule with the one next to it in the same pipeline.
-        Dvx.on(list, 'click', '[data-move]', function (e, btn) {
+        // The rules of one pipeline run in the order of their numbers. An arrow swaps a rule with the one next to it in the same pipeline.
+        Dvx.on(body, 'click', '[data-move]', function (e, btn) {
             e.stopPropagation();
             var id = btn.closest('[data-id]').getAttribute('data-id');
             var step = Number(btn.getAttribute('data-move'));
             var rule = state.rules.filter(function (r) { return r.id === id; })[0];
-            var pipe = state.rules.filter(function (r) { return inScope(r) && r.target === rule.target; });
-            var at = pipe.indexOf(rule);
-            var other = pipe[at + step];
+            var pipe = ordered().filter(function (r) { return pipeKey(r) === pipeKey(rule); });
+            var other = pipe[pipe.indexOf(rule) + step];
             if (!other) { return; }
             var rules = state.rules.slice();
             var a = rules.indexOf(rule), b = rules.indexOf(other);
             rules[a] = other; rules[b] = rule;
             persist(rules, 'Order saved.');
         });
-        Dvx.on(list, 'click', '[data-id]', function (e, card) {
+        Dvx.on(body, 'click', '[data-id]', function (e, row) {
             if (e.target.closest('[data-move]')) { return; }
-            var id = card.getAttribute('data-id');
+            var id = row.getAttribute('data-id');
             edit(state.rules.filter(function (r) { return r.id === id; })[0] || null);
         });
-        list.addEventListener('keydown', function (e) {
-            var card = e.target.closest ? e.target.closest('[data-id]') : null;
-            if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); card.click(); }
+        body.addEventListener('keydown', function (e) {
+            var row = e.target.closest ? e.target.closest('[data-id]') : null;
+            if (row && e.target === row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); row.click(); }
         });
         newBtn.addEventListener('click', function () { edit(null); });
         Dvx.qs('[data-auto-close]', editor).addEventListener('click', close);

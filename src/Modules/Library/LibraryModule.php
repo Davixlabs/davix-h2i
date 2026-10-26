@@ -2,6 +2,7 @@
 
 namespace DavixWP\Modules\Library;
 
+use DavixWP\Admin\Components\FilterBar;
 use DavixWP\Admin\Ui;
 use DavixWP\Connection\ClientFactory;
 use DavixWP\Connection\ErrorMapper;
@@ -209,12 +210,31 @@ final class LibraryModule extends Module {
     }
 
     // ------------------------------------------------------------------ screens
-    private function toolbar( $button_label ) {
-        echo '<div class="dvx-toolbar" style="margin-bottom:16px">';
-        if ( current_user_can( 'manage_options' ) ) {
-            echo '<button type="button" class="dvs-save-button" data-lb-new>' . esc_html( $button_label ) . '</button>';
+    /** The button that makes a new one, and the search and filter button of the list. */
+    private function toolbar( $button_label, $kind, array $ops = array() ) {
+        $new = current_user_can( 'manage_options' ) ? '<button type="button" class="dvs-save-button" data-lb-new>' . esc_html( $button_label ) . '</button>' : '';
+        $fields = array();
+        if ( 'presets' === $kind ) {
+            $kinds = array( '' => __( 'All kinds', 'davix-h2i' ), 'images' => __( 'Images', 'davix-h2i' ), 'ai' => __( 'AI', 'davix-h2i' ), 'pdf' => __( 'PDF', 'davix-h2i' ), 'render' => __( 'Render', 'davix-h2i' ), 'documents' => __( 'Documents', 'davix-h2i' ) );
+            $actions = array( '' => __( 'Any action', 'davix-h2i' ) );
+            foreach ( $ops as $op ) {
+                $actions[ $op['id'] ] = $op['label'];
+            }
+            $fields[] = array( 'label' => __( 'Kind of work', 'davix-h2i' ), 'attr' => 'data-lb-filter="group"', 'options' => $kinds );
+            $fields[] = array( 'label' => __( 'Action', 'davix-h2i' ), 'attr' => 'data-lb-filter="endpoint"', 'options' => $actions );
+        } else {
+            $fields[] = array( 'label' => __( 'Variables', 'davix-h2i' ), 'attr' => 'data-lb-filter="vars"', 'options' => array( '' => __( 'Any', 'davix-h2i' ), 'with' => __( 'With variables', 'davix-h2i' ), 'without' => __( 'Without variables', 'davix-h2i' ) ) );
         }
-        echo '<span class="dvx-muted" data-lb-limit></span></div>';
+        $fields[] = array( 'label' => __( 'Updated from', 'davix-h2i' ), 'type' => 'date', 'attr' => 'data-lb-filter="from"' );
+        $fields[] = array( 'label' => __( 'Updated to', 'davix-h2i' ), 'type' => 'date', 'attr' => 'data-lb-filter="to"' );
+        echo '<div class="dvx-toolbar" style="margin-bottom:16px;align-items:flex-start">' . $new . '<span class="dvx-muted" data-lb-limit></span></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+        FilterBar::render(
+            array(
+                'id'     => 'library-' . $kind,
+                'search' => array( 'attr' => 'data-lb-filter="search"', 'placeholder' => 'presets' === $kind ? __( 'Search a preset', 'davix-h2i' ) : __( 'Search a template', 'davix-h2i' ) ),
+                'fields' => $fields,
+            )
+        );
     }
 
     private function editor_open( $title ) {
@@ -242,7 +262,7 @@ final class LibraryModule extends Module {
         }
         Ui::panel_open( __( 'Presets', 'davix-h2i' ), array( 'lead' => __( 'Saved sets of options for an action. They live in your Davix H2I account, so the Dashboard and Studio show the same presets.', 'davix-h2i' ) ) );
         echo '<div data-lb-root="presets" data-ops="' . esc_attr( wp_json_encode( $ops ) ) . '">';
-        $this->toolbar( __( 'New preset', 'davix-h2i' ) );
+        $this->toolbar( __( 'New preset', 'davix-h2i' ), 'presets', $ops );
         echo '<div class="dvx-table-wrap"><table class="dvx-table"><thead><tr><th>' . esc_html__( 'Name', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Action', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Updated', 'davix-h2i' ) . '</th></tr></thead><tbody data-lb-body><tr><td colspan="3"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
         $this->editor_open( __( 'Preset', 'davix-h2i' ) );
         echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="lb-name">' . esc_html__( 'Name', 'davix-h2i' ) . '</label><input type="text" id="lb-name" class="davix-h2i-input" maxlength="100" data-lb-field="name" /></div>';
@@ -256,7 +276,7 @@ final class LibraryModule extends Module {
     public function templates() {
         Ui::panel_open( __( 'Templates', 'davix-h2i' ), array( 'lead' => __( 'HTML documents with {{variables}} that you render later. They live in your account, so the Dashboard and Studio show the same templates.', 'davix-h2i' ) ) );
         echo '<div data-lb-root="templates">';
-        $this->toolbar( __( 'New template', 'davix-h2i' ) );
+        $this->toolbar( __( 'New template', 'davix-h2i' ), 'templates' );
         echo '<div class="dvx-table-wrap"><table class="dvx-table"><thead><tr><th>' . esc_html__( 'Name', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Variables', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Updated', 'davix-h2i' ) . '</th></tr></thead><tbody data-lb-body><tr><td colspan="3"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
         $this->editor_open( __( 'Template', 'davix-h2i' ) );
         echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="lb-name">' . esc_html__( 'Name', 'davix-h2i' ) . '</label><input type="text" id="lb-name" class="davix-h2i-input" maxlength="100" data-lb-field="name" /></div>';
