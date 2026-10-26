@@ -29,7 +29,7 @@ davix-h2i/
 
 ## Modules
 
-`Dashboard, Presets (Quick setup), Bulk (WP-CLI only), Automation, Account, Images, Delivery, Analyze, Ai, Render, Pdf, Documents, Generators, Activity, History, Library, Notify, Settings, Help`. A module extends `Core\Module` and in `register( Context $c )` adds what it owns: operations, tabs, sub-tabs, drawer tabs, settings sections, REST routes, CLI commands, assets and hooks. The core never names a module; it only reads the Context. A module may use the core services but never another module (a sub-tab can be added to another module's tab by id, through the registry).
+`Dashboard, Setup (the setup wizard), Bulk (WP-CLI only), Automation, Account, Images, Delivery, Analyze, Ai, Render, Pdf, Documents, Generators, Activity, History, Library, Notify, Settings, Help`. A module extends `Core\Module` and in `register( Context $c )` adds what it owns: operations, tabs, sub-tabs, drawer tabs, settings sections, REST routes, CLI commands, assets and hooks. The core never names a module; it only reads the Context. A module may use the core services but never another module (a sub-tab can be added to another module's tab by id, through the registry).
 
 ## Where each kind of work lives
 

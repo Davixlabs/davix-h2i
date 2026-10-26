@@ -143,6 +143,7 @@ final class Shell {
                     <?php if ( $plan && ! empty( $plan['name'] ) ) : ?>
                         <span class="dvs-badge dvs-badge--info davix-admin-header-plan"><?php echo esc_html( $plan['name'] ); ?></span>
                     <?php endif; ?>
+                    <?php do_action( 'davix_h2i_header_actions' ); // the setup button, until the wizard is finished ?>
                     <a class="davix-admin-header-link davix-admin-header-link--icon-only" href="<?php echo esc_url( 'https://h2i.davixlabs.io/docs/wordpress-plugin/' ); ?>" target="_blank" rel="noopener noreferrer" title="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>" aria-label="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>">
                         <span class="dashicons dashicons-book" aria-hidden="true"></span>
                     </a>

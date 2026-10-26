@@ -20,8 +20,6 @@ use DavixWP\Modules\Delivery\Settings as DeliverySettings;
 use DavixWP\Modules\Delivery\Sidecars;
 use DavixWP\Modules\Notify\Events as NotifyEvents;
 use DavixWP\Modules\Notify\Settings as NotifySettings;
-use DavixWP\Modules\Presets\Applier;
-use DavixWP\Modules\Presets\Catalog as PresetCatalog;
 
 if ( ! function_exists( 'dvx_ok' ) ) {
     $GLOBALS['dvx_pass'] = 0;
@@ -179,31 +177,6 @@ foreach ( $ids as $x ) {
     wp_delete_attachment( $x, true );
 }
 
-// ------------------------------------------------------------ quick setup
-AutoRules::save( array() );
-$presets = PresetCatalog::all();
-dvx_ok( isset( $presets['speed'], $presets['seo'], $presets['social'], $presets['privacy'], $presets['store'] ), 'setup: the ready-made setups exist' );
-$r = Applier::apply( 'speed' );
-dvx_ok( ! is_wp_error( $r ) && 2 === $r['added'], 'setup: a preset adds its rules' );
-dvx_ok( Applier::active( $presets['speed'] ), 'setup: and then shows as on' );
-$r = Applier::apply( 'speed' );
-dvx_ok( 0 === $r['added'] && 2 === $r['kept'], 'setup: applying it again adds nothing' );
-$rules = AutoRules::rules();
-$rules[0]['enabled'] = false;
-AutoRules::save( $rules );
-dvx_ok( ! Applier::active( $presets['speed'] ), 'setup: a rule you switched off means the preset is not on' );
-$r = Applier::apply( 'speed' );
-dvx_ok( 1 === $r['added'] && 2 === count( AutoRules::rules() ) && Applier::active( $presets['speed'] ), 'setup: a rule that was switched off is switched on again, not added twice' );
-$r = Applier::remove( 'speed' );
-dvx_ok( 2 === $r['off'] && 2 === count( AutoRules::rules() ) && ! Applier::active( $presets['speed'] ), 'setup: turning it off switches its rules off and keeps them' );
-dvx_ok( is_wp_error( Applier::remove( 'nope' ) ), 'setup: turning off an unknown setup is refused' );
-AutoRules::save( array() );
-dvx_ok( is_wp_error( Applier::apply( 'nope' ) ), 'setup: an unknown preset is refused' );
-dvx_ok( class_exists( 'WooCommerce' ) || is_wp_error( Applier::apply( 'store' ) ), 'setup: the store setup needs WooCommerce' );
-Applier::apply( 'privacy' );
-$p = AutoRules::rules();
-dvx_ok( 1 === count( $p ) && array( 'privacy' ) === $p[0]['params']['chips'] && array( 'image/jpeg' ) === $p[0]['types'], 'setup: the privacy rule is for JPEG photos and removes location' );
-AutoRules::save( array() );
 
 // ------------------------------------------------------------ notifications
 $n = NotifySettings::sanitize( array( 'webhook' => array( 'url' => 'https://example.com/h', 'events' => array( 'usage', 'bogus' ) ), 'usage' => array( 'threshold' => 5 ), 'email' => array( 'to' => 'not an email' ) ), array() );

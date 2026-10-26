@@ -79,10 +79,8 @@ final class DashboardModule extends Module {
                 echo '<div class="dvx-callout ' . ( $used_pct >= 100 ? 'is-danger' : 'is-warning' ) . '"><p>' . esc_html( sprintf( __( 'You have used %d%% of your plan this period.', 'davix-h2i' ), $used_pct ) ) . '</p><div class="dvx-callout__actions"><a class="dvs-btn" href="' . esc_url( Shell::url( 'account', 'plan' ) ) . '">' . esc_html__( 'See your plan', 'davix-h2i' ) . '</a></div></div>';
             }
         }
-        // Nothing automatic yet: the quickest way to get value is the one-click setups.
-        if ( ! $paused && ! \DavixWP\Core\AutoRules::rules() && current_user_can( 'manage_options' ) ) {
-            echo '<div class="dvx-callout"><p>' . esc_html__( 'Nothing happens automatically yet. Set up faster pages, alt text or social cards with one click.', 'davix-h2i' ) . '</p><div class="dvx-callout__actions"><a class="dvs-save-button" href="' . esc_url( Shell::url( 'setup' ) ) . '">' . esc_html__( 'Open Quick setup', 'davix-h2i' ) . '</a></div></div>';
-        }
+        // what is not finished: the setup wizard says so here, for as long as it is not done
+        do_action( 'davix_h2i_overview_top' );
 
         echo '<div class="dvx-grid-2" style="margin-top:16px"><div>';
         Ui::card_open( __( 'Your plan', 'davix-h2i' ) );

@@ -4,7 +4,7 @@
  * plugin, one engine, one hook. Modules only say which actions can be automatic (Context::add_auto_action); the core never
  * names a module.
  *
- * A rule: id, action, enabled, types (mime types), min_kb, generated (also files Davix H2I already made or changed; off: only files nothing has changed yet), mode (replace|copy|""),
+ * A rule: id, action, enabled, origin (who made it: the setup wizard marks its own), types (mime types), min_kb, generated (also files Davix H2I already made or changed; off: only files nothing has changed yet), mode (replace|copy|""),
  * params (the action's own settings).
  */
 
@@ -90,6 +90,7 @@ final class AutoRules {
                 'id'        => $id,
                 'action'    => $action,
                 'enabled'   => ! isset( $r['enabled'] ) || ! empty( $r['enabled'] ),
+                'origin'    => isset( $r['origin'] ) ? sanitize_key( $r['origin'] ) : '',
                 'types'     => $on_publish ? array() : array_values( array_unique( $types ) ),
                 'min_kb'    => max( 0, (int) ( isset( $r['min_kb'] ) ? $r['min_kb'] : 0 ) ),
                 'generated' => ! empty( $r['generated'] ),
@@ -144,6 +145,7 @@ final class AutoRules {
     /** A stored rule with the fields newer versions added filled in. */
     private static function complete( array $rule ) {
         $def = self::action( isset( $rule['action'] ) ? $rule['action'] : '' );
+        $rule += array( 'origin' => '' );
         if ( isset( $rule['target'], $rule['on'], $rule['kind'], $rule['post_types'] ) ) {
             return $rule;
         }

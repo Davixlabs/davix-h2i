@@ -480,7 +480,8 @@ require __DIR__ . '/chips-more.php'; // every chip setting
 require __DIR__ . '/render-variables.php'; // site variables of the render actions
 require __DIR__ . '/filters.php'; // the filter button of the lists, and the filters of the jobs list
 require __DIR__ . '/auto-scopes.php'; // rules that start from an upload or from a post, and the order they run in
-require __DIR__ . '/setup-modes.php'; // the on/off switch of a rule, and what Quick setup does with rules that are already there
+require __DIR__ . '/rule-switch.php'; // a rule that is off never runs
+require __DIR__ . '/wizard.php'; // the setup wizard: what the answers make, and what happens to the rules that are already there
 require __DIR__ . '/swap.php'; // the files of a post, and putting a new file in the place of an old one
 require __DIR__ . '/social.php'; // the social image of a post (last: it defines the SEO plugin's constant)
 

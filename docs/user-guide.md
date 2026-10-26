@@ -15,7 +15,7 @@ The work on files you already have happens in the **Media Library**. The plugin'
 | Tab | What it does |
 |---|---|
 | **Overview** | Your plan and what is left (with buttons to the full usage and your subscription in the customer portal), library health, recent activity, warnings, shortcuts |
-| **Quick setup** | One click sets up what most sites want: faster pages, better SEO, social cards, privacy, an online store |
+| **Setup wizard** | Step by step: connect, how files are changed, pictures, alt text, posts, PDFs and alerts |
 | **Automatic** | Every rule that runs by itself, in a tab for images, PDFs, other files, posts, pages, products and templates |
 | **AI** | **Settings** (language and tone) and **Status** |
 | **History** | Everything you did through this plugin |
@@ -112,20 +112,21 @@ In the Image tab choose **One action**, then **Metadata** (PDFs and documents ha
 
 On the edit screen of a post, page or product there is a **Davix H2I** box (in the sidebar; in the block editor it is among the boxes under the text). Its button opens the sidebar of that post, with one tab for each kind of work: **Text** (the title and excerpt; for a product the name, short description and description), **Search engines** (the title, description and keywords of Yoast, Rank Math or Davix SEO), **Tags and categories** (products), **Images** and **Make**. In Text and Search engines every field is a row with the actions that can write it (title ideas, summarize, fix grammar, translate, write from the product ...): choose one, press Write, and the suggestion is shown next to what the field holds now; it goes into that field only when you accept it, and is read back. **Images** lists the images with *Alt text* and *Caption* for each one (and one button for all that have no alt text), *Edit the image* (the Media Library tools), a new image and, for a product, a card image. **Make** is for what needs nothing to start from: an image from a description, a QR code, HTML to image or PDF. The page builders (Elementor, Bricks) have no such box: there every heading, text and image has its own Davix H2I button.
 
-## Quick setup
+## Setup wizard
 
-Open **Quick setup** and press **Set it up** on what you want. Each setup is a few ordinary automatic rules (you see them on the Automatic tab and can change or remove them). Applying it twice adds nothing, and **Turn off** only switches its rules off (they are kept).
+The **Setup wizard** takes you from the API key to a plugin that works by itself, in steps. Nothing on your site changes until you press **Finish** on the last step, and your answers are saved at every step, so you can leave (**Save and leave**) and come back to the same place.
 
-**When you already have rules.** If other rules are on when you set up something, a dialog asks what to do with them: **switch them off** (they are kept, and only the new setup runs), **delete them** (you start clean), or **keep them and add the setup beside them** (you are warned that some rules may not work well together, for example two that both resize the same picture, so check the Automatic page afterwards). Nothing changes until you choose.
+1. **Welcome**: what you will get.
+2. **Connect**: paste the API key from your Dashboard and press **Test**. You can only go on once it works. A key that is already saved is shown as connected, and you can test it again or use another one.
+3. **Your files**: change the original (a backup is kept for as long as you choose) or make a new copy.
+4. **Pictures**: optimize every new picture (and never wider than a width you set), remove the location from photos, and make WebP (and AVIF) copies for browsers.
+5. **Alt text**: the AI writes alt text for new pictures (in the language and tone you choose), and optionally a caption and a title. Only pictures that have none are written.
+6. **Posts**: write a missing excerpt when a post is published, make a social card, and check the pictures of posts, pages and products when they are published or updated.
+7. **PDFs**: compress new PDFs (and make a picture of the first page).
+8. **Alerts**: an email when something needs you, and the share of your plan at which you are warned.
+9. **Review**: the rules and settings that will be made, before anything changes. If you already have automatic rules on, you choose what happens to them: **switch them off** (they are kept), **delete them**, or **keep them and add the new ones beside them** (some rules may not work well together, so check the Automatic page).
 
-| Setup | What it does for every new file |
-|---|---|
-| Faster pages | Smart optimization, plus WebP copies that browsers use automatically |
-| Better SEO and accessibility | The AI writes alt text, only into images that have none |
-| Complete new posts | When a post is published without an excerpt, the AI writes one (a text that is there is never replaced) |
-| Social cards for new posts | A card image for sharing, used as the featured image when the post has none |
-| Privacy for photos | Removes the GPS location from JPEG photos |
-| Online store | Needs WooCommerce. Product photos are resized (at most 2000 px), optimized, get WebP copies and AI alt text |
+The rules the wizard makes are ordinary rules on the Automatic page, marked as made by the wizard: you can open, change, reorder, switch off or delete each one. Running the wizard again replaces the rules it made before and never touches the ones you made by hand. Until you finish, a **Finish setup** button shows in the header (beside the plan and the docs, at every screen size), and Overview has a notice at the top; **I do not need it** dismisses both. The wizard stays in the menu as **Setup wizard**.
 
 ## Working on many files or posts
 

@@ -36,6 +36,13 @@ final class AiModule extends Module {
         );
         Operations::register( $c );
         add_filter( 'davix_h2i_operation_params', array( $this, 'default_params' ), 10, 2 );
+        // what other screens (the setup wizard) offer as the language and the tone of the AI's writing
+        add_filter( 'davix_h2i_ai_languages', function () {
+            return self::LANGUAGES;
+        } );
+        add_filter( 'davix_h2i_ai_tones', function () {
+            return array_filter( self::TONES, 'strlen' );
+        } );
         add_filter( 'davix_h2i_js_config', function ( $config ) {
             $config['languages'] = self::LANGUAGES; // what the translate action of a field offers
             return $config;
