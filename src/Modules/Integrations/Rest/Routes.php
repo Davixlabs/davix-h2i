@@ -6,6 +6,7 @@ use DavixWP\Admin\Shell;
 use DavixWP\History\Repository;
 use DavixWP\Modules\Integrations\Posts\Builder;
 use DavixWP\Modules\Integrations\Posts\Fields;
+use DavixWP\Modules\Integrations\Posts\Files;
 use DavixWP\Modules\Integrations\Posts\Noun;
 use DavixWP\Modules\Integrations\Posts\Placement;
 use DavixWP\Modules\Integrations\Posts\Terms;
@@ -66,6 +67,7 @@ final class Routes {
                 'product'    => false,
                 'seo'        => null,
                 'images'     => array(),
+                'files'      => array(),
                 'places'     => array(),
                 'imageVars'  => array(),
             );
@@ -85,6 +87,7 @@ final class Routes {
             'title'   => get_the_title( $post ),
             'product' => 'product' === $post->post_type && class_exists( 'WooCommerce' ),
             'images'  => $images,
+            'files'   => Files::describe( $post_id ),
             'taxonomies' => Terms::describe( $post->post_type ),
             'seo'     => $seo ? array( 'id' => $seo['id'], 'label' => $seo['label'] ) : null,
         );

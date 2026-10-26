@@ -64,14 +64,13 @@
                     return;
                 }
                 // the fields of the post (or of every ticked post) and its images; one post also has what can be made for it
-                var mine = postMode.multi ? ['post-text', 'post-seo', 'post-terms', 'post-images'] : ['post-text', 'post-seo', 'post-terms', 'post-images', 'post-make'];
-                if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo) || (tab.id === 'post-terms' && !(window.DvxPost && window.DvxPost.hasTerms(postMode)))) { return; }
+                var mine = postMode.multi ? ['post-text', 'post-seo', 'post-images'] : ['post-text', 'post-seo', 'post-images', 'post-make'];
+                if (mine.indexOf(tab.id) < 0 || (tab.id === 'post-seo' && !postMode.seo)) { return; }
                 if (t.getAttribute('data-kind') === 'ops') {
                     var wanted = (t.getAttribute('data-post') || '').split(',').filter(Boolean).filter(allowed);
                     if (wanted.length) { tabs.push({ id: tab.id, label: tab.label, ops: wanted }); }
                 } else {
                     tab.norun = t.getAttribute('data-norun') === '1';
-                    if (tab.id === 'post-terms') { tab.label = window.DvxPost.termsLabel(postMode); } // named after what WordPress calls them here
                     tabs.push(tab);
                 }
                 return;

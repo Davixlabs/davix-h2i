@@ -49,3 +49,11 @@ html body .dvx-frow__do .dvs-select-menu:has(~ select.dvx-frow__lang) { flex: 0 
 /* the language list is only there for an action that needs a language (the button the plugin draws for it follows the real list) */
 html body .dvx-frow__do .dvs-select-trigger:has(~ select.dvx-frow__lang[hidden]),
 html body .dvx-frow__do .dvs-select-menu:has(~ select.dvx-frow__lang[hidden]) { display: none !important; }
+
+/* the Files tab: kind filter, a tile for each file, dimmed when there are no tools for it */
+.dvx-pfile-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.dvx-pfile-filter .dvx-pill.is-on { background: rgba(255, 100, 180, 0.22); }
+.dvx-pfile[hidden] { display: none !important; }
+.dvx-pfile.is-off { opacity: 0.45; filter: grayscale(1); cursor: not-allowed; }
+.dvx-pfile__ext { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--dvs-surface-4); color: var(--dvs-text-secondary); font-size: 12px; font-weight: 600; }
+.dvx-pfile-filter .dvx-pill .dvx-muted { margin-left: 4px; }

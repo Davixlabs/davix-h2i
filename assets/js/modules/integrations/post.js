@@ -305,8 +305,10 @@
     window.DvxPost.openMany = function (posts) {
         var seen = {};
         var images = [];
-        posts.forEach(function (p) { (p.images || []).forEach(function (i) { if (!seen[i.id]) { seen[i.id] = true; images.push(i); } }); });
-        ctxCache = { multi: posts.map(function (p) { return Object.assign({}, p, { server: true }); }), server: true, id: 0, title: '', text: '', fields: {}, images: images, product: false, seo: posts[0] ? posts[0].seo : null };
+        var files = [];
+        var seenFile = {};
+        posts.forEach(function (p) { (p.images || []).forEach(function (i) { if (!seen[i.id]) { seen[i.id] = true; images.push(i); } }); (p.files || []).forEach(function (f) { if (!seenFile[f.id]) { seenFile[f.id] = true; files.push(f); } }); });
+        ctxCache = { multi: posts.map(function (p) { return Object.assign({}, p, { server: true }); }), server: true, id: 0, title: '', text: '', fields: {}, images: images, files: files, product: false, seo: posts[0] ? posts[0].seo : null };
         window.DvxDrawer.openPost(ctxCache);
     };
 
@@ -314,7 +316,7 @@
     /** The Back button of the sidebars opened from the Images tab of a post (or of a list of posts): the Images tab again, with the same picks. */
     function backToImages(ctx) {
         return {
-            label: ctx.multi ? 'Back to the images of these ' + nounOf(ctx, true) : 'Back to the images of this ' + nounOf(ctx, false),
+            label: ctx.multi ? 'Back to the files of these ' + nounOf(ctx, true) : 'Back to the files of this ' + nounOf(ctx, false),
             run: function () {
                 if (ctx.multi) { ctx.tab = 'post-images'; window.DvxDrawer.openPost(ctx); } else { openSidebar({ tab: 'post-images' }); }
             }
@@ -347,8 +349,7 @@
         if (e.detail && e.detail.id === 'write' && window.DvxPostFields) { window.DvxPostFields.files(Dvx.qs('[data-dvx-file-fields]', drawer), e.detail.ids || []); return; }
         var c = ctxCache;
         if (!e.detail || !c) { return; }
-        if (e.detail.id === 'post-images' && c.multi) { imagesTab(Dvx.qs('[data-dvx-post-images]', drawer), c); }
-        if (e.detail.id === 'post-images' && !c.multi && window.DvxPostFields) { window.DvxPostFields.images(Dvx.qs('[data-dvx-post-images]', drawer), c); }
+        if (e.detail.id === 'post-images' && window.DvxPostFiles) { window.DvxPostFiles.files(Dvx.qs('[data-dvx-post-images]', drawer), c); }
         var fields = e.detail.id.indexOf('post-') === 0 ? Dvx.qs('[data-dvx-post-fields="' + e.detail.id.slice(5) + '"]', drawer) : null;
         if (fields && window.DvxPostFields) { window.DvxPostFields.fields(e.detail.id.slice(5), fields, c); }
     });

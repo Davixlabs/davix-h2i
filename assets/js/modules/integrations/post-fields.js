@@ -63,13 +63,13 @@
                 { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, REWRITE, TRANSLATE] },
                 { id: 'short', label: 'Short description', target: 'short_description', actions: [write('short_description', 'Write it from the product'), SUMMARY, CORRECT, REWRITE, TRANSLATE] },
                 { id: 'long', label: 'Description', target: 'description', actions: [write('long_description', 'Write it from the product'), CORRECT, REWRITE, TRANSLATE] }
-            ];
+            ].concat(termRows(ctx));
         }
         if (tab === 'text') {
             return [
                 { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, REWRITE, TRANSLATE] },
                 { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, REWRITE, TRANSLATE] }
-            ].filter(function (f) { return f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {}); });
+            ].filter(function (f) { return f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {}); }).concat(termRows(ctx));
         }
         if (tab === 'seo') {
             var seoName = ctx.seo ? ctx.seo.label : 'SEO';
@@ -207,7 +207,7 @@
                 if (html) { rows += html; byId[f.id] = f; }
             });
         });
-        var intro = { text: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.', file: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.' }[tab];
+        var intro = { text: 'Choose what to do for each field (the text, and the categories and tags) and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.', file: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.' }[tab];
         var none = { text: 'Your plan does not include writing for these fields.', seo: 'Your plan does not include writing for these fields.', terms: 'There is nothing to file ' + (ctx.multi ? 'these' : 'this') + ' under yet. Make some categories or tags first.', file: 'Your plan does not include writing for these fields.' }[tab];
         host.innerHTML = '<div class="dvx-post-tool"><p class="description">' + esc(intro + (ctx.multi ? ' Each ticked ' + P.noun(ctx, false) + ' is read on its own, and you look at all the suggestions together before anything is saved.' : '')) + '</p>' + (rows || '<p class="dvx-muted">' + esc(none) + '</p>') + '</div>';
 
