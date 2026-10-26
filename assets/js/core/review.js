@@ -90,10 +90,15 @@
     }
 
     // ----------------------------------------------------------------- the editable text of a result (it is the preview of a text row)
-    function textEditor(item, text) {
+    function textEditor(item, text, compact) {
         var card = document.createElement('div');
-        card.className = 'dvx-rv-text';
-        var html = '<p class="dvx-rv-note">Compare with what is there now, change anything you like, and untick what you do not want. Nothing is saved until you press Save.</p>';
+        card.className = 'dvx-rv-text' + (compact ? ' is-compact' : '');
+        var html = compact ? '' : '<p class="dvx-rv-note">Compare with what is there now, change anything you like, and untick what you do not want. Nothing is saved until you press Save.</p>';
+        var shown = Object.keys(text).filter(function (k) {
+            var v = text[k];
+            if (v === '' || v === null || v === undefined || (Array.isArray(v) && !v.length) || (typeof v === 'object' && !Array.isArray(v))) { return false; }
+            return !item.targets || !!(item.targets[k] && item.targets[k].length);
+        }).length;
         var now = (item.outcome && item.outcome.preview && item.outcome.preview.current) || {};
         Object.keys(text).forEach(function (k) {
             var v = text[k];
@@ -104,11 +109,11 @@
             var opts = item.targets && item.targets[k];
             if (item.targets && !(opts && opts.length)) { return; } // a part of the answer that has no field to go to is not shown
             var was = item.current ? item.current(k) : (now[k] === undefined ? null : now[k]);
-            html += '<label class="davix-h2i-label">' + esc(words(k)) + '</label>';
+            if (!compact || shown > 1) { html += '<label class="davix-h2i-label">' + esc(words(k)) + '</label>'; }
             if (was !== null) { html += '<div class="dvx-rv-was"><span>Now</span>' + (String(was).trim() ? esc(String(was)) : '<em>empty</em>') + '</div>'; }
-            if (!item.targets) { html += '<label class="dvx-rv-use"><input type="checkbox" class="dvx-check" data-use="' + esc(k) + '" checked /> Use this</label>'; }
+            if (!item.targets && !compact) { html += '<label class="dvx-rv-use"><input type="checkbox" class="dvx-check" data-use="' + esc(k) + '" checked /> Use this</label>'; }
             html += '<textarea class="davix-h2i-textarea" rows="' + Math.min(8, Math.max(2, Math.ceil(value.length / 60))) + '" data-key="' + esc(k) + '" data-list="' + (isList ? '1' : '0') + '">' + esc(value) + '</textarea>';
-            if (opts && opts.length) {
+            if (opts && opts.length && !compact) {
                 html += '<div class="dvx-rv-target"><label>Use it as</label><select class="davix-h2i-select" data-target-for="' + esc(k) + '"><option value="">Do not use it</option>' +
                     opts.map(function (o, i) { return '<option value="' + esc(o.id) + '"' + (i === 0 && !o.optional ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') + '</select></div>';
             }
@@ -119,6 +124,10 @@
             Dvx.qsa('textarea[data-key]', card).forEach(function (t) {
                 var sel = Dvx.qs('[data-target-for="' + t.getAttribute('data-key') + '"]', card);
                 if (sel && sel.value) { picks.push({ key: t.getAttribute('data-key'), target: sel.value, value: t.value }); }
+                if (!sel && compact) {
+                    var first = ((item.targets || {})[t.getAttribute('data-key')] || []).filter(function (o) { return !o.optional; })[0];
+                    if (first) { picks.push({ key: t.getAttribute('data-key'), target: first.id, value: t.value }); }
+                }
             });
             return picks;
         };
@@ -179,6 +188,9 @@
         host.appendChild(errors);
         bad.forEach(function (i) { Dvx.renderResult(errors, i.title, i.outcome, i.error || null); });
 
+        // only texts: one card for each, with what is there now and the new text, and a box to keep it (when there are several)
+        var textOnly = good.length > 0 && good.every(function (i) { return i.outcome.preview.kind === 'text'; });
+
         good.forEach(function (item) {
             var p = item.outcome.preview;
             if (p.token) { tokens.push(p.token); }
@@ -195,7 +207,7 @@
                     rows.push({ type: 'file', item: item, n: n, picked: true, f: f, orig: orig, title: item.title + (p.files.length > 1 ? ' (' + (n + 1) + ')' : ''), meta: facts.filter(Boolean).join(' · '), note: [item.note, note].filter(Boolean).join(' ') });
                 });
             } else if (p.kind === 'text') {
-                var editor = textEditor(item, item.outcome.text || {});
+                var editor = textEditor(item, item.outcome.text || {}, textOnly);
                 cards.push({ item: item, kind: 'text', node: editor });
                 rows.push({ type: 'text', item: item, picked: true, node: editor, title: item.title, meta: 'Text · you can edit it', note: '' });
             } else {
@@ -217,7 +229,11 @@
             picker.className = 'dvx-rv-pick';
             picker.innerHTML = '<span class="dvx-muted" data-pick-count></span><span class="dvx-rv-pick__links"><button type="button" class="dvx-pill" data-pick-all="1">Select all</button><button type="button" class="dvx-pill" data-pick-all="0">Deselect all</button></span>';
         }
-        if (rows.length) { host.appendChild(wrap); if (picker) { host.appendChild(picker); } host.appendChild(list); }
+        if (rows.length && textOnly) {
+            list.className = 'dvx-rv-cards';
+            if (picker) { host.appendChild(picker); }
+            host.appendChild(list);
+        } else if (rows.length) { host.appendChild(wrap); if (picker) { host.appendChild(picker); } host.appendChild(list); }
 
         function thumb(r) {
             if (r.type === 'file' && r.f.mime.indexOf('image/') === 0) { return '<div class="dvx-rr-thumb" style="background-image:url(\'' + esc(r.f.url) + '\')"></div>'; }
@@ -225,7 +241,25 @@
             return '<div class="dvx-rr-thumb is-data">' + (r.type === 'text' ? ICON_TEXT : ICON_DATA) + '</div>';
         }
 
-        rows.forEach(function (r, i) {
+        if (textOnly) {
+            rows.forEach(function (r, i) {
+                var card = document.createElement('section');
+                card.className = 'dvx-rv-card';
+                var cut = r.title.lastIndexOf(': ');
+                var name = cut > 0 ? r.title.slice(0, cut) : r.title;
+                var field = cut > 0 ? r.title.slice(cut + 2) : '';
+                if (rows.length > 1) {
+                    var head = document.createElement('label');
+                    head.className = 'dvx-rv-card__head';
+                    head.innerHTML = '<input type="checkbox" class="dvx-check" data-pick="' + i + '" checked aria-label="Save ' + esc(r.title) + '" /><span class="dvx-rv-card__name" title="' + esc(r.title) + '">' + esc(name) + '</span>' + (field ? '<span class="dvx-muted">' + esc(field) + '</span>' : '');
+                    card.appendChild(head);
+                }
+                card.appendChild(r.node);
+                list.appendChild(card);
+                r.row = card;
+            });
+        }
+        if (!textOnly) { rows.forEach(function (r, i) {
             var row = document.createElement('div');
             row.className = 'dvx-rr';
             row.tabIndex = 0;
@@ -235,7 +269,7 @@
                 '<div class="dvx-rr-actions">' + (r.type === 'file' ? '<a class="dvs-btn" href="' + esc(r.f.url) + '" target="_blank" rel="noopener">Open ↗</a>' : '') + '</div>';
             list.appendChild(row);
             r.row = row;
-        });
+        }); }
 
         function select(i) {
             var r = rows[i];
@@ -269,14 +303,14 @@
             var row = e.target.closest('.dvx-rr');
             if (row && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); select(Number(row.getAttribute('data-row'))); }
         });
-        if (rows.length) { select(0); }
+        if (rows.length && !textOnly) { select(0); }
 
         /** What is ticked decides what Save keeps; with nothing ticked there is nothing to save. */
         var saveBtn;
         function picked() { return rows.filter(function (r) { return r.picked; }); }
         function sync() {
             if (!picker) { return; }
-            Dvx.qsa('[data-pick]', list).forEach(function (c) { c.checked = rows[Number(c.getAttribute('data-pick'))].picked; });
+            Dvx.qsa('[data-pick]', list).forEach(function (c) { var r = rows[Number(c.getAttribute('data-pick'))]; c.checked = r.picked; if (textOnly) { r.row.classList.toggle('is-off', !r.picked); } });
             var n = picked().length;
             Dvx.qs('[data-pick-count]', picker).textContent = n + ' of ' + rows.length + ' will be saved';
             if (saveBtn) { saveBtn.disabled = n === 0 || finished; }

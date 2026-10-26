@@ -103,3 +103,13 @@ html body #davix-h2i-modal.dvs-drawer.is-norun [data-dvx-drawer-cost] { display:
 .dvx-rv-pick { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 0; font-size: 12px; }
 .dvx-rv-pick__links { display: inline-flex; gap: 14px; }
 .dvx-rr-check { flex: 0 0 auto; display: inline-flex; align-items: center; cursor: pointer; }
+
+/* Only texts: one card for each, with what is there now and the new text */
+.dvx-rv-cards { display: flex; flex-direction: column; gap: 12px; }
+.dvx-rv-card { padding: 14px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-lg, 14px); transition: opacity .15s ease, border-color .15s ease, box-shadow .15s ease; }
+.dvx-rv-card:has(input[data-pick]:checked) { border-color: var(--dvs-blue, #ff64b4); box-shadow: 0 0 0 1px var(--dvs-blue, #ff64b4), 0 0 14px rgba(255, 100, 180, 0.2); }
+.dvx-rv-card.is-off { opacity: 0.6; }
+.dvx-rv-card__head { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; cursor: pointer; min-width: 0; }
+.dvx-rv-card__name { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; color: var(--dvs-text-heading); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dvx-rv-text.is-compact { padding: 0; background: none; border: 0; }
+.dvx-rv-cards .dvx-rv-pick, .dvx-rv > .dvx-rv-pick { margin-bottom: 12px; }
