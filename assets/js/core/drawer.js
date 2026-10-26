@@ -216,7 +216,8 @@
         if (!ops.length) { host.innerHTML = '<div class="dvs-empty-state"><p>No action fits every chosen file.</p></div>'; runBtn.disabled = true; return; }
         if (ops.length === 1) {
             // the only action there is: it is named, so the person knows what the form below will do
-            host.innerHTML = (postMode ? '<h3 class="dvx-op-name">' + esc(label(ops[0])) + '</h3>' : '') + '<div data-dvx-drawer-opform></div>';
+            var hint = (Dvx.config.opHints || {})[ops[0]] || '';
+            host.innerHTML = '<h3 class="dvx-op-name">' + esc(label(ops[0])) + '</h3>' + (hint ? '<p class="dvx-op-hint">' + esc(hint) + '</p>' : '') + '<div data-dvx-drawer-opform></div>';
             loadForm(ops[0], Dvx.qs('[data-dvx-drawer-opform]', host));
             return;
         }

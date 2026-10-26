@@ -164,7 +164,7 @@
     function placeMenu(btn, menu) {
         var band = window.DvxBand ? window.DvxBand(btn) : { top: 0, bottom: window.innerHeight };
         var r = btn.getBoundingClientRect(), m = 8;
-        var w = Math.min(300, window.innerWidth * 0.8);
+        var w = Math.min(240, window.innerWidth * 0.8);
         var below = band.bottom - r.bottom - m * 2, above = r.top - band.top - m * 2;
         menu.style.position = 'fixed';
         menu.style.width = w + 'px';

@@ -489,3 +489,7 @@ html body tr.dvx-vars-row[hidden], html body #davix-h2i-modal .davix-h2i-setting
 
 /* what the Result choice holds is not shown when the step has no file to make */
 #davix-h2i-modal [data-dvx-result][hidden] { display: none !important; }
+
+/* the only action of a tab: its name and what it does */
+.dvx-op-name { margin: 0 0 4px; }
+.dvx-op-hint { margin: 0 0 14px; font-size: 12px; color: var(--dvs-text-secondary); }

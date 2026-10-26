@@ -132,9 +132,11 @@ final class Assets {
 
         $ops    = array_keys( $this->context->operations() );
         $labels = array();
+        $hints  = array();
         $batch  = array(); // how each action takes several files: each (one call per file), all (one call for all), pair (two files)
         foreach ( $this->context->operations() as $op_id => $op_def ) {
             $labels[ $op_id ] = $op_def['label'];
+            $hints[ $op_id ]  = isset( $op_def['description'] ) ? (string) $op_def['description'] : '';
             $batch[ $op_id ]  = isset( $op_def['batch'] ) ? $op_def['batch'] : 'each';
         }
         wp_localize_script(
@@ -149,6 +151,7 @@ final class Assets {
                 'connected' => KeyStore::has(),
                 'gate'      => CapabilityGate::for_js( $ops ),
                 'opLabels'  => $labels,
+                'opHints'   => $hints,
                 'opBatch'   => $batch,
                 'maxReview' => \DavixWP\Operations\Executor::MAX_TO_REVIEW,
                 'i18n'      => array(

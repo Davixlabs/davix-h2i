@@ -120,7 +120,7 @@ final class Drawer {
                     <img class="dvs-drawer-brand-logo" src="<?php echo esc_url( Assets::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ) ); ?>" alt="" />
                     <h2 class="dvs-drawer-title" id="dvx-drawer-title">Davix <span><?php esc_html_e( 'H2I', 'davix-h2i' ); ?></span></h2>
                 </div>
-                <button type="button" class="dvs-drawer-close davix-h2i-close" data-dvx-drawer-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>">&times;</button>
+                <button type="button" class="dvs-drawer-close davix-h2i-close" data-dvx-drawer-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="nav-tab-wrapper wp-clearfix davix-page-subtabs dvs-drawer-tabs davix-h2i-modal-tabs" data-dvx-drawer-tabs role="tablist"></div>
             <div class="dvs-drawer-body davix-h2i-modal-body" data-dvx-drawer-body>

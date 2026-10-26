@@ -255,3 +255,7 @@ html body .attachment-actions .dvx-below-image { display: inline-block !importan
 /* "Generate": next to "Add Media File" and in the Media Library window's menu */
 html body .page-title-action.dvx-create-btn { margin-left: 8px !important; top: 0 !important; }
 html body .media-frame-router .dvx-create-menu { margin: 8px 6px 0 6px !important; height: auto !important; float: none !important; display: inline-flex !important; }
+
+/* close and remove buttons: the cross is a drawing, centred in the button whatever the font */
+html body .dvs-drawer-close, html body .dvs-fullscreen-editor-close, html body .davix-h2i-toast-close, html body .davix-h2i-chip button { display: inline-flex; align-items: center; justify-content: center; line-height: 1; padding: 0; }
+html body .dvs-drawer-close svg, html body .dvs-fullscreen-editor-close svg, html body .davix-h2i-toast-close svg, html body .davix-h2i-chip button svg { display: block; width: 14px; height: 14px; flex: 0 0 auto; }

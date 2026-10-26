@@ -40,9 +40,13 @@
     }
 
     function show(btn, textarea) {
-        var scope = textarea.closest('[data-op-form]') || textarea.closest('table') || document;
+        // in the full-screen editor the code is the one being edited there, and the other field is the one of the form behind it
+        var open = textarea.closest('.dvs-fullscreen-editor') && Dvx.expandOpen ? Dvx.expandOpen() : null;
+        var home = open ? open.target : textarea;
+        var scope = home.closest('[data-op-form]') || home.closest('table') || document;
         var htmlEl = fieldOf(scope, 'html'), cssEl = fieldOf(scope, 'css');
-        var ctx = window.DvxDrawer && window.DvxDrawer.context && textarea.closest('#davix-h2i-modal') ? window.DvxDrawer.context() : {};
+        var text = function (el) { return el ? (open && el === open.target ? open.text : el.value) : ''; };
+        var ctx = window.DvxDrawer && window.DvxDrawer.context && home.closest('#davix-h2i-modal') ? window.DvxDrawer.context() : {};
         lastFocus = btn;
         close();
         lastFocus = btn;
@@ -50,7 +54,7 @@
         modal.className = 'dvx-cp';
         modal.innerHTML = '<div class="dvx-cp__box" role="dialog" aria-modal="true" aria-label="Preview of the code"><div class="dvx-cp__head"><h3>Preview</h3>' +
             '<div class="dvx-cp__tabs" role="tablist"><button type="button" role="tab" class="is-on" data-cp-tab="code">Code</button><button type="button" role="tab" data-cp-tab="look">How it looks</button></div>' +
-            '<button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-cp-close aria-label="Close">✕</button></div>' +
+            '<button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-cp-close aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
             '<p class="dvx-cp__note">This is the code that is sent. Site variables are replaced with their data, and each <code>{{name}}</code> with what you typed in its field. A variable you left empty stays as it is.</p>' +
             '<div class="dvx-cp__body" data-cp-body><p class="dvx-muted">Loading…</p></div></div>';
         document.body.appendChild(modal);
@@ -79,13 +83,13 @@
             }
         });
 
-        Dvx.api('render/preview', { method: 'POST', body: { html: htmlEl ? htmlEl.value : '', css: cssEl ? cssEl.value : '', attachment_id: ctx.attachment_id || 0, post_id: ctx.post_id || 0 } })
+        Dvx.api('render/preview', { method: 'POST', body: { html: text(htmlEl), css: text(cssEl), attachment_id: ctx.attachment_id || 0, post_id: ctx.post_id || 0 } })
             .then(function (res) {
                 if (!modal) { return; }
                 var d = (res && (res.data || res)) || {};
                 var values = valuesIn(scope);
-                html = fill(d.html !== undefined ? d.html : (htmlEl ? htmlEl.value : ''), values);
-                css = fill(d.css !== undefined ? d.css : (cssEl ? cssEl.value : ''), values);
+                html = fill(d.html !== undefined ? d.html : text(htmlEl), values);
+                css = fill(d.css !== undefined ? d.css : text(cssEl), values);
                 paint('code');
             })
             .catch(function (err) { if (modal) { body.innerHTML = '<p class="dvx-muted">' + esc(err && err.message ? err.message : 'The preview could not be made.') + '</p>'; } });

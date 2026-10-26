@@ -11,7 +11,7 @@
         modal.hidden = true;
         modal.innerHTML =
             '<div class="dvs-fullscreen-editor-header"><div class="dvs-fullscreen-editor-title-wrap"><h2 class="dvs-fullscreen-editor-title"></h2></div>' +
-            '<button type="button" class="dvs-fullscreen-editor-close" data-close aria-label="Close">&times;</button></div>' +
+            '<button type="button" class="dvs-fullscreen-editor-close" data-close aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
             '<div class="dvs-fullscreen-editor-body"><textarea class="dvs-fullscreen-editor-textarea" spellcheck="false"></textarea></div>' +
             '<div class="dvs-fullscreen-editor-footer"><button type="button" class="dvs-save-button" data-save>Save</button><button type="button" class="dvs-btn" data-close>Cancel</button></div>';
         document.body.appendChild(modal);
@@ -27,6 +27,9 @@
         });
         document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) { close(); } });
     }
+
+    /** The field that is open in the full-screen editor and the editor's text (not saved yet): the preview of its code uses them. */
+    Dvx.expandOpen = function () { return modal && !modal.hidden ? { target: target, text: textarea.value } : null; };
 
     function close() { modal.hidden = true; document.body.classList.remove('dvx-modal-open'); }
 

@@ -57,7 +57,7 @@
         var el = document.createElement('div');
         el.className = 'davix-h2i-toast is-' + (type || 'info');
         el.setAttribute('role', 'status');
-        el.innerHTML = '<span class="davix-h2i-toast-message">' + esc(message) + '</span><button type="button" class="davix-h2i-toast-close" aria-label="Close">&times;</button>';
+        el.innerHTML = '<span class="davix-h2i-toast-message">' + esc(message) + '</span><button type="button" class="davix-h2i-toast-close" aria-label="Close"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
         root.appendChild(el);
         var remove = function () { if (el.parentNode) { el.parentNode.removeChild(el); } };
         el.querySelector('button').addEventListener('click', remove);

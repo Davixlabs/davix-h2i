@@ -187,7 +187,7 @@
 			dismissBtn.type = 'button';
 			dismissBtn.className = 'davix-nc-card-dismiss';
 			dismissBtn.setAttribute( 'aria-label', t( 'dismiss', 'Dismiss' ) );
-			dismissBtn.innerHTML = '&times;';
+			dismissBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 			dismissBtn.addEventListener( 'click', function () {
 				dismissItem( id );
 			} );

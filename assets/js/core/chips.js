@@ -26,7 +26,7 @@
         var chip = document.createElement('span');
         chip.className = 'davix-h2i-chip';
         chip.setAttribute('data-chip', key);
-        chip.innerHTML = '<span class="davix-h2i-chip-label">' + Dvx.esc(label) + '</span><button type="button" aria-label="Remove">&times;</button>' +
+        chip.innerHTML = '<span class="davix-h2i-chip-label">' + Dvx.esc(label) + '</span><button type="button" aria-label="Remove"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
             (name ? '<input type="hidden" name="' + Dvx.esc(name) + '[]" value="' + Dvx.esc(key) + '" />' : '');
         row.appendChild(chip);
         sync(group);

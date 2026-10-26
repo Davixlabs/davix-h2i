@@ -34,3 +34,13 @@ html body .davix-h2i-settings-screen .davix-h2i-field-group.dvx-vars,
 html body .davix-h2i-settings-screen .davix-h2i-field-group.dvx-var { display: flex !important; flex-direction: column !important; align-items: stretch !important; max-width: none !important; }
 html body .dvx-vars .dvx-var .davix-h2i-input,
 html body .davix-h2i-settings-screen .dvx-vars .dvx-var .davix-h2i-input { width: 100% !important; max-width: none !important; box-sizing: border-box; }
+
+/* the menu of site variables: the same slim look in the sidebar and in the full-screen editor */
+html body .dvx-wpvars__menu { width: min(240px, 80vw) !important; padding: 4px; box-sizing: border-box; color-scheme: dark; scrollbar-width: thin; scrollbar-color: var(--dvs-border-strong) transparent; font-size: 12px; line-height: 1.35; }
+html body .dvx-wpvars__menu::-webkit-scrollbar { width: 8px; }
+html body .dvx-wpvars__menu::-webkit-scrollbar-thumb { background: var(--dvs-border-strong); border-radius: 8px; }
+html body .dvx-wpvars__menu::-webkit-scrollbar-track { background: transparent; }
+html body .dvx-wpvars__hint { margin: 2px 6px 4px; font-size: 11px; line-height: 1.35; }
+html body .dvx-wpvars__group { margin: 6px 6px 1px; font-size: 10px; }
+html body .dvx-wpvars__item { gap: 1px; padding: 4px 8px; font-size: 11px; line-height: 1.3; }
+html body .dvx-wpvars__item code { font-size: 11px; padding: 0 5px; }

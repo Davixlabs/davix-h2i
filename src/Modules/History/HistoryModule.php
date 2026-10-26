@@ -106,7 +106,7 @@ final class HistoryModule extends Module {
                 <div class="dvs-drawer-brand">
                     <h2 class="dvs-drawer-title" data-hx-side-title></h2>
                 </div>
-                <button type="button" class="dvs-drawer-close" data-hx-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>">&times;</button>
+                <button type="button" class="dvs-drawer-close" data-hx-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="dvs-drawer-body dvx-side-drawer__body dvx-detail" data-hx-side-body></div>
             <div class="dvs-drawer-footer dvx-side-drawer__foot" data-hx-side-foot></div>

@@ -221,7 +221,7 @@ final class LibraryModule extends Module {
         echo '<div class="dvs-drawer-backdrop" data-lb-backdrop hidden></div>';
         echo '<aside class="dvs-drawer dvx-side-drawer dvx-side-drawer--wide davix-admin davix-h2i-theme" data-lb-editor hidden role="dialog" aria-modal="true" aria-label="' . esc_attr( $title ) . '">';
         echo '<div class="dvs-drawer-header"><div class="dvs-drawer-brand"><h2 class="dvs-drawer-title" data-lb-editor-title>' . esc_html( $title ) . '</h2></div>';
-        echo '<button type="button" class="dvs-drawer-close" data-lb-close aria-label="' . esc_attr__( 'Close', 'davix-h2i' ) . '">&times;</button></div>';
+        echo '<button type="button" class="dvs-drawer-close" data-lb-close aria-label="' . esc_attr__( 'Close', 'davix-h2i' ) . '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
         echo '<div class="dvs-drawer-body dvx-side-drawer__body" data-lb-editor-body>';
     }
 

@@ -40,7 +40,7 @@ final class ChipPicker {
                 continue;
             }
             echo '<span class="davix-h2i-chip" data-chip="' . esc_attr( $key ) . '"><span class="davix-h2i-chip-label">' . esc_html( $defs[ $key ]['label'] ) . '</span>'
-                . '<button type="button" aria-label="' . esc_attr( sprintf( /* translators: %s: chip */ __( 'Remove %s', 'davix-h2i' ), $defs[ $key ]['label'] ) ) . '">×</button>'
+                . '<button type="button" aria-label="' . esc_attr( sprintf( /* translators: %s: chip */ __( 'Remove %s', 'davix-h2i' ), $defs[ $key ]['label'] ) ) . '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
                 . '<input type="hidden" name="' . esc_attr( $name ) . '[]" value="' . esc_attr( $key ) . '" /></span>';
         }
         echo '</div></div>';

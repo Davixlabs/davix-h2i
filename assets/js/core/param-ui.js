@@ -77,7 +77,7 @@
         var changed = !isDefault(el);
         if (changed && !btn) {
             btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'dvx-reset'; btn.textContent = 'reset'; btn.title = 'Back to default';
+            btn.type = 'button'; btn.className = 'dvs-icon-btn dvs-icon-btn--ghost dvx-reset'; btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>'; btn.title = 'Back to default'; btn.setAttribute('aria-label', 'Back to default');
             btn.addEventListener('click', function () {
                 var m = metaOf(el) || {};
                 setValue(el, el.type === 'checkbox' ? String(m.default === true) : (m.default !== undefined && m.default !== null ? String(m.default) : ''));
