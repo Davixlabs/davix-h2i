@@ -124,6 +124,23 @@ final class RenderModule extends Module {
     }
 
     public function routes() {
+        // the preview of an HTML / CSS field: the same site variables that a run would fill in, so the person sees the code that is sent
+        \DavixWP\Rest\Api::route(
+            '/render/preview',
+            'POST',
+            function ( \WP_REST_Request $r ) {
+                $post_id = (int) $r->get_param( 'post_id' );
+                $file_id = (int) $r->get_param( 'attachment_id' );
+                if ( ( $post_id && ! current_user_can( 'edit_post', $post_id ) ) || ( $file_id && ! current_user_can( 'edit_post', $file_id ) ) ) {
+                    return \DavixWP\Rest\Api::error( __( 'You cannot do this for this item.', 'davix-h2i' ), 403, 'rest_forbidden' );
+                }
+                $context = array( 'post_id' => $post_id, 'attachment_id' => $file_id );
+                return array(
+                    'html' => Tokens::expand( (string) $r->get_param( 'html' ), $context ),
+                    'css'  => Tokens::expand( (string) $r->get_param( 'css' ), $context ),
+                );
+            }
+        );
         \DavixWP\Rest\Api::route(
             '/render/social-card',
             'POST',

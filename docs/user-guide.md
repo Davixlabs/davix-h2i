@@ -86,6 +86,7 @@ If your Davix H2I account has presets for an action, a **Preset** list appears o
 
 - A variable written as `{{name}}` in the HTML or CSS gets a field of its own under it, whether it came from a template or you typed it. Add or remove one in the text and its field appears or disappears. A variable a template marks as required must be filled in.
 - Site variables are written with single braces, like `{site_name}` or `{post_title}`. Open the small `{ }` menu beside the HTML field and pick one to insert it. The plugin fills these in itself (the chosen image, the post you are editing, a WooCommerce product, or just the site); you type nothing for them.
+- The small eye button beside the `{ }` menu opens a **Preview**: the code exactly as it is sent, with every site variable replaced by its data and every `{{name}}` by the value you typed in its field (a variable you left empty stays as written). A second tab, *How it looks*, shows the result.
 
 ## Metadata
 

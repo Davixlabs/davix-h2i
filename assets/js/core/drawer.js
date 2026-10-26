@@ -623,6 +623,8 @@
 
     window.DvxDrawer = {
         ids: function () { return ids.slice(); },
+        // what is open: the file or the post the variables are filled from
+        context: function () { return { attachment_id: ids.length ? ids[0] : 0, post_id: postMode && postMode.id ? postMode.id : 0 }; },
         copyName: function () { return copyName(); },
         open: open,
         openCreate: openCreate,
