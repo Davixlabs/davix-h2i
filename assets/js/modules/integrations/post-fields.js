@@ -38,6 +38,34 @@
     var REWRITE_BODY = Object.assign({}, REWRITE, { params: function (ctx, f, lang, instr) { return { text: P.readField(f.target, ctx), instructions: instr + ' Keep exactly the same number of paragraphs, each separated by a blank line.' }; } });
     function seo(key) { return { label: 'Write it', op: 'ai.content.seo', key: key, params: function (ctx) { return { text: words(ctx).all }; } }; }
 
+    // ------------------------------------------------------------------ our own prompts, through the chat endpoint
+    // Every field row can also be written, shortened, lengthened, corrected, rewritten, summarized or translated with prompts of the plugin, also where the
+    // service has no action made for that field. The chat endpoint reads text only, so what a picture shows is left to the picture actions.
+    function own(task, label, extra) {
+        return Object.assign({
+            label: label, op: 'ai.write', key: 'written_text', ofField: task !== 'write', own: task,
+            params: function (ctx, f, lang, instr) {
+                return { task: task, field: f.target, label: String(f.label).replace(/\s*\(.*\)$/, ''), text: P.readField(f.target, ctx), context: (ctx.element && ctx.element.context) || words(ctx).all, instructions: instr || '', language: lang || '' };
+            }
+        }, extra || {});
+    }
+    var NO_OWN = { slug: 1, attributes: 1, seo_keywords: 1 };
+    /** The actions of a row, and the ones of ours it does not have yet. */
+    function withOwn(f) {
+        if (!allowed('ai.write') || f.target.indexOf('tax:') === 0 || NO_OWN[f.target]) { return f.actions; }
+        var has = function (op) { return f.actions.some(function (a) { return a.op === op; }); };
+        var fromFile = f.actions.some(function (a) { return a.file; });
+        var body = f.target === 'content';
+        var list = f.actions.slice();
+        if (!fromFile && !body) { list.push(own('write', 'Write a new one…', { instr: true, hint: 'Optional: what should it say or be about?' })); }
+        if (!has('ai.documents.correct')) { list.push(own('fix', 'Fix grammar and spelling')); }
+        if (!has('ai.documents.rewrite')) { list.push(own('rewrite', 'Rewrite…', { instr: true, required: true, hint: 'How? For example: friendlier, shorter, for beginners' })); }
+        list.push(own('shorter', 'Make it shorter'), own('longer', 'Make it longer'));
+        if (!has('ai.documents.summarize') && !body && /^(description|short_description|excerpt)$/.test(f.target)) { list.push(own('summarize', 'Summarize')); }
+        if (!has('ai.documents.translate')) { list.push(own('translate', 'Translate', { lang: true })); }
+        return list;
+    }
+
     /** An action that works from the file itself (the picture, the document), not from a text. */
     function fromFile(label, op, key) { return { label: label, op: op, key: key, file: true, params: function () { return {}; } }; }
 
@@ -225,6 +253,7 @@
         var all = groups(ctx);
         all.forEach(function (g, gi) {
             fieldsOf(tab, g.ctx).forEach(function (f) {
+                f.actions = withOwn(f);
                 f.id = 'g' + gi + '-' + f.id;
                 if (all.length > 1 && g.ctx.isFile) { f.label += ' (' + (g.ctx.kind === 'image' ? 'images' : (g.ctx.kind === 'document' ? 'documents' : 'other files')) + ')'; }
                 f.group = g;

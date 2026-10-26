@@ -19,6 +19,17 @@ final class TextWriter {
      * @param mixed  $result    The envelope's `result`.
      * @return array<string,mixed>
      */
+    /** What the model said, cleaned: no code fences, no quotes around the whole, no leading label. */
+    public static function clean_written( $text ) {
+        $text = trim( (string) $text );
+        $text = preg_replace( '/^```[a-z]*\s*|\s*```$/i', '', $text );
+        $text = preg_replace( '/^(?:here(?:\'s| is)[^:\n]*|text|answer|result)\s*:\s*/i', '', $text );
+        if ( preg_match( '/^(["\x{201C}\'])(.*)(["\x{201D}\'])$/su', $text, $m ) && false === strpos( $m[2], $m[1] ) ) {
+            $text = $m[2];
+        }
+        return trim( $text );
+    }
+
     public static function normalize( $operation, $result ) {
         if ( ! is_array( $result ) ) {
             return array( 'text' => is_scalar( $result ) ? (string) $result : '' );
@@ -92,6 +103,10 @@ final class TextWriter {
                     }
                 }
                 $out = array( 'categories' => array_slice( array_values( array_unique( array_filter( $labels ) ) ), 0, 3 ) );
+                break;
+            case 'ai.write':
+                $message = isset( $result['message']['content'] ) ? $result['message']['content'] : ( isset( $result['text'] ) ? $result['text'] : '' );
+                $out     = array( 'written_text' => self::clean_written( $message ) );
                 break;
             case 'ai.documents.rewrite':
                 $out = array( 'rewritten_text' => isset( $result['rewritten_text'] ) ? (string) $result['rewritten_text'] : '' );
