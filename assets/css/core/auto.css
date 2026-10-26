@@ -1,7 +1,5 @@
 /* The Automatic screen: one table of every rule. */
-.dvx-auto-table td { vertical-align: top; }
 .dvx-auto-table .dvx-auto-pos { width: 1%; white-space: nowrap; font-weight: 700; color: var(--dvs-blue, #ff64b4); }
-.dvx-auto-table__move { width: 1%; white-space: nowrap; text-align: right; }
 .dvx-auto-table tr.is-off td:not(.dvx-auto-table__grip) { opacity: 0.55; }
 .dvx-auto-table__grip { width: 1%; padding-right: 0 !important; }
 .dvx-auto-grip { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; color: var(--dvs-text-muted); border-radius: 8px; cursor: grab; touch-action: none; user-select: none; transition: color .15s ease, background .15s ease; }
@@ -18,11 +16,17 @@ body.dvx-auto-dragging, body.dvx-auto-dragging * { cursor: grabbing !important; 
 .dvx-auto-foot__on { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; }
 .dvx-auto-foot__label { font-size: 13px; font-weight: 600; color: var(--dvs-text-secondary); cursor: pointer; }
 .dvx-auto-how { margin: 14px 2px 0; font-size: 12.5px; line-height: 1.5; color: var(--dvs-text-secondary); }
-@media (max-width: 782px) {
-  .dvx-auto-table thead { display: none; }
-  .dvx-auto-table, .dvx-auto-table tbody, .dvx-auto-table tr, .dvx-auto-table td { display: block; width: 100%; box-sizing: border-box; }
-  .dvx-auto-table tr { padding: 12px 14px; margin: 0 0 10px; border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); background: var(--dvs-surface-2); position: relative; }
-  .dvx-auto-table td { padding: 2px 0; border: 0; }
-  .dvx-auto-table .dvx-auto-pos { position: absolute; top: 12px; right: 14px; width: auto; }
-  .dvx-auto-table__grip { width: auto; }
-}
+/* On a small screen the table keeps its shape: every rule stays one row, and the table scrolls sideways inside its box. */
+.dvx-auto-table-scroll, .dvx-table-wrap:has(> .dvx-auto-table) { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: rgba(255, 100, 180, 0.5) transparent; }
+.dvx-table-wrap:has(> .dvx-auto-table)::-webkit-scrollbar { height: 8px; }
+.dvx-table-wrap:has(> .dvx-auto-table)::-webkit-scrollbar-thumb { background: rgba(255, 100, 180, 0.45); border-radius: 8px; }
+.dvx-auto-table { min-width: 640px; width: 100%; }
+.dvx-auto-table td, .dvx-auto-table th { vertical-align: middle; }
+.dvx-auto-table td:nth-child(3) { min-width: 260px; }
+.dvx-auto-table td:nth-child(4) { white-space: nowrap; }
+.dvx-auto-foot__label { white-space: nowrap; }
+.dvx-auto-foot .dvs-save-button, .dvx-auto-foot .dvs-btn { flex: none; }
+/* a label with a switch stays on one line at any width */
+[data-auto-editor] .dvx-auto-row { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
+[data-auto-editor] .dvx-auto-row > .davix-h2i-label { flex: 1 1 auto; min-width: 0; margin: 0; }
+[data-auto-editor] .dvx-auto-row > .dvs-switch { flex: none; }

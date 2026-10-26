@@ -142,7 +142,7 @@ html body[class*="-admin-page"] .davix-admin .davix-admin-sidebar.is-collapsed .
 .dvx-side-drawer__foot { flex-wrap: wrap !important; }
 
 .davix-h2i-checkbox-list { display: flex; flex-wrap: wrap; gap: 8px 18px; }
-.davix-h2i-checkbox-item { display: inline-flex; align-items: center; gap: 6px; color: var(--dvs-text-primary); }
+.davix-h2i-checkbox-item { display: inline-flex; align-items: center; gap: 10px; min-height: 24px; line-height: 1.2; color: var(--dvs-text-primary); cursor: pointer; }
 
 .dvx-locked-note { font-size: var(--dvs-text-sm); color: var(--dvs-warning-text); }
 .dvx-hidden { display: none !important; }
