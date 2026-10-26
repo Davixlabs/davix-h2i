@@ -60,7 +60,7 @@
         if (ctx && ctx.server) {
             // the item is not open in an editor here: what the site holds for it
             if (target === 'title') { return ctx.title || f.title || ''; }
-            if (target === 'content') { return ctx.text || ''; }
+            if (target === 'content') { return f.content !== undefined ? f.content : (ctx.text || ''); }
             if (target === 'description' && f.description === undefined) { return ctx.text || ''; }
             return f[target] === undefined ? '' : f[target];
         }
@@ -68,13 +68,64 @@
             case 'title': return currentTitle();
             case 'excerpt':
             case 'short_description': return currentExcerpt();
-            case 'description':
-            case 'content': return currentText();
+            case 'description': return currentText();
+            case 'content': return bodyText();
             case 'slug':
                 if (isBlock()) { return wp.data.select('core/editor').getEditedPostAttribute('slug') || ''; }
                 return (field('post_name') || {}).value || '';
             default: return f[target] === undefined ? '' : f[target];
         }
+    }
+
+    // ------------------------------------------------------------------ the body text, paragraph by paragraph
+    // The words of the paragraphs and headings of the text that is open in the editor, and a way to put new words in the same places; pictures, columns and the rest stay as they are.
+    function textOf(html) { return plain(html); }
+    function blockUnits() {
+        var out = [];
+        (function walk(blocks) {
+            blocks.forEach(function (b) {
+                walk(b.innerBlocks || []);
+                if ((b.name === 'core/paragraph' || b.name === 'core/heading') && textOf(b.attributes.content)) { out.push({ clientId: b.clientId, text: textOf(b.attributes.content) }); }
+            });
+        })(wp.data.select('core/block-editor').getBlocks());
+        return out;
+    }
+    function classicDoc() {
+        var ed = window.tinyMCE && tinyMCE.get('content');
+        var html = ed && !ed.isHidden() ? ed.getContent() : (field('content') || {}).value || '';
+        var box = document.createElement('div');
+        box.innerHTML = html;
+        var units = Array.prototype.filter.call(box.children, function (n) { return /^(P|H[1-6])$/.test(n.tagName) && textOf(n.innerHTML); });
+        if (!box.children.length && textOf(html)) { units = null; }
+        return { box: box, units: units, html: html };
+    }
+    function bodyText() {
+        if (isBlock()) { return blockUnits().map(function (u) { return u.text; }).join('\n\n'); }
+        var d = classicDoc();
+        if (d.units) { return d.units.map(function (n) { return textOf(n.innerHTML); }).join('\n\n'); }
+        return d.html.split(/\n{2,}/).map(textOf).filter(Boolean).join('\n\n');
+    }
+    /** Puts the new words in; when there are not as many paragraphs as there were, nothing is changed (the read-back then says so). */
+    function applyBody(value) {
+        var parts = String(value).trim().split(/\n{2,}/).map(function (p) { return p.trim(); });
+        if (isBlock()) {
+            var units = blockUnits();
+            if (units.length !== parts.length) { return; }
+            units.forEach(function (u, i) { wp.data.dispatch('core/block-editor').updateBlockAttributes(u.clientId, { content: esc(parts[i]) }); });
+            return;
+        }
+        var d = classicDoc();
+        if (d.units) {
+            if (d.units.length !== parts.length) { return; }
+            d.units.forEach(function (n, i) { n.innerHTML = esc(parts[i]); });
+            setClassicEditor('content', d.box.innerHTML);
+            return;
+        }
+        var chunks = d.html.split(/(\n{2,})/);
+        var slots = chunks.map(function (c, i) { return i % 2 === 0 && textOf(c) ? i : -1; }).filter(function (i) { return i >= 0; });
+        if (slots.length !== parts.length) { return; }
+        slots.forEach(function (i, n) { chunks[i] = esc(parts[n]); });
+        setClassicEditor('content', chunks.join(''));
     }
 
     function setClassicEditor(id, html) {
@@ -90,7 +141,7 @@
 
     // ------------------------------------------------------------------ putting a text where it belongs
     var LABELS = {
-        title: 'Title', excerpt: 'Excerpt', slug: 'Slug', content: 'The text (replaces it)',
+        title: 'Title', excerpt: 'Excerpt', slug: 'Slug', content: 'Body text',
         short_description: 'Short description', description: 'Description',
         seo_title: 'SEO title', seo_description: 'Meta description', seo_keywords: 'Keywords',
         attributes: 'Attributes', alt: 'Alternative text'
@@ -225,7 +276,7 @@
                 if (isBlock()) { wp.data.dispatch('core/editor').editPost({ slug: value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') }); } else { var s = field('post_name'); if (s) { s.value = value; fire(s); } }
                 return Promise.resolve();
             case 'content':
-                if (isBlock()) { wp.data.dispatch('core/editor').editPost({ content: wp.blocks && wp.blocks.serialize ? wp.blocks.serialize(wp.blocks.parse(paragraphs(value))) : paragraphs(value) }); } else { setClassicEditor('content', paragraphs(value)); }
+                applyBody(value);
                 return Promise.resolve();
             default:
                 return Promise.resolve();

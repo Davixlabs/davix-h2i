@@ -26,6 +26,7 @@ final class Fields {
         'seo_keywords'      => 'Keywords',
         'alt'               => 'Alternative text',
         'attributes'        => 'Attributes',
+        'content'           => 'Body text',
     );
 
     /** The name a person knows a field by. */
@@ -55,6 +56,13 @@ final class Fields {
             }
         } elseif ( post_type_supports( $post->post_type, 'excerpt' ) ) {
             $out['excerpt'] = (string) $post->post_excerpt; // a page or a template has none: there is nowhere to see it
+        }
+        // the words of an ordinary post or page, paragraph by paragraph (a page builder keeps its words in its own data, a product has its description)
+        if ( 'attachment' !== $post->post_type && 'product' !== $post->post_type && ! Builder::of( $post_id ) && post_type_supports( $post->post_type, 'editor' ) ) {
+            $body = Body::text( $post->post_content );
+            if ( '' !== $body ) {
+                $out['content'] = $body;
+            }
         }
         if ( 'product' === $post->post_type ) {
             $out['short_description'] = (string) $post->post_excerpt;
@@ -97,6 +105,11 @@ final class Fields {
                 $update['post_name'] = $text;
             } elseif ( 'description' === $field ) {
                 $update['post_content'] = $text;
+            } elseif ( 'content' === $field ) {
+                $new = Body::replace( (string) get_post_field( 'post_content', $post_id ), $text );
+                if ( null !== $new ) {
+                    $update['post_content'] = $new;
+                }
             } elseif ( 'alt' === $field ) {
                 '' === $text ? delete_post_meta( $post_id, '_wp_attachment_image_alt' ) : update_post_meta( $post_id, '_wp_attachment_image_alt', $text );
             } elseif ( Terms::taxonomy_of( $field ) ) {
@@ -143,6 +156,12 @@ final class Fields {
                 $update['post_name'] = sanitize_title( $value );
             } elseif ( 'description' === $field ) {
                 $update['post_content'] = wp_kses_post( $value );
+            } elseif ( 'content' === $field ) {
+                // the words go back into the same paragraphs and headings; the rest of the layout is left as it is
+                $new = Body::replace( (string) get_post_field( 'post_content', $post_id ), $value );
+                if ( null !== $new ) {
+                    $update['post_content'] = $new;
+                }
             } elseif ( 'alt' === $field ) {
                 update_post_meta( $post_id, '_wp_attachment_image_alt', sanitize_text_field( $value ) );
             } elseif ( Terms::taxonomy_of( $field ) ) {

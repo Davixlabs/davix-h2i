@@ -34,6 +34,8 @@
     var TRANSLATE = { label: 'Translate', op: 'ai.documents.translate', key: 'translated_text', ofField: true, lang: true, params: function (ctx, f, lang) { return { text: P.readField(f.target, ctx), target_language: lang }; } };
     // Rewrite follows what the person says ("friendlier", "shorter", "for beginners"): the words are asked for, and required.
     var REWRITE = { label: 'Rewrite…', op: 'ai.documents.rewrite', key: 'rewritten_text', ofField: true, instr: true, required: true, hint: 'How? For example: friendlier, shorter, for beginners', params: function (ctx, f, lang, instr) { return { text: P.readField(f.target, ctx), instructions: instr }; } };
+    // a rewrite of the body keeps its paragraphs, so the new words can go back into the same places
+    var REWRITE_BODY = Object.assign({}, REWRITE, { params: function (ctx, f, lang, instr) { return { text: P.readField(f.target, ctx), instructions: instr + ' Keep exactly the same number of paragraphs, each separated by a blank line.' }; } });
     function seo(key) { return { label: 'Write it', op: 'ai.content.seo', key: key, params: function (ctx) { return { text: words(ctx).all }; } }; }
 
     /** An action that works from the file itself (the picture, the document), not from a text. */
@@ -73,8 +75,10 @@
             return [
                 { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, REWRITE, TRANSLATE] },
                 { id: 'slug', label: 'Address (slug)', target: 'slug', actions: [SLUG] },
-                { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, REWRITE, TRANSLATE] }
-            ].filter(function (f) { return (f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {})) && (f.id !== 'slug' || 'slug' in (ctx.fields || {})); }).concat(termRows(ctx));
+                { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, REWRITE, TRANSLATE] },
+                // the words of the paragraphs and headings; pictures, columns and the rest are left as they are
+                { id: 'content', label: 'Body text', target: 'content', note: 'only the words of the paragraphs and headings change; pictures and layout stay', actions: [CORRECT, REWRITE_BODY, TRANSLATE] }
+            ].filter(function (f) { return (f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {})) && (f.id !== 'slug' || 'slug' in (ctx.fields || {})) && (f.id !== 'content' || 'content' in (ctx.fields || {})); }).concat(termRows(ctx));
         }
         if (tab === 'seo') {
             var seoName = ctx.seo ? ctx.seo.label : 'SEO';
