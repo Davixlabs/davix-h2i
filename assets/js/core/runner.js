@@ -105,7 +105,7 @@
         if (!failed && outcome.outputs && outcome.outputs.length) {
             html += '<div class="dvx-muted">';
             outcome.outputs.forEach(function (o, i) {
-                if (o.edit_url) { html += '<a class="dvx-openfile" href="' + esc(o.edit_url) + '" target="_blank" rel="noopener" title="' + esc(o.filename || ('#' + o.attachment_id)) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>Open in the Media Library</span></a>'; }
+                if (o.edit_url) { html += '<a class="dvx-openfile" href="' + esc(o.edit_url) + '" target="_blank" rel="noopener" title="' + esc(o.filename || ('#' + o.attachment_id)) + '"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg><span>' + (outcome.outputs.length > 1 ? 'Open ' + (i + 1) + ' of ' + outcome.outputs.length + ' in the Media Library' : 'Open in the Media Library') + '</span></a>'; }
             });
             html += '</div>';
         }
