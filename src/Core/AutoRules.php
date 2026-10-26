@@ -4,7 +4,7 @@
  * plugin, one engine, one hook. Modules only say which actions can be automatic (Context::add_auto_action); the core never
  * names a module.
  *
- * A rule: id, action, enabled, types (mime types), min_kb, generated (also files this plugin made), mode (replace|copy|""),
+ * A rule: id, action, enabled, types (mime types), min_kb, generated (also files Davix H2I already made or changed; off: only files nothing has changed yet), mode (replace|copy|""),
  * params (the action's own settings).
  */
 
@@ -250,7 +250,7 @@ final class AutoRules {
         if ( Guard::active() || ! KeyStore::has() || '' === (string) get_post_mime_type( $attachment_id ) ) {
             return $metadata;
         }
-        $generated = StateMarker::is_generated( $attachment_id );
+        $generated = StateMarker::is_touched( $attachment_id );
         $ids       = array();
         foreach ( self::rules() as $rule ) {
             $action = self::action( $rule['action'] );

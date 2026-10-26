@@ -91,3 +91,32 @@ dvx_ok( 'Analyze' === $sec( 'ai.images.moderate', 'image' ), 'sections: what rea
 dvx_ok( 'Render' === $sec( 'render.html-to-pdf', 'pdf' ), 'sections: HTML to image or PDF is under Render' );
 dvx_ok( 'PDF' === $sec( 'pdfs.optimize', 'pdf' ) || 'PDF' === $sec( 'pdfs.split', 'pdf' ), 'sections: PDF actions are under PDF' );
 dvx_ok( 'Several steps' === $index['actions']['images.chips']['label'], 'sections: the pipeline of image steps is one entry called Several steps' );
+
+// files Davix H2I already changed are left alone unless the rule says so
+use DavixWP\Media\StateMarker;
+
+$tf = AttachmentWriter::import( dvx_make_jpeg( 150, 100, 90 ), array( 'filename' => 'dvx-touched.jpg', 'mime' => 'image/jpeg' ) );
+delete_post_meta( $tf['id'], StateMarker::GENERATED );
+delete_post_meta( $tf['id'], StateMarker::META );
+dvx_ok( ! StateMarker::is_touched( $tf['id'] ), 'touched: a file nothing has changed is not touched' );
+StateMarker::set( $tf['id'], array( 'operation' => 'images.chips', 'params_hash' => 'x' ) );
+dvx_ok( StateMarker::is_touched( $tf['id'] ) && ! StateMarker::is_generated( $tf['id'] ), 'touched: a file an action changed is touched, even though it is not a new file' );
+$tpost = wp_insert_post( array( 'post_title' => 'Dvx touched post', 'post_status' => 'publish', 'post_content' => '<!-- wp:image {"id":' . $tf['id'] . '} --><figure class="wp-block-image"><img src="x.jpg"/></figure><!-- /wp:image -->' ) );
+$jobs_t = \DavixWP\Core\Installer::jobs_table();
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$jobs_t} WHERE object_id = %d", $tf['id'] ) ); // phpcs:ignore
+AutoRules::save( array( array( 'action' => 'ai.content.alt-text', 'target' => 'files:image', 'on' => array( 'update' ), 'post_types' => array( 'post' ), 'generated' => false, 'params' => array() ) ) );
+delete_transient( 'davix_h2i_auto_post_' . $tpost );
+dvx_ok( 0 === AutoPosts::run( get_post( $tpost ), 'update' ), 'touched: a rule of a post leaves a picture an earlier rule already changed' );
+AutoRules::save( array( array( 'action' => 'ai.content.alt-text', 'target' => 'files:image', 'on' => array( 'update' ), 'post_types' => array( 'post' ), 'generated' => true, 'params' => array() ) ) );
+delete_transient( 'davix_h2i_auto_post_' . $tpost );
+dvx_ok( 1 === AutoPosts::run( get_post( $tpost ), 'update' ), 'touched: and works on it when the rule allows files that were already changed' );
+delete_post_meta( $tf['id'], StateMarker::META );
+AutoRules::save( array( array( 'action' => 'ai.content.alt-text', 'target' => 'files:image', 'on' => array( 'update' ), 'post_types' => array( 'post' ), 'generated' => false, 'params' => array() ) ) );
+delete_post_meta( $tf['id'], StateMarker::GENERATED );
+delete_transient( 'davix_h2i_auto_post_' . $tpost );
+dvx_ok( 1 === AutoPosts::run( get_post( $tpost ), 'update' ), 'touched: a picture nothing has changed yet is worked on' );
+$wpdb->query( $wpdb->prepare( "DELETE FROM {$jobs_t} WHERE object_id = %d", $tf['id'] ) ); // phpcs:ignore
+delete_transient( 'davix_h2i_auto_post_' . $tpost );
+wp_delete_post( $tpost, true );
+wp_delete_attachment( $tf['id'], true );
+AutoRules::save( array() );

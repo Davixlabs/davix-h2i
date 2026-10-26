@@ -87,3 +87,9 @@ html body .davix-h2i-field-header > label, html body .davix-h2i-field-header > .
 html body .davix-h2i-field-header > .dvx-reset { margin: 0 0 0 4px; }
 /* beside a name that sits above its field (the name has a margin under it), the reset button carries the same margin, so both centre on one line */
 html body th > .dvx-reset, html body .davix-h2i-field-group > .dvx-reset { margin: 0 0 8px 4px; }
+
+/* A slider is always wider than its number box, in every sidebar, and a sidebar never scrolls sideways. */
+html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range, html body .dvx-side-drawer .dvs-drawer-body .dvx-range { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
+html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range input[type=number], html body .dvx-side-drawer .dvs-drawer-body .dvx-range input[type=number] { flex: 0 0 84px !important; width: 84px !important; max-width: 84px !important; min-width: 0 !important; }
+html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range input[type=range], html body .dvx-side-drawer .dvs-drawer-body .dvx-range input[type=range] { flex: 1 1 auto !important; width: auto !important; min-width: 120px !important; max-width: none !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.dvx-side-drawer .dvs-drawer-body, #davix-h2i-modal .dvs-drawer-body { overflow-x: hidden; }

@@ -44,4 +44,9 @@ final class StateMarker {
     public static function is_generated( $attachment_id ) {
         return (bool) get_post_meta( $attachment_id, self::GENERATED, true );
     }
+
+    /** Has the plugin already made or changed this file (an automatic rule, or any action that changed the file)? A restored original is untouched again. */
+    public static function is_touched( $attachment_id ) {
+        return self::is_generated( $attachment_id ) || null !== self::get( $attachment_id );
+    }
 }

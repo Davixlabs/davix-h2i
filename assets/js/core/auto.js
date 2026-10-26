@@ -1,6 +1,6 @@
-/* The "Automatic" screen: one table of every rule, a filter button, and one "New rule" button. A rule always starts with what starts it: a file of one kind that
-   is uploaded, or a post, page, product or template that is published or updated. The side panel then lists only what can be done for that start. Rules that
-   start the same way run as a pipeline, from the first number to the last, each on the result of the one before. */
+/* A sub-tab of the "Automatic" screen: the rules that start from one thing (a kind of file that is uploaded, or a kind of post that is published or updated),
+   as a table in the order they run, each on the result of the one before. A row is dragged by its handle to change the order. "New rule" opens a side panel
+   that already knows what starts the rule and lists only what can be done for it. The switch that turns a rule on or off is in the footer of that panel. */
 (function () {
     'use strict';
     var esc = Dvx.esc;
@@ -13,6 +13,7 @@
         var root = Dvx.qs('[data-auto-root]');
         if (!root) { return; }
         var triggers = JSON.parse(root.getAttribute('data-triggers') || '[]');
+        var scopeId = root.getAttribute('data-scope') || '';
         var body = Dvx.qs('[data-auto-body]', root);
         var totalEl = Dvx.qs('[data-auto-total]', root);
         var editor = Dvx.qs('[data-auto-editor]', root);
@@ -75,7 +76,6 @@
             return on.length > 1 ? 'Published or updated' : (on[0] === 'update' ? 'Updated' : 'Published');
         }
         /** Rules in one pipeline: the same start and the same thing worked on. */
-        function pipeKey(rule) { return (triggerOf(rule) || {}).id + '|' + rule.target; }
 
         /** The actions that fit what the rule works on: a file of one kind, or the post itself. */
         function actionsFor(trigger, target) {
@@ -99,69 +99,73 @@
             return f;
         }
 
+        function inScope(rule) { return (triggerOf(rule) || {}).id === scopeId; }
+
         function matches(rule, f) {
             var a = actionOf(rule);
-            var t = triggerOf(rule) || {};
             if (f.search && (a.label + ' ' + (a.description || '')).toLowerCase().indexOf(f.search) < 0) { return false; }
-            if (f.trigger && (t.id || '').toLowerCase() !== f.trigger) { return false; }
-            if (f.target && (f.target === 'file' ? rule.target !== 'file' : rule.target.toLowerCase() !== f.target)) { return false; }
+            if (f.target && rule.target.toLowerCase() !== f.target) { return false; }
             if (f.group && String(a.group || '').toLowerCase() !== f.group) { return false; }
             if (f.event && (rule.on || []).indexOf(f.event) < 0) { return false; }
+            if (f.state && (f.state === 'on') !== !!rule.enabled) { return false; }
             return true;
         }
 
         function summary(rule) {
             var a = actionOf(rule);
             var bits = [];
+            if (rule.target !== 'file') { bits.push(whenText(rule)); }
             if (rule.types && rule.types.length) { bits.push('Only ' + rule.types.map(function (t) { return (a.types && a.types[t]) || t; }).join(', ')); }
             if (rule.min_kb) { bits.push(rule.min_kb + ' KB or more'); }
             if (a.choose_mode && rule.target !== 'post') { bits.push(rule.mode === 'copy' ? 'New copy' : 'Replaces the original'); }
-            if (rule.generated) { bits.push('Also files made here'); }
+            if (rule.generated && rule.target !== 'post') { bits.push('Also files already changed'); }
             if (a.cost) { bits.push(Dvx.units(a.cost) + ' each'); }
             return bits.join(' · ');
         }
 
-        /** Every rule in the order they run: by start, by what they work on, then by place in the list. */
+        /** The rules of this sub-tab in the order they run: by what they work on, then by place in the list. */
         function ordered() {
-            var keys = triggers.map(function (t) { return t.id; });
-            return state.rules.map(function (r, i) { return { r: r, i: i }; }).sort(function (a, b) {
-                var ka = keys.indexOf((triggerOf(a.r) || {}).id), kb = keys.indexOf((triggerOf(b.r) || {}).id);
-                if (ka !== kb) { return ka - kb; }
+            return state.rules.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return inScope(x.r); }).sort(function (a, b) {
                 var ta = TARGET_ORDER.indexOf(a.r.target), tb = TARGET_ORDER.indexOf(b.r.target);
                 return ta !== tb ? ta - tb : a.i - b.i;
             }).map(function (x) { return x.r; });
         }
 
+        var GRIP = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';
+
         function draw() {
             var f = wanted();
+            var filtering = Object.keys(f).length > 0;
             var all = ordered();
-            var pos = {};
-            var place = {}; // the place of each rule in its pipeline, and how many there are
-            all.forEach(function (r) { var k = pipeKey(r); pos[k] = (pos[k] || 0) + 1; place[r.id] = pos[k]; });
+            var place = {}; // the place of each rule in its pipeline
+            var count = {};
+            all.forEach(function (r) { count[r.target] = (count[r.target] || 0) + 1; place[r.id] = count[r.target]; });
             var shown = all.filter(function (r) { return matches(r, f); });
             totalEl.textContent = all.length ? (shown.length === all.length ? all.length + (all.length === 1 ? ' rule' : ' rules') : shown.length + ' of ' + all.length) : '';
             if (!all.length) {
-                body.innerHTML = '<tr><td colspan="7"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div></td></tr>';
+                body.innerHTML = '<tr><td colspan="4"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div></td></tr>';
                 return;
             }
             if (!shown.length) {
-                body.innerHTML = '<tr><td colspan="7"><div class="dvs-empty-state"><p>No rule matches these filters.</p></div></td></tr>';
+                body.innerHTML = '<tr><td colspan="4"><div class="dvs-empty-state"><p>No rule matches these filters.</p></div></td></tr>';
                 return;
             }
-            body.innerHTML = shown.map(function (r) {
+            var isPost = triggers.filter(function (t) { return t.id === scopeId; }).some(function (t) { return !!t.post_types; });
+            var last = null;
+            var rows = '';
+            shown.forEach(function (r) {
                 var a = actionOf(r);
-                var t = triggerOf(r) || {};
-                var k = pipeKey(r);
-                var first = place[r.id] === 1, last = place[r.id] === pos[k];
-                return '<tr class="dvx-row-click' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '">' +
-                    '<td class="dvx-auto-on"><label class="dvs-switch" title="' + (r.enabled ? 'On: it runs. Switch off to stop it.' : 'Off: it does not run. Switch on to use it.') + '"><input type="checkbox" class="davix-h2i-checkbox" data-toggle aria-label="' + esc(a.label) + ' is on"' + (r.enabled ? ' checked' : '') + ' /><span class="dvs-switch-ui" aria-hidden="true"></span></label></td>' +
+                if (isPost && r.target !== last) {
+                    last = r.target;
+                    rows += '<tr class="dvx-auto-grouprow" data-group="' + esc(r.target) + '"><th colspan="4">' + esc(targetLabel(r)) + '</th></tr>';
+                }
+                rows += '<tr class="dvx-row-click' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '" data-group="' + esc(r.target) + '">' +
+                    '<td class="dvx-auto-table__grip"><span class="dvx-auto-grip' + (filtering ? ' is-locked' : '') + '" data-grip title="' + (filtering ? 'Clear the filters to change the order' : 'Drag to change the order') + '" aria-label="Drag to change the order">' + GRIP + '</span></td>' +
                     '<td class="dvx-auto-pos">' + place[r.id] + '</td>' +
-                    '<td><strong>' + esc(a.label) + '</strong>' + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td>' +
-                    '<td>' + esc(t.group && r.target === 'file' ? t.label : 'A ' + nounOf(t)) + '<div class="dvx-muted">' + esc(whenText(r)) + '</div></td>' +
-                    '<td>' + esc(targetLabel(r)) + '</td>' +
-                    '<td class="dvx-muted">' + esc(summary(r)) + '</td>' +
-                    '<td class="dvx-auto-table__move"><span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier"' + (first ? ' disabled' : '') + '>&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later"' + (last ? ' disabled' : '') + '>&darr;</button></span></td></tr>';
-            }).join('');
+                    '<td><strong>' + esc(a.label) + '</strong>' + (r.enabled ? '' : ' <span class="dvs-badge dvs-badge--info">Off</span>') + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td>' +
+                    '<td class="dvx-muted">' + esc(summary(r)) + '</td></tr>';
+            });
+            body.innerHTML = rows;
         }
 
         function load() {
@@ -169,13 +173,68 @@
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
                 draw();
-            }).catch(function (err) { body.innerHTML = '<tr><td colspan="7">' + esc(err.message) + '</td></tr>'; });
+            }).catch(function (err) { body.innerHTML = '<tr><td colspan="4">' + esc(err.message) + '</td></tr>'; });
         }
 
         var typing;
         Dvx.qsa('[data-auto-filter]', root).forEach(function (el) {
             el.addEventListener(el.type === 'search' ? 'input' : 'change', function () { clearTimeout(typing); typing = setTimeout(draw, 120); });
         });
+
+        // ------------------------------------------------------------ dragging a row by its handle changes the order
+        var drag = null;
+        body.addEventListener('pointerdown', function (e) {
+            var grip = e.target.closest ? e.target.closest('[data-grip]') : null;
+            if (!grip || grip.classList.contains('is-locked') || e.button > 0) { return; }
+            var row = grip.closest('tr[data-id]');
+            e.preventDefault();
+            drag = { row: row, group: row.getAttribute('data-group'), moved: false, pointer: e.pointerId, from: row.nextElementSibling };
+            row.classList.add('is-dragging');
+            document.body.classList.add('dvx-auto-dragging');
+            try { grip.setPointerCapture(e.pointerId); } catch (err) { /* the pointer is gone */ }
+        });
+        body.addEventListener('pointermove', function (e) {
+            if (!drag || e.pointerId !== drag.pointer) { return; }
+            var peers = Array.prototype.slice.call(body.querySelectorAll('tr[data-id][data-group="' + drag.group + '"]')).filter(function (r) { return r !== drag.row; });
+            var target = null;
+            for (var i = 0; i < peers.length; i++) {
+                var box = peers[i].getBoundingClientRect();
+                if (e.clientY < box.top + box.height / 2) { target = peers[i]; break; }
+            }
+            if (target) {
+                if (drag.row.nextElementSibling !== target) { body.insertBefore(drag.row, target); drag.moved = true; }
+            } else if (peers.length) {
+                var lastPeer = peers[peers.length - 1];
+                if (lastPeer.nextElementSibling !== drag.row) { body.insertBefore(drag.row, lastPeer.nextElementSibling); drag.moved = true; }
+            }
+            // the numbers follow the row while it moves
+            var n = 0;
+            Array.prototype.forEach.call(body.querySelectorAll('tr[data-id][data-group="' + drag.group + '"]'), function (r) { n++; r.querySelector('.dvx-auto-pos').textContent = n; });
+        });
+        function endDrag(e, cancel) {
+            if (!drag || (e && e.pointerId !== drag.pointer)) { return; }
+            var d = drag;
+            drag = null;
+            d.row.classList.remove('is-dragging');
+            document.body.classList.remove('dvx-auto-dragging');
+            if (cancel || !d.moved) { draw(); return; }
+            // the rules of this pipeline take the places they had, in the new order
+            var ids = Array.prototype.map.call(body.querySelectorAll('tr[data-id][data-group="' + d.group + '"]'), function (r) { return r.getAttribute('data-id'); });
+            var slots = [];
+            state.rules.forEach(function (r, i) { if (inScope(r) && r.target === d.group) { slots.push(i); } });
+            var byId = {};
+            state.rules.forEach(function (r) { byId[r.id] = r; });
+            var rules = state.rules.slice();
+            slots.forEach(function (slot, k) { rules[slot] = byId[ids[k]]; });
+            Dvx.api('auto/rules', { method: 'POST', body: { rules: rules } }).then(function (res) {
+                state.rules = res.rules || [];
+                draw();
+                Dvx.toast('Order saved.', 'success');
+            }).catch(function (err) { draw(); Dvx.toast(err.message, 'error'); });
+        }
+        body.addEventListener('pointerup', function (e) { endDrag(e, false); });
+        body.addEventListener('pointercancel', function (e) { endDrag(e, true); });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && drag) { endDrag(null, true); } });
 
         // ------------------------------------------------------------ the side panel
         function open() {
@@ -327,12 +386,8 @@
 
         function edit(rule) {
             current = rule;
-            titleEl.textContent = rule ? actionOf(rule).label : 'New rule';
-            triggerSel.innerHTML = '<option value="">Choose what starts it…</option>' + groupsOfTriggers().map(function (g) {
-                return '<optgroup label="' + esc(g.label) + '">' + g.items.map(function (t) { return '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>'; }).join('') + '</optgroup>';
-            }).join('');
-            triggerSel.value = rule ? (triggerOf(rule) || {}).id : '';
-            triggerSel.disabled = !!rule;
+            titleEl.textContent = rule ? actionOf(rule).label : 'New rule: ' + ((triggerById(scopeId) || {}).short || '');
+            triggerSel.value = scopeId;
             actionSel.disabled = !!rule;
             minEl.value = rule && rule.min_kb ? rule.min_kb : '';
             genEl.checked = rule ? !!rule.generated : false;
@@ -344,16 +399,6 @@
             startChosen(rule);
             loadForm(rule ? rule.action : '', rule);
             open();
-        }
-
-        function groupsOfTriggers() {
-            var out = [];
-            triggers.forEach(function (t) {
-                var g = out.filter(function (x) { return x.label === t.group; })[0];
-                if (!g) { g = { label: t.group, items: [] }; out.push(g); }
-                g.items.push(t);
-            });
-            return out;
         }
 
         function gather() {
@@ -399,7 +444,6 @@
             }).catch(function (err) { Dvx.toast(err.message, 'error'); });
         }
 
-        triggerSel.addEventListener('change', function () { startChosen(null); loadForm('', null); });
         targetSel.addEventListener('change', function () {
             targetNote.textContent = noteFor(targetSel.value, nounOf(chosenTrigger()));
             setActions('');
@@ -425,35 +469,8 @@
             persist(state.rules.filter(function (r) { return r.id !== current.id; }), 'Deleted.');
         });
 
-        // The rules of one pipeline run in the order of their numbers. An arrow swaps a rule with the one next to it in the same pipeline.
-        Dvx.on(body, 'click', '[data-move]', function (e, btn) {
-            e.stopPropagation();
-            var id = btn.closest('[data-id]').getAttribute('data-id');
-            var step = Number(btn.getAttribute('data-move'));
-            var rule = state.rules.filter(function (r) { return r.id === id; })[0];
-            var pipe = ordered().filter(function (r) { return pipeKey(r) === pipeKey(rule); });
-            var other = pipe[pipe.indexOf(rule) + step];
-            if (!other) { return; }
-            var rules = state.rules.slice();
-            var a = rules.indexOf(rule), b = rules.indexOf(other);
-            rules[a] = other; rules[b] = rule;
-            persist(rules, 'Order saved.');
-        });
-        // The switch of a row turns a rule on or off at once, without opening it: a rule that is off never runs.
-        body.addEventListener('change', function (e) {
-            var sw = e.target.closest ? e.target.closest('[data-toggle]') : null;
-            if (!sw) { return; }
-            var id = sw.closest('[data-id]').getAttribute('data-id');
-            var rules = state.rules.map(function (r) { return r.id === id ? Object.assign({}, r, { enabled: sw.checked }) : r; });
-            sw.disabled = true;
-            Dvx.api('auto/rules', { method: 'POST', body: { rules: rules } }).then(function (res) {
-                state.rules = res.rules || [];
-                draw();
-                Dvx.toast(sw.checked ? 'Rule on.' : 'Rule off. It will not run.', 'success');
-            }).catch(function (err) { sw.checked = !sw.checked; sw.disabled = false; Dvx.toast(err.message, 'error'); });
-        });
         Dvx.on(body, 'click', '[data-id]', function (e, row) {
-            if (e.target.closest('[data-move]') || e.target.closest('.dvs-switch')) { return; }
+            if (e.target.closest('[data-grip]') || drag) { return; }
             var id = row.getAttribute('data-id');
             edit(state.rules.filter(function (r) { return r.id === id; })[0] || null);
         });

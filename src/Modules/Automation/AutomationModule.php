@@ -27,9 +27,23 @@ final class AutomationModule extends Module {
                 'order'      => 8,
                 'capability' => 'manage_options',
                 'desc'       => __( 'What happens by itself when you upload a file or publish or update a post', 'davix-h2i' ),
-                'render'     => array( $this, 'render' ),
             )
         );
+        // one sub-tab for every thing that can start a rule: its rules, and a new rule that already knows what starts it
+        $order = 10;
+        foreach ( self::triggers() as $trigger ) {
+            $c->add_subtab(
+                'automatic',
+                array(
+                    'id'     => $trigger['tab'],
+                    'label'  => $trigger['short'],
+                    'order'  => $order += 10,
+                    'render' => function () use ( $trigger ) {
+                        AutoPanel::render( self::triggers(), $trigger['id'] );
+                    },
+                )
+            );
+        }
 
         // The list of actions is organized like the tabs of the Media Library sidebar: the main tab (Image, PDF or File), Write, Analyze and Render.
         add_filter( 'davix_h2i_auto_section', array( __CLASS__, 'section' ), 10, 3 );
@@ -66,25 +80,21 @@ final class AutomationModule extends Module {
         return $section;
     }
 
-    /** What can start a rule. */
+    /** What can start a rule: each is a sub-tab of the Automatic tab. */
     public static function triggers() {
         $file    = __( 'A file is uploaded', 'davix-h2i' );
         $content = __( 'A post, page, product or template is published or updated', 'davix-h2i' );
         $list    = array(
-            array( 'id' => 'file:image', 'label' => __( 'An image is uploaded', 'davix-h2i' ), 'group' => $file, 'kind' => 'image', 'noun' => __( 'image', 'davix-h2i' ) ),
-            array( 'id' => 'file:pdf', 'label' => __( 'A PDF is uploaded', 'davix-h2i' ), 'group' => $file, 'kind' => 'pdf', 'noun' => __( 'PDF', 'davix-h2i' ) ),
-            array( 'id' => 'file:other', 'label' => __( 'Another file is uploaded', 'davix-h2i' ), 'group' => $file, 'kind' => 'other', 'noun' => __( 'file', 'davix-h2i' ) ),
-            array( 'id' => 'post:post', 'label' => __( 'A post', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'post' ), 'noun' => __( 'post', 'davix-h2i' ) ),
-            array( 'id' => 'post:page', 'label' => __( 'A page', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'page' ), 'noun' => __( 'page', 'davix-h2i' ) ),
+            array( 'id' => 'file:image', 'tab' => 'images', 'short' => __( 'Images', 'davix-h2i' ), 'label' => __( 'An image is uploaded', 'davix-h2i' ), 'group' => $file, 'kind' => 'image', 'noun' => __( 'image', 'davix-h2i' ), 'lead' => __( 'What to do with every new image that is uploaded: make it smaller, change its format or size, add a watermark, remove the background, write its alt text and more. The same settings as in the Media Library sidebar.', 'davix-h2i' ) ),
+            array( 'id' => 'file:pdf', 'tab' => 'pdf', 'short' => __( 'PDFs', 'davix-h2i' ), 'label' => __( 'A PDF is uploaded', 'davix-h2i' ), 'group' => $file, 'kind' => 'pdf', 'noun' => __( 'PDF', 'davix-h2i' ), 'lead' => __( 'What to do with every new PDF that is uploaded: compress it, stamp it, protect it, make pictures of its pages, write a summary and more.', 'davix-h2i' ) ),
+            array( 'id' => 'file:other', 'tab' => 'files', 'short' => __( 'Other files', 'davix-h2i' ), 'label' => __( 'Another file is uploaded', 'davix-h2i' ), 'group' => $file, 'kind' => 'other', 'noun' => __( 'file', 'davix-h2i' ), 'lead' => __( 'What to do with every other new file that is uploaded: Word, Excel and PowerPoint documents, text and CSV files, and the files other actions can use.', 'davix-h2i' ) ),
+            array( 'id' => 'post:post', 'tab' => 'posts', 'short' => __( 'Posts', 'davix-h2i' ), 'label' => __( 'A post', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'post' ), 'noun' => __( 'post', 'davix-h2i' ), 'lead' => __( 'What to do when a post is published or updated: with the post itself, or with the pictures, PDFs and other files it uses.', 'davix-h2i' ) ),
+            array( 'id' => 'post:page', 'tab' => 'pages', 'short' => __( 'Pages', 'davix-h2i' ), 'label' => __( 'A page', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'page' ), 'noun' => __( 'page', 'davix-h2i' ), 'lead' => __( 'What to do when a page is published or updated: with the page itself, or with the pictures, PDFs and other files it uses.', 'davix-h2i' ) ),
         );
         if ( in_array( 'woocommerce/woocommerce.php', (array) get_option( 'active_plugins', array() ), true ) ) {
-            $list[] = array( 'id' => 'post:product', 'label' => __( 'A product', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'product' ), 'noun' => __( 'product', 'davix-h2i' ) );
+            $list[] = array( 'id' => 'post:product', 'tab' => 'products', 'short' => __( 'Products', 'davix-h2i' ), 'label' => __( 'A product', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'product' ), 'noun' => __( 'product', 'davix-h2i' ), 'lead' => __( 'What to do when a product is published or updated: with the product itself, or with its pictures, gallery, PDFs and other files.', 'davix-h2i' ) );
         }
-        $list[] = array( 'id' => 'post:template', 'label' => __( 'A template', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'elementor_library', 'bricks_template', 'wp_template', 'wp_template_part' ), 'noun' => __( 'template', 'davix-h2i' ) );
+        $list[] = array( 'id' => 'post:template', 'tab' => 'templates', 'short' => __( 'Templates', 'davix-h2i' ), 'label' => __( 'A template', 'davix-h2i' ), 'group' => $content, 'post_types' => array( 'elementor_library', 'bricks_template', 'wp_template', 'wp_template_part' ), 'noun' => __( 'template', 'davix-h2i' ), 'lead' => __( 'What to do when a template (Elementor, Bricks or a block theme) is published or updated: with the template itself, or with the files it uses.', 'davix-h2i' ) );
         return $list;
-    }
-
-    public function render() {
-        AutoPanel::render( self::triggers() );
     }
 }

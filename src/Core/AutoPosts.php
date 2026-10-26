@@ -102,11 +102,11 @@ final class AutoPosts {
                 if ( empty( $by_kind[ $kind ] ) ) {
                     continue;
                 }
-                $generated = StateMarker::is_generated( $file );
+                $touched = StateMarker::is_touched( $file ); // already made or changed by Davix H2I (for example by the rules of its own upload)
                 $ids       = array();
                 foreach ( $by_kind[ $kind ] as $id ) {
                     $rule = AutoRules::find( $id );
-                    if ( $rule && ( ! $generated || ! empty( $rule['generated'] ) ) ) {
+                    if ( $rule && ( ! $touched || ! empty( $rule['generated'] ) ) ) {
                         $ids[] = $id;
                     }
                 }
