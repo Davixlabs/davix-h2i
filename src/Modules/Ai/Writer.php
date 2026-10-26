@@ -92,6 +92,8 @@ final class Writer {
         // a limit for what comes back, so a field never gets an essay
         $tokens = (int) min( 4000, max( 60, $def[2] * ( in_array( $task, array( 'longer', 'translate', 'fix', 'rewrite' ), true ) ? 2 : 1 ) + (int) ceil( strlen( $text ) / 3 ) ) );
         return array(
+            // the chat endpoint of the service accepts only messages and generation (not the name of the app that the other endpoints take)
+            'app'        => '',
             'messages'   => array(
                 array( 'role' => 'system', 'content' => $system ),
                 array( 'role' => 'user', 'content' => trim( $user ) ),

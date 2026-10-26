@@ -17,7 +17,7 @@
     }
 
     // the names WordPress gives these fields
-    var NAMES = { alt_text: 'Alternative text', long_description: 'Description', meta_description: 'Meta description', ocr_text: 'Text in the image', rewritten_text: 'Rewritten text', corrected_text: 'Corrected text', translated_text: 'Translation', post_text: 'Post text' };
+    var NAMES = { alt_text: 'Alternative text', long_description: 'Description', meta_description: 'Meta description', ocr_text: 'Text in the image', rewritten_text: 'Rewritten text', written_text: 'New text', corrected_text: 'Corrected text', translated_text: 'Translation', post_text: 'Post text' };
     function words(key) { if (NAMES[key]) { return NAMES[key]; } var s = String(key).replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2'); return s.charAt(0).toUpperCase() + s.slice(1); }
 
     var ICON_BACK = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
