@@ -26,8 +26,8 @@ final class ImagesModule extends Module {
         $c->add_auto_action(
             array(
                 'id'          => 'images.chips',
-                'label'       => __( 'Optimize and edit', 'davix-h2i' ),
-                'description' => __( 'Smart optimization, format, resize, crop, effects, watermark and more, in one step.', 'davix-h2i' ),
+                'label'       => __( 'Several steps', 'davix-h2i' ),
+                'description' => __( 'Pick as many steps as you like (smart optimization, format, resize, crop, effects, watermark and more) and they run one after the other.', 'davix-h2i' ),
                 'group'       => 'images',
                 'order'       => 20,
                 'accepts'     => array( 'image/' ),

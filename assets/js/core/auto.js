@@ -213,16 +213,36 @@
             }).join('');
         }
 
+        var SECTION_ORDER = ['main', 'write', 'analyze', 'render'];
+
+        /** The list of actions, organized like the tabs of the Media Library sidebar for that kind of file: Image (or PDF, or File), Write, Analyze, Render. */
         function setActions(chosen) {
-            var ids = actionsFor(chosenTrigger(), chosenTarget());
-            var groups = [];
-            ids.forEach(function (a) { if (groups.indexOf(a.group || '') < 0) { groups.push(a.group || ''); } });
-            var order = Object.keys(GROUPS);
-            groups.sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+            var target = chosenTarget();
+            var ids = actionsFor(chosenTrigger(), target);
             var option = function (a) { return '<option value="' + esc(a.id) + '"' + (a.locked ? ' disabled' : '') + '>' + esc(a.label) + (a.locked ? ' (not in your plan)' : '') + '</option>'; };
-            actionSel.innerHTML = '<option value="">' + (ids.length ? 'Choose what to do…' : 'Nothing can be done here yet') + '</option>' + (groups.length < 2 ? ids.map(option).join('') : groups.map(function (g) {
-                return '<optgroup label="' + esc(GROUPS[g] || g || 'Other') + '">' + ids.filter(function (a) { return (a.group || '') === g; }).map(option).join('') + '</optgroup>';
-            }).join(''));
+            var html;
+            if (target === 'post') {
+                var groups = [];
+                ids.forEach(function (a) { if (groups.indexOf(a.group || '') < 0) { groups.push(a.group || ''); } });
+                var order = Object.keys(GROUPS);
+                groups.sort(function (x, y) { var i = order.indexOf(x), j = order.indexOf(y); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j); });
+                html = groups.length < 2 ? ids.map(option).join('') : groups.map(function (g) {
+                    return '<optgroup label="' + esc(GROUPS[g] || g || 'Other') + '">' + ids.filter(function (a) { return (a.group || '') === g; }).map(option).join('') + '</optgroup>';
+                }).join('');
+            } else {
+                var kind = chosenKind();
+                var secOf = function (a) { return (a.sections || {})[kind] || { id: 'main', label: 'Image' }; };
+                var secs = [];
+                ids.forEach(function (a) { var sc = secOf(a); if (!secs.filter(function (x) { return x.id === sc.id; })[0]) { secs.push(sc); } });
+                secs.sort(function (x, y) { return SECTION_ORDER.indexOf(x.id) - SECTION_ORDER.indexOf(y.id); });
+                html = secs.map(function (sc) {
+                    var inSec = ids.filter(function (a) { return secOf(a).id === sc.id; });
+                    // the pipeline of several steps comes first in the main section
+                    inSec.sort(function (x, y) { return (y.id === 'images.chips') - (x.id === 'images.chips'); });
+                    return '<optgroup label="' + esc(sc.label) + '">' + inSec.map(option).join('') + '</optgroup>';
+                }).join('');
+            }
+            actionSel.innerHTML = '<option value="">' + (ids.length ? 'Choose what to do…' : 'Nothing can be done here yet') + '</option>' + html;
             actionSel.value = chosen || '';
         }
 

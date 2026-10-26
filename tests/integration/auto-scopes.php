@@ -79,3 +79,15 @@ dvx_ok( 'A person wrote this' === get_the_title( $tp ), 'auto text: a text chang
 AutoText::apply( array( 'ok' => true, 'text' => array( 'written_text' => 'A short note.' ) ), array( 'apply' => $write['params']['_apply'] ) );
 dvx_ok( 'A short note.' === get_post_field( 'post_excerpt', $tp ), 'auto text: an empty excerpt is filled' );
 wp_delete_post( $tp, true );
+
+// the list of actions is organized like the tabs of the Media Library sidebar
+$index = \DavixWP\Rest\AutoRoutes::index();
+$sec   = function ( $action, $kind ) use ( $index ) {
+    return isset( $index['actions'][ $action ]['sections'][ $kind ]['label'] ) ? $index['actions'][ $action ]['sections'][ $kind ]['label'] : '';
+};
+dvx_ok( 'Image' === $sec( 'images.chips', 'image' ) && 'Image' === $sec( 'images.resize', 'image' ), 'sections: image actions are under Image' );
+dvx_ok( 'Write' === $sec( 'ai.content.alt-text', 'image' ) && 'Write' === $sec( 'ai.content.seo', 'pdf' ), 'sections: what is written about a file is under Write' );
+dvx_ok( 'Analyze' === $sec( 'ai.images.moderate', 'image' ), 'sections: what reads a file and answers is under Analyze' );
+dvx_ok( 'Render' === $sec( 'render.html-to-pdf', 'pdf' ), 'sections: HTML to image or PDF is under Render' );
+dvx_ok( 'PDF' === $sec( 'pdfs.optimize', 'pdf' ) || 'PDF' === $sec( 'pdfs.split', 'pdf' ), 'sections: PDF actions are under PDF' );
+dvx_ok( 'Several steps' === $index['actions']['images.chips']['label'], 'sections: the pipeline of image steps is one entry called Several steps' );

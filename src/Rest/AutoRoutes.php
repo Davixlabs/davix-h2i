@@ -46,6 +46,7 @@ final class AutoRoutes {
                 'legacy'      => ! empty( $a['legacy'] ),
                 'types'       => is_callable( $a['types'] ) ? (array) call_user_func( $a['types'] ) : $a['types'],
                 'accepts'     => $a['accepts'],
+                'sections'    => self::sections( $a ),
                 'kinds'       => 'upload' === $a['trigger'] ? array_values( array_filter( AutoKinds::all(), function ( $k ) use ( $a ) {
                     return AutoKinds::fits( $a, $k );
                 } ) ) : array(),
@@ -56,6 +57,25 @@ final class AutoRoutes {
             );
         }
         return array( 'rules' => AutoRules::rules(), 'actions' => $actions );
+    }
+
+    /**
+     * Where the action sits in the Media Library sidebar for each kind of file it fits (the main tab, Write, Analyze, Render), so the lists of actions are
+     * organized the way the sidebar is. Modules refine it with the filter davix_h2i_auto_section.
+     *
+     * @return array<string,array{id:string,label:string}>
+     */
+    private static function sections( array $a ) {
+        $out = array();
+        if ( 'upload' !== $a['trigger'] ) {
+            return $out;
+        }
+        foreach ( AutoKinds::all() as $kind ) {
+            if ( AutoKinds::fits( $a, $kind ) ) {
+                $out[ $kind ] = apply_filters( 'davix_h2i_auto_section', array( 'id' => 'main', 'label' => AutoKinds::main_label( $kind ) ), $a, $kind );
+            }
+        }
+        return $out;
     }
 
     public static function save( \WP_REST_Request $r ) {

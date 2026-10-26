@@ -31,6 +31,9 @@ final class AutomationModule extends Module {
             )
         );
 
+        // The list of actions is organized like the tabs of the Media Library sidebar: the main tab (Image, PDF or File), Write, Analyze and Render.
+        add_filter( 'davix_h2i_auto_section', array( __CLASS__, 'section' ), 10, 3 );
+
         // The old Images, PDF and H2I Render tabs only held rules: their links now open the Automatic tab.
         add_filter(
             'davix_h2i_tab_alias',
@@ -38,6 +41,29 @@ final class AutomationModule extends Module {
                 return in_array( $tab, array( 'images', 'pdf', 'render' ), true ) ? 'automatic' : $tab;
             }
         );
+    }
+
+    /** The sidebar tab an action belongs to (see davix_h2i_auto_section). */
+    public static function section( $section, $action, $kind ) {
+        $id = ! empty( $action['operation'] ) ? $action['operation'] : $action['id'];
+        // what reads a file and answers (Analyze tab of the sidebar)
+        $analyze = array();
+        foreach ( \DavixWP\Core\Services::get( 'context' )->drawer_tabs() as $tab ) {
+            if ( 'analyze' === $tab['id'] ) {
+                $analyze = (array) $tab['operations'];
+            }
+        }
+        if ( in_array( $id, $analyze, true ) || 0 === strpos( $id, 'ai.ocr.' ) ) {
+            return array( 'id' => 'analyze', 'label' => __( 'Analyze', 'davix-h2i' ) );
+        }
+        if ( 0 === strpos( $id, 'render.' ) ) {
+            return array( 'id' => 'render', 'label' => __( 'Render', 'davix-h2i' ) );
+        }
+        // what is written about a file: alt text, caption, tags, title, search engine text, summary, translation (Write tab of the sidebar)
+        if ( 0 === strpos( $id, 'ai.content.' ) || 0 === strpos( $id, 'ai.documents.' ) ) {
+            return array( 'id' => 'write', 'label' => __( 'Write', 'davix-h2i' ) );
+        }
+        return $section;
     }
 
     /** What can start a rule. */

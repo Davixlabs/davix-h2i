@@ -30,6 +30,16 @@ final class AutoKinds {
         return isset( $labels[ $kind ] ) ? $labels[ $kind ] : $kind;
     }
 
+    /** The name of the main tab of the Media Library sidebar for a kind of file. */
+    public static function main_label( $kind ) {
+        $labels = array(
+            self::IMAGE => __( 'Image', 'davix-h2i' ),
+            self::PDF   => __( 'PDF', 'davix-h2i' ),
+            self::OTHER => __( 'File', 'davix-h2i' ),
+        );
+        return isset( $labels[ $kind ] ) ? $labels[ $kind ] : $kind;
+    }
+
     /** The kind of a file type. */
     public static function of_mime( $mime ) {
         $mime = (string) $mime;
