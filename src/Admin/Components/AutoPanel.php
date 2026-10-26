@@ -52,6 +52,7 @@ final class AutoPanel {
 
         echo '<div class="dvx-table-wrap"><table class="dvx-table dvx-auto-table"><thead><tr><th class="dvx-auto-table__grip"><span class="screen-reader-text">' . esc_html__( 'Move', 'davix-h2i' ) . '</span></th><th>#</th><th>' . esc_html__( 'What it does', 'davix-h2i' ) . '</th><th>' . esc_html__( 'Options', 'davix-h2i' ) . '</th></tr></thead>';
         echo '<tbody data-auto-body><tr><td colspan="4"><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></td></tr></tbody></table></div>';
+        echo '<p class="dvx-auto-swipe">' . esc_html__( '← Swipe the table sideways to see everything →', 'davix-h2i' ) . '</p>';
         echo '<p class="description dvx-auto-how">' . esc_html__( 'The rules run from the first number to the last. Each one works on the result of the one before it. If a rule fails, the next one carries on with the last good result. Drag a row by its handle to change the order. Open a rule to change it, switch it on or off, or delete it.', 'davix-h2i' ) . '</p>';
 
         echo '<div class="dvs-drawer-backdrop" data-auto-backdrop hidden></div>';

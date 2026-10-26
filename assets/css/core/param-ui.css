@@ -90,6 +90,13 @@ html body th > .dvx-reset, html body .davix-h2i-field-group > .dvx-reset { margi
 
 /* A slider is always wider than its number box, in every sidebar, and a sidebar never scrolls sideways. */
 html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range, html body .dvx-side-drawer .dvs-drawer-body .dvx-range { display: flex !important; align-items: center !important; gap: 12px !important; width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; }
-html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range input[type=number], html body .dvx-side-drawer .dvs-drawer-body .dvx-range input[type=number] { flex: 0 0 84px !important; width: 84px !important; max-width: 84px !important; min-width: 0 !important; }
-html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range input[type=range], html body .dvx-side-drawer .dvs-drawer-body .dvx-range input[type=range] { flex: 1 1 auto !important; width: auto !important; min-width: 120px !important; max-width: none !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
+html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range input[type=number], html body .dvx-side-drawer .dvs-drawer-body .dvx-range input[type=number] { flex: 0 1 84px !important; width: 84px !important; max-width: 84px !important; min-width: 56px !important; }
+html body .dvx-side-drawer .dvs-drawer-body table.form-table td .dvx-range input[type=range], html body .dvx-side-drawer .dvs-drawer-body .dvx-range input[type=range] { flex: 1 1 auto !important; width: auto !important; min-width: 90px !important; max-width: none !important; padding: 0 !important; border: 0 !important; background: transparent !important; box-shadow: none !important; }
 .dvx-side-drawer .dvs-drawer-body, #davix-h2i-modal .dvs-drawer-body { overflow-x: hidden; }
+
+/* Everything in a sidebar fits inside its card, whatever the width of the screen: boxes count their padding and border in their width, and nothing is wider than what holds it. */
+html body .dvx-side-drawer .dvs-drawer-body .davix-h2i-field-group, html body #davix-h2i-modal .dvs-drawer-body .davix-h2i-field-group { min-width: 0; max-width: 100%; box-sizing: border-box; }
+html body .dvx-side-drawer .dvs-drawer-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .dvs-select, .dvs-select-trigger),
+html body #davix-h2i-modal .dvs-drawer-body :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea, .dvs-select, .dvs-select-trigger) { box-sizing: border-box !important; max-width: 100% !important; min-width: 0; }
+html body .dvx-side-drawer .dvs-drawer-body :is(table, .form-table, .form-table tbody, .form-table tr, .form-table td, .form-table th) { max-width: 100%; box-sizing: border-box; }
+html body .dvx-side-drawer .dvs-drawer-body pre, html body .dvx-side-drawer .dvs-drawer-body code { white-space: pre-wrap; overflow-wrap: anywhere; }
