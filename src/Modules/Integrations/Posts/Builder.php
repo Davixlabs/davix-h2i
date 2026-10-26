@@ -63,18 +63,53 @@ final class Builder {
         return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, $limit ) : substr( $text, 0, $limit );
     }
 
-    /** @return int[] ids of the pictures the builder's data points at (the caller keeps only real images) */
+    /** The meta fields in which the builders keep what they show (a Bricks header or footer template keeps it apart from the content). */
+    const DATA_KEYS = array( '_elementor_data', '_bricks_page_content_2', '_bricks_page_header_2', '_bricks_page_footer_2' );
+
+    /** @return int[] ids of the files the builder's data really uses: a file setting of a widget or element (an id with its address), never any other number */
     public static function image_ids( $post_id ) {
-        $json = wp_json_encode( self::data( $post_id ) );
         $ids  = array();
-        if ( $json && preg_match_all( '/"id":\s*"?(\d+)"?/', $json, $m ) ) {
-            $ids = array_map( 'intval', $m[1] );
+        $walk = function ( $node ) use ( &$walk, &$ids ) {
+            if ( ! is_array( $node ) ) {
+                return;
+            }
+            // a file setting: { id, url ... } (Bricks, the old Elementor widgets)
+            if ( isset( $node['id'] ) && is_numeric( $node['id'] ) && ( array_key_exists( 'url', $node ) || array_key_exists( 'size', $node ) || array_key_exists( 'filename', $node ) ) ) {
+                $ids[] = (int) $node['id'];
+            }
+            // the new Elementor widgets: { $$type: image-attachment-id, value: 12 }
+            if ( isset( $node['$$type'], $node['value'] ) && 'image-attachment-id' === $node['$$type'] && is_numeric( $node['value'] ) ) {
+                $ids[] = (int) $node['value'];
+            }
+            // a list of ids kept under a gallery setting
+            foreach ( array( 'ids', 'gallery_ids', 'image_ids' ) as $key ) {
+                if ( isset( $node[ $key ] ) && is_string( $node[ $key ] ) && preg_match( '/^\d+(?:\s*,\s*\d+)*$/', trim( $node[ $key ] ) ) ) {
+                    $ids = array_merge( $ids, array_map( 'intval', preg_split( '/\s*,\s*/', trim( $node[ $key ] ) ) ) );
+                }
+            }
+            foreach ( $node as $child ) {
+                $walk( $child );
+            }
+        };
+        foreach ( self::DATA_KEYS as $key ) {
+            $raw = get_post_meta( $post_id, $key, true );
+            if ( is_string( $raw ) && '' !== $raw ) {
+                $raw = json_decode( $raw, true );
+            }
+            $walk( $raw );
         }
-        if ( $json && preg_match_all( '/"ids":\s*\[([\d",\s]+)\]/', $json, $m ) ) {
-            foreach ( $m[1] as $list ) {
-                $ids = array_merge( $ids, array_map( 'intval', preg_split( '/[^\d]+/', $list, -1, PREG_SPLIT_NO_EMPTY ) ) );
+        return array_values( array_unique( array_filter( $ids ) ) );
+    }
+
+    /** The whole of what the builders keep for a post, as one string to look for addresses in. */
+    public static function haystack( $post_id ) {
+        $all = array();
+        foreach ( self::DATA_KEYS as $key ) {
+            $raw = get_post_meta( $post_id, $key, true );
+            if ( ! empty( $raw ) ) {
+                $all[] = is_string( $raw ) ? $raw : wp_json_encode( $raw );
             }
         }
-        return $ids;
+        return implode( ' ', $all );
     }
 }

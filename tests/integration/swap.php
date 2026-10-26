@@ -72,3 +72,29 @@ wp_delete_post( $post, true );
 foreach ( array( $old, $new, $only ) as $f ) {
     wp_delete_attachment( $f['id'], true );
 }
+
+// only what a post really uses is listed
+$u_used   = AttachmentWriter::import( dvx_make_jpeg( 120, 90, 90 ), array( 'filename' => 'dvx-used.jpg', 'mime' => 'image/jpeg' ) );
+$u_attach = AttachmentWriter::import( dvx_make_jpeg( 121, 90, 90 ), array( 'filename' => 'dvx-attached-unused.jpg', 'mime' => 'image/jpeg' ) );
+$u_other  = AttachmentWriter::import( dvx_make_jpeg( 122, 90, 90 ), array( 'filename' => 'dvx-other-number.jpg', 'mime' => 'image/jpeg' ) );
+$uid = (int) $u_used['id'];
+$aid = (int) $u_attach['id'];
+$xid = (int) $u_other['id'];
+$only = wp_insert_post( array(
+    'post_title'   => 'Dvx used only',
+    'post_status'  => 'publish',
+    'post_content' => '<!-- wp:image {"id":' . $uid . '} --><figure class="wp-block-image"><img src="x.jpg" class="wp-image-' . $uid . '"/></figure><!-- /wp:image -->'
+        . '<!-- wp:navigation-link {"id":' . $xid . ',"kind":"post-type","type":"page"} /-->'
+        . '<!-- wp:block {"ref":' . $xid . '} /-->',
+) );
+wp_update_post( array( 'ID' => $aid, 'post_parent' => $only ) );
+update_post_meta( $only, '_bricks_page_content_2', array( array( 'id' => (string) $xid, 'name' => 'section', 'parent' => 0, 'children' => array(), 'settings' => array() ) ) );
+$listed = Files::ids( $only );
+dvx_ok( array( $uid ) === $listed, 'files: only what the page uses is listed (not a file that was just uploaded to it, not a number of another block, not the id of a builder element)' );
+update_post_meta( $only, '_bricks_page_header_2', array( array( 'id' => 'h1', 'name' => 'image', 'settings' => array( 'image' => array( 'id' => $aid, 'url' => wp_get_attachment_url( $aid ), 'size' => 'full' ) ) ) ) );
+dvx_ok( in_array( $aid, Files::ids( $only ), true ), 'files: the header or footer template data of a builder page counts too' );
+dvx_ok( array_values( \DavixWP\Modules\Integrations\Posts\Images::of( $only ) ) === array_values( array_intersect( Files::ids( $only ), \DavixWP\Modules\Integrations\Posts\Images::of( $only ) ) ), 'files: the pictures are the images among the files' );
+wp_delete_post( $only, true );
+foreach ( array( $u_used, $u_attach, $u_other ) as $f ) {
+    wp_delete_attachment( $f['id'], true );
+}

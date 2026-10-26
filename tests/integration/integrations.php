@@ -24,7 +24,7 @@ wp_update_post( array( 'ID' => $int_c, 'post_parent' => $int_post ) );
 
 $found = Images::of( $int_post );
 sort( $found );
-dvx_ok( $int_ids === $found, 'integrations: the featured image, the one in the text and the attached one are all found' );
+dvx_ok( array( $int_a, $int_b ) === $found, 'integrations: the featured image and the one in the text are found, and a file only attached to the post (not used) is not' );
 dvx_ok( array() === Images::of( 999999 ), 'integrations: a post that is not there has no images' );
 dvx_ok( array() === Images::images_only( array( $int_post, 0 ) ), 'integrations: only images count' );
 

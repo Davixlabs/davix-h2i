@@ -57,3 +57,17 @@ html body .dvx-frow__do .dvs-select-menu:has(~ select.dvx-frow__lang[hidden]) { 
 .dvx-pfile.is-off { opacity: 0.45; filter: grayscale(1); cursor: not-allowed; }
 .dvx-pfile__ext { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; background: var(--dvs-surface-4); color: var(--dvs-text-secondary); font-size: 12px; font-weight: 600; }
 .dvx-pfile-filter .dvx-pill .dvx-muted { margin-left: 4px; }
+
+/* Bulk: which of the ticked posts a writing is for */
+.dvx-applyto { margin: 0 0 14px; padding: 10px 12px; background: var(--dvs-surface-2); border: 1px solid var(--dvs-border); border-radius: var(--dvs-radius-md, 10px); }
+.dvx-applyto__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.dvx-applyto__all, .dvx-applyto__one { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; min-width: 0; }
+.dvx-applyto__list { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow-y: auto; scrollbar-width: thin; }
+.dvx-applyto__one span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Bulk: the files of each ticked post, kept apart */
+.dvx-pfile-post { margin: 14px 0 6px; padding-top: 10px; border-top: 1px solid var(--dvs-border); }
+.dvx-pfile-post:first-of-type { border-top: 0; padding-top: 0; }
+.dvx-pfile-post__title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+.dvx-pfile-post__title span { font-weight: 400; font-size: 12px; }
+.dvx-pfile-shared { display: block; font-size: 10.5px; color: var(--dvs-text-muted); }

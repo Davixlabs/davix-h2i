@@ -225,6 +225,21 @@
             languageSelect() + '<input type="text" class="davix-h2i-input dvx-frow__instr" data-instr hidden maxlength="200" />' + '<button type="button" class="dvs-btn dvx-frow__go" data-write>Write</button><span class="dvx-muted" data-cost></span></div></div>';
     }
 
+    /** The ticked posts the writing is for (all of them until some are unticked). */
+    function chosenOf(ctx) {
+        return ctx.multi.filter(function (p) { return ctx.noPick || !ctx.pickIds || ctx.pickIds.indexOf(p.id) > -1; });
+    }
+
+    /** "Apply to": every ticked post with a box, so a text can be written for all of them or only some. */
+    function applyTo(ctx) {
+        if (!ctx.multi || ctx.multi.length < 2 || ctx.noPick) { return ''; }
+        var chosen = chosenOf(ctx);
+        return '<div class="dvx-applyto"><div class="dvx-applyto__head"><strong>Apply to</strong><label class="dvx-applyto__all"><input type="checkbox" class="dvx-check" data-pick-all' + (chosen.length === ctx.multi.length ? ' checked' : '') + ' /> All ' + ctx.multi.length + '</label></div>' +
+            '<div class="dvx-applyto__list">' + ctx.multi.map(function (p) {
+                return '<label class="dvx-applyto__one" title="' + esc(p.title || ('#' + p.id)) + '"><input type="checkbox" class="dvx-check" data-pick-post="' + p.id + '"' + (chosen.indexOf(p) > -1 ? ' checked' : '') + ' /> <span>' + esc(p.title || ('#' + p.id)) + '</span></label>';
+            }).join('') + '</div></div>';
+    }
+
     /**
      * The fields of what is open, grouped by kind: one post is one group; ticked posts make one group for the products and one for the others, each with the
      * fields that kind has, so the rows are the same as for a single post.
@@ -232,8 +247,9 @@
     function groups(ctx) {
         if (!ctx.multi) { return [{ ctx: ctx, posts: [ctx] }]; }
         var kinds = {};
+        var chosen = chosenOf(ctx);
         var kindOf = function (p) { return p.isFile ? p.kind : (p.product ? 'product' : 'post'); };
-        ctx.multi.forEach(function (p) { (kinds[kindOf(p)] = kinds[kindOf(p)] || []).push(p); });
+        chosen.forEach(function (p) { (kinds[kindOf(p)] = kinds[kindOf(p)] || []).push(p); });
         return Object.keys(kinds).map(function (k) {
             var posts = kinds[k];
             var fieldsOf = {};
@@ -264,7 +280,7 @@
         var intro = { text: 'Choose what to do for each field (the text, and the categories and tags) and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.', seo: 'The text search engines show for this page. Each suggestion is shown next to what is there now.', terms: 'What it chooses is added to what this already has. It only chooses from the ones that exist; new tags are made only for tags.', file: 'Choose what to do for each field and press Write. The suggestion is shown next to what the field holds now, and goes into that field only when you accept it.' }[tab];
         if (ctx.element && ctx.element.fields) { intro = 'Choose what to do with each text and press Write. The suggestion is shown next to what is there now, and goes in only when you accept it.'; }
         var none = { text: 'Your plan does not include writing for these fields.', seo: 'Your plan does not include writing for these fields.', terms: 'There is nothing to file ' + (ctx.multi ? 'these' : 'this') + ' under yet. Make some categories or tags first.', file: 'Your plan does not include writing for these fields.' }[tab];
-        host.innerHTML = '<div class="dvx-post-tool"><p class="description">' + esc(intro + (ctx.multi ? ' Each ticked ' + P.noun(ctx, false) + ' is read on its own, and you look at all the suggestions together before anything is saved.' : '')) + '</p>' + (rows || '<p class="dvx-muted">' + esc(none) + '</p>') + '</div>';
+        host.innerHTML = '<div class="dvx-post-tool">' + applyTo(ctx) + '<p class="description">' + esc(intro + (ctx.multi ? ' Each ticked ' + P.noun(ctx, false) + ' is read on its own, and you look at all the suggestions together before anything is saved.' : '')) + '</p>' + (rows || '<p class="dvx-muted">' + esc(ctx.multi && !chosenOf(ctx).length ? 'Tick at least one to write for.' : none) + '</p>') + '</div>';
 
         function sync(box) {
             var f = byId[box.getAttribute('data-f')];
@@ -277,7 +293,15 @@
             Dvx.qs('[data-cost]', box).textContent = each ? Dvx.units(each) : '';
         }
         Dvx.qsa('.dvx-frow', host).forEach(sync);
-        host.onchange = function (e) { var box = e.target.closest('.dvx-frow'); if (box) { sync(box); } };
+        host.onchange = function (e) {
+            if (ctx.multi && !ctx.noPick && (e.target.matches('[data-pick-all]') || e.target.matches('[data-pick-post]'))) {
+                ctx.pickIds = e.target.matches('[data-pick-all]') ? (e.target.checked ? ctx.multi.map(function (p) { return p.id; }) : []) : Dvx.qsa('[data-pick-post]:checked', host).map(function (c) { return Number(c.getAttribute('data-pick-post')); });
+                fields(tab, host, ctx);
+                return;
+            }
+            var box = e.target.closest('.dvx-frow');
+            if (box) { sync(box); }
+        };
         host.onclick = function (e) {
             var go = e.target.closest('[data-write]');
             if (!go) { return; }
@@ -354,7 +378,7 @@
         host.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
         Dvx.api('integrations/posts/context', { query: { ids: ids.join(',') } }).then(function (res) {
             if (!res.posts.length) { host.innerHTML = '<p class="dvx-muted">You are not allowed to change these files.</p>'; return; }
-            fields('file', host, { multi: res.posts.map(function (p) { return Object.assign({}, p, { server: true }); }) });
+            fields('file', host, { noPick: true, multi: res.posts.map(function (p) { return Object.assign({}, p, { server: true }); }) });
         }).catch(function (err) { host.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
     }
 
