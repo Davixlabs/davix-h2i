@@ -177,3 +177,14 @@ History lists what *this plugin* did: action, file, result, size change, who, wh
 ## Undo
 
 The original is kept as a backup when a file is replaced. Restore it from History or from the sidebar's History tab.
+
+**What the Text tab can write.** The tab lists the fields the item has, so it differs by kind:
+
+| Kind | Fields in the Text tab | Actions |
+| --- | --- | --- |
+| Post | Title, Address (slug), Excerpt, Categories, Tags (and any other list of terms) | Suggest titles, Fix grammar and spelling, Rewrite, Translate, Summarize (excerpt), Suggest from the text (tags), Choose from the ones you have (categories) |
+| Page | Title, Address (slug), Excerpt (when the site's pages have one) | The same text actions |
+| Product | Product name, Address (slug), Short description, Description, Attributes, Categories, Tags | Suggest a name or a description from the product, the text actions, fill the attributes from the description |
+| Anything with a search engine plugin | Title, Description and Keywords in the *Search engines* tab | Write it |
+
+The body of a post or page (its blocks or builder layout) is not rewritten from here, because writing it back as plain paragraphs would lose its layout. Work on it one block or widget at a time: select it and use the Davix H2I button of that block or widget.

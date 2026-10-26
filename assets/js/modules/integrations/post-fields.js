@@ -27,6 +27,8 @@
     // An action: what it is called, which operation does it, which part of the answer goes in the field, and what it is given. `ofField` actions work on the text the field holds.
     function write(key, label) { return { label: label, op: 'ai.content.product-description', key: key, params: function (ctx) { var w = words(ctx); return { product_name: w.name, text: [w.short, w.long].filter(Boolean).join('\n\n') }; } }; }
     var TITLES = { label: 'Suggest titles', op: 'ai.content.title', key: 'title', params: function (ctx) { return { text: words(ctx).all }; } };
+    // the address of the page: made from what the page is about, turned into a short address (letters, numbers, dashes) when it is put in
+    var SLUG = { label: 'Suggest a short address', op: 'ai.content.title', key: 'title', params: function (ctx) { return { text: words(ctx).all }; } };
     var SUMMARY = { label: 'Write it from the text', op: 'ai.documents.summarize', key: 'summary', params: function (ctx) { var w = words(ctx); return { text: w.long || w.short || w.all }; } };
     var CORRECT = { label: 'Fix grammar and spelling', op: 'ai.documents.correct', key: 'corrected_text', ofField: true, params: function (ctx, f) { return { text: P.readField(f.target, ctx) }; } };
     var TRANSLATE = { label: 'Translate', op: 'ai.documents.translate', key: 'translated_text', ofField: true, lang: true, params: function (ctx, f, lang) { return { text: P.readField(f.target, ctx), target_language: lang }; } };
@@ -62,6 +64,7 @@
         if (tab === 'text' && ctx.product) {
             return [
                 { id: 'name', label: 'Product name', target: 'title', actions: [write('name', 'Suggest a name from the product'), CORRECT, REWRITE, TRANSLATE] },
+                { id: 'slug', label: 'Address (slug)', target: 'slug', actions: [SLUG] },
                 { id: 'short', label: 'Short description', target: 'short_description', actions: [write('short_description', 'Write it from the product'), SUMMARY, CORRECT, REWRITE, TRANSLATE] },
                 { id: 'long', label: 'Description', target: 'description', actions: [write('long_description', 'Write it from the product'), CORRECT, REWRITE, TRANSLATE] }
             ].concat(termRows(ctx));
@@ -69,8 +72,9 @@
         if (tab === 'text') {
             return [
                 { id: 'title', label: 'Title', target: 'title', actions: [TITLES, CORRECT, REWRITE, TRANSLATE] },
+                { id: 'slug', label: 'Address (slug)', target: 'slug', actions: [SLUG] },
                 { id: 'excerpt', label: 'Excerpt', target: 'excerpt', actions: [SUMMARY, CORRECT, REWRITE, TRANSLATE] }
-            ].filter(function (f) { return f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {}); }).concat(termRows(ctx));
+            ].filter(function (f) { return (f.id !== 'excerpt' || 'excerpt' in (ctx.fields || {})) && (f.id !== 'slug' || 'slug' in (ctx.fields || {})); }).concat(termRows(ctx));
         }
         if (tab === 'seo') {
             var seoName = ctx.seo ? ctx.seo.label : 'SEO';
