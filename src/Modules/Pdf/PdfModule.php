@@ -102,7 +102,7 @@ final class PdfModule extends Module {
                 'order'      => 10,
                 'kind'       => 'ops',
                 'mimes'      => array( 'application/pdf' ),
-                'operations' => $this->manifest['operations'],
+                'operations' => array_merge( array_diff( $this->manifest['operations'], array( 'pdfs.metadata', 'pdfs.metadata-edit' ) ), array( 'documents.convert' ) ), // the metadata is read in Analyze
             )
         );
     }

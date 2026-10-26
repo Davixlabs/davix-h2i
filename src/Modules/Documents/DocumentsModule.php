@@ -15,7 +15,7 @@ final class DocumentsModule extends Module {
         $c->add_operation(
             array(
                 'id'          => 'documents.convert',
-                'label'       => __( 'Convert a document', 'davix-h2i' ),
+                'label'       => __( 'Convert the file', 'davix-h2i' ),
                 'description' => __( 'Word, Excel, PowerPoint, PDF and more, to another format.', 'davix-h2i' ),
                 'group'       => 'documents',
                 'release'     => '2.2',
@@ -63,11 +63,11 @@ final class DocumentsModule extends Module {
         $c->add_drawer_tab(
             array(
                 'id'         => 'documents',
-                'label'      => __( 'Convert', 'davix-h2i' ),
-                'order'      => 50,
+                'label'      => __( 'File', 'davix-h2i' ),
+                'order'      => 10,
                 'kind'       => 'ops',
-                'mimes'      => array(),
-                'operations' => array( 'documents.convert', 'documents.metadata-edit' ),
+                'mimes'      => array( 'application/vnd.', 'application/msword', 'application/rtf', 'text/' ),
+                'operations' => array( 'documents.convert' ),
             )
         );
     }

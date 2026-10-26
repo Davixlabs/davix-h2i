@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class ImageTab {
 
     /** The actions of the "One action" choice: every image action of the service with all its settings, and the AI actions that change the picture. */
-    const SINGLE = array( 'images.auto-optimize', 'images.optimize', 'images.convert', 'images.resize', 'images.transform', 'images.watermark', 'images.metadata-edit', 'images.remove-background', 'images.variants', 'ai.generation.edit', 'ai.generation.remove-background', 'ai.generation.expand', 'ai.generation.variations', 'ai.generation.background', 'ai.generation.product' );
+    const SINGLE = array( 'images.auto-optimize', 'images.optimize', 'images.convert', 'images.resize', 'images.transform', 'images.watermark', 'images.remove-background', 'images.variants', 'ai.generation.edit', 'ai.generation.remove-background', 'ai.generation.expand', 'ai.generation.variations', 'ai.generation.background', 'ai.generation.product', 'images.favicon', 'documents.convert' );
 
     public static function render() {
         echo '<div class="davix-h2i-tab-section" data-img-root data-single-ops="' . esc_attr( implode( ',', self::SINGLE ) ) . '">';

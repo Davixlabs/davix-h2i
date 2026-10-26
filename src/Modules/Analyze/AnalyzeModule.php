@@ -54,8 +54,9 @@ final class AnalyzeModule extends Module {
                 'label'      => __( 'Analyze', 'davix-h2i' ),
                 'order'      => 20,
                 'kind'       => 'ops',
-                'mimes'      => array( 'image/' ),
-                'operations' => array( 'images.inspect', 'images.compare', 'ai.images.moderate' ),
+                'mimes'      => array(),
+                // what reads a file and answers in text, and what reads first and then makes a file (the metadata): for every kind of file, each shows where it fits
+                'operations' => array( 'images.inspect', 'images.compare', 'ai.images.moderate', 'images.metadata-edit', 'pdfs.metadata-edit', 'documents.metadata-edit' ),
             )
         );
     }

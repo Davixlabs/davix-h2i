@@ -54,15 +54,5 @@ final class GeneratorsModule extends Module {
 
         // "Generate" (next to "Add Media File"): a tab of its own for the QR code.
         $c->add_drawer_tab( array( 'id' => 'qr', 'label' => __( 'QR code', 'davix-h2i' ), 'order' => 31, 'kind' => 'ops', 'mimes' => array(), 'operations' => array(), 'create' => array( 'images.qr' ) ) );
-        $c->add_drawer_tab(
-            array(
-                'id'         => 'icons',
-                'label'      => __( 'Site icon', 'davix-h2i' ),
-                'order'      => 70,
-                'kind'       => 'ops',
-                'mimes'      => array( 'image/' ),
-                'operations' => array( 'images.favicon' ),
-            )
-        );
     }
 }
