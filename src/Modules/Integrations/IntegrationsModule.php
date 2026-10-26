@@ -48,6 +48,10 @@ final class IntegrationsModule extends Module {
         ListActions::hooks();
         MetaBox::hooks();
         Placement::hooks();
+        // the files a post uses, for the Automatic rules that start from a post
+        add_filter( 'davix_h2i_post_file_ids', function ( $ids, $post_id ) {
+            return array_merge( (array) $ids, \DavixWP\Modules\Integrations\Posts\Files::ids( (int) $post_id ) );
+        }, 10, 2 );
         add_filter( 'davix_h2i_js_config', array( Seo::class, 'js_config' ) );
         // History puts back the fields of a post that this module wrote
         add_filter(

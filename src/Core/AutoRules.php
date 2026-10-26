@@ -31,7 +31,7 @@ final class AutoRules {
 
     public static function hooks() {
         add_filter( 'wp_generate_attachment_metadata', array( __CLASS__, 'on_metadata' ), 20, 2 );
-        add_action( 'transition_post_status', array( __CLASS__, 'on_publish' ), 20, 3 );
+        AutoPosts::hooks();
         add_action( 'init', array( __CLASS__, 'maybe_migrate' ), 20 );
         Chain::hooks();
     }
@@ -40,7 +40,7 @@ final class AutoRules {
     /** @return array<int,array> */
     public static function rules() {
         $rules = Options::get( self::SECTION . '.rules', array() );
-        return is_array( $rules ) ? array_values( $rules ) : array();
+        return is_array( $rules ) ? array_map( array( __CLASS__, 'complete' ), array_values( $rules ) ) : array();
     }
 
     /** Replaces the whole list with sanitized rules and returns what was saved. */
@@ -86,18 +86,69 @@ final class AutoRules {
             }
             $params = isset( $r['params'] ) && is_array( $r['params'] ) ? $r['params'] : array();
             $mode  = isset( $r['mode'] ) && in_array( $r['mode'], array( 'replace', 'copy' ), true ) ? $r['mode'] : '';
-            $out[] = array(
+            $out[] = array_merge( self::where( $r, $def, $on_publish ? $types : array() ), array(
                 'id'        => $id,
                 'action'    => $action,
                 'enabled'   => ! isset( $r['enabled'] ) || ! empty( $r['enabled'] ),
-                'types'     => array_values( array_unique( $types ) ),
+                'types'     => $on_publish ? array() : array_values( array_unique( $types ) ),
                 'min_kb'    => max( 0, (int) ( isset( $r['min_kb'] ) ? $r['min_kb'] : 0 ) ),
                 'generated' => ! empty( $r['generated'] ),
                 'mode'      => $mode,
                 'params'    => $def && is_callable( $def['sanitize'] ) ? (array) call_user_func( $def['sanitize'], $params ) : self::clean_params( $params ),
-            );
+            ) );
         }
         return array( 'rules' => $out );
+    }
+
+    /**
+     * Where a rule starts and what it works on:
+     *  - target "file": a new upload of one kind (image, pdf, other);
+     *  - target "post": the post itself (a social card, a PDF copy ...), when it is published and/or updated;
+     *  - target "files:image|pdf|other": the pictures, PDFs or other files a post uses, when it is published and/or updated.
+     * A rule saved before these existed is read as what it was: an upload rule, or a "published post" rule.
+     *
+     * @param array      $r             the rule as given
+     * @param array|null $def           its action
+     * @param string[]   $legacy_posts  post types an earlier publish rule kept under "types"
+     * @return array{target:string,on:string[],kind:string,post_types:string[]}
+     */
+    public static function where( array $r, $def, array $legacy_posts = array() ) {
+        $targets = array( 'file', 'post', 'files:image', 'files:pdf', 'files:other' );
+        $target  = isset( $r['target'] ) && in_array( $r['target'], $targets, true ) ? $r['target'] : ( $def && 'publish' === $def['trigger'] ? 'post' : 'file' );
+        $kind    = isset( $r['kind'] ) && in_array( $r['kind'], AutoKinds::all(), true ) ? $r['kind'] : '';
+        if ( 'file' === $target ) {
+            $kind = '' !== $kind ? $kind : ( $def ? AutoKinds::of_action( $def ) : AutoKinds::IMAGE );
+            return array( 'target' => 'file', 'on' => array( 'upload' ), 'kind' => $kind, 'post_types' => array() );
+        }
+        $on = array();
+        foreach ( (array) ( isset( $r['on'] ) ? $r['on'] : array( 'publish' ) ) as $event ) {
+            if ( in_array( $event, array( 'publish', 'update' ), true ) ) {
+                $on[] = $event;
+            }
+        }
+        $types = array();
+        foreach ( (array) ( isset( $r['post_types'] ) ? $r['post_types'] : $legacy_posts ) as $t ) {
+            $t = sanitize_key( $t );
+            if ( '' !== $t && ( ! function_exists( 'post_type_exists' ) || post_type_exists( $t ) ) ) {
+                $types[] = $t;
+            }
+        }
+        return array(
+            'target'     => $target,
+            'on'         => $on ? array_values( array_unique( $on ) ) : array( 'publish' ),
+            'kind'       => 0 === strpos( $target, 'files:' ) ? substr( $target, 6 ) : '',
+            'post_types' => $types || isset( $r['post_types'] ) ? array_values( array_unique( $types ) ) : array( 'post' ),
+        );
+    }
+
+    /** A stored rule with the fields newer versions added filled in. */
+    private static function complete( array $rule ) {
+        $def = self::action( isset( $rule['action'] ) ? $rule['action'] : '' );
+        if ( isset( $rule['target'], $rule['on'], $rule['kind'], $rule['post_types'] ) ) {
+            return $rule;
+        }
+        $legacy = $def && 'publish' === $def['trigger'] && ! isset( $rule['post_types'] ) ? (array) ( isset( $rule['types'] ) ? $rule['types'] : array() ) : array();
+        return array_merge( $rule, self::where( $rule, $def, $legacy ) );
     }
 
     private static function clean_params( array $params, $depth = 0 ) {
@@ -200,42 +251,12 @@ final class AutoRules {
         $ids       = array();
         foreach ( self::rules() as $rule ) {
             $action = self::action( $rule['action'] );
-            if ( $action && ! empty( $rule['enabled'] ) && 'upload' === $action['trigger'] && ( ! $generated || ! empty( $rule['generated'] ) ) ) {
+            if ( $action && ! empty( $rule['enabled'] ) && 'file' === $rule['target'] && 'upload' === $action['trigger'] && ( ! $generated || ! empty( $rule['generated'] ) ) ) {
                 $ids[] = $rule['id'];
             }
         }
         Chain::start( $attachment_id, $ids, get_current_user_id() );
         return $metadata;
-    }
-
-    /** Publishing a post: the rules that run on publish (a social card ...) add their jobs to the queue. Nothing waits on the network here. */
-    public static function on_publish( $new, $old, $post ) {
-        if ( 'publish' !== $new || 'publish' === $old || ! KeyStore::has() || ! $post ) {
-            return;
-        }
-        foreach ( self::rules() as $rule ) {
-            $action = self::action( $rule['action'] );
-            if ( ! $action || empty( $rule['enabled'] ) || 'publish' !== $action['trigger'] ) {
-                continue;
-            }
-            $types = ! empty( $rule['types'] ) ? $rule['types'] : array( 'post' );
-            if ( ! in_array( $post->post_type, $types, true ) || ! is_callable( $action['plan'] ) ) {
-                continue;
-            }
-            $plan = call_user_func( $action['plan'], $rule['params'], (int) $post->ID );
-            if ( ! $plan || empty( $plan['operation'] ) ) {
-                continue;
-            }
-            Queue::enqueue(
-                array(
-                    'operation' => $plan['operation'],
-                    'object_id' => isset( $plan['object_id'] ) ? (int) $plan['object_id'] : 0,
-                    'params'    => isset( $plan['params'] ) ? (array) $plan['params'] : array(),
-                    'source'    => 'publish',
-                    'user_id'   => (int) $post->post_author,
-                )
-            );
-        }
     }
 
     private static function without_internal( array $params ) {
@@ -248,6 +269,9 @@ final class AutoRules {
     }
 
     public static function mime_matches( array $rule, array $action, $mime ) {
+        if ( ! empty( $rule['kind'] ) && AutoKinds::of_mime( $mime ) !== $rule['kind'] ) {
+            return false;
+        }
         if ( ! empty( $rule['types'] ) ) {
             return in_array( $mime, $rule['types'], true );
         }

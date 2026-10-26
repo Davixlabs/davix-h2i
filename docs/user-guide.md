@@ -16,7 +16,7 @@ The work on files you already have happens in the **Media Library**. The plugin'
 |---|---|
 | **Overview** | Your plan and what is left (with buttons to the full usage and your subscription in the customer portal), library health, recent activity, warnings, shortcuts |
 | **Quick setup** | One click sets up what most sites want: faster pages, better SEO, social cards, privacy, an online store |
-| **Automatic** | Every rule that runs by itself (on a new upload, when a post is published), in one list |
+| **Automatic** | Every rule that runs by itself, in a tab for images, PDFs, other files, posts, pages, products and templates |
 | **AI** | **Settings** (language and tone) and **Status** |
 | **History** | Everything you did through this plugin |
 | **Activity** | Background jobs, and AI suggestions waiting for your approval |
@@ -44,7 +44,16 @@ Every action shows its own options and, under **More options**, everything else 
 
 ## Automatic rules
 
-A rule says: *when a new file of this kind is uploaded, do this*. Press **New rule** on the Automatic tab, choose what to do, which file types, the smallest file, and whether the result replaces the file or is saved as a copy. Click a rule to change it. Rules run in the background after the upload is saved; an upload never waits.
+The Automatic tab has one tab for each thing that can start a rule: **Images**, **PDFs** and **Other files** start when a new file of that kind is uploaded; **Posts**, **Pages**, **Products** and **Templates** start when one is published or updated. Each tab shows only what can be done for it.
+
+Press **New rule** and choose:
+
+1. **Starts when**: for a file, its upload; for a post, page, product or template, *published*, *updated* or *published or updated*.
+2. **What to work on** (posts, pages, products and templates only): *the post itself* (a social card, a PDF copy), or *its pictures*, *its PDFs*, *its other files*. Each file the post uses goes through the rules of its kind; files that were already done are left alone.
+3. **What to do**: only the actions that fit are listed (a picture tab never lists a PDF action). The settings are the same as in the Media Library sidebar.
+4. **Which files**: the types, the smallest file, whether files this plugin made are included, and whether the result replaces the original (a backup is kept) or is saved as a copy.
+
+A tab can have many rules. Click a rule to change it. Rules run in the background; an upload or a save never waits for them. There is no on/off switch: delete a rule to stop it.
 
 ## Moving around
 

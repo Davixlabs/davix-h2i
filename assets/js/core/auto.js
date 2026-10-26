@@ -1,33 +1,44 @@
-/* The "Automatic" screen: rules that run on every new upload. A table of the rules (a row opens a side panel), "New rule" on top.
-   A rule = what to do (an action and its settings), which file types, the smallest file, and whether the result replaces the file. */
+/* The "Automatic" screen of one scope: the rules that start when a kind of file is uploaded (images, PDFs, other files), or when a kind of post is
+   published or updated (posts, pages, products, templates). The rules are a pipeline: they run from the first card to the last, each one on the result
+   of the one before. "New rule" opens a side panel: what starts it, what to work on (for a post), what to do (only what fits), and its settings. */
 (function () {
     'use strict';
     var esc = Dvx.esc;
 
+    var KIND_WORD = { image: 'image', pdf: 'PDF', other: 'file' };
+    var KIND_MIME = function (mime) { return mime.indexOf('image/') === 0 ? 'image' : (mime === 'application/pdf' ? 'pdf' : 'other'); };
+
     Dvx.ready(function () {
         var root = Dvx.qs('[data-auto-root]');
         if (!root) { return; }
-        var allowed = JSON.parse(root.getAttribute('data-actions') || '[]');
-        var single = root.hasAttribute('data-single'); // only one thing to do here: no choice to show
-        var body = Dvx.qs('[data-auto-body]', root);
+        var scope = JSON.parse(root.getAttribute('data-scope') || '{}');
+        var isFile = !!scope.kind;
+        var noun = scope.noun || 'post';
+        var list = Dvx.qs('[data-auto-list]', root);
         var editor = Dvx.qs('[data-auto-editor]', root);
         var backdrop = Dvx.qs('[data-auto-backdrop]', root);
-        // On <body>, so no sticky panel or header can sit above the side panel.
+        // On <body>, so no sticky panel or header can sit above the side panel (the ones of the screen that was left are removed).
+        Dvx.qsa('body > [data-auto-editor], body > [data-auto-backdrop]').forEach(function (old) { old.remove(); });
         document.body.appendChild(backdrop);
         document.body.appendChild(editor);
         var newBtn = Dvx.qs('[data-auto-new]');
         var titleEl = Dvx.qs('[data-auto-title]', editor);
+        var whenSel = Dvx.qs('[data-auto-when]', editor);
+        var targetBox = Dvx.qs('[data-auto-targetbox]', editor);
+        var targetSel = Dvx.qs('[data-auto-target]', editor);
+        var targetNote = Dvx.qs('[data-auto-targetnote]', editor);
         var actionSel = Dvx.qs('[data-auto-action]', editor);
-        var actionBox = Dvx.qs('[data-auto-actionbox]', editor);
         var descEl = Dvx.qs('[data-auto-desc]', editor);
-        var enabledEl = Dvx.qs('[data-auto-enabled]', editor);
+        var costEl = Dvx.qs('[data-auto-cost]', editor);
+        var settingsBox = Dvx.qs('[data-auto-settings]', editor);
+        var formBox = Dvx.qs('[data-auto-form]', editor);
+        var filtersBox = Dvx.qs('[data-auto-filters]', editor);
         var typesBox = Dvx.qs('[data-auto-types]', editor);
         var typesWrap = Dvx.qs('[data-auto-typesbox]', editor);
         var minEl = Dvx.qs('[data-auto-min]', editor);
         var genEl = Dvx.qs('[data-auto-generated]', editor);
         var modeEl = Dvx.qs('[data-auto-mode]', editor);
         var modeWrap = Dvx.qs('[data-auto-modebox]', editor);
-        var formBox = Dvx.qs('[data-auto-form]', editor);
         var saveBtn = Dvx.qs('[data-auto-save]', editor);
         var delBtn = Dvx.qs('[data-auto-delete]', editor);
         var state = { rules: [], actions: {} };
@@ -35,39 +46,78 @@
         var virtual = false;     // the open form belongs to a made-up action (the image chips)
         var extraSel = {};       // files chosen from the Media Library for the action (a logo, a mask ...): field => attachment id
 
-        function mine(rule) { return allowed.indexOf(rule.action) > -1; }
-        function actionOf(rule) { return state.actions[rule.action] || { label: rule.action, types: {} }; }
+        var TARGETS = [
+            ['post', 'The ' + noun + ' itself'],
+            ['files:image', 'Its pictures'],
+            ['files:pdf', 'Its PDFs'],
+            ['files:other', 'Its other files']
+        ];
+        var GROUPS = { images: 'Images', ai: 'AI', pdf: 'PDF', documents: 'Documents', render: 'Render: HTML to image or PDF' };
 
-        // ------------------------------------------------------------ list
-        function typesText(rule) {
-            var a = actionOf(rule);
-            if (!rule.types || !rule.types.length) { return 'All supported files'; }
-            return rule.types.map(function (t) { return (a.types && a.types[t]) || t; }).join(', ');
+        function actionOf(rule) { return state.actions[rule.action] || { label: rule.action, types: {}, kinds: [] }; }
+        function inScope(rule) {
+            if (isFile) { return rule.target === 'file' && rule.kind === scope.kind; }
+            return rule.target !== 'file' && (rule.post_types || []).some(function (t) { return scope.post_types.indexOf(t) > -1; });
+        }
+        function targetOf() { return isFile ? 'file' : targetSel.value; }
+        function kindOf(target) { return target === 'file' ? scope.kind : (target.indexOf('files:') === 0 ? target.slice(6) : ''); }
+
+        /** The actions that fit what the rule works on: a file of one kind, or the post itself. */
+        function actionsFor(target) {
+            return Object.keys(state.actions).map(function (id) { return state.actions[id]; }).filter(function (a) {
+                if (a.legacy) { return false; }
+                if (target === 'post') {
+                    if (a.trigger !== 'publish') { return false; }
+                    var keys = Object.keys(a.types || {});
+                    return !keys.length || keys.some(function (t) { return scope.post_types.indexOf(t) > -1; });
+                }
+                return a.trigger === 'upload' && (a.kinds || []).indexOf(kindOf(target)) > -1;
+            });
         }
 
-        /** The place of a rule in the order it runs: counted among the rules that start the same way (on upload, or on publish). */
-        function position(rule) {
-            var trigger = actionOf(rule).trigger || 'upload';
-            var n = 0;
-            for (var i = 0; i < state.rules.length; i++) {
-                if ((actionOf(state.rules[i]).trigger || 'upload') === trigger) { n++; }
-                if (state.rules[i] === rule) { return n; }
-            }
-            return n;
+        // ------------------------------------------------------------ the pipeline
+        function whenText(rule) {
+            var on = rule.on || [];
+            if (isFile) { return ''; }
+            return on.length > 1 ? 'Published or updated' : (on[0] === 'update' ? 'Updated' : 'Published');
+        }
+
+        function summary(rule) {
+            var a = actionOf(rule);
+            var bits = [];
+            var w = whenText(rule);
+            if (w) { bits.push(w); }
+            if (rule.types && rule.types.length) { bits.push('Only ' + rule.types.map(function (t) { return (a.types && a.types[t]) || t; }).join(', ')); }
+            if (rule.min_kb) { bits.push('Files of ' + rule.min_kb + ' KB or more'); }
+            if (a.choose_mode) { bits.push(rule.mode === 'copy' ? 'Saves a new copy' : 'Replaces the original'); }
+            if (rule.generated) { bits.push('Also files this plugin made'); }
+            if (a.cost) { bits.push('Costs ' + Dvx.units(a.cost) + ' for each ' + (rule.target === 'post' ? noun : 'file')); }
+            return bits.join(' · ');
+        }
+
+        function cards(rules) {
+            return rules.map(function (r, n) {
+                var a = actionOf(r);
+                var first = n === 0, last = n === rules.length - 1;
+                return (first ? '' : '<div class="dvx-auto-link" aria-hidden="true"><span>then</span></div>') +
+                    '<div class="dvx-auto-card' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '">' +
+                    '<span class="dvx-auto-card__n">' + (n + 1) + '</span>' +
+                    '<div class="dvx-auto-card__main"><strong>' + esc(a.label) + '</strong>' + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '<div class="dvx-auto-card__meta">' + esc(summary(r)) + '</div></div>' +
+                    (r.enabled ? '' : '<span class="dvs-badge dvs-badge--info">Off</span>') +
+                    '<span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier"' + (first ? ' disabled' : '') + '>&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later"' + (last ? ' disabled' : '') + '>&darr;</button></span></div>';
+            }).join('');
         }
 
         function draw() {
-            var rows = state.rules.map(function (r, i) { return { r: r, i: i }; }).filter(function (x) { return mine(x.r); });
-            if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="4"><div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No automatic rules yet. Press "New rule" to add one.</p></div></td></tr>';
+            var mine = state.rules.filter(inScope);
+            if (!mine.length) {
+                list.innerHTML = '<div class="dvs-empty-state"><span class="dashicons dashicons-update"></span><p>No rules yet. Press "New rule" to add one.</p></div>';
                 return;
             }
-            body.innerHTML = rows.map(function (x) {
-                var a = actionOf(x.r);
-                return '<tr class="dvx-row-click" tabindex="0" role="button" data-i="' + x.i + '"><td class="dvx-auto-pos">' + position(x.r) + '</td><td><strong>' + esc(a.label) + '</strong>' +
-                    (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + (a.cost ? '<div class="dvx-muted">Costs ' + esc(Dvx.units(a.cost)) + ' for each ' + (a.trigger === 'publish' ? 'post' : 'file') + ' on your plan.</div>' : '') + '</td><td>' + esc(typesText(x.r)) + (x.r.min_kb ? '<div class="dvx-muted">Files of ' + esc(x.r.min_kb) + ' KB or more</div>' : '') + '</td>' +
-                    '<td>' + (x.r.enabled ? '<span class="dvs-badge dvs-badge--success">On</span>' : '<span class="dvs-badge dvs-badge--info">Off</span>') +
-                    ' <span class="dvx-auto-move"><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="-1" aria-label="Run earlier" title="Run earlier">&uarr;</button><button type="button" class="dvs-icon-btn dvs-icon-btn--ghost" data-move="1" aria-label="Run later" title="Run later">&darr;</button></span></td></tr>';
+            if (isFile) { list.innerHTML = '<div class="dvx-auto-pipe">' + cards(mine) + '</div>'; return; }
+            list.innerHTML = TARGETS.map(function (t) {
+                var rules = mine.filter(function (r) { return r.target === t[0]; });
+                return rules.length ? '<section class="dvx-auto-group"><h3 class="dvx-auto-group__title">' + esc(t[1]) + '</h3><div class="dvx-auto-pipe">' + cards(rules) + '</div></section>' : '';
             }).join('');
         }
 
@@ -75,25 +125,11 @@
             return Dvx.api('auto/rules').then(function (res) {
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
-                // One list for every kind of rule: grouped, so it stays easy to scan.
-                var GROUPS = { images: 'Images', ai: 'AI', pdf: 'PDF', documents: 'Documents', render: 'Render: HTML to image or PDF' };
-                var ids = allowed.filter(function (id) { return state.actions[id] && !state.actions[id].legacy; });
-                var groups = [];
-                ids.forEach(function (id) { var g = state.actions[id].group || ''; if (groups.indexOf(g) < 0) { groups.push(g); } });
-                var order = Object.keys(GROUPS);
-                groups.sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
-                var option = function (id) {
-                    var a = state.actions[id];
-                    return '<option value="' + esc(id) + '"' + (a.locked ? ' disabled' : '') + '>' + esc(a.label) + (a.locked ? ' (not in your plan)' : '') + '</option>';
-                };
-                actionSel.innerHTML = '<option value="">Choose what to do…</option>' + (groups.length < 2 ? ids.map(option).join('') : groups.map(function (g) {
-                    return '<optgroup label="' + esc(GROUPS[g] || g || 'Other') + '">' + ids.filter(function (id) { return (state.actions[id].group || '') === g; }).map(option).join('') + '</optgroup>';
-                }).join(''));
                 draw();
-            }).catch(function (err) { body.innerHTML = '<tr><td colspan="4">' + esc(err.message) + '</td></tr>'; });
+            }).catch(function (err) { list.innerHTML = '<p class="dvx-muted">' + esc(err.message) + '</p>'; });
         }
 
-        // ------------------------------------------------------------ editor
+        // ------------------------------------------------------------ the side panel
         function open() {
             editor.hidden = false; backdrop.hidden = false;
             requestAnimationFrame(function () { editor.classList.add('is-open'); backdrop.classList.add('is-open'); });
@@ -118,26 +154,42 @@
             });
         }
 
-        function showTypes(action, chosen) {
+        function showTypes(action, chosen, kind) {
             var types = (action && action.types) || {};
-            var keys = Object.keys(types);
+            var keys = Object.keys(types).filter(function (t) { return !kind || KIND_MIME(t) === kind; });
             typesWrap.hidden = !keys.length;
             typesBox.innerHTML = keys.map(function (t) {
                 return '<label class="davix-h2i-checkbox-item"><input type="checkbox" value="' + esc(t) + '"' + (chosen && chosen.indexOf(t) > -1 ? ' checked' : '') + ' /> ' + esc(types[t]) + '</label>';
             }).join('');
         }
 
+        function setActions(target, chosen) {
+            var ids = actionsFor(target);
+            var groups = [];
+            ids.forEach(function (a) { if (groups.indexOf(a.group || '') < 0) { groups.push(a.group || ''); } });
+            var order = Object.keys(GROUPS);
+            groups.sort(function (a, b) { var x = order.indexOf(a), y = order.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+            var option = function (a) { return '<option value="' + esc(a.id) + '"' + (a.locked ? ' disabled' : '') + '>' + esc(a.label) + (a.locked ? ' (not in your plan)' : '') + '</option>'; };
+            actionSel.innerHTML = '<option value="">' + (ids.length ? 'Choose what to do…' : 'Nothing can be done here yet') + '</option>' + (groups.length < 2 ? ids.map(option).join('') : groups.map(function (g) {
+                return '<optgroup label="' + esc(GROUPS[g] || g || 'Other') + '">' + ids.filter(function (a) { return (a.group || '') === g; }).map(option).join('') + '</optgroup>';
+            }).join(''));
+            actionSel.value = chosen || '';
+        }
+
         function loadForm(actionId, rule) {
             formBox.innerHTML = '';
             extraSel = rule && rule.params && rule.params._extra && typeof rule.params._extra === 'object' ? Object.assign({}, rule.params._extra) : {};
             descEl.textContent = '';
+            costEl.textContent = '';
             var action = state.actions[actionId];
-            showTypes(action, rule ? rule.types : []);
-            modeWrap.hidden = !(action && action.choose_mode);
-            var onPublish = !!(action && action.trigger === 'publish');
-            Dvx.qsa('[data-auto-uploadonly]', editor).forEach(function (n) { n.hidden = onPublish; });
-            if (!actionId) { return Promise.resolve(); }
+            var target = targetOf();
+            settingsBox.hidden = !action;
+            filtersBox.hidden = !action || target === 'post';
+            if (!action) { return Promise.resolve(); }
+            showTypes(action, rule ? rule.types : [], kindOf(target));
+            modeWrap.hidden = !action.choose_mode;
             descEl.textContent = action.description || '';
+            costEl.textContent = action.cost ? 'Costs ' + Dvx.units(action.cost) + ' for each ' + (target === 'post' ? noun : 'file') + ' on your plan.' : '';
             formBox.innerHTML = '<div class="dvs-empty-state"><p>Loading…</p></div>';
             return Dvx.api('auto/form', { query: { action: actionId, rule: rule ? rule.id : '' } }).then(function (res) {
                 virtual = !!res.virtual;
@@ -174,24 +226,45 @@
             frame.open();
         });
 
+        function setupWhen(rule) {
+            if (isFile) {
+                whenSel.innerHTML = '<option value="upload">A new ' + KIND_WORD[scope.kind] + ' is uploaded</option>';
+                whenSel.disabled = true;
+                targetBox.hidden = true;
+                return;
+            }
+            whenSel.disabled = false;
+            whenSel.innerHTML = '<option value="publish">A ' + noun + ' is published</option><option value="update">A ' + noun + ' is updated</option><option value="both">A ' + noun + ' is published or updated</option>';
+            var on = rule ? rule.on || [] : ['publish'];
+            whenSel.value = on.length > 1 ? 'both' : (on[0] === 'update' ? 'update' : 'publish');
+            targetBox.hidden = false;
+            targetSel.innerHTML = TARGETS.map(function (t) { return '<option value="' + t[0] + '">' + esc(t[1]) + '</option>'; }).join('');
+            targetSel.value = rule ? rule.target : 'post';
+            targetSel.disabled = !!rule;
+            targetNote.textContent = noteFor(targetSel.value);
+        }
+
+        function noteFor(target) {
+            if (target === 'post') { return 'What is made from the ' + noun + ' itself, such as a social card or a PDF copy.'; }
+            return 'Each ' + (target === 'files:image' ? 'picture' : (target === 'files:pdf' ? 'PDF' : 'other file')) + ' the ' + noun + ' uses goes through these rules, one after the other. Files that were already done are left alone.';
+        }
+
         function edit(rule) {
             current = rule;
-            titleEl.textContent = rule ? actionOf(rule).label : (single && state.actions[allowed[0]] ? 'New rule: ' + state.actions[allowed[0]].label : 'New rule');
-            actionSel.value = rule ? rule.action : '';
+            titleEl.textContent = rule ? actionOf(rule).label : 'New rule';
+            setupWhen(rule);
             actionSel.disabled = !!rule;
-            actionBox.hidden = single;
-            if (single && !rule) { actionSel.value = allowed[0]; }
-            enabledEl.checked = rule ? !!rule.enabled : true;
+            setActions(targetOf(), rule ? rule.action : '');
             minEl.value = rule && rule.min_kb ? rule.min_kb : '';
             genEl.checked = rule ? !!rule.generated : false;
             modeEl.value = rule ? rule.mode : '';
             delBtn.hidden = !rule;
-            loadForm(rule ? rule.action : (single ? allowed[0] : ''), rule);
+            loadForm(rule ? rule.action : '', rule);
             open();
         }
 
         function gather() {
-            var id = actionSel.value;
+            var target = targetOf();
             var params = {};
             if (virtual && Dvx.qs('[data-auto-plain]', formBox)) {
                 Dvx.qsa('[data-vp]', formBox).forEach(function (el) {
@@ -206,14 +279,19 @@
                 if (f) { params = Dvx.collectParams(f); }
                 if (Object.keys(extraSel).length) { params._extra = Object.assign({}, extraSel); }
             }
+            var w = whenSel.value;
             return {
                 id: current ? current.id : '',
-                action: id,
-                enabled: enabledEl.checked,
-                types: Dvx.qsa('input[type=checkbox]', typesBox).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
-                min_kb: Number(minEl.value) || 0,
-                generated: genEl.checked,
-                mode: modeWrap.hidden ? '' : modeEl.value,
+                action: actionSel.value,
+                enabled: true,
+                target: target,
+                on: isFile ? ['upload'] : (w === 'both' ? ['publish', 'update'] : [w]),
+                kind: kindOf(target),
+                post_types: isFile ? [] : scope.post_types,
+                types: target === 'post' ? [] : Dvx.qsa('input[type=checkbox]', typesBox).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
+                min_kb: target === 'post' ? 0 : (Number(minEl.value) || 0),
+                generated: target === 'post' ? false : genEl.checked,
+                mode: modeWrap.hidden || target === 'post' ? '' : modeEl.value,
                 params: params
             };
         }
@@ -227,6 +305,11 @@
         }
 
         actionSel.addEventListener('change', function () { loadForm(actionSel.value, null); });
+        targetSel.addEventListener('change', function () {
+            targetNote.textContent = noteFor(targetSel.value);
+            setActions(targetSel.value, '');
+            loadForm('', null);
+        });
 
         saveBtn.addEventListener('click', function () {
             if (!actionSel.value) { Dvx.toast('Choose what to do first.', 'error'); return; }
@@ -245,28 +328,36 @@
             persist(state.rules.filter(function (r) { return r.id !== current.id; }), 'Deleted.');
         });
 
-        // The rules run in the order of the list: the result of one is the file the next one works on. The arrows swap a rule with its neighbour of the same kind.
-        Dvx.on(body, 'click', '[data-move]', function (e, btn) {
+        // The rules run in the order of the cards. An arrow swaps a rule with the one next to it in the same pipeline.
+        Dvx.on(list, 'click', '[data-move]', function (e, btn) {
             e.stopPropagation();
-            var at = Number(btn.closest('[data-i]').getAttribute('data-i'));
+            var id = btn.closest('[data-id]').getAttribute('data-id');
             var step = Number(btn.getAttribute('data-move'));
-            var trigger = actionOf(state.rules[at]).trigger || 'upload';
-            var to = at + step;
-            while (to >= 0 && to < state.rules.length && (actionOf(state.rules[to]).trigger || 'upload') !== trigger) { to += step; }
-            if (to < 0 || to >= state.rules.length) { return; }
+            var rule = state.rules.filter(function (r) { return r.id === id; })[0];
+            var pipe = state.rules.filter(function (r) { return inScope(r) && r.target === rule.target; });
+            var at = pipe.indexOf(rule);
+            var other = pipe[at + step];
+            if (!other) { return; }
             var rules = state.rules.slice();
-            var moved = rules[at]; rules[at] = rules[to]; rules[to] = moved;
+            var a = rules.indexOf(rule), b = rules.indexOf(other);
+            rules[a] = other; rules[b] = rule;
             persist(rules, 'Order saved.');
         });
-        Dvx.on(body, 'click', '[data-i]', function (e, tr) { if (e.target.closest('[data-move]')) { return; } edit(state.rules[Number(tr.getAttribute('data-i'))]); });
-        body.addEventListener('keydown', function (e) {
-            var tr = e.target.closest ? e.target.closest('[data-i]') : null;
-            if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tr.click(); }
+        Dvx.on(list, 'click', '[data-id]', function (e, card) {
+            if (e.target.closest('[data-move]')) { return; }
+            var id = card.getAttribute('data-id');
+            edit(state.rules.filter(function (r) { return r.id === id; })[0] || null);
+        });
+        list.addEventListener('keydown', function (e) {
+            var card = e.target.closest ? e.target.closest('[data-id]') : null;
+            if (card && e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); card.click(); }
         });
         newBtn.addEventListener('click', function () { edit(null); });
         Dvx.qs('[data-auto-close]', editor).addEventListener('click', close);
         backdrop.addEventListener('click', close);
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !editor.hidden) { close(); } });
+        if (window.dvxAutoEsc) { document.removeEventListener('keydown', window.dvxAutoEsc); }
+        window.dvxAutoEsc = function (e) { if (e.key === 'Escape' && !editor.hidden) { close(); } };
+        document.addEventListener('keydown', window.dvxAutoEsc);
 
         load();
     });

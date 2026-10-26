@@ -390,7 +390,7 @@ delete_option( \DavixWP\Jobs\Chain::NOTICES );
 // a rule that runs when a post is published
 AutoRules::save( array( array( 'action' => 'render.social-card', 'enabled' => true, 'types' => array( 'post', 'nope' ), 'params' => array( 'html' => '<h1>{post_title}</h1><script>x()</script>', 'width' => 99999, 'set_featured' => '1' ) ) ) );
 $rules = AutoRules::rules();
-dvx_ok( array( 'post' ) === $rules[0]['types'] && 5000 === $rules[0]['params']['width'] && false === strpos( $rules[0]['params']['html'], '<script' ) && true === $rules[0]['params']['set_featured'], 'a publish rule keeps post types and cleans its own settings' );
+dvx_ok( array( 'post' ) === $rules[0]['post_types'] && 'post' === $rules[0]['target'] && array( 'publish' ) === $rules[0]['on'] && 5000 === $rules[0]['params']['width'] && false === strpos( $rules[0]['params']['html'], '<script' ) && true === $rules[0]['params']['set_featured'], 'a publish rule keeps post types and cleans its own settings' );
 $q = Queue::counts()['queued'];
 $pid = wp_insert_post( array( 'post_title' => 'Card test', 'post_status' => 'publish', 'post_type' => 'post' ) );
 $card = array_values( array_filter( Queue::query( array(), 1, 20 )['items'], function ( $j ) { return 'render.html-to-image' === $j['operation'] && 'publish' === $j['source']; } ) );
@@ -478,6 +478,7 @@ require __DIR__ . '/recovery.php'; // keeping the original of a changed file, an
 require __DIR__ . '/make.php'; // the image variables of a template, and where a new image goes
 require __DIR__ . '/chips-more.php'; // every chip setting
 require __DIR__ . '/render-variables.php'; // site variables of the render actions
+require __DIR__ . '/auto-scopes.php'; // rules that start from an upload or from a post, and the order they run in
 require __DIR__ . '/swap.php'; // the files of a post, and putting a new file in the place of an old one
 require __DIR__ . '/social.php'; // the social image of a post (last: it defines the SEO plugin's constant)
 

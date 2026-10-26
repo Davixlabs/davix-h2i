@@ -19,7 +19,7 @@ final class Assets {
     /** Loaded in this order: the cascade of the original stylesheet depends on it. */
     const CORE_CSS = array(
         'core/tokens', 'core/shell', 'core/panel', 'core/controls', 'core/fullscreen-editor', 'core/drawer', 'core/buttons',
-        'core/components', 'core/chips', 'core/extras', 'core/content', 'core/responsive', 'core/forms-layout', 'core/media-library',
+        'core/components', 'core/chips', 'core/extras', 'core/content', 'core/responsive', 'core/forms-layout', 'core/auto', 'core/media-library',
         'core/log-viewer', 'core/data', 'core/hints', 'core/review', 'core/fields', 'core/library-picker', 'core/code-preview', 'core/param-ui', 'core/notification-center', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'kit/tokens', 'core/davix-shell', 'core/davix-subtabs', 'core/davix-brand-swap', 'core/davix-drawer-subtabs', 'core/sidebars',
     );
 

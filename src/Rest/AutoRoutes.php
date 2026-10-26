@@ -8,6 +8,7 @@ namespace DavixWP\Rest;
 
 use DavixWP\Admin\Components\OpPanel;
 use DavixWP\Capabilities\CapabilityGate;
+use DavixWP\Core\AutoKinds;
 use DavixWP\Core\AutoRules;
 use DavixWP\Core\Context;
 
@@ -45,6 +46,9 @@ final class AutoRoutes {
                 'legacy'      => ! empty( $a['legacy'] ),
                 'types'       => is_callable( $a['types'] ) ? (array) call_user_func( $a['types'] ) : $a['types'],
                 'accepts'     => $a['accepts'],
+                'kinds'       => 'upload' === $a['trigger'] ? array_values( array_filter( AutoKinds::all(), function ( $k ) use ( $a ) {
+                    return AutoKinds::fits( $a, $k );
+                } ) ) : array(),
                 'choose_mode' => in_array( $store, array( 'replace', 'copy' ), true ) || ! empty( $a['choose_mode'] ),
                 'locked'      => $op && ! CapabilityGate::allows( $op['id'] ),
                 // what one file (or one post) costs on this plan; the chips rule is one call, a pipeline when several chips are chosen
