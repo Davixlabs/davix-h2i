@@ -1,0 +1,852 @@
+/* Davix dashboard (widget grid) and budget screen. One file for the AI Engine and every stand-alone plugin.
+   Uses the brand tokens of the admin screens: card #161a22, line rgba(255,255,255,.08), text #e4e8ee, muted #8b93a1.
+   Every widget measures its own width (container queries), so it is correct at 1 or 2 columns on any screen. */
+.dvx-ud, .dvx-ub { --ud-card:#161a22; --ud-raise:#1e242e; --ud-line:rgba(255,255,255,.08); --ud-text:#e4e8ee; --ud-title:#f1f4f8; --ud-muted:#8b93a1; --ud-sub:#9ca3af; --ud-accent:#4da3ff; --ud-good:#22c55e; --ud-warn:#ff64b4; --ud-bad:#ef4444; color:var(--ud-text); font-size:14px; line-height:1.45; }
+.dvx-ud *, .dvx-ud *::before, .dvx-ud *::after { box-sizing:border-box; }
+.dvx-ud-root { display:flex; flex-direction:column; gap:16px; }
+.dvx-ud-loading, .dvx-ud-empty { margin:0; color:var(--ud-muted); font-size:13px; }
+
+/* Toolbar */
+.dvx-ud-toolbar { display:flex; flex-direction:column; gap:16px; align-items:stretch; }
+.dvx-ud-toolbar > .dvx-ud-btn { align-self:flex-end; }
+.dvx-ud-filters { display:flex; flex-wrap:wrap; gap:16px; align-items:flex-end; min-width:0; flex:1 1 auto; }
+.dvx-ud-control { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.dvx-ud-control-label { font-size:12px; font-weight:500; color:var(--ud-sub); }
+.dvx-ud-seg { display:inline-flex; background:#0f1318; border:1px solid var(--ud-line); border-radius:8px; padding:2px; max-width:100%; overflow-x:auto; }
+.dvx-ud-seg-btn { appearance:none; border:0; background:transparent; color:var(--ud-sub); font:inherit; font-size:13px; font-weight:500; padding:6px 12px; border-radius:6px; cursor:pointer; white-space:nowrap; line-height:1.3; }
+.dvx-ud-seg-btn:hover { color:var(--ud-text); }
+.dvx-ud-seg-btn[aria-pressed="true"] { background:var(--ud-raise); color:#4da3ff; font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.3); }
+.dvx-ud-seg-btn:focus-visible, .dvx-ud-chip:focus-visible, .dvx-ud-btn:focus-visible, .dvx-ud-w-btn:focus-visible, .dvx-ud-add:focus-visible { outline:2px solid rgba(77,163,255,.5); outline-offset:1px; }
+.dvx-ud-btn { appearance:none; display:inline-flex; align-items:center; gap:8px; background:var(--ud-card); border:1px solid rgba(255,255,255,.14); color:var(--ud-text); font:inherit; font-size:13px; font-weight:600; padding:8px 16px; border-radius:8px; cursor:pointer; text-decoration:none; line-height:1.3; }
+.dvx-ud-btn:hover { border-color:rgba(77,163,255,.45); color:#fff; }
+.dvx-ud-btn.is-on { background:#4da3ff; border-color:#4da3ff; color:#0b1220; }
+.dvx-ud-btn--link { margin-top:8px; }
+.dvx-ud-chips { display:flex; flex-wrap:wrap; gap:8px; }
+.dvx-ud-chip { appearance:none; display:inline-flex; align-items:center; gap:8px; background:var(--ud-card); border:1px solid var(--ud-line); color:var(--ud-text); font:inherit; font-size:13px; font-weight:500; padding:6px 12px; border-radius:999px; cursor:pointer; }
+.dvx-ud-chip[aria-pressed="false"] { opacity:.45; }
+.dvx-ud-chip:hover { border-color:rgba(77,163,255,.35); }
+.dvx-ud-dot { display:inline-block; width:10px; height:10px; border-radius:50%; flex:0 0 10px; }
+
+/* Widget grid: two columns on desktop and tablet, one on a phone */
+.dvx-ud-wgrid { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; align-items:stretch; }
+.dvx-ud-w { container-type:inline-size; container-name:dvxw; display:flex; flex-direction:column; background:var(--ud-card); border:1px solid var(--ud-line); border-radius:12px; box-shadow:0 1px 2px rgba(0,0,0,.28); min-width:0; }
+.dvx-ud-w--2 { grid-column:span 2; }
+.dvx-ud-w-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 20px; border-bottom:1px solid var(--ud-line); min-width:0; }
+.dvx-ud-w-title { display:flex; align-items:center; gap:8px; margin:0; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ud-title); min-width:0; overflow-wrap:anywhere; }
+.dvx-ud-w-body { padding:20px; display:flex; flex-direction:column; gap:12px; flex:1 1 auto; min-width:0; }
+.dvx-ud-w-sub { font-size:12px; color:var(--ud-muted); }
+.dvx-ud-link { font-size:13px; font-weight:600; color:#4da3ff; text-decoration:none; white-space:nowrap; }
+.dvx-ud-link:hover { text-decoration:underline; }
+.dvx-ud-link-btn { appearance:none; background:none; border:0; padding:0; color:#4da3ff; font:inherit; font-size:13px; font-weight:600; cursor:pointer; align-self:flex-start; }
+.dvx-ud-link-btn:hover { text-decoration:underline; }
+
+/* Edit mode */
+.dvx-ud-wgrid.is-editing .dvx-ud-w { outline:2px dashed rgba(77,163,255,.4); outline-offset:3px; cursor:grab; }
+.dvx-ud-w.is-drag { opacity:.4; }
+.dvx-ud-w.is-over { outline-color:#4da3ff; background:var(--ud-raise); }
+.dvx-ud-w-ctl { display:flex; align-items:center; gap:4px; flex:0 0 auto; }
+.dvx-ud-w-btn { appearance:none; width:28px; height:28px; display:inline-flex; align-items:center; justify-content:center; background:var(--ud-raise); border:1px solid rgba(255,255,255,.14); color:var(--ud-text); border-radius:8px; cursor:pointer; font-size:14px; line-height:1; padding:0; }
+.dvx-ud-w-btn:hover:not(:disabled) { border-color:rgba(77,163,255,.5); color:#fff; }
+.dvx-ud-w-btn:disabled { opacity:.35; cursor:default; }
+.dvx-ud-w-btn:last-child { color:#f87171; }
+.dvx-ud-ico { pointer-events:none; }
+/* The plus cell that closes the grid in edit mode */
+.dvx-ud-addtile { appearance:none; grid-column:span 1; min-height:150px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:transparent; border:2px dashed rgba(77,163,255,.45); border-radius:12px; color:#4da3ff; font:inherit; font-size:13px; font-weight:600; cursor:pointer; padding:16px; transition:background .15s ease, border-color .15s ease; }
+.dvx-ud-addtile:hover, .dvx-ud-addtile:focus-visible { background:rgba(77,163,255,.08); border-color:#4da3ff; outline:none; }
+.dvx-ud-addtile-plus { width:44px; height:44px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; background:rgba(77,163,255,.14); font-size:28px; font-weight:400; line-height:1; }
+.dvx-ud-addtile-text { color:var(--ud-sub); }
+.dvx-ud-pop-back { position:fixed; inset:0; z-index:100000; background:rgba(5,8,12,.62); display:flex; align-items:center; justify-content:center; padding:48px 24px; }
+.dvx-ud-pop { width:min(420px, 100%); max-height:100%; overflow:auto; scrollbar-width:thin; scrollbar-color:#3a4352 transparent; background:#161a22; border:1px solid rgba(255,255,255,.14); border-radius:12px; box-shadow:0 24px 60px rgba(0,0,0,.55); padding:16px 20px 20px; display:flex; flex-direction:column; gap:12px; color:#e4e8ee; font-size:14px; }
+.dvx-ud-pop-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.dvx-ud-pop-head strong { font-size:15px; color:#f1f4f8; }
+.dvx-ud-pop-list { display:flex; flex-direction:column; gap:6px; }
+.dvx-ud-pop-group { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#9ca3af; }
+.dvx-ud-pop-group:first-child { margin-top:0; }
+.dvx-ud-pop-item { appearance:none; text-align:left; background:#1e242e; border:1px solid rgba(255,255,255,.1); color:#e4e8ee; font:inherit; font-size:14px; font-weight:500; padding:10px 14px; border-radius:8px; cursor:pointer; }
+.dvx-ud-pop-item:hover, .dvx-ud-pop-item:focus-visible { border-color:#4da3ff; background:rgba(77,163,255,.1); outline:none; color:#fff; }
+
+/* Stat widgets (numbers sized by the widget's own width) */
+.dvx-ud-stat-row { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.dvx-ud-stat-big { font-size:clamp(24px, 9cqi, 34px); font-weight:700; color:var(--ud-title); line-height:1.15; overflow-wrap:anywhere; }
+.dvx-ud-stat-sub { font-size:12px; color:var(--ud-muted); }
+.dvx-ud-delta { font-size:12px; font-weight:600; }
+.dvx-ud-delta--up { color:#ff64b4; } .dvx-ud-delta--down { color:var(--ud-good); } .dvx-ud-delta--flat { color:var(--ud-muted); }
+.dvx-ud-tag { align-self:flex-start; font-size:12px; font-weight:600; padding:2px 10px; border-radius:999px; background:var(--ud-raise); border:1px solid var(--ud-line); color:var(--ud-sub); }
+.dvx-ud-tag--good { background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.22); color:#4ade80; }
+.dvx-ud-tag--bad { background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.22); color:#f87171; }
+.dvx-ud-meter, .dvx-ub-meter-bar { height:8px; background:#0f1318; border-radius:999px; overflow:hidden; border:1px solid var(--ud-line); }
+.dvx-ud-meter > span, .dvx-ub-meter-bar > span { display:block; height:100%; border-radius:999px; background:var(--ud-accent); transition:width .3s ease; }
+.dvx-ud-meter--warn > span, .dvx-ub-meter--warn .dvx-ub-meter-bar > span { background:var(--ud-warn); }
+.dvx-ud-meter--limit > span, .dvx-ub-meter--limit .dvx-ub-meter-bar > span { background:var(--ud-bad); }
+.dvx-ud-split { display:flex; height:8px; border-radius:999px; overflow:hidden; background:#0f1318; border:1px solid var(--ud-line); }
+.dvx-ud-split > span:first-child { background:#4da3ff; } .dvx-ud-split > span:last-child { background:#ff64b4; }
+@container dvxw (min-width: 460px) {
+	.dvx-ud-meter, .dvx-ud-split { max-width:420px; }
+}
+
+/* Plugin key numbers */
+.dvx-ud-kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap:16px; }
+.dvx-ud-kpi { display:flex; flex-direction:column; gap:4px; min-width:0; }
+.dvx-ud-kpi-label { font-size:12px; font-weight:500; color:var(--ud-sub); }
+.dvx-ud-kpi .dvx-ud-stat-big { font-size:clamp(22px, 7cqi, 30px); }
+.dvx-ud-kpi--warn .dvx-ud-stat-big { color:#ffc9e5; } .dvx-ud-kpi--bad .dvx-ud-stat-big { color:#f87171; }
+.dvx-ud-spark { width:100%; height:26px; display:block; margin-top:4px; }
+
+/* Gauge */
+.dvx-ud-gauge { display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+.dvx-ud-gauge-svg { width:clamp(84px, 30cqi, 132px); height:auto; flex:0 0 auto; }
+.dvx-ud-gauge-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.dvx-ud-gauge-text strong { font-size:clamp(24px, 9cqi, 34px); color:var(--ud-title); line-height:1.1; }
+.dvx-ud-gauge-text span { font-size:12px; color:var(--ud-muted); }
+
+/* Attention, facts, setup */
+.dvx-ud-attn { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:12px; }
+.dvx-ud-attn-item { display:flex; align-items:flex-start; gap:10px; font-size:13px; }
+.dvx-ud-attn-item .dvx-ud-dot { margin-top:5px; }
+.dvx-ud-attn-text { flex:1 1 0; min-width:0; overflow-wrap:anywhere; }
+.dvx-ud-facts-list { display:flex; flex-direction:column; gap:12px; }
+.dvx-ud-fact-row { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:13px; }
+.dvx-ud-fact-row > span { color:var(--ud-sub); }
+.dvx-ud-fact-val { font-weight:600; padding:2px 10px; border-radius:999px; background:var(--ud-raise); border:1px solid var(--ud-line); font-size:12px; color:var(--ud-sub); white-space:nowrap; }
+.dvx-ud-fact-val--ok { background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.22); color:#4ade80; }
+.dvx-ud-fact-val--warn { background:rgba(255,100,180,.12); border-color:rgba(255,100,180,.22); color:#ffc9e5; }
+.dvx-ud-setup { margin:0; font-size:13px; color:var(--ud-sub); }
+
+/* Chart */
+.dvx-ud-chartwrap { position:relative; min-width:0; }
+.dvx-ud-svgwrap { width:100%; min-width:0; }
+.dvx-ud-svg { display:block; max-width:100%; }
+.dvx-ud-grid-line { stroke:rgba(255,255,255,.07); stroke-width:1; }
+.dvx-ud-axis { fill:var(--ud-muted); font-size:11px; }
+.dvx-ud-hit:hover { fill:rgba(255,255,255,.04); }
+.dvx-ud-donut { width:min(220px, 70cqi); height:auto; display:block; margin:0 auto; }
+.dvx-ud-donut-big { fill:var(--ud-title); font-size:20px; font-weight:700; }
+.dvx-ud-tip { position:absolute; z-index:5; pointer-events:none; background:#0f1318; border:1px solid rgba(255,255,255,.14); border-radius:8px; padding:8px 12px; font-size:12px; color:var(--ud-text); box-shadow:0 8px 24px rgba(0,0,0,.45); min-width:140px; }
+.dvx-ud-tip[hidden] { display:none; }
+.dvx-ud-tip strong { display:block; margin-bottom:4px; color:var(--ud-title); }
+.dvx-ud-tip-row { display:flex; align-items:center; gap:8px; }
+.dvx-ud-tip-total { margin-top:4px; padding-top:4px; border-top:1px solid var(--ud-line); color:var(--ud-sub); }
+.dvx-ud-legend { list-style:none; margin:4px 0 0; padding:0; display:flex; flex-wrap:wrap; gap:8px 24px; }
+.dvx-ud-legend li { display:flex; align-items:center; gap:8px; font-size:13px; min-width:0; }
+.dvx-ud-legend-name { font-weight:600; }
+.dvx-ud-legend-val { color:var(--ud-muted); font-size:12px; }
+
+/* Lists: one column in a narrow widget, two side by side in a wide one */
+.dvx-ud-leader { display:flex; flex-direction:column; gap:16px; }
+.dvx-ud-leader-row { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+.dvx-ud-leader-name { display:flex; align-items:center; gap:8px; font-weight:600; font-size:14px; }
+.dvx-ud-leader-bar { height:8px; background:#0f1318; border-radius:999px; overflow:hidden; border:1px solid var(--ud-line); }
+.dvx-ud-leader-bar > span { display:block; height:100%; border-radius:999px; }
+.dvx-ud-leader-nums { display:flex; flex-wrap:wrap; gap:4px 16px; font-size:12px; color:var(--ud-muted); }
+.dvx-ud-leader-nums strong { color:var(--ud-title); margin-left:auto; font-size:13px; }
+.dvx-ud-list { display:flex; flex-direction:column; }
+.dvx-ud-list-row { display:flex; justify-content:space-between; gap:16px; padding:10px 0; min-width:0; }
+.dvx-ud-list-row + .dvx-ud-list-row { border-top:1px solid var(--ud-line); }
+.dvx-ud-list-main, .dvx-ud-list-side { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.dvx-ud-list-side { text-align:right; flex:0 0 auto; }
+.dvx-ud-list-main strong { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; overflow-wrap:anywhere; }
+.dvx-ud-list-main small, .dvx-ud-list-side small { font-size:12px; color:var(--ud-muted); }
+.dvx-ud-list-side strong { font-size:14px; color:var(--ud-title); }
+.dvx-ud-budgets { display:flex; flex-direction:column; gap:16px; }
+.dvx-ud-budget { display:flex; flex-direction:column; gap:6px; min-width:0; }
+.dvx-ud-budget-head { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; }
+.dvx-ud-budget-head small { margin-left:auto; color:var(--ud-muted); font-size:12px; }
+.dvx-ud-budget-line { font-size:12px; color:var(--ud-muted); }
+.dvx-ud-facts { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap:16px; }
+.dvx-ud-fact { display:flex; flex-direction:column; gap:2px; }
+.dvx-ud-fact span { font-size:12px; font-weight:500; color:var(--ud-sub); }
+.dvx-ud-fact strong { font-size:15px; color:var(--ud-title); }
+@container dvxw (min-width: 520px) {
+	.dvx-ud-leader { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 32px; }
+	.dvx-ud-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:32px; }
+	.dvx-ud-list-row:nth-child(2) { border-top:0; }
+	.dvx-ud-budgets { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px 32px; }
+	.dvx-ud-attn { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 32px; }
+}
+@container dvxw (max-width: 300px) {
+	.dvx-ud-w-head, .dvx-ud-w-body { padding-left:16px; padding-right:16px; }
+	.dvx-ud-list-row { flex-direction:column; gap:4px; }
+	.dvx-ud-list-side { text-align:left; }
+	.dvx-ud-leader-nums strong { margin-left:0; }
+	.dvx-ud-attn-item { flex-wrap:wrap; }
+}
+
+/* Budget screen */
+.dvx-ub-meter-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:8px; margin-bottom:6px; }
+.dvx-ub-meter-line strong { font-size:18px; color:var(--ud-title); }
+.dvx-ub-meter-line span { font-size:12px; color:var(--ud-muted); }
+.dvx-ub-meter { max-width:420px; }
+
+@media (max-width:600px) {
+	.dvx-ud-wgrid { grid-template-columns:minmax(0,1fr); }
+	.dvx-ud-w--2 { grid-column:span 1; }
+	.dvx-ud-toolbar, .dvx-ud-filters { gap:12px; }
+	.dvx-ud-control { width:100%; }
+	.dvx-ud-seg { width:100%; }
+	.dvx-ud-seg-btn { flex:1 1 auto; padding:6px 8px; }
+	.dvx-ud-btn { width:100%; justify-content:center; }
+	.dvx-ud-w-head, .dvx-ud-w-body { padding-left:16px; padding-right:16px; }
+}
+
+/* Per-request limits: two amounts side by side (logged in / logged out) */
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair { display:flex !important; flex-wrap:wrap !important; gap:16px 24px !important; align-items:flex-start !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-field { display:flex !important; flex-direction:column !important; align-items:flex-start !important; gap:6px !important; flex:0 1 180px !important; min-width:0 !important; margin:0 !important; padding:0 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-field > span { font-size:12px !important; font-weight:500 !important; color:#9ca3af !important; line-height:1.4 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-field > small { font-size:12px !important; color:#8b93a1 !important; line-height:1.4 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-field > input { width:100% !important; max-width:180px !important; }
+
+.dvx-ud-export { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.dvx-ud-export form { margin:0; }
+
+/* Budget screen: 16px between the child containers, no divider lines between options */
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-form, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-scope-panel { display:flex !important; flex-direction:column !important; gap:16px !important; margin:0 !important; padding:0 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-scope-panel[hidden] { display:none !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card { margin:0 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .form-table, html body.wp-admin:not(#dvx) .dvx-ub .form-table tbody, html body.wp-admin:not(#dvx) .dvx-ub .form-table tr, html body.wp-admin:not(#dvx) .dvx-ub .form-table th, html body.wp-admin:not(#dvx) .dvx-ub .form-table td { border:0 !important; border-bottom:0 !important; box-shadow:none !important; background-image:none !important; }
+
+/* Widget titles: keep their look when a plugin styles headings of its own */
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-w-title { color:#f1f4f8 !important; font-size:12px !important; font-weight:700 !important; letter-spacing:.06em !important; text-transform:uppercase !important; margin:0 !important; padding:0 !important; border:0 !important; background:none !important; line-height:1.4 !important; }
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-w-title::before, html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-w-title::after { content:none !important; display:none !important; }
+
+/* Branded scrollbars inside the dashboard windows */
+.dvx-ud-pop::-webkit-scrollbar, .dvx-ud-seg::-webkit-scrollbar { width:8px; height:8px; }
+.dvx-ud-pop::-webkit-scrollbar-track, .dvx-ud-seg::-webkit-scrollbar-track { background:transparent; }
+.dvx-ud-pop::-webkit-scrollbar-thumb, .dvx-ud-seg::-webkit-scrollbar-thumb { background:#3a4352; border-radius:999px; border:2px solid #161a22; }
+.dvx-ud-pop::-webkit-scrollbar-thumb:hover, .dvx-ud-seg::-webkit-scrollbar-thumb:hover { background:#4da3ff; }
+.dvx-ud-seg { scrollbar-width:thin; scrollbar-color:#3a4352 transparent; }
+
+/* Widget heights: a compact and a tall size, laid on small rows so neighbours line up */
+.dvx-ud-wgrid { grid-auto-rows:minmax(80px, auto); }
+.dvx-ud-w { position:relative; grid-row:span var(--r, 2); }
+.dvx-ud-w-body { overflow-wrap:anywhere; }
+.dvx-ud-grow { flex:1 1 auto; min-height:0; }
+.dvx-ud-toolbar { flex-direction:row; justify-content:flex-end; }
+.dvx-ud-toolbar > .dvx-ud-btn { align-self:auto; }
+
+/* Per-widget filters (shown when the widget is tall) */
+.dvx-ud-w-filters { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; padding:12px 20px; border-bottom:1px solid var(--ud-line); background:rgba(255,255,255,.02); min-width:0; }
+.dvx-ud-seg--sm .dvx-ud-seg-btn { padding:4px 10px; font-size:12px; }
+.dvx-ud-w-filters .dvx-ud-chips { gap:6px; }
+.dvx-ud-w-filters .dvx-ud-chip { padding:3px 10px; font-size:12px; }
+.dvx-ud-spark--big { height:56px; }
+
+/* Resize grips (edit mode): the right edge changes columns, the bottom edge changes height */
+.dvx-ud-rz { position:absolute; z-index:3; display:flex; align-items:center; justify-content:center; background:#1e242e; border:1px solid rgba(77,163,255,.6); border-radius:999px; touch-action:none; opacity:.9; transition:background .15s ease, border-color .15s ease; }
+.dvx-ud-rz::after { content:""; display:block; background:repeating-linear-gradient(currentColor 0 2px, transparent 2px 5px); color:#4da3ff; }
+.dvx-ud-rz:hover, .dvx-ud-rz:focus-visible { background:#4da3ff; outline:none; }
+.dvx-ud-rz:hover::after, .dvx-ud-rz:focus-visible::after { color:#0b1220; }
+.dvx-ud-rz--e { right:-8px; top:50%; width:14px; height:48px; margin-top:-24px; cursor:ew-resize; }
+.dvx-ud-rz--e::after { width:6px; height:20px; }
+.dvx-ud-rz--s { bottom:-8px; left:50%; width:48px; height:14px; margin-left:-24px; cursor:ns-resize; }
+.dvx-ud-rz--s::after { width:20px; height:6px; background:repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); }
+.dvx-ud-rz--se { right:-8px; bottom:-8px; width:20px; height:20px; cursor:nwse-resize; border-radius:6px; }
+.dvx-ud-rz--se::after { width:8px; height:8px; background:linear-gradient(135deg, transparent 50%, currentColor 50%); }
+.dvx-ud-w.is-resizing { outline-color:#4da3ff; }
+.dvx-ud-w.is-resizing::after { content:attr(data-hint); position:absolute; right:12px; bottom:12px; background:#0f1318; border:1px solid rgba(77,163,255,.6); color:#e4e8ee; font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; pointer-events:none; z-index:4; }
+
+@media (max-width:600px) {
+	.dvx-ud-wgrid { grid-auto-rows:auto; }
+	.dvx-ud-w { grid-row:auto; }
+	.dvx-ud-rz--e, .dvx-ud-rz--se { display:none; }
+	.dvx-ud-w-filters { padding:12px 16px; }
+	.dvx-ud-toolbar { justify-content:stretch; }
+	.dvx-ud-pop-back { padding:32px 16px; }
+}
+
+/* Size changes: the content softens while the widget changes shape, then shows the design for the new size */
+.dvx-ud-w-body { transition:filter .14s ease, opacity .14s ease; }
+.dvx-ud-w-body.is-morph { filter:blur(6px); opacity:.35; }
+.dvx-ud-w { transition:outline-color .15s ease; }
+
+/* Big numbers with the breakdown behind them: stacked when narrow, side by side when wide */
+.dvx-ud-hero { display:flex; flex-direction:column; gap:16px; min-width:0; }
+.dvx-ud-hero-main, .dvx-ud-hero-side { display:flex; flex-direction:column; gap:8px; min-width:0; }
+.dvx-ud-hero-main > .dvx-ud-tag { margin-top:4px; }
+.dvx-ud-leader--lite { gap:10px; }
+.dvx-ud-leader--lite .dvx-ud-leader-name { font-size:13px; }
+.dvx-ud-leader-name .dvx-ud-leader-val { margin-left:auto; color:var(--ud-title); font-size:13px; }
+@container dvxw (min-width: 520px) {
+	.dvx-ud-hero { flex-direction:row; align-items:flex-start; gap:32px; }
+	.dvx-ud-hero-main { flex:0 0 38%; }
+	.dvx-ud-hero-side { flex:1 1 0; }
+}
+
+/* Resize borders: no icons. The whole edge is the handle; the pointer changes shape and the edge lights up when it is close. */
+.dvx-ud-rz { background:transparent; border:0; border-radius:0; opacity:1; margin:0; transition:none; }
+.dvx-ud-rz::after { content:""; position:absolute; display:block; border-radius:999px; background:#4da3ff; opacity:0; box-shadow:0 0 10px rgba(77,163,255,.65); transition:opacity .12s ease; color:inherit; }
+.dvx-ud-rz:hover, .dvx-ud-rz:focus-visible { background:transparent; }
+.dvx-ud-rz:hover::after, .dvx-ud-rz:focus-visible::after, .dvx-ud-w.is-resizing .dvx-ud-rz::after { opacity:1; }
+.dvx-ud-rz--e { right:-8px; top:14px; bottom:14px; width:16px; height:auto; margin:0; cursor:ew-resize; }
+.dvx-ud-rz--e::after { right:6px; top:0; bottom:0; width:3px; height:auto; background:#4da3ff; }
+.dvx-ud-rz--s { bottom:-8px; left:14px; right:14px; width:auto; height:16px; margin:0; cursor:ns-resize; }
+.dvx-ud-rz--s::after { bottom:6px; left:0; right:0; height:3px; width:auto; background:#4da3ff; }
+.dvx-ud-rz--se { right:-8px; bottom:-8px; width:22px; height:22px; cursor:nwse-resize; border-radius:0; }
+.dvx-ud-rz--se::after { right:6px; bottom:6px; width:10px; height:10px; border-radius:3px; background:#4da3ff; }
+
+/* Two panels side by side when the widget is wide enough, stacked when it is not */
+.dvx-ud-cols2 { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; align-items:start; }
+.dvx-ud-col { display:flex; flex-direction:column; gap:12px; min-width:0; }
+@container dvxw (min-width: 560px) {
+	.dvx-ud-cols2 { grid-template-columns:minmax(0,1.6fr) minmax(0,1fr); gap:24px; }
+	.dvx-ud-cols2--even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center; }
+	.dvx-ud-facts-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px 32px; }
+}
+.dvx-ud-legend--col { flex-direction:column; flex-wrap:nowrap; gap:8px; }
+.dvx-ud-legend--col li { justify-content:space-between; }
+.dvx-ud-legend--col .dvx-ud-legend-name { margin-right:auto; }
+.dvx-ud-rank .dvx-ud-leader-name { flex-wrap:nowrap; }
+
+/* Tables (big widgets) */
+.dvx-ud-tablewrap { overflow-x:auto; scrollbar-width:thin; scrollbar-color:#3a4352 transparent; min-width:0; }
+.dvx-ud-table { width:100%; border-collapse:collapse; font-size:13px; }
+.dvx-ud-table th { text-align:left; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ud-sub); padding:0 12px 10px 0; border:0; background:none; white-space:nowrap; }
+.dvx-ud-table td { padding:10px 12px 10px 0; border:0; border-top:1px solid var(--ud-line); color:var(--ud-text); vertical-align:middle; background:none; }
+.dvx-ud-table .num { text-align:right; padding-right:0; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.dvx-ud-table td.num { color:var(--ud-title); font-weight:600; }
+.dvx-ud-cellname { display:inline-flex; align-items:center; gap:8px; font-weight:600; }
+@container dvxw (max-width: 520px) { .dvx-ud-table .lo { display:none; } }
+
+.dvx-ud-leader-name > span:not(.dvx-ud-dot):not(.dvx-ud-leader-val) { min-width:0; overflow-wrap:normal; word-break:normal; }
+.dvx-ud-leader-name .dvx-ud-leader-val { white-space:nowrap; flex:0 0 auto; }
+@container dvxw (min-width: 560px) { .dvx-ud-cols2 { grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); } }
+
+/* Sizing by content: a widget is as tall as what it shows (tall means more data, not empty space); side-by-side widgets share a row height */
+.dvx-ud-wgrid { grid-auto-rows:auto; }
+.dvx-ud-w { grid-row:auto; }
+.dvx-ud-w-body, .dvx-ud-attn-text, .dvx-ud-list-main strong { overflow-wrap:break-word; word-break:normal; }
+.dvx-ud-leader.dvx-ud-rank { display:flex; flex-direction:column; gap:12px; grid-template-columns:none; }
+.dvx-ud-cellname { white-space:nowrap; }
+.dvx-ud-donut { width:min(200px, 70cqi); max-width:100%; }
+.dvx-ud-col .dvx-ud-facts-list { display:flex; flex-direction:column; gap:10px; }
+.dvx-ud-fact-row > span { min-width:0; }
+.dvx-ud-cols2--side { align-items:center; }
+@container dvxw (min-width: 720px) { .dvx-ud-cols2--side { grid-template-columns:200px minmax(0,1fr); gap:32px; } }
+@container dvxw (min-width: 560px) { .dvx-ud-cols2--even { grid-template-columns:minmax(0,1fr) minmax(0,1fr); } }
+
+/* Cards are as tall as their content; the filter drop-down replaces long button rows in narrow widgets */
+.dvx-ud-wgrid { align-items:start; }
+.dvx-ud-sel { display:none; background:#0f1318; border:1px solid rgba(255,255,255,.14); color:#e4e8ee; border-radius:8px; padding:5px 28px 5px 10px; font:inherit; font-size:12px; font-weight:600; min-height:0; line-height:1.4; max-width:100%; }
+.dvx-ud-sel:focus { outline:2px solid rgba(77,163,255,.5); outline-offset:1px; }
+@container dvxw (max-width: 480px) {
+	.dvx-ud-segset.has-sel .dvx-ud-seg { display:none; }
+	.dvx-ud-segset.has-sel .dvx-ud-sel { display:block; }
+}
+@container dvxw (max-width: 640px) { .dvx-ud-table .lo { display:none; } }
+.dvx-ud-attn-item { flex-wrap:wrap; }
+.dvx-ud-col .dvx-ud-attn-item .dvx-ud-link { flex:0 0 calc(100% - 20px); margin-left:20px; }
+
+/* Fill the space: trends under every number, the table keeps its width beside the small donut */
+.dvx-ud-spark--big { height:64px; margin-top:auto; }
+.dvx-ud-hero-main .dvx-ud-spark { margin-top:12px; }
+.dvx-ud-brk { display:flex; flex-direction:column; gap:8px; min-width:0; }
+@container dvxw (min-width: 720px) { .dvx-ud-cols2.dvx-ud-cols2--side { grid-template-columns:200px minmax(0,1fr); gap:32px; } }
+@container dvxw (min-width: 560px) and (max-width: 719px) { .dvx-ud-cols2.dvx-ud-cols2--side { grid-template-columns:minmax(0,1fr); } }
+
+/* Table of blocks: columns share the width, numbers align right, nothing scrolls */
+.dvx-ud-tbl { display:flex; flex-direction:column; min-width:0; font-size:13px; }
+.dvx-ud-tr { display:flex; align-items:center; gap:16px; padding:10px 0; border-top:1px solid var(--ud-line); min-width:0; }
+.dvx-ud-tr--head { border-top:0; padding-top:0; padding-bottom:8px; }
+.dvx-ud-td { flex:1 1 0; min-width:0; color:var(--ud-text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dvx-ud-td--first { flex:2 1 0; font-weight:600; }
+.dvx-ud-td.num { text-align:right; color:var(--ud-title); font-weight:600; font-variant-numeric:tabular-nums; }
+.dvx-ud-tr--head .dvx-ud-td { font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ud-sub); }
+@container dvxw (max-width: 640px) { .dvx-ud-td.lo { display:none; } }
+.dvx-ud-td.wide { flex:2 1 0; }
+
+/* Resize from every side */
+.dvx-ud-rz--w { left:-8px; top:14px; bottom:14px; width:16px; height:auto; cursor:ew-resize; }
+.dvx-ud-rz--w::after { left:6px; top:0; bottom:0; width:3px; height:auto; }
+.dvx-ud-rz--n { top:-8px; left:14px; right:14px; width:auto; height:16px; cursor:ns-resize; }
+.dvx-ud-rz--n::after { top:6px; left:0; right:0; height:3px; width:auto; }
+.dvx-ud-rz--sw { left:-8px; bottom:-8px; width:22px; height:22px; cursor:nesw-resize; }
+.dvx-ud-rz--sw::after { left:6px; bottom:6px; width:10px; height:10px; border-radius:3px; }
+.dvx-ud-rz--ne { right:-8px; top:-8px; width:22px; height:22px; cursor:nesw-resize; }
+.dvx-ud-rz--ne::after { right:6px; top:6px; width:10px; height:10px; border-radius:3px; }
+.dvx-ud-rz--nw { left:-8px; top:-8px; width:22px; height:22px; cursor:nwse-resize; }
+.dvx-ud-rz--nw::after { left:6px; top:6px; width:10px; height:10px; border-radius:3px; }
+@media (max-width:600px) { .dvx-ud-rz--w, .dvx-ud-rz--sw, .dvx-ud-rz--ne, .dvx-ud-rz--nw { display:none; } }
+
+/* A dashboard sits straight on the page background: the widgets have their own borders, so the plugin's mother container, its border and its title bar are not drawn around them */
+html body.wp-admin:not(#dvx) .dvs-panel-shell:has(.dvx-ud):not(:has(.davix-tab-panel)):not(:has(.davix-vault-tab-panel)) { background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; border-radius:0 !important; }
+html body.wp-admin:not(#dvx) .dvs-panel-shell:has(.dvx-ud):not(:has(.davix-tab-panel)):not(:has(.davix-vault-tab-panel)) > .dvs-panel-header { display:none !important; }
+html body.wp-admin:not(#dvx) .dvs-panel-shell:has(.dvx-ud):not(:has(.davix-tab-panel)):not(:has(.davix-vault-tab-panel)) > .dvs-settings-stack,
+html body.wp-admin:not(#dvx) .dvs-panel-shell:has(.dvx-ud):not(:has(.davix-tab-panel)):not(:has(.davix-vault-tab-panel)) .dvs-settings-stack { padding:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; }
+
+/* Code example widget */
+.dvx-ud-code { position:relative; background:#0b0e13; border:1px solid var(--ud-line); border-radius:10px; min-width:0; }
+.dvx-ud-code pre { margin:0; padding:16px 72px 16px 16px; overflow-x:auto; font:13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color:#e4e8ee; white-space:pre; scrollbar-width:thin; scrollbar-color:#3a4352 transparent; background:none; border:0; }
+.dvx-ud-code code { font:inherit; background:none; color:inherit; padding:0; }
+.dvx-ud-code-copy { position:absolute; top:10px; right:10px; appearance:none; background:var(--ud-raise); border:1px solid rgba(255,255,255,.14); color:var(--ud-text); font:inherit; font-size:12px; font-weight:600; padding:4px 10px; border-radius:8px; cursor:pointer; }
+.dvx-ud-code-copy:hover { border-color:rgba(77,163,255,.5); color:#fff; }
+
+/* Widgets keep the column they were anchored to and later ones fill the gaps, so a resize pushes its neighbours instead of reshuffling everything */
+.dvx-ud-wgrid { grid-auto-flow:row dense; }
+.dvx-ud-w--2 { grid-column:1 / -1; }
+.dvx-ud-w--1 { grid-column:auto; }
+@media (max-width:600px) { .dvx-ud-w { grid-column:1 / -1 !important; } }
+
+/* Finished widget parts: tiles, centered ring, status bubbles and real buttons */
+.dvx-ud-kpis { gap:12px; }
+.dvx-ud-kpi { background:rgba(255,255,255,.03); border:1px solid var(--ud-line); border-radius:12px; padding:14px 16px; gap:6px; }
+.dvx-ud-kpi-label { font-size:12px; font-weight:600; letter-spacing:.02em; color:var(--ud-sub); }
+.dvx-ud-gauge { display:flex; align-items:center; gap:20px; flex-wrap:wrap; }
+.dvx-ud-ring { position:relative; width:clamp(96px, 30cqi, 140px); aspect-ratio:1; flex:0 0 auto; }
+.dvx-ud-ring .dvx-ud-gauge-svg { position:absolute; inset:0; width:100%; height:100%; }
+.dvx-ud-ring-num { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:clamp(24px, 8cqi, 36px); font-weight:700; color:var(--ud-title); line-height:1; }
+.dvx-ud-gauge-text { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; }
+.dvx-ud-gauge-text strong { font-size:16px; color:var(--ud-title); line-height:1.3; }
+.dvx-ud-pill { display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:999px; font-size:12px; font-weight:600; background:var(--ud-raise); border:1px solid var(--ud-line); color:var(--ud-sub); }
+.dvx-ud-pill--ok { background:rgba(34,197,94,.12); border-color:rgba(34,197,94,.24); color:#4ade80; }
+.dvx-ud-pill--warn { background:rgba(255,100,180,.12); border-color:rgba(255,100,180,.24); color:#ffc9e5; }
+.dvx-ud-pill--bad { background:rgba(239,68,68,.12); border-color:rgba(239,68,68,.24); color:#f87171; }
+.dvx-ud-attn { gap:10px; }
+.dvx-ud-attn-item { align-items:center; gap:12px; padding:10px 12px; background:rgba(255,255,255,.03); border:1px solid var(--ud-line); border-radius:12px; }
+.dvx-ud-attn-ico { flex:0 0 24px; width:24px; height:24px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:700; color:var(--tone, #4da3ff); background:color-mix(in srgb, var(--tone, #4da3ff) 16%, transparent); border:1px solid color-mix(in srgb, var(--tone, #4da3ff) 35%, transparent); }
+.dvx-ud-attn-item .dvx-ud-dot { display:none; }
+.dvx-ud-cta { appearance:none; display:inline-flex; align-items:center; justify-content:center; flex:0 0 auto; padding:5px 14px; border-radius:8px; border:1px solid rgba(77,163,255,.45); background:rgba(77,163,255,.12); color:#4da3ff; font:inherit; font-size:12px; font-weight:600; line-height:1.4; text-decoration:none; cursor:pointer; white-space:nowrap; transition:background .15s ease, border-color .15s ease, color .15s ease; }
+.dvx-ud-cta:hover, .dvx-ud-cta:focus-visible { background:#4da3ff; border-color:#4da3ff; color:#0b1220; outline:none; }
+.dvx-ud-col .dvx-ud-attn-item .dvx-ud-cta { margin-left:36px; }
+.dvx-ud-fact-row { padding:8px 12px; background:rgba(255,255,255,.03); border:1px solid var(--ud-line); border-radius:10px; }
+.dvx-ud-facts-list { gap:8px; }
+
+/* Brick layout: very small rows, every widget spans as many as its height needs */
+.dvx-ud-wgrid { grid-auto-rows:8px; row-gap:0; column-gap:16px; align-items:start; grid-auto-flow:row dense; }
+.dvx-ud-w, .dvx-ud-addtile { align-self:start; }
+.dvx-ud-addtile { min-height:150px; }
+@media (max-width:600px) { .dvx-ud-wgrid { grid-auto-rows:8px; } }
+
+/* Colour: each widget carries its plugin's colour as a soft glow and an accent line; status colours tint tiles and rows */
+.dvx-ud-w { --wc:#4da3ff; background:linear-gradient(180deg, color-mix(in srgb, var(--wc) 11%, transparent) 0, transparent 140px), var(--ud-card); border-color:color-mix(in srgb, var(--wc) 22%, rgba(255,255,255,.08)); }
+.dvx-ud-w::before { content:""; position:absolute; left:20px; right:20px; top:-1px; height:2px; border-radius:0 0 4px 4px; background:linear-gradient(90deg, var(--wc), color-mix(in srgb, var(--wc) 20%, transparent)); opacity:.9; pointer-events:none; }
+.dvx-ud-w-head { border-bottom-color:color-mix(in srgb, var(--wc) 16%, rgba(255,255,255,.06)); }
+.dvx-ud-w-title .dvx-ud-dot { box-shadow:0 0 10px currentColor; }
+.dvx-ud-stat-big { background:linear-gradient(90deg, #ffffff 30%, color-mix(in srgb, var(--wc) 70%, #ffffff)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; color:transparent; }
+.dvx-ud-kpi .dvx-ud-stat-big { background:linear-gradient(90deg, #ffffff 35%, color-mix(in srgb, var(--wc) 65%, #ffffff)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.dvx-ud-kpi { background:linear-gradient(135deg, color-mix(in srgb, var(--wc) 9%, transparent), rgba(255,255,255,.02)); border-color:color-mix(in srgb, var(--wc) 20%, rgba(255,255,255,.08)); }
+.dvx-ud-kpi--warn { background:linear-gradient(135deg, rgba(255,100,180,.16), rgba(255,100,180,.04)); border-color:rgba(255,100,180,.4); }
+.dvx-ud-kpi--bad { background:linear-gradient(135deg, rgba(239,68,68,.18), rgba(239,68,68,.04)); border-color:rgba(239,68,68,.45); }
+.dvx-ud-kpi--ok { background:linear-gradient(135deg, rgba(34,197,94,.14), rgba(34,197,94,.03)); border-color:rgba(34,197,94,.35); }
+.dvx-ud-kpi--warn .dvx-ud-stat-big { background:linear-gradient(90deg, #ffc9e5, #ff64b4); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.dvx-ud-kpi--bad .dvx-ud-stat-big { background:linear-gradient(90deg, #fecaca, #ef4444); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.dvx-ud-kpi--ok .dvx-ud-stat-big { background:linear-gradient(90deg, #bbf7d0, #22c55e); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.dvx-ud-attn-item { border-left:3px solid var(--tone, transparent); }
+.dvx-ud-attn-item--bad { background:linear-gradient(90deg, rgba(239,68,68,.14), rgba(239,68,68,.03)); border-color:rgba(239,68,68,.35); border-left-color:#ef4444; }
+.dvx-ud-attn-item--warn { background:linear-gradient(90deg, rgba(255,100,180,.14), rgba(255,100,180,.03)); border-color:rgba(255,100,180,.32); border-left-color:#ff64b4; }
+.dvx-ud-attn-item--info { background:linear-gradient(90deg, rgba(77,163,255,.12), rgba(77,163,255,.02)); border-color:rgba(77,163,255,.28); border-left-color:#4da3ff; }
+.dvx-ud-attn-item--setup { background:linear-gradient(90deg, rgba(255,100,180,.14), rgba(77,163,255,.04)); border-color:rgba(255,100,180,.32); border-left-color:#ff64b4; }
+.dvx-ud-fact-row { background:linear-gradient(90deg, color-mix(in srgb, var(--wc) 8%, transparent), rgba(255,255,255,.02)); }
+.dvx-ud-meter > span, .dvx-ub-meter-bar > span { background:linear-gradient(90deg, color-mix(in srgb, var(--wc) 70%, #4da3ff), var(--wc)); }
+.dvx-ud-meter--warn > span { background:linear-gradient(90deg, #ffc9e5, #ff64b4); }
+.dvx-ud-meter--limit > span { background:linear-gradient(90deg, #f87171, #ef4444); }
+.dvx-ud-ring-num { background:linear-gradient(180deg, #ffffff, color-mix(in srgb, var(--wc) 55%, #ffffff)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.dvx-ud-cta--primary { background:linear-gradient(135deg, #4da3ff, #ff64b4); border-color:transparent; color:#0b0d10; }
+.dvx-ud-cta--primary:hover, .dvx-ud-cta--primary:focus-visible { background:linear-gradient(135deg, #6bb4ff, #ff8cc8); color:#fff; }
+.dvx-ud-cta--lg { padding:9px 18px; font-size:13px; border-radius:10px; }
+.dvx-ud-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.dvx-ud-btn.is-on { background:linear-gradient(135deg, #4da3ff, #ff64b4); border-color:transparent; color:#0b0d10; }
+.dvx-ud-addtile-plus { background:linear-gradient(135deg, rgba(77,163,255,.3), rgba(255,100,180,.3)); }
+
+/* Primary buttons keep white text on the brand gradient (wins over the generic link colours) */
+html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta.dvx-ud-cta--primary, html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta.dvx-ud-cta--primary:hover { color:#0b0d10 !important; -webkit-text-fill-color:#0b0d10 !important; background:linear-gradient(135deg, #4da3ff, #ff64b4) !important; border-color:transparent !important; }
+html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta.dvx-ud-cta--primary:hover { filter:brightness(1.12); }
+
+/* One calm brand colour for every widget. Other colours appear only inside content: status capsules, status values, charts and meters. */
+.dvx-ud-w { --wc:#4da3ff !important; }
+.dvx-ud-kpi--warn, .dvx-ud-kpi--bad, .dvx-ud-kpi--ok { background:linear-gradient(135deg, rgba(77,163,255,.09), rgba(255,255,255,.02)) !important; border-color:rgba(77,163,255,.2) !important; }
+.dvx-ud-kpi--warn .dvx-ud-stat-big, .dvx-ud-kpi--bad .dvx-ud-stat-big, .dvx-ud-kpi--ok .dvx-ud-stat-big { background:linear-gradient(90deg, #ffffff 35%, #b3d7ff) !important; -webkit-background-clip:text !important; background-clip:text !important; -webkit-text-fill-color:transparent !important; }
+.dvx-ud-attn-item--bad, .dvx-ud-attn-item--warn, .dvx-ud-attn-item--info, .dvx-ud-attn-item--setup { background:rgba(255,255,255,.03) !important; border-color:rgba(255,255,255,.08) !important; }
+.dvx-ud-attn-item--bad { border-left-color:#ef4444 !important; } .dvx-ud-attn-item--warn { border-left-color:#ff64b4 !important; } .dvx-ud-attn-item--info, .dvx-ud-attn-item--setup { border-left-color:#4da3ff !important; }
+.dvx-ud-fact-row { background:rgba(255,255,255,.03) !important; }
+.dvx-ud-w-title .dvx-ud-dot { background:#4da3ff !important; }
+
+/* ── Finishing pass: balanced tiles, centred hero, no empty halves ───────────────────────────── */
+.dvx-ud-kpis { display:flex; flex-wrap:wrap; gap:12px; --per:var(--pn, 2); }
+.dvx-ud-kpi { flex:1 1 calc((100% - (var(--per) - 1) * 12px) / var(--per) - 0.5px); max-width:100%; box-sizing:border-box; }
+@container dvxw (min-width: 520px) { .dvx-ud-kpis { --per:var(--pw, 3); } }
+@container dvxw (max-width: 259px) { .dvx-ud-kpis { --per:1; } }
+
+/* Gauge widget: ring and caption centred together, the facts as one tidy list beside it */
+.dvx-ud-hero { display:flex; flex-direction:column; align-items:stretch; gap:20px; }
+.dvx-ud-hero-main { align-items:center; justify-content:center; }
+.dvx-ud-hero-main .dvx-ud-gauge { flex-direction:column; align-items:center; text-align:center; gap:14px; }
+.dvx-ud-hero-main .dvx-ud-gauge-text { align-items:center; }
+@container dvxw (min-width: 560px) {
+	.dvx-ud-hero { flex-direction:row; align-items:center; gap:32px; }
+	.dvx-ud-hero-main { flex:0 0 220px; }
+	.dvx-ud-hero-side { flex:1 1 0; justify-content:center; }
+}
+.dvx-ud-hero-side .dvx-ud-facts-list { display:flex; flex-direction:column; gap:8px; }
+.dvx-ud-hero-side .dvx-ud-fact-row { min-height:40px; }
+.dvx-ud-fact-row > span { flex:1 1 auto; }
+.dvx-ud-fact-val { flex:0 0 auto; white-space:nowrap; }
+
+/* Lists of attention items and facts use the whole width; a single item is never squeezed into half */
+.dvx-ud-attn { display:flex; flex-direction:column; gap:10px; }
+@container dvxw (min-width: 640px) {
+	.dvx-ud-w-body > .dvx-ud-attn, .dvx-ud-w-body > .dvx-ud-facts-list { display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:10px; }
+}
+.dvx-ud-attn-item { flex-wrap:nowrap; }
+.dvx-ud-attn-text { flex:1 1 0; line-height:1.45; }
+.dvx-ud-col .dvx-ud-attn-item { flex-wrap:wrap; }
+.dvx-ud-col .dvx-ud-attn-item .dvx-ud-cta { margin-left:36px; }
+@container dvxw (min-width: 520px) { .dvx-ud-w-body > .dvx-ud-facts-list { grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); } }
+
+/* Big plugin widget: two equal panels, content centred inside them, status underneath */
+.dvx-ud-cols2--panels { align-items:stretch; }
+.dvx-ud-panel { background:rgba(255,255,255,.025); border:1px solid var(--ud-line); border-radius:14px; padding:16px; display:flex; flex-direction:column; gap:12px; min-width:0; }
+.dvx-ud-cols2--panels > .dvx-ud-panel:only-child { grid-column:1 / -1; }
+.dvx-ud-panel .dvx-ud-chartwrap { flex:1 1 auto; display:flex; align-items:center; justify-content:center; }
+.dvx-ud-panel .dvx-ud-legend { justify-content:center; }
+.dvx-ud-w-body > .dvx-ud-w-sub:not(:first-child) { margin-top:4px; }
+.dvx-ud-chartwrap svg { max-width:100%; height:auto; }
+.dvx-ud-actions .dvx-ud-cta { flex:0 0 auto; }
+
+/* ── Widget colour: blue unless the user picked one (H2I: purple) ───────────────────────────── */
+.dvx-ud-w { --wcu:#4da3ff; --wc:var(--wcu) !important; }
+.dvx-ud-w-title .dvx-ud-dot { background:var(--wc) !important; box-shadow:0 0 10px var(--wc); }
+.dvx-ud-w::before { background:linear-gradient(90deg, var(--wc), color-mix(in srgb, var(--wc) 20%, transparent)) !important; }
+.dvx-ud-kpi--warn, .dvx-ud-kpi--bad, .dvx-ud-kpi--ok, .dvx-ud-kpi { background:linear-gradient(135deg, color-mix(in srgb, var(--wc) 10%, transparent), rgba(255,255,255,.02)) !important; border-color:color-mix(in srgb, var(--wc) 24%, rgba(255,255,255,.06)) !important; }
+.dvx-ud-kpi .dvx-ud-stat-big, .dvx-ud-kpi--warn .dvx-ud-stat-big, .dvx-ud-kpi--bad .dvx-ud-stat-big, .dvx-ud-kpi--ok .dvx-ud-stat-big { background:linear-gradient(90deg, #ffffff 35%, color-mix(in srgb, var(--wc) 45%, #ffffff)) !important; -webkit-background-clip:text !important; background-clip:text !important; -webkit-text-fill-color:transparent !important; }
+.dvx-ud-w-btn--color { padding:0; display:inline-flex; align-items:center; justify-content:center; }
+.dvx-ud-swatch { width:16px; height:16px; border-radius:50%; background:conic-gradient(from 200deg, #4da3ff, #ff64b4, #a855f7, #22c55e, #4da3ff); box-shadow:0 0 0 2px rgba(255,255,255,.18); }
+
+/* The colour popup */
+.dvx-ud-cp { width:min(420px, calc(100vw - 32px)); max-height:calc(100vh - 64px); overflow:auto; display:flex; flex-direction:column; gap:12px; scrollbar-width:thin; scrollbar-color:#3a4352 transparent; border:1px solid rgba(77,163,255,.28); background:linear-gradient(180deg, rgba(77,163,255,.10), transparent 120px), #161a22; box-shadow:0 24px 60px rgba(0,0,0,.55); }
+.dvx-ud-cp-title { display:flex; flex-direction:column; gap:2px; min-width:0; }
+.dvx-ud-cp-title strong { font-size:16px; color:#f1f4f8; }
+.dvx-ud-cp-title span { font-size:12px; color:#8b93a1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.dvx-ud-cp-hint { margin:0; font-size:13px; line-height:1.5; color:#9ca3af; }
+.dvx-ud-cp-preview { display:flex; align-items:center; gap:12px; padding:12px; border-radius:12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.08); }
+.dvx-ud-cp-chip { flex:0 0 44px; height:44px; border-radius:12px; box-shadow:0 0 0 2px rgba(255,255,255,.12), 0 6px 18px rgba(0,0,0,.35); }
+.dvx-ud-cp-name { font-weight:600; font-size:14px; color:#e4e8ee; letter-spacing:.02em; }
+.dvx-ud-cp-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(40px, 1fr)); gap:10px; }
+.dvx-ud-cp-sw { appearance:none; height:40px; border-radius:12px; border:2px solid transparent; box-shadow:0 0 0 1px rgba(255,255,255,.14) inset; cursor:pointer; transition:transform .12s ease, box-shadow .12s ease; }
+.dvx-ud-cp-sw:hover, .dvx-ud-cp-sw:focus-visible { transform:translateY(-2px); outline:none; box-shadow:0 0 0 1px rgba(255,255,255,.3) inset, 0 6px 14px rgba(0,0,0,.4); }
+.dvx-ud-cp-sw.is-on { border-color:#fff; box-shadow:0 0 0 3px rgba(77,163,255,.55); }
+.dvx-ud-cp-row { display:flex; align-items:center; gap:10px; }
+.dvx-ud-cp-native { appearance:none; width:44px; height:40px; padding:0; border:1px solid rgba(255,255,255,.14); border-radius:10px; background:none; cursor:pointer; flex:0 0 auto; }
+.dvx-ud-cp-native::-webkit-color-swatch-wrapper { padding:3px; } .dvx-ud-cp-native::-webkit-color-swatch { border:0; border-radius:7px; }
+.dvx-ud-cp-hex { flex:1 1 auto; min-width:0; height:40px; padding:0 12px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:#0f1319; color:#e4e8ee; font:600 14px ui-monospace, Menlo, Consolas, monospace; text-transform:uppercase; }
+.dvx-ud-cp-hex:focus { outline:none; border-color:#4da3ff; box-shadow:0 0 0 3px rgba(77,163,255,.25); }
+.dvx-ud-cp-foot { display:flex; justify-content:space-between; gap:10px; margin-top:4px; }
+.dvx-ud-cp-foot .dvx-ud-cta { padding:9px 20px; }
+.dvx-ud-cp-foot .dvx-ud-cta:disabled { opacity:.4; cursor:default; }
+@media (max-width:480px) { .dvx-ud-pop-back:has(.dvx-ud-cp) { align-items:flex-end; padding:0; } .dvx-ud-cp { width:100%; border-radius:18px 18px 0 0; max-height:85vh; } }
+html body.wp-admin:not(#dvx) .dvx-ud-cp input.dvx-ud-cp-hex { background:#0f1319 !important; color:#e4e8ee !important; border:1px solid rgba(255,255,255,.14) !important; height:40px; box-shadow:none; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp input.dvx-ud-cp-hex:focus { border-color:#4da3ff !important; box-shadow:0 0 0 3px rgba(77,163,255,.25) !important; }
+
+/* ── Compact colour popup (second version) ───────────────────────────────────────────────────── */
+.dvx-ud-cp { width:min(340px, calc(100vw - 32px)); gap:14px; padding:18px; }
+.dvx-ud-cp-preview { height:44px; border-radius:12px; box-shadow:0 0 0 1px rgba(255,255,255,.14) inset, 0 6px 18px rgba(0,0,0,.3); transition:background .15s ease; }
+.dvx-ud-cp-grid { display:flex; flex-wrap:wrap; gap:8px; }
+.dvx-ud-cp-sw { position:relative; flex:0 0 auto; width:28px; height:28px; border-radius:8px; border:2px solid transparent; box-shadow:0 0 0 1px rgba(255,255,255,.16) inset; }
+.dvx-ud-cp-sw.is-on { border-color:#fff; box-shadow:0 0 0 2px rgba(77,163,255,.6); }
+.dvx-ud-cp-plus { display:inline-flex; align-items:center; justify-content:center; background:rgba(255,255,255,.04) !important; border:1px dashed rgba(255,255,255,.35) !important; color:#e4e8ee; font-size:18px; line-height:1; padding:0; box-shadow:none; }
+.dvx-ud-cp-plus:hover { border-color:#4da3ff !important; color:#4da3ff; }
+.dvx-ud-cp-rm { position:absolute; top:-6px; right:-6px; width:16px; height:16px; border-radius:50%; background:#0b0d10; border:1px solid rgba(255,255,255,.3); color:#fff; font-size:11px; line-height:14px; text-align:center; display:none; }
+.dvx-ud-cp-sw.is-saved:hover .dvx-ud-cp-rm, .dvx-ud-cp-sw.is-saved:focus-visible .dvx-ud-cp-rm { display:block; }
+.dvx-ud-cp-panel { display:flex; flex-direction:column; gap:12px; }
+.dvx-ud-cp-panel[hidden], .dvx-ud-cp-foot[hidden] { display:none; }
+.dvx-ud-cp-area { position:relative; height:150px; border-radius:12px; cursor:crosshair; touch-action:none; box-shadow:0 0 0 1px rgba(255,255,255,.14) inset; }
+.dvx-ud-cp-dot { position:absolute; width:18px; height:18px; margin:-9px 0 0 -9px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.5); pointer-events:none; }
+.dvx-ud-cp-hue { position:relative; height:14px; border-radius:8px; cursor:pointer; touch-action:none; background:linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); box-shadow:0 0 0 1px rgba(255,255,255,.14) inset; }
+.dvx-ud-cp-thumb { position:absolute; top:50%; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; border:3px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.5); pointer-events:none; }
+.dvx-ud-cp-row { display:flex; align-items:center; gap:10px; }
+.dvx-ud-cp-row .dvx-ud-cp-chip { flex:0 0 36px; width:36px; height:36px; border-radius:10px; box-shadow:0 0 0 1px rgba(255,255,255,.18) inset; }
+.dvx-ud-cp-foot .dvx-ud-cta { padding:8px 18px; }
+
+/* The add-a-colour picker is its own popup above the first one; the plus sits exactly in the middle of its square */
+.dvx-ud-pop-back--top { z-index:100001; background:rgba(5,7,10,.55); }
+.dvx-ud-cp-sub { width:min(340px, calc(100vw - 32px)); }
+.dvx-ud-cp-title-text { font-size:16px; color:#f1f4f8; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp button.dvx-ud-cp-plus { display:grid !important; place-items:center; width:28px; height:28px; min-height:0 !important; padding:0 !important; margin:0; font:400 20px/1 system-ui, sans-serif; text-align:center; }
+.dvx-ud-cp-plus::before { content:none; }
+
+/* Slimmer picker, RGB/HSL/HEX inputs, dark text on the gradient buttons */
+.dvx-ud-cp-sub { padding:16px; gap:12px; }
+.dvx-ud-cp-area { height:104px; }
+.dvx-ud-cp-hue { height:8px; }
+.dvx-ud-cp-thumb { width:16px; height:16px; margin:-8px 0 0 -8px; border-width:2px; }
+.dvx-ud-cp-dot { width:16px; height:16px; margin:-8px 0 0 -8px; border-width:2px; }
+.dvx-ud-cp-row .dvx-ud-cp-chip { flex-basis:30px; width:30px; height:30px; border-radius:8px; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp input.dvx-ud-cp-hex, html body.wp-admin:not(#dvx) .dvx-ud-cp-num input { height:30px !important; min-height:0 !important; padding:0 10px !important; font-size:13px; }
+.dvx-ud-cp-modes { display:flex; gap:4px; padding:3px; border-radius:9px; background:rgba(255,255,255,.05); align-self:flex-start; }
+.dvx-ud-cp-mode { appearance:none; border:0; background:none; color:#9ca3af; font:600 11px/1 inherit; letter-spacing:.06em; padding:6px 12px; border-radius:7px; cursor:pointer; }
+.dvx-ud-cp-mode.is-on { background:rgba(77,163,255,.22); color:#fff; }
+.dvx-ud-cp-nums { gap:8px; }
+.dvx-ud-cp-nums[hidden], .dvx-ud-cp-row[hidden] { display:none; }
+.dvx-ud-cp-num { display:flex; flex-direction:column; gap:3px; flex:1 1 0; min-width:0; font-size:10px; font-weight:700; letter-spacing:.06em; color:#8b93a1; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp-num input { width:100%; background:#0f1319 !important; color:#e4e8ee !important; border:1px solid rgba(255,255,255,.14) !important; border-radius:8px; box-shadow:none; }
+.dvx-ud-cp-sub .dvx-ud-cp-foot .dvx-ud-cta, .dvx-ud-cp .dvx-ud-cp-foot .dvx-ud-cta { height:36px; padding:0 22px; font-size:13px; }
+html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta.dvx-ud-cta--primary, html body.wp-admin:not(#dvx) .dvx-ud-cp button.dvx-ud-cta.dvx-ud-cta--primary { color:#0b0d10 !important; -webkit-text-fill-color:#0b0d10 !important; font-weight:700; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp button.dvx-ud-cta.dvx-ud-cta--primary { background:linear-gradient(135deg, #4da3ff, #ff64b4) !important; border-color:transparent !important; }
+
+/* One slim line: colour chip, the values, and a small format drop-down on the right */
+.dvx-ud-cp-line { display:flex; align-items:center; gap:8px; }
+.dvx-ud-cp-fields { flex:1 1 auto; min-width:0; }
+.dvx-ud-cp-fields .dvx-ud-cp-row { gap:6px; }
+.dvx-ud-cp-num { flex-direction:row; align-items:center; gap:4px; }
+.dvx-ud-cp-num span { flex:0 0 auto; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp select.dvx-ud-cp-select { flex:0 0 auto; width:64px; height:30px !important; min-height:0 !important; padding:0 22px 0 8px !important; border-radius:8px; background-color:#0f1319 !important; color:#e4e8ee !important; border:1px solid rgba(255,255,255,.14) !important; font:700 11px/1 inherit; letter-spacing:.05em; box-shadow:none; cursor:pointer; }
+.dvx-ud-cp-sub { width:min(320px, calc(100vw - 32px)); padding:14px; gap:10px; }
+.dvx-ud-cp-sub .dvx-ud-pop-head { margin:0; }
+.dvx-ud-cp-area { height:92px; }
+.dvx-ud-cp-sub .dvx-ud-cp-foot .dvx-ud-cta { height:34px; }
+.dvx-ud-cp-line > .dvx-ud-cp-chip { flex:0 0 30px; width:30px; height:30px; border-radius:8px; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp-num input { padding:0 2px !important; text-align:center; -moz-appearance:textfield; appearance:textfield; }
+.dvx-ud-cp-num input::-webkit-outer-spin-button, .dvx-ud-cp-num input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+.dvx-ud-cp-num { font-size:9px; }
+
+/* Popups sit above every floating button of the admin and keep a margin from the screen edges on small screens */
+html body.wp-admin:not(#dvx) .dvx-ud-pop-back { z-index:2147483000; }
+html body.wp-admin:not(#dvx) .dvx-ud-pop-back--top { z-index:2147483001; }
+@media (max-width:480px) {
+	html body.wp-admin:not(#dvx) .dvx-ud-pop-back:has(.dvx-ud-cp) { align-items:center; padding:16px; }
+	.dvx-ud-cp, .dvx-ud-cp-sub { width:100%; max-width:360px; border-radius:16px; max-height:calc(100dvh - 32px); }
+}
+/* Widget header in Customize mode: the title keeps its width, the buttons wrap under it when it is tight */
+.dvx-ud-w-head { flex-wrap:wrap; row-gap:8px; }
+.dvx-ud-w-title { flex:1 1 120px; min-width:0; }
+.dvx-ud-w-ctl { margin-left:auto; flex:0 0 auto; }
+html body.wp-admin:not(#dvx) .dvx-ud-pop-back, html body.wp-admin:not(#dvx) .dvx-ud-pop-back--top { z-index:2147483647; }
+
+/* Phone fit: nothing in the colour popups may be wider than the popup */
+.dvx-ud-cp, .dvx-ud-cp-sub, .dvx-ud-cp * { box-sizing:border-box; }
+.dvx-ud-cp, .dvx-ud-cp-sub { overflow-x:hidden; }
+.dvx-ud-cp-line, .dvx-ud-cp-fields, .dvx-ud-cp-row, .dvx-ud-cp-panel, .dvx-ud-cp-foot { min-width:0; max-width:100%; }
+.dvx-ud-cp-foot .dvx-ud-cta { flex:1 1 0; min-width:0; padding:0 12px; }
+.dvx-ud-cp-foot { gap:10px; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp select.dvx-ud-cp-select { font-family:inherit; font-size:11px; font-weight:700; line-height:30px; text-align:left; width:62px; padding:0 18px 0 8px !important; text-indent:0; background-position:right 6px center; }
+.dvx-ud-cp-hex { width:100%; min-width:0; }
+
+/* Brand drop-down (replaces the native select) */
+.dvx-ud-dd { position:relative; flex:0 0 auto; }
+html body.wp-admin:not(#dvx) .dvx-ud-dd .dvx-ud-dd-btn { display:flex; align-items:center; justify-content:space-between; gap:6px; width:68px; height:30px; min-height:0; padding:0 8px 0 10px; border-radius:8px; border:1px solid rgba(255,255,255,.14); background:#0f1319; color:#e4e8ee; font:700 11px/1 inherit; font-family:inherit; letter-spacing:.06em; cursor:pointer; box-shadow:none; }
+html body.wp-admin:not(#dvx) .dvx-ud-dd .dvx-ud-dd-btn:hover, html body.wp-admin:not(#dvx) .dvx-ud-dd .dvx-ud-dd-btn[aria-expanded="true"], html body.wp-admin:not(#dvx) .dvx-ud-dd .dvx-ud-dd-btn:focus-visible { border-color:#4da3ff; outline:none; box-shadow:0 0 0 3px rgba(77,163,255,.2); }
+.dvx-ud-dd-caret { width:6px; height:6px; border-right:2px solid #8b93a1; border-bottom:2px solid #8b93a1; transform:rotate(45deg) translateY(-2px); transition:transform .15s ease; }
+.dvx-ud-dd-btn[aria-expanded="true"] .dvx-ud-dd-caret { transform:rotate(-135deg) translateY(-2px); }
+.dvx-ud-dd-menu { position:absolute; right:0; bottom:calc(100% + 6px); min-width:100%; margin:0; padding:4px; list-style:none; border-radius:10px; background:linear-gradient(180deg, rgba(77,163,255,.12), transparent 60px), #1a1f28; border:1px solid rgba(77,163,255,.35); box-shadow:0 12px 30px rgba(0,0,0,.55); z-index:5; }
+.dvx-ud-dd-menu[hidden] { display:none; }
+.dvx-ud-dd-opt { padding:7px 10px; border-radius:7px; font:700 11px/1 inherit; font-family:inherit; letter-spacing:.06em; color:#cdd3dc; cursor:pointer; }
+.dvx-ud-dd-opt:hover, .dvx-ud-dd-opt:focus { background:rgba(77,163,255,.16); color:#fff; outline:none; }
+.dvx-ud-dd-opt.is-on { background:linear-gradient(135deg, #4da3ff, #ff64b4); color:#0b0d10; }
+html body.wp-admin:not(#dvx) .dvx-ud-dd .dvx-ud-dd-btn { font-size:11px; font-weight:700; line-height:1; font-family:inherit; }
+html body.wp-admin:not(#dvx) .dvx-ud-dd-opt { font-size:11px; font-weight:700; line-height:1; font-family:inherit; padding:8px 10px; }
+.dvx-ud-dd-caret { flex:0 0 auto; width:5px; height:5px; margin-top:-2px; }
+
+/* RGB / HSL fields: no letters beside them (placeholders say which is which), so the numbers always fit */
+.dvx-ud-cp-num > span { display:none; }
+html body.wp-admin:not(#dvx) .dvx-ud-cp-num input { min-width:0; width:100%; }
+.dvx-ud-cp-num input::placeholder { font-size:10px; color:#6b7380; }
+/* The Done button that ends Customize mode: dark label on the brand gradient */
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn.is-on { color:#0b0d10 !important; -webkit-text-fill-color:#0b0d10 !important; font-weight:700; background:linear-gradient(135deg, #4da3ff, #ff64b4) !important; border-color:transparent !important; }
+
+/* ── Budget page: brand drop-downs, add / remove menus ─────────────────────────────────────── */
+html body.wp-admin:not(#dvx) .dvx-ub [hidden] { display:none !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd { position:relative; display:inline-block; width:100%; max-width:420px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-native { position:absolute !important; opacity:0 !important; pointer-events:none !important; width:1px !important; height:1px !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-btn { display:block; width:100%; text-align:left; cursor:pointer; padding:0 38px 0 14px; min-height:40px; line-height:40px; font:inherit; font-size:14px; color:#e4e8ee; background:#1e242e; border:1px solid rgba(255,255,255,.1); border-radius:10px; position:relative; transition:border-color .15s, box-shadow .15s; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-btn::after { content:""; position:absolute; right:15px; top:15px; width:7px; height:7px; border-right:2px solid #8b93a1; border-bottom:2px solid #8b93a1; transform:rotate(45deg); transition:transform .15s; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd.is-open .dvx-dd-btn::after { transform:rotate(-135deg); top:18px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-btn:hover { border-color:rgba(77,163,255,.5); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-btn:focus-visible, html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd.is-open .dvx-dd-btn { outline:0; border-color:#4da3ff; box-shadow:0 0 0 3px rgba(77,163,255,.22); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list { display:none; position:absolute; z-index:30; top:calc(100% + 6px); left:0; right:0; min-width:220px; max-height:260px; overflow:auto; margin:0; padding:6px; list-style:none; background:#1a2029; border:1px solid rgba(77,163,255,.35); border-radius:12px; box-shadow:0 14px 32px rgba(0,0,0,.45); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd.is-open > .dvx-dd-list, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-menu.is-open { display:block; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list li { margin:0; padding:9px 12px; border-radius:8px; cursor:pointer; color:#e4e8ee; font-size:13.5px; line-height:1.3; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list li:hover { background:rgba(77,163,255,.14); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list li.is-on { background:linear-gradient(90deg, rgba(77,163,255,.22), rgba(255,100,180,.16)); color:#fff; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list li.is-note { cursor:default; color:#8b93a1; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list li.is-note:hover { background:transparent; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-add { border-radius:10px !important; min-height:36px; padding:0 16px !important; font-weight:600; color:#4da3ff !important; background:rgba(77,163,255,.1) !important; border:1px solid rgba(77,163,255,.4) !important; cursor:pointer; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-add:hover, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-add[aria-expanded="true"] { background:linear-gradient(90deg, rgba(77,163,255,.25), rgba(255,100,180,.2)) !important; color:#fff !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-add.is-empty { opacity:.55; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x { flex:none; width:32px; height:32px; padding:0; line-height:28px; font-size:20px; text-align:center; cursor:pointer; color:#8b93a1; background:transparent; border:1px solid rgba(255,255,255,.1); border-radius:50%; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x:hover { color:#fff; border-color:#ff64b4; background:rgba(255,100,180,.16); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair { align-items:flex-start !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair .dvx-ub-x { margin-left:auto; align-self:center; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-addbar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; position:relative; margin-top:16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-plugins { display:flex; flex-direction:column; gap:16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-rules { display:flex; flex-direction:column; gap:16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-rules .dvs-settings-card-head .dvx-ub-add { position:relative; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card-head { position:relative; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card-head .dvx-ub-menu { left:auto; right:0; width:260px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-note { display:block !important; margin:0 !important; font-size:13px !important; line-height:1.5 !important; color:#9ca3af !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-addbar .dvx-ub-note { display:inline !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card, html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card-body { overflow:visible !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list { max-height:min(260px, 50vh); }
+@media (max-width:600px) { html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair .dvx-ub-x { margin-left:0; } html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card-head .dvx-ub-menu { width:min(260px, 80vw); } }
+
+/* ── Budget page, round 2: child containers, remove buttons like the Snippets conditions, menus that flip ── */
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-anchor { position:relative; display:inline-block; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-anchor .dvx-dd-list { top:calc(100% + 6px); left:0; right:auto; width:max-content; min-width:240px; max-width:min(380px, 86vw); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-anchor--end .dvx-dd-list { left:auto; right:0; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list.is-up { top:auto !important; bottom:calc(100% + 6px) !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list::-webkit-scrollbar { width:8px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list::-webkit-scrollbar-thumb { background:rgba(77,163,255,.4); border-radius:8px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvs-settings-card-head .dvx-ub-menu { width:max-content; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-plugins { margin-top:16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child { background:#12161d; border:1px solid rgba(255,255,255,.08); border-radius:12px; overflow:visible; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.07); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child-head h4 { margin:0; font-size:14px; font-weight:600; color:#f1f4f8; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child-body { padding:8px 16px 16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x { width:34px; height:34px; min-height:34px; padding:0; display:inline-flex; align-items:center; justify-content:center; font-size:18px; line-height:1; color:#f87171; background:rgba(239,68,68,.08); border:0; border-radius:6px; cursor:pointer; flex:none; transition:background .15s; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x:hover, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x:focus-visible { color:#fca5a5; background:rgba(239,68,68,.18); border:0; outline:0; box-shadow:0 0 0 2px rgba(239,68,68,.3); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req > td { position:relative; padding-right:48px !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair .dvx-ub-x { position:absolute; right:0; top:22px; margin:0; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req { border-top:1px solid rgba(255,255,255,.06); }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child .form-table tr:first-child.dvx-ub-req { border-top:0; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-addbar { margin-top:16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list { box-sizing:border-box; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child .form-table, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child .form-table tbody, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child .form-table tr, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child .form-table th, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-child .form-table td { background:transparent !important; }
+
+/* ── Budget page, round 3: request rows as a grid (fields + remove never collide), fixed menus ── */
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req > td { container-type:inline-size; padding-right:0 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair { display:grid !important; grid-template-columns:repeat(2, minmax(0, 220px)) 34px !important; justify-content:start; gap:12px 16px !important; align-items:start !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair-field { flex:none !important; min-width:0 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair-field > input { width:100% !important; max-width:none !important; box-sizing:border-box; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair .dvx-ub-x { position:static !important; grid-column:3; grid-row:1; align-self:start; margin:22px 0 0 !important; }
+@container (max-width: 520px) {
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair { grid-template-columns:minmax(0, 300px) 34px !important; }
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair .dvx-ub-x { grid-column:2; grid-row:1; }
+}
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-dd-list { position:fixed; z-index:100000; }
+
+/* ── Budget page, round 4: each request is a black card; the remove strip is as tall as the card ── */
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-reqs { display:flex; flex-direction:column; gap:12px; margin-top:8px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req { display:flex !important; align-items:stretch; background:#0a0c10 !important; border:1px solid rgba(255,255,255,.08); border-radius:10px; overflow:hidden; container-type:inline-size; padding:0 !important; border-top:1px solid rgba(255,255,255,.08) !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req[hidden] { display:none !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-main { flex:1 1 auto; min-width:0; display:grid; grid-template-columns:minmax(120px, 30%) minmax(0, 1fr); gap:12px 20px; align-items:start; padding:16px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-label { font-weight:600; color:#f1f4f8; padding-top:22px; line-height:1.35; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair { display:grid !important; grid-template-columns:repeat(2, minmax(0, 1fr)) !important; gap:12px 16px !important; align-items:start !important; justify-content:stretch; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair-field { flex:none !important; min-width:0 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair-field > input { width:100% !important; max-width:none !important; box-sizing:border-box; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x.dvx-ub-x--bar { position:static !important; width:48px; height:auto !important; min-height:0; align-self:stretch; margin:0 !important; border-radius:0; border-left:1px solid rgba(239,68,68,.25); background:rgba(239,68,68,.1); font-size:20px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x.dvx-ub-x--bar:hover, html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x.dvx-ub-x--bar:focus-visible { background:rgba(239,68,68,.24); box-shadow:inset 0 0 0 2px rgba(239,68,68,.35); }
+@container (max-width: 560px) {
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-main { grid-template-columns:minmax(0, 1fr); }
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-label { padding-top:0; }
+}
+@container (max-width: 360px) {
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair { grid-template-columns:minmax(0, 1fr) !important; }
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-x.dvx-ub-x--bar { width:40px; }
+}
+
+/* ── Budget page, round 5: smaller labels, hint marks, remove strip on top on small screens ── */
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-reqs { container-type:inline-size; container-name:dvxreqs; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req { container-type:normal !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-label { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; font-weight:600; line-height:1.3; padding-top:24px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-label label { font-size:13px; font-weight:600; color:#f1f4f8; margin:0; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-field { display:flex; flex-direction:column; align-items:stretch; gap:6px; min-width:0; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-cap { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:11.5px !important; font-weight:500 !important; color:#9ca3af !important; line-height:1.3 !important; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-pair-cap label { font-size:11.5px; font-weight:500; color:#9ca3af; margin:0; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair-field > input { font-size:13px; min-height:38px; }
+html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair-field > small { font-size:11px !important; }
+@container dvxreqs (max-width: 560px) {
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req { flex-direction:column; }
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-x.dvx-ub-x--bar { order:-1; width:100% !important; height:36px !important; min-height:36px; align-self:stretch; border-left:0; border-bottom:1px solid rgba(239,68,68,.25); }
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-main { grid-template-columns:minmax(0, 1fr) !important; padding:12px 14px 14px; }
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req-label { padding-top:0; }
+}
+@container dvxreqs (max-width: 340px) {
+  html body.wp-admin:not(#dvx) .dvx-ub .dvx-ub-req .dvx-ub-pair { grid-template-columns:minmax(0, 1fr) !important; }
+}
+
+/* Lists: long addresses wrap inside the row, the value stays on the right; two columns are two clean cells */
+.dvx-ud-list-main { flex:1 1 0; min-width:0; }
+.dvx-ud-list-side { flex:0 0 auto; align-items:flex-end; }
+.dvx-ud-list-main strong { display:block; min-width:0; overflow-wrap:anywhere; word-break:break-word; }
+.dvx-ud-list-main strong a { display:inline; overflow-wrap:anywhere; word-break:break-word; }
+.dvx-ud-list-row { align-items:flex-start; }
+@container dvxw (min-width: 560px) {
+	.dvx-ud-list { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:0 32px; }
+	.dvx-ud-list-row, .dvx-ud-list-row + .dvx-ud-list-row, .dvx-ud-list-row:nth-child(2) { border-top:0; border-bottom:1px solid var(--ud-line); }
+}
+/* The plus of "Add a widget" is drawn, so it sits exactly in the middle of its circle */
+.dvx-ud-addtile-plus { position:relative; font-size:0 !important; }
+.dvx-ud-addtile-plus * { font-size:0 !important; }
+.dvx-ud-addtile-plus::before, .dvx-ud-addtile-plus::after { content:""; position:absolute; left:50%; top:50%; background:#4da3ff; border-radius:2px; transform:translate(-50%, -50%); }
+.dvx-ud-addtile-plus::before { width:18px; height:2.5px; }
+.dvx-ud-addtile-plus::after { width:2.5px; height:18px; }
+
+/* Customize toolbar: Save, Cancel, Export, Default */
+.dvx-ud-toolbar { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+.dvx-ud-toolbar .dvx-ud-btn { height:36px; padding:0 18px; }
+
+/* Cancel looks like a way out, Save like the way forward */
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn.dvx-ud-btn--cancel { color:#ff6b6b !important; -webkit-text-fill-color:#ff6b6b !important; background:rgba(239,68,68,.10) !important; border:1px solid rgba(239,68,68,.55) !important; }
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn.dvx-ud-btn--cancel:hover, html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn.dvx-ud-btn--cancel:focus-visible { background:#ef4444 !important; border-color:#ef4444 !important; color:#fff !important; -webkit-text-fill-color:#fff !important; outline:none; }
+
+/* Notifications: rows of addresses, the bot token box, test buttons */
+.dvx-ub-rows { display:flex; flex-direction:column; gap:8px; align-items:flex-start; }
+.dvx-ub-row { display:flex; align-items:center; gap:8px; width:100%; max-width:520px; }
+.dvx-ub-row input { flex:1 1 auto; min-width:0; }
+.dvx-ub-row-x { appearance:none; flex:0 0 auto; width:34px; height:34px; border-radius:9px; border:1px solid rgba(239,68,68,.4); background:rgba(239,68,68,.08); color:#ff6b6b; font-size:18px; line-height:1; cursor:pointer; }
+.dvx-ub-row-x:hover { background:#ef4444; color:#fff; }
+.dvx-ub-row-add { appearance:none; height:34px; padding:0 16px; border-radius:9px; border:1px dashed rgba(77,163,255,.55); background:rgba(77,163,255,.08); color:#4da3ff; font-weight:700; cursor:pointer; }
+.dvx-ub-row-add:hover { background:rgba(77,163,255,.2); }
+.dvx-ub-dot { flex:0 0 12px; width:12px; height:12px; border-radius:50%; background:#475569; box-shadow:0 0 0 3px rgba(255,255,255,.06); }
+.dvx-ub-dot.is-set { background:#4da3ff; } .dvx-ub-dot.is-ok { background:#22c55e; box-shadow:0 0 10px #22c55e; } .dvx-ub-dot.is-bad { background:#ef4444; box-shadow:0 0 10px #ef4444; }
+.dvx-ub-tests { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+.dvx-ub-test-out { font-size:13px; color:#9ca3af; } .dvx-ub-test-out.is-ok { color:#4ade80; } .dvx-ub-test-out.is-bad { color:#ff6b6b; }
+
+.dvx-ub-lines { display:block; width:100%; max-width:520px; min-height:64px; resize:vertical; line-height:1.6; font-family:inherit; }
+
+.dvx-ub-secret { display:flex; align-items:center; gap:10px; flex-wrap:nowrap; max-width:560px; }
+.dvx-ub-secret input { flex:1 1 auto; min-width:0; }
+@media (max-width:480px) { .dvx-ub-secret { flex-wrap:wrap; } }
+html body .davix-admin .davix-credential-callout.dvx-ub-secret { display:flex !important; flex-wrap:nowrap !important; align-items:center; gap:10px; }
+html body .davix-admin .davix-credential-callout.dvx-ub-secret > input, html body .davix-admin .davix-credential-callout.dvx-ub-secret > .davix-secret-wrap { flex:1 1 0; min-width:0; }
+html body .davix-admin .davix-credential-callout.dvx-ub-secret > .dvx-ub-dot { flex:0 0 12px; }
+@media (max-width:480px) { html body .davix-admin .davix-credential-callout.dvx-ub-secret { flex-wrap:wrap !important; } }
+html body .davix-admin .davix-credential-callout.dvx-ub-secret input, html body .davix-admin .davix-credential-callout.dvx-ub-secret input[type="password"], html body .davix-admin .davix-credential-callout.dvx-ub-secret input[type="text"] { color:#e4e8ee !important; -webkit-text-fill-color:#e4e8ee !important; caret-color:#e4e8ee; }
+html body .davix-admin .davix-credential-callout.dvx-ub-secret input::placeholder { color:#8b93a1 !important; -webkit-text-fill-color:#8b93a1 !important; opacity:1; }
+
+/* Hover and focus of every button-like link: dark text on the blue fill, always readable */
+html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta:hover, html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta:focus-visible,
+html body.wp-admin:not(#dvx) .dvx-ud button.dvx-ud-cta:hover, html body.wp-admin:not(#dvx) .dvx-ud button.dvx-ud-cta:focus-visible,
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn:hover:not(.dvx-ud-btn--cancel):not(.is-on),
+html body.wp-admin:not(#dvx) .dvx-ub-row-add:hover, html body.wp-admin:not(#dvx) .dvx-ub-test:hover { color:#0b0d10 !important; -webkit-text-fill-color:#0b0d10 !important; }
+html body.wp-admin:not(#dvx) .dvx-ud a.dvx-ud-cta:hover, html body.wp-admin:not(#dvx) .dvx-ud button.dvx-ud-cta:hover { background:#4da3ff !important; border-color:#4da3ff !important; }
+
+/* Widget drop-down menus: the brand menu everywhere, opening under the button (placed by script so no widget cuts it) */
+.dvx-ud-sel-dd { display:none; }
+.dvx-ud-segset.has-sel .dvx-ud-sel-dd { display:block; }
+.dvx-ud-sel { display:none !important; }
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-dd-btn { width:auto; min-width:120px; height:32px; padding:0 10px 0 12px; font-size:13px; letter-spacing:0; }
+html body.wp-admin:not(#dvx) .dvx-ud-dd-menu { z-index:2147483000; max-height:260px; overflow:auto; min-width:160px; scrollbar-width:thin; scrollbar-color:#3a4352 transparent; }
+html body.wp-admin:not(#dvx) .dvx-ud-dd-opt { font-size:13px; letter-spacing:0; padding:9px 12px; }
+.dvx-ud-dd-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* Add a widget: one slim bar at the very end, so it can never be packed above other widgets */
+.dvx-ud-wgrid > .dvx-ud-addtile { grid-column:1 / -1 !important; flex-direction:row; min-height:92px; gap:16px; }
+
+/* Customize toolbar: hover = blue border and blue text on a soft blue tint (the dark text is only for filled blue buttons) */
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn:hover:not(.dvx-ud-btn--cancel):not(.is-on), html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn:focus-visible:not(.dvx-ud-btn--cancel):not(.is-on) { background:rgba(77,163,255,.14) !important; border-color:#4da3ff !important; color:#4da3ff !important; -webkit-text-fill-color:#4da3ff !important; }
+html body.wp-admin:not(#dvx) .dvx-ub-row-add:hover, html body.wp-admin:not(#dvx) .dvx-ub-test:hover { color:#4da3ff !important; -webkit-text-fill-color:#4da3ff !important; }
+
+/* Whatever sits on the blue-to-pink gradient has dark text */
+html body.wp-admin:not(#dvx) .dvx-ud-dd-menu .dvx-ud-dd-opt.is-on, html body.wp-admin:not(#dvx) .dvx-ud-dd-menu .dvx-ud-dd-opt.is-on:hover, html body.wp-admin:not(#dvx) .dvx-ud-dd-menu .dvx-ud-dd-opt.is-on:focus { color:#0b0d10 !important; -webkit-text-fill-color:#0b0d10 !important; font-weight:700; }
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar .dvx-ud-btn.is-on:hover { color:#0b0d10 !important; -webkit-text-fill-color:#0b0d10 !important; filter:brightness(1.08); }
+
+/* Slim widget headers; the plain-language description is a small "i" next to the title */
+html body.wp-admin:not(#dvx) .dvx-ud-w-head { padding:8px 14px !important; min-height:0 !important; height:auto !important; align-items:center; flex-wrap:nowrap; gap:8px; }
+html body.wp-admin:not(#dvx) .dvx-ud-w.is-editing .dvx-ud-w-head, html body.wp-admin:not(#dvx) .dvx-ud-wgrid.is-editing .dvx-ud-w-head { flex-wrap:wrap; }
+.dvx-ud-w-title { flex:1 1 auto; min-width:0; margin:0; display:flex; align-items:center; gap:8px; font-size:12px; line-height:1.3; }
+.dvx-ud-w-btn { width:28px; height:28px; }
+.dvx-ud-hint { flex:1 1 280px; margin:0; align-self:center; font-size:13px; line-height:1.5; color:var(--ud-muted, #8b93a1); text-align:left; }
+.dvx-ud-toolbar { justify-content:space-between; }
+
+/* Status capsules use status colours: green ok, amber warning, red problem, blue information */
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-pill--ok, html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-fact-val--ok { background:rgba(34,197,94,.14) !important; border-color:rgba(34,197,94,.4) !important; color:#4ade80 !important; }
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-pill--warn, html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-fact-val--warn { background:rgba(245,165,36,.14) !important; border-color:rgba(245,165,36,.4) !important; color:#fbbf24 !important; }
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-pill--bad, html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-fact-val--bad { background:rgba(239,68,68,.14) !important; border-color:rgba(239,68,68,.45) !important; color:#f87171 !important; }
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-attn-item--warn { border-left-color:#f5a524 !important; }
+html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-meter--warn > span { background:linear-gradient(90deg,#fbbf24,#f5a524) !important; }
+
+/* The coloured dot before a list title keeps a gap to the text */
+.dvx-ud-list-main strong > .dvx-ud-dot, .dvx-ud-list-main strong .dvx-ud-dot { display:inline-block; flex:0 0 auto; width:10px; height:10px; margin:0 10px 0 0; vertical-align:baseline; position:relative; top:0; }
+
+/* Customize buttons sit side by side on the right (the hint, when there is one, takes the space on the left) */
+html body.wp-admin:not(#dvx) .dvx-ud-toolbar { display:flex; flex-wrap:wrap; justify-content:flex-end !important; align-items:center; gap:8px; }
+.dvx-ud-w-title { gap:6px; }

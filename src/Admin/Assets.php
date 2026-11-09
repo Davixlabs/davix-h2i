@@ -24,7 +24,7 @@ final class Assets {
     );
 
     const CORE_JS = array(
-        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/param-ui', 'core/library-picker', 'core/code-preview', 'core/filter-bar', 'core/dialog', 'core/auto', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'core/dropdown', 'core/spa',
+        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/hint-attach', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/param-ui', 'core/library-picker', 'core/code-preview', 'core/filter-bar', 'core/dialog', 'core/auto', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'core/dropdown', 'core/spa',
     );
 
     /** @var Context */
@@ -151,6 +151,9 @@ final class Assets {
                 'adminUrl'  => admin_url( 'admin.php?page=davix-h2i' ),
                 'logo'      => self::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ),
                 'logoBlack' => self::url( 'image/logo/davix-h2i-logo-monochrome-black-transparent.svg' ),
+                'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
+                'ncNonce'   => wp_create_nonce( 'davix_nc_dismiss' ),
+                'ncDismissed' => \davix_nc_dismissed_fingerprints(),
                 'connected' => KeyStore::has(),
                 'gate'      => CapabilityGate::for_js( $ops ),
                 'opLabels'  => $labels,

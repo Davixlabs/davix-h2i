@@ -21,6 +21,10 @@ final class PlanPage {
         $limits = $snap['limits'];
 
         $refresh = '<button type="button" class="dvs-btn" data-dvx-refresh-limits>' . esc_html__( 'Refresh', 'davix-h2i' ) . '</button>';
+        $plans = \DavixWP\Support\Links::get( 'get_it.plans' );
+        if ( '' !== $plans ) { // left out until the page of the website is filled in (assets/links.json)
+            $refresh .= ' <a class="dvs-btn" href="' . esc_url( $plans ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'See plans', 'davix-h2i' ) . '</a>';
+        }
         Ui::panel_open( __( 'Plan & usage', 'davix-h2i' ), array( 'actions' => $refresh, 'lead' => __( 'Your plan, how much of it you have used, and what it includes. The full figures are in your portal.', 'davix-h2i' ) ) );
 
         if ( ! $limits ) {

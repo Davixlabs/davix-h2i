@@ -62,7 +62,7 @@ final class AttachmentWriter {
             if ( $opts['keep_source'] ) {
                 $moved = @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
             } else {
-                $moved = @rename( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+                $moved = @rename( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions.rename_rename -- direct file operation on a file this plugin owns (an atomic write, a permission or a clean-up); the WordPress filesystem layer cannot do it.
                 if ( ! $moved ) {
                     $moved = @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
                     if ( $moved ) {
@@ -149,7 +149,7 @@ final class AttachmentWriter {
         Guard::enter();
         try {
             $target = trailingslashit( $upload['path'] ) . wp_unique_filename( $upload['path'], $name );
-            $ok     = ! empty( $opts['keep_source'] ) ? @copy( $source, $target ) : @rename( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+            $ok     = ! empty( $opts['keep_source'] ) ? @copy( $source, $target ) : @rename( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions.rename_rename -- direct file operation on a file this plugin owns (an atomic write, a permission or a clean-up); the WordPress filesystem layer cannot do it.
             if ( ! $ok && ! empty( $opts['keep_source'] ) ) {
                 return new \WP_Error( 'davix_h2i_write_failed', __( 'The new file could not be saved in the uploads folder.', 'davix-h2i' ) );
             }

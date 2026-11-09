@@ -113,7 +113,7 @@ final class Drawer {
         }
         ?>
         <div id="dvx-drawer-backdrop" class="dvs-drawer-backdrop" hidden></div>
-        <div id="davix-h2i-modal" class="dvs-drawer davix-admin davix-h2i-modal davix-h2i-theme" role="dialog" aria-modal="true" aria-labelledby="dvx-drawer-title" hidden>
+        <div id="davix-h2i-modal" class="dvs-drawer davix-admin davix-h2i-modal davix-h2i-theme" role="dialog" aria-modal="true" aria-labelledby="dvx-drawer-title" data-davix-doc="davix-h2i/panel" hidden>
             <div class="dvs-drawer-header davix-h2i-modal-header">
                 <button type="button" class="dvs-drawer-back" data-dvx-drawer-back hidden aria-label="<?php esc_attr_e( 'Back', 'davix-h2i' ); ?>"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
                 <div class="dvs-drawer-brand davix-h2i-modal-title">

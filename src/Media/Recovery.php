@@ -177,7 +177,7 @@ final class Recovery {
         $dir = BackupStore::dir() . '/deleted/' . $id;
         wp_mkdir_p( $dir );
         $target = $dir . '/' . wp_basename( $source );
-        $moved  = $backup ? @rename( $source, $target ) : @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+        $moved  = $backup ? @rename( $source, $target ) : @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions.rename_rename -- direct file operation on a file this plugin owns (an atomic write, a permission or a clean-up); the WordPress filesystem layer cannot do it.
         if ( ! $moved && $backup ) {
             $moved = @copy( $source, $target ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
         }
@@ -217,7 +217,7 @@ final class Recovery {
         $all = self::deleted_all();
         if ( isset( $all[ $id ] ) ) {
             @unlink( $all[ $id ]['path'] ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions
-            @rmdir( dirname( $all[ $id ]['path'] ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+            @rmdir( dirname( $all[ $id ]['path'] ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors,WordPress.WP.AlternativeFunctions.file_system_operations_rmdir -- direct file operation on a file this plugin owns (an atomic write, a permission or a clean-up); the WordPress filesystem layer cannot do it.
             unset( $all[ $id ] );
             update_option( self::DELETED, $all, false );
         }

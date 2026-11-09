@@ -35,6 +35,20 @@ final class SetupModule extends Module {
         add_filter( 'davix_h2i_screens_for_hook', array( $this, 'screens' ), 10, 2 );
         // the button in the header and the notice on Overview, for as long as the wizard is not finished
         add_action( 'davix_h2i_header_actions', array( $this, 'header_button' ) );
+        // the same reminder as the other Davix plugins: a notice on other screens until the setup is finished or refused
+        if ( class_exists( 'Davix_Wizard_Kit' ) ) {
+            \Davix_Wizard_Kit::reminder(
+                array(
+                    'slug'     => 'davix-h2i',
+                    'name'     => 'Davix H2I',
+                    'logo_url' => defined( 'DAVIX_H2I_URL' ) ? DAVIX_H2I_URL . 'assets/image/logo/davix-h2i-logo-primary-color-transparent-128.png' : '',
+                    'complete' => static function () {
+                        return ! State::incomplete();
+                    },
+                    'url'      => array( Page::class, 'url' ),
+                )
+            );
+        }
         add_action( 'davix_h2i_overview_top', array( $this, 'overview_notice' ) );
     }
 
@@ -65,7 +79,7 @@ final class SetupModule extends Module {
 
     /** The header button: always shown (also on a phone) until the person has finished the wizard. */
     public function header_button() {
-        if ( ! current_user_can( 'manage_options' ) || ! State::incomplete() ) {
+        if ( ! current_user_can( 'manage_options' ) || ! State::incomplete() || ( class_exists( 'Davix_Wizard_Kit' ) && ! \Davix_Wizard_Kit::reminder_wanted( 'davix-h2i' ) ) ) {
             return;
         }
         $state   = State::get();

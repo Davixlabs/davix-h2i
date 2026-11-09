@@ -1,0 +1,115 @@
+/*
+ * The documentation button: the same book icon as the one in the top right of every Davix screen, shown next to the close (X) button
+ * of side panels, pop-ups and edit boxes. Written once, shared by every Davix plugin (davix-docbtn.js adds it).
+ */
+a.davix-doc-btn,
+a.davix-doc-btn:visited {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  color: #ff64b4 !important;
+  text-decoration: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none !important;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  vertical-align: middle;
+}
+a.davix-doc-btn:hover,
+a.davix-doc-btn:focus-visible {
+  color: #4da3ff !important;
+  background: rgba(77, 163, 255, 0.06) !important;
+  outline: none;
+}
+a.davix-doc-btn:focus-visible {
+  box-shadow: 0 0 0 2px rgba(77, 163, 255, 0.45) !important;
+}
+a.davix-doc-btn .dashicons {
+  font-family: dashicons !important;
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+  line-height: 1;
+}
+/* In an edit box title bar the button sits with the other small controls. */
+.postbox .handle-actions { display: flex; align-items: center; }
+.postbox .handle-actions a.davix-doc-btn {
+  width: 32px;
+  height: 32px;
+  float: none;
+  margin: 0 2px 0 0;
+}
+
+/* In the block editor's sidebar panel title the button sits left of the arrow. */
+.components-panel__body-title { position: relative; }
+a.davix-doc-btn.davix-doc-btn--panel {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+/*
+ * Every Davix edit box on the post, page and product editors looks the same as the Davix Reply box: dark card, black title bar with a
+ * blue line, light text, and the Davix checkbox (dark when empty, blue when ticked).
+ */
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot).postbox {
+  background: #1a1f28;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  overflow: hidden;
+  color: #e4e8ee;
+}
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header { background: #000; border: 0 !important; min-height: 48px; align-items: center; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header .hndle,
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header h2 { color: #fff; font-size: 13px; font-weight: 500; line-height: 1.4; padding: 0 !important; margin: 0 0 0 16px !important; white-space: nowrap; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header .handlediv,
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header .handlediv .toggle-indicator { color: #fff; }
+/* Like the Davix Reply panel: only the book and the arrow, no move up / move down. */
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header .handle-order-higher,
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header .handle-order-lower { display: none !important; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .inside { margin: 0; padding: 16px; color: #e4e8ee; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .inside :is(p, label, span, li, legend, strong, h3, h4) { color: #e4e8ee; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .inside :is(.description, p.description, .howto, small) { color: #9ca3af; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .inside a { color: #4da3ff; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input[type="checkbox"],
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input[type="radio"] {
+  background-color: #1b212b !important;
+  border: 1px solid #4a5363 !important;
+  box-shadow: none !important;
+}
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input[type="checkbox"]:checked,
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input[type="radio"]:checked { background-color: #4da3ff !important; border-color: #4da3ff !important; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input[type="checkbox"]:checked::before { filter: brightness(0) invert(1); }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input[type="radio"]:checked::before { background-color: #fff; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) input:is([type="text"], [type="number"], [type="url"], [type="search"], [type="email"]),
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) select,
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) textarea {
+  background: #1b212b;
+  border: 1px solid #4a5363;
+  color: #e8eef7;
+  border-radius: 8px;
+}
+
+/* The line under a key, token or password field: plain text with the page to create it as a link. */
+.davix-key-row { margin: 8px 0 0; font-size: 12.5px; line-height: 1.5; color: #9aa7b8; }
+.davix-key-row a, .davix-credential-callout .davix-key-row a { color: #4da3ff !important; text-decoration: underline !important; text-underline-offset: 2px; background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+.davix-key-row a:hover, .davix-key-row a:focus-visible { color: #bcdcff !important; outline: none; }
+.davix-key-row a[hidden] { display: none; }
+.davix-key-row:has(a[hidden]) { display: none; }
+.davix-key-row__docs { margin-left: 6px; }
+
+/* The arrow is a chevron, like the one of the Davix Reply panel. */
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .postbox-header .toggle-indicator::before { content: "\f343" !important; font-family: dashicons !important; font-size: 16px; line-height: 1; border: 0 !important; background: none !important; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot).closed .postbox-header .toggle-indicator::before { content: "\f347" !important; }
+:is(#dvs-content-snippets, #davix-speed-box, #davix_site_hide, #davix-seo-product-launcher, #davix-h2i-post, #davix-reply-mode, #davix-pwa-slot) .inside :is(select, input[type="text"], input[type="number"], textarea) { max-width: 100%; box-sizing: border-box; }

@@ -9,6 +9,7 @@ use DavixWP\Core\Options;
 use DavixWP\Jobs\Queue;
 use DavixWP\Operations\Contract;
 use DavixWP\Rest\Api;
+use DavixWP\Support\Links;
 use DavixWP\Support\Logger;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -17,23 +18,28 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class HelpModule extends Module {
 
-    const LINKS = array(
-        'support' => 'https://h2i.davixlabs.io/support/',
-        'docs'    => 'https://h2i.davixlabs.io/docs/wordpress-plugin/',
-        'keys'    => 'https://h2i.davixlabs.io/docs/quickstart/get-your-api-key/',
-        'trouble' => 'https://h2i.davixlabs.io/docs/wordpress-plugin/logging-and-troubleshooting/',
-    );
+    /** The addresses of the support buttons come from assets/links.json (see Support\Links). */
+    private static function link( $key ) {
+        $map = array( 'support' => 'support_url', 'docs' => 'plugin_docs_url', 'keys' => 'docs.get_api_key', 'trouble' => 'docs.troubleshooting' );
+        return isset( $map[ $key ] ) ? Links::get( $map[ $key ] ) : '';
+    }
 
     public function register( Context $c ) {
         $c->add_tab( array(
             'id' => 'help', 'label' => __( 'Help', 'davix-h2i' ), 'icon' => 'dashicons-editor-help', 'group' => 'account', 'order' => 30,
-            'capability' => 'manage_options', 'desc' => __( 'About, support and the debug log', 'davix-h2i' ),
+            'capability' => 'manage_options', 'desc' => __( 'Help and guided tours', 'davix-h2i' ),
         ) );
-        $c->add_subtab( 'help', array( 'id' => 'about', 'label' => __( 'About', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'about' ) ) );
-        $c->add_subtab( 'help', array( 'id' => 'support', 'label' => __( 'Support', 'davix-h2i' ), 'order' => 20, 'render' => array( $this, 'support' ) ) );
-        $c->add_subtab( 'help', array( 'id' => 'debug', 'label' => __( 'Debug log', 'davix-h2i' ), 'order' => 30, 'render' => array( $this, 'debug' ) ) );
+        $c->add_subtab( 'help', array( 'id' => 'about', 'label' => __( 'Help', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'about' ) ) );
+        // Debug Logs: a main tab of its own, just above Help.
+        $c->add_tab( array(
+            'id' => 'debug', 'label' => __( 'Debug Logs', 'davix-h2i' ), 'icon' => 'dashicons-media-code', 'group' => 'account', 'order' => 25,
+            'capability' => 'manage_options', 'desc' => __( 'Turn on logging and read the log', 'davix-h2i' ),
+        ) );
+        $c->add_subtab( 'debug', array( 'id' => 'debug', 'label' => __( 'Debug Logs', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'debug' ) ) );
         $c->add_rest( array( $this, 'routes' ) );
-        $c->add_assets( 'davix-h2i-help', array( 'css' => array( 'modules/help/help' ), 'js' => array( 'modules/help/help' ), 'screens' => array( 'tab:help' ) ) );
+        Kit::hooks();
+        Logger::register();
+        $c->add_assets( 'davix-h2i-help', array( 'css' => array( 'modules/help/help' ), 'js' => array( 'modules/help/help' ), 'screens' => array( 'tab:help', 'tab:debug' ) ) );
     }
 
     public function routes() {
@@ -46,28 +52,11 @@ final class HelpModule extends Module {
         }, 'manage' );
     }
 
+    /** The Help page every Davix plugin has (shared kit), with the About text first. */
     public function about() {
-        Ui::panel_open( __( 'About', 'davix-h2i' ), array( 'lead' => __( 'Use your Davix H2I account inside WordPress.', 'davix-h2i' ) ) );
-        Ui::card_open( __( 'Davix H2I for WordPress', 'davix-h2i' ) );
-        echo '<p>' . esc_html__( 'Optimize and edit images, make social cards, add alt text and SEO with AI, work with PDFs and keep a history of everything it does. It uses your own Davix H2I plan, so you always see what you can use and what it costs.', 'davix-h2i' ) . '</p>';
-        echo '<p class="description">' . esc_html( sprintf( /* translators: 1: plugin, 2: SDK, 3: contract */ __( 'Version %1$s · Davix H2I PHP SDK %2$s · API contract %3$s', 'davix-h2i' ), DAVIX_H2I_VERSION, class_exists( '\Davix\H2I\Client' ) ? \Davix\H2I\Client::SDK_VERSION : '-', Contract::version() ) ) . '</p>';
-        Ui::card_close();
-        Ui::panel_close();
-    }
-
-    public function support() {
-        Ui::panel_open( __( 'Support', 'davix-h2i' ), array( 'lead' => __( 'Need a hand? Send us the details below with your question.', 'davix-h2i' ) ) );
-        Ui::card_open( __( 'Get help', 'davix-h2i' ) );
-        echo '<div class="dvx-toolbar">';
-        foreach ( array( 'support' => __( 'Contact support', 'davix-h2i' ), 'docs' => __( 'Documentation', 'davix-h2i' ), 'keys' => __( 'Get your API key', 'davix-h2i' ), 'trouble' => __( 'Troubleshooting', 'davix-h2i' ) ) as $key => $label ) {
-            echo '<a class="dvs-btn" target="_blank" rel="noopener noreferrer" href="' . esc_url( self::LINKS[ $key ] ) . '">' . esc_html( $label ) . '</a>';
-        }
-        echo '</div>';
-        Ui::card_close();
-        Ui::card_open( __( 'System information', 'davix-h2i' ), __( 'Contains no API keys or personal data.', 'davix-h2i' ) );
-        echo '<textarea class="davix-h2i-textarea dvs-code-editor-textarea" rows="14" readonly data-hp-sysinfo>' . esc_textarea( $this->sysinfo() ) . '</textarea>';
-        echo '<div class="dvx-toolbar" style="margin-top:12px"><button type="button" class="dvs-btn" data-hp-copy>' . esc_html__( 'Copy', 'davix-h2i' ) . '</button></div>';
-        Ui::card_close();
+        Ui::panel_open( __( 'Help', 'davix-h2i' ), array( 'lead' => __( 'Search the help, start the guided setup or a tour, and reach support.', 'davix-h2i' ) ) );
+        Kit::render( explode( "
+", $this->sysinfo() ) );
         Ui::panel_close();
     }
 
@@ -98,15 +87,12 @@ final class HelpModule extends Module {
 
     public function debug() {
         Ui::form_open( 'runtime' );
-        Ui::panel_open( __( 'Debug log', 'davix-h2i' ), array( 'save' => true, 'lead' => __( 'Switch logging on while you troubleshoot. Keys and signed links are never written.', 'davix-h2i' ) ) );
-        Ui::card_open( __( 'Logging', 'davix-h2i' ) );
-        Ui::rows( array( array( 'name' => 'runtime.log_enabled', 'type' => 'switch', 'label' => __( 'Write a debug log', 'davix-h2i' ) ) ) );
-        Ui::card_close();
+        Ui::panel_open( __( 'Debug Logs', 'davix-h2i' ), array( 'save' => true, 'lead' => __( 'Turn on detailed logging while you look for a problem. Keys and signed links are never written.', 'davix-h2i' ) ) );
+        if ( class_exists( '\\Davix_Debug_Log_Kit' ) ) {
+            Logger::register();
+            \Davix_Debug_Log_Kit::render_card( Logger::SLUG );
+        }
         Ui::panel_close();
         Ui::form_close( false );
-
-        Ui::panel_open( __( 'Log', 'davix-h2i' ), array( 'actions' => '<button type="button" class="dvs-btn" data-hp-refresh>' . esc_html__( 'Refresh', 'davix-h2i' ) . '</button><button type="button" class="dvs-btn dvs-btn--danger" data-hp-clear>' . esc_html__( 'Clear', 'davix-h2i' ) . '</button>' ) );
-        echo '<div class="dvs-log-viewer"><div class="dvs-log-viewport dvs-scrollbar" data-hp-log style="max-height:480px;overflow:auto"></div></div>';
-        Ui::panel_close();
     }
 }

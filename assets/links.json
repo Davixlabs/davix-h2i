@@ -1,0 +1,31 @@
+{
+  "support_url": "https://h2i.davixlabs.io/support/",
+  "plugin_docs_url": "https://h2i.davixlabs.io/docs/wordpress-plugin/",
+  "docs": {
+    "get_api_key": "https://h2i.davixlabs.io/docs/quickstart/get-your-api-key/",
+    "troubleshooting": "https://h2i.davixlabs.io/docs/wordpress-plugin/logging-and-troubleshooting/"
+  },
+  "get_it": {
+    "api_key": "",
+    "plans": ""
+  },
+  "screens": {
+    "davix-h2i/account": "",
+    "davix-h2i/activity": "",
+    "davix-h2i/ai": "",
+    "davix-h2i/automatic": "",
+    "davix-h2i/box": "",
+    "davix-h2i/drawer/automatic-rule": "",
+    "davix-h2i/drawer/preset": "",
+    "davix-h2i/help": "",
+    "davix-h2i/history": "",
+    "davix-h2i/library": "",
+    "davix-h2i/overview": "",
+    "davix-h2i/panel/analyze": "",
+    "davix-h2i/panel/history": "",
+    "davix-h2i/panel/image": "",
+    "davix-h2i/panel/render": "",
+    "davix-h2i/panel/write": "",
+    "davix-h2i/settings": ""
+  }
+}

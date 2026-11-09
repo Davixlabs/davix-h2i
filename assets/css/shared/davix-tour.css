@@ -1,0 +1,95 @@
+/* ==========================================================================
+   Davix shared guided tour (see includes/shared/tour/class-davix-tour-kit.php).
+   Kept identical in every Davix plugin by tools/sync_shared.py.
+   A dimmed page, a ring around the part being explained, a small bubble, and a "Skip tour" pill that is always there.
+   ========================================================================== */
+.dvt { position: fixed; inset: 0; z-index: 2147483000; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.dvt * { box-sizing: border-box; }
+.dvt-block { position: absolute; inset: 0; background: transparent; }
+.dvt.is-center .dvt-block { background: rgba(4, 6, 10, .74); backdrop-filter: blur(2px); }
+.dvt-hole { position: absolute; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 2px #4da3ff, 0 0 0 7px rgba(77, 163, 255, .22), 0 0 0 9999px rgba(4, 6, 10, .74);  }
+.dvt-skip { position: absolute; top: calc(18px + env(safe-area-inset-top, 0px)); right: 18px; z-index: 3; height: 34px; padding: 0 16px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .22); background: rgba(14, 18, 24, .88); color: #e6eaf0; font: 500 12.5px/1 inherit; cursor: pointer; backdrop-filter: blur(6px); }
+.dvt-skip:hover { border-color: #ff64b4; color: #fff; }
+.dvt-skip:focus-visible, .dvt-btn:focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
+.dvt-bubble { position: absolute; z-index: 2; width: min(360px, calc(100vw - 24px)); background: #151a22; color: #e6eaf0; border: 1px solid rgba(255, 255, 255, .16); border-radius: 16px; padding: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); transition: left .22s ease, top .22s ease; }
+.dvt-bubble::before { content: ""; position: absolute; width: 12px; height: 12px; background: #151a22; border: 1px solid rgba(255, 255, 255, .16); transform: rotate(45deg); display: none; }
+.dvt-bubble[data-side="bottom"]::before { display: block; top: -7px; left: var(--dvt-ax, 30px); border-right: 0; border-bottom: 0; }
+.dvt-bubble[data-side="top"]::before { display: block; bottom: -7px; left: var(--dvt-ax, 30px); border-left: 0; border-top: 0; }
+.dvt-kick { margin: 0; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #4da3ff; }
+.dvt-title { margin: 6px 0 6px; padding: 0; font-size: 17px; line-height: 1.3; font-weight: 600; color: #f1f4f8; border: 0; }
+.dvt-body { margin: 0; font-size: 13.5px; line-height: 1.6; color: #9aa5b4; }
+.dvt-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+.dvt-pips { display: flex; gap: 6px; flex-wrap: wrap; max-width: 150px; }
+.dvt-pips i { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .18); }
+.dvt-pips i.is-on { width: 20px; background: linear-gradient(100deg, #4da3ff, #ff64b4); }
+.dvt-grp { display: flex; gap: 8px; }
+.dvt-btn { height: 34px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, .18); background: transparent; color: #e6eaf0; font: 500 13px/1 inherit; cursor: pointer; }
+.dvt-btn:hover { border-color: #4da3ff; }
+.dvt-btn.dvt-primary { background: linear-gradient(100deg, #4da3ff, #ff64b4); border-color: transparent; color: #0b0d10; font-weight: 600; }
+.dvt-auto { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: #7b8696; font-size: 12.5px; cursor: pointer; }
+/* One small checkbox on every screen: WordPress enlarges its own checkboxes on phones and tablets, so size and look are fixed here. */
+.dvt .dvt-auto input[type="checkbox"] { -webkit-appearance: none; appearance: none; flex: 0 0 16px; width: 16px !important; height: 16px !important; min-width: 16px !important; min-height: 16px !important; margin: 0 !important; padding: 0 !important; border: 1px solid #4a5568 !important; border-radius: 4px !important; background: #121821 !important; box-shadow: none !important; cursor: pointer; position: relative; transition: background .15s, border-color .15s; }
+.dvt .dvt-auto input[type="checkbox"]:checked { background: #4da3ff !important; border-color: #4da3ff !important; }
+.dvt .dvt-auto input[type="checkbox"]:checked::before { content: ""; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #0b1220; border-width: 0 2px 2px 0; transform: rotate(45deg); margin: 0 !important; float: none !important; }
+.dvt .dvt-auto input[type="checkbox"]:focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .dvt-hole, .dvt-bubble { transition: none; } }
+
+/* The page cannot be scrolled while a tour runs; four panels around the ring block clicks outside it, the part inside stays usable. */
+html.dvt-lock { overflow: hidden !important; }
+.dvt-shield { position: absolute; background: transparent; }
+.dvt { pointer-events: none; }
+.dvt-block, .dvt-shield, .dvt-skip, .dvt-bubble { pointer-events: auto; }
+
+.dvt-try { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(77, 163, 255, .1); color: #9ec9ff; font-size: 12.5px; line-height: 1.5; }
+
+/* The ring and the dark part live in the page itself, so they follow the scroll exactly. The bubble and the Skip button stay on the screen. */
+html.dvt-lock { overflow: visible !important; }
+.dvt-doc { position: absolute; left: 0; top: 0; z-index: 2147482999; pointer-events: none; overflow: hidden; }
+.dvt-doc .dvt-hole { position: absolute; }
+.dvt-doc .dvt-shield { pointer-events: auto; }
+.dvt-bubble { transition: none; }
+
+/* Skip tour: the brand gradient under a dark veil with a soft shine, so it is easy to find on the dark page without shouting. */
+.dvt-skip { height: 36px; padding: 0 18px 0 16px; border: 1px solid rgba(255, 255, 255, .3); color: #fff; font: 600 12.5px/1 inherit; letter-spacing: .01em;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .14) 0, rgba(255, 255, 255, 0) 46%), linear-gradient(rgba(10, 13, 20, .58), rgba(10, 13, 20, .58)), linear-gradient(100deg, #4da3ff 0%, #ff64b4 100%);
+  box-shadow: 0 0 0 1px rgba(77, 163, 255, .22), 0 8px 22px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .3); backdrop-filter: none; transition: filter .15s, box-shadow .15s; }
+.dvt-skip:hover { border-color: rgba(255, 255, 255, .55); filter: brightness(1.12); box-shadow: 0 0 0 1px rgba(255, 100, 180, .35), 0 8px 24px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .38); color: #fff; }
+.dvt-skip::after { content: "\2715"; margin-left: 9px; font-size: 10.5px; opacity: .8; }
+
+/* The panel is docked in the bottom-left corner: it never covers the part being explained and never moves with the page. */
+.dvt-bubble { position: fixed; width: min(340px, calc(100vw - 24px)); padding: 16px 18px; border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, .55), 0 0 0 1px rgba(77, 163, 255, .12); }
+.dvt-bubble::before { display: none !important; }
+.dvt-title { font-size: 16px; }
+.dvt-body { font-size: 13px; line-height: 1.55; }
+.dvt-nav { margin-top: 14px; }
+.dvt-auto { margin-top: 12px; }
+@media (max-width: 600px) { .dvt-bubble { left: 12px !important; right: 12px; width: auto; bottom: 12px !important; } }
+
+/* Skip tour: a slim pill in the top-right corner of the card (brand gradient under a dark veil, a soft shine). Only the cross on small screens. */
+.dvt-bubble .dvt-skip { position: absolute; top: 12px; right: 12px; height: 26px; padding: 0 10px 0 11px; display: inline-flex; align-items: center; gap: 6px; font: 600 11.5px/1 inherit; border-radius: 99px; }
+.dvt-bubble .dvt-skip::after { content: none; }
+.dvt-skip-x { font-size: 10px; opacity: .85; }
+.dvt-bubble .dvt-kick { padding-right: 96px; }
+.dvt-grab { display: none; }
+@media (max-width: 600px) {
+  .dvt-bubble { left: 0 !important; right: 0; bottom: 0 !important; width: auto; max-width: none; border-radius: 18px 18px 0 0; padding: 26px 16px calc(16px + env(safe-area-inset-bottom, 0px)); transition: transform .28s ease; }
+  .dvt-bubble.is-collapsed { transform: translateY(calc(100% - 58px)); }
+  .dvt-bubble.is-collapsed .dvt-body, .dvt-bubble.is-collapsed .dvt-try, .dvt-bubble.is-collapsed .dvt-nav, .dvt-bubble.is-collapsed .dvt-auto { opacity: 0; pointer-events: none; }
+  .dvt-grab { display: block; position: absolute; top: 0; left: 0; right: 0; height: 24px; border: 0; background: transparent; cursor: pointer; }
+  .dvt-grab::before { content: ""; position: absolute; top: 9px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 99px; background: rgba(255, 255, 255, .28); }
+  .dvt-bubble .dvt-skip { top: 10px; right: 10px; width: 30px; height: 30px; padding: 0; justify-content: center; }
+  .dvt-bubble .dvt-skip-t { display: none; }
+  .dvt-skip-x { font-size: 12px; }
+  .dvt-bubble .dvt-kick { padding-right: 40px; }
+  .dvt-title { padding-right: 40px; }
+}
+@media (prefers-reduced-motion: reduce) { .dvt-bubble { transition: none; } }
+.dvt { z-index: 2147483647; }
+
+/* The link to the place where the person gets what a field needs (a key, a token, an ID) */
+.dvt-bubble .dvt-link { display: inline-block; margin: 2px 0 0; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(77, 163, 255, .45); background: rgba(77, 163, 255, .12); color: #7fbcff; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.dvt-bubble .dvt-link:hover, .dvt-bubble .dvt-link:focus-visible { background: rgba(77, 163, 255, .22); color: #bcdcff; outline: none; }
+@media (max-width: 600px) {
+  .dvt-bubble.dvt-at-top { top: 0 !important; bottom: auto !important; border-radius: 0 0 18px 18px; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 26px; }
+  .dvt-bubble.dvt-at-top.is-collapsed { transform: translateY(calc(-100% + 58px)); }
+}

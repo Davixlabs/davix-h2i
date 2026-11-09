@@ -1,7 +1,8 @@
 <?php
 /**
- * A small file logger for the Debug log. Off unless the user switches it on. Keys, passwords and signed URLs are
- * redacted before anything is written.
+ * The debug log. The same one every Davix plugin has (includes/shared/debug/class-davix-debug-log-kit.php): one text file in
+ * wp-content/uploads/davix-h2i-logs/ with a name nobody can guess, closed to the web. Errors and warnings are always written so a problem is never
+ * lost; the detail lines only while "Write a debug log" is on. Keys, passwords and signed URLs are redacted before anything is written.
  */
 
 namespace DavixWP\Support;
@@ -14,19 +15,59 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Logger {
 
-    const MAX_BYTES = 2097152; // 2 MB, then the file is rotated.
+    const SLUG = 'h2i';
+
+    private static $registered = false;
+
+    /** Tell the shared kit about this plugin (its buttons, viewer and file actions). Safe to call many times. */
+    public static function register() {
+        if ( self::$registered || ! class_exists( '\Davix_Debug_Log_Kit' ) ) {
+            return;
+        }
+        self::$registered = true;
+        \Davix_Debug_Log_Kit::register( self::SLUG, array(
+            'name'       => 'Davix H2I',
+            'form'       => false,
+            'hint_html'  => static function ( $title, $text ) {
+                ob_start();
+                \DavixWP\Admin\Ui::tip( $text, null, $title );
+                return (string) ob_get_clean();
+            },
+            'hint'       => static function () {
+                return __( 'Logs for the calls Davix H2I makes, the jobs it runs and the automatic rules.', 'davix-h2i' );
+            },
+            'toggle_label' => static function () {
+                return __( 'Enable Davix H2I debug mode', 'davix-h2i' );
+            },
+            'about'      => static function () {
+                return __( 'Records each call to the Davix H2I service, the queue, automatic rules and notifications, and every problem. Keys and signed links are never written.', 'davix-h2i' );
+            },
+            'field_enabled' => 'runtime[log_enabled]',
+            'field_max'  => 'runtime[log_max_kb]',
+            'capability' => static function () {
+                return current_user_can( 'manage_options' );
+            },
+            'back_url'   => admin_url( 'admin.php?page=davix-h2i&tab=debug' ),
+            'components' => array( 'calls', 'queue', 'media', 'automatic', 'notify' ),
+            'enabled'    => array( __CLASS__, 'enabled' ),
+            'max_kb'     => static function () {
+                return (int) Options::get( 'runtime.log_max_kb', 512 );
+            },
+        ) );
+    }
 
     public static function enabled() {
         return (bool) Options::get( 'runtime.log_enabled', false );
     }
 
+    /** The folder of the backups (not of the log). */
     public static function dir() {
         $uploads = wp_upload_dir( null, false );
         return trailingslashit( $uploads['basedir'] ) . 'davix-h2i';
     }
 
     public static function path() {
-        return self::dir() . '/debug.log';
+        return class_exists( '\Davix_Debug_Log_Kit' ) ? \Davix_Debug_Log_Kit::path( self::SLUG ) : self::dir() . '/debug.log';
     }
 
     public static function protect_dir( $dir ) {
@@ -43,28 +84,39 @@ final class Logger {
         }
     }
 
+    /** @param string $level info | debug | warning | error. */
     public static function log( $level, $message, array $context = array() ) {
-        if ( ! self::enabled() ) {
+        if ( ! class_exists( '\Davix_Debug_Log_Kit' ) ) {
             return;
         }
-        $dir = self::dir();
-        self::protect_dir( $dir );
-        $file = self::path();
-        if ( is_file( $file ) && filesize( $file ) > self::MAX_BYTES ) {
-            @rename( $file, $file . '.1' ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+        self::register();
+        $level = in_array( $level, array( 'warning', 'error' ), true ) ? $level : 'info';
+        \Davix_Debug_Log_Kit::log( self::SLUG, self::component( (string) $message ), self::redact_text( (string) $message ), self::redact( $context ), $level );
+    }
+
+    /** Which part wrote it, from the words of the message. */
+    private static function component( $message ) {
+        if ( 0 === strpos( $message, 'call ' ) || 0 === strpos( $message, 'failed ' ) ) {
+            return 'calls';
         }
-        $line = sprintf(
-            "[%s] %s %s %s\n",
-            gmdate( 'Y-m-d H:i:s' ),
-            strtoupper( $level ),
-            self::redact_text( (string) $message ),
-            $context ? wp_json_encode( self::redact( $context ) ) : ''
-        );
-        file_put_contents( $file, $line, FILE_APPEND | LOCK_EX );
+        if ( false !== strpos( $message, 'queue' ) ) {
+            return 'queue';
+        }
+        if ( false !== strpos( $message, 'chain' ) ) {
+            return 'automatic';
+        }
+        if ( false !== strpos( $message, 'webhook' ) ) {
+            return 'notify';
+        }
+        return 'media';
     }
 
     public static function info( $message, array $context = array() ) {
         self::log( 'info', $message, $context );
+    }
+
+    public static function warning( $message, array $context = array() ) {
+        self::log( 'warning', $message, $context );
     }
 
     public static function error( $message, array $context = array() ) {
@@ -72,23 +124,26 @@ final class Logger {
     }
 
     public static function debug( $message, array $context = array() ) {
-        self::log( 'debug', $message, $context );
+        self::log( 'info', $message, $context );
     }
 
     /** The last lines, newest last. */
     public static function tail( $lines = 300 ) {
-        $file = self::path();
-        if ( ! is_file( $file ) ) {
+        if ( ! class_exists( '\Davix_Debug_Log_Kit' ) ) {
             return array();
         }
-        $all = file( $file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES );
-        return is_array( $all ) ? array_slice( $all, -1 * max( 1, (int) $lines ) ) : array();
+        return array_reverse( \Davix_Debug_Log_Kit::tail( self::SLUG, max( 1, (int) $lines ) ) );
     }
 
     public static function clear() {
-        $file = self::path();
-        if ( is_file( $file ) ) {
-            file_put_contents( $file, '' );
+        if ( class_exists( '\Davix_Debug_Log_Kit' ) ) {
+            \Davix_Debug_Log_Kit::clear( self::SLUG );
+        }
+        // The first versions wrote a file with a name that could be guessed: it goes away with the first Clear.
+        foreach ( array( self::dir() . '/debug.log', self::dir() . '/debug.log.1' ) as $old ) {
+            if ( is_file( $old ) ) {
+                wp_delete_file( $old );
+            }
         }
     }
 

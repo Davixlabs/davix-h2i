@@ -123,6 +123,7 @@
             return scripts.reduce(function (chain, node) { return chain.then(function () { return loadScript(node); }); }, Promise.resolve());
         }).then(function () {
             document.dispatchEvent(new CustomEvent('dvx:navigated', { detail: { url: url } }));
+            document.dispatchEvent(new CustomEvent('davix:screen'));
         });
     }
 

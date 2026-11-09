@@ -424,7 +424,7 @@ html body #davix-h2i-modal table tbody tr:not(.dvx-row-click):hover > th,
 html body .dvx-side-drawer table tbody tr:not(.dvx-row-click):hover,
 html body .dvx-side-drawer table tbody tr:not(.dvx-row-click):hover > td,
 html body .dvx-side-drawer table tbody tr:not(.dvx-row-click):hover > th { background: transparent !important; box-shadow: none !important; }
-html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:hover > td, html body .form-table td:hover, html body .form-table th:hover { background-color: transparent !important; }
+html body .davix-h2i-field-group:hover, html body .davix-h2i-field-row--stacked:hover > td, html body .form-table td:hover, html body .form-table th:hover, html body .form-table tr:hover { background-color: transparent !important; }
 
 /* Quick setup: what a setup does */
 .dvx-checklist { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }

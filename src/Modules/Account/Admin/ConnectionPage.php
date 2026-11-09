@@ -26,6 +26,10 @@ final class ConnectionPage {
 
         echo '<div data-dvx-connection>';
         Ui::card_open( __( 'API key', 'davix-h2i' ), __( 'Connect this site to your Davix H2I account.', 'davix-h2i' ) );
+        $get_key = \DavixWP\Support\Links::get( 'get_it.api_key' );
+        if ( '' !== $get_key ) { // the link is left out until the page of the website is filled in (assets/links.json)
+            echo '<p class="davix-getit"><a href="' . esc_url( $get_key ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Get your API key', 'davix-h2i' ) . ' &#8599;</a> <span>' . esc_html__( 'Get it there, then paste it below.', 'davix-h2i' ) . '</span></p>';
+        }
         ?>
         <table class="form-table davix-h2i-settings-table" role="presentation"><tbody><tr>
             <th scope="row"><label class="davix-h2i-label" for="dvx-api-key"><?php esc_html_e( 'API key', 'davix-h2i' ); ?></label></th>
@@ -47,6 +51,14 @@ final class ConnectionPage {
                         <span class="dvs-connection-test__indicator dvs-connection-test__indicator--<?php echo $has && $conn['verified_at'] ? 'success' : 'neutral'; ?>" role="status" tabindex="0"></span>
                     </div>
                     <span class="dvs-connection-test__message" role="status" aria-live="polite"></span>
+                    <?php
+                    // The page where the key is made, under the field.
+                    $dvx_key_page = \DavixWP\Support\Links::get( 'get_it.api_key' );
+                    $dvx_key_page = '' !== $dvx_key_page ? $dvx_key_page : \DavixWP\Support\Links::get( 'docs.get_api_key' );
+                    if ( '' !== $dvx_key_page ) :
+                        ?>
+                        <p class="davix-key-row"><?php esc_html_e( 'Where to get it:', 'davix-h2i' ); ?> <a href="<?php echo esc_url( $dvx_key_page ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Davix H2I API key page', 'davix-h2i' ); ?></a></p>
+                    <?php endif; ?>
                 </div>
                 <p class="description">
                     <?php if ( 'constant' === $source ) : ?>

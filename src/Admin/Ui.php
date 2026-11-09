@@ -249,7 +249,7 @@ final class Ui {
         if ( $def ) {
             $attrs .= ' data-hint-def="' . esc_attr( wp_json_encode( $def ) ) . '" data-hint-label="' . esc_attr( $label ) . '"';
         }
-        echo ' <button type="button" class="hint-btn" aria-label="' . esc_attr( sprintf( /* translators: %s: what the hint explains */ __( 'Help: %s', 'davix-h2i' ), $label ) ) . '" aria-haspopup="dialog"' . $attrs . '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg></button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built here, escaped above
+        echo ' <button type="button" class="hint-btn davix-hint" aria-label="' . esc_attr( sprintf( /* translators: %s: what the hint explains */ __( 'Help: %s', 'davix-h2i' ), $label ) ) . '" aria-haspopup="dialog"' . $attrs . '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg></button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built here, escaped above
     }
 
     // ---------------------------------------------------------------- bits

@@ -19,6 +19,10 @@
 
 		var cfg = window.DavixH2I || {};
 		var i18n = cfg.i18n || {};
+		var dismissedSet = {};
+		( cfg.ncDismissed || [] ).forEach( function ( key ) {
+			dismissedSet[ key ] = true;
+		} );
 
 		function t( key, fallback ) {
 			return i18n[ key ] || fallback;
@@ -98,6 +102,36 @@
 			return txt.length > 160 ? txt.slice( 0, 157 ) + '…' : txt;
 		}
 
+		/* ── Persistent dismissal ────────────────────────────────── */
+		// Same behaviour as the shared Davix notification center: closing a card with the X remembers that notice for the
+		// current user (user meta davix_nc_dismissed_item, one row per notice, written by the davix_nc_dismiss AJAX action),
+		// in this plugin and every other Davix plugin. A notice is identified by a fingerprint of its severity + visible text.
+		// Never remembered: one-off confirmations (.notice-success / .updated) and anything marked data-davix-notice-flash.
+		function fingerprint( node ) {
+			var text = classify( node ) + '|' + previewText( node );
+			var hash = 5381;
+			for ( var i = 0; i < text.length; i++ ) {
+				hash = ( ( hash << 5 ) + hash + text.charCodeAt( i ) ) | 0;
+			}
+			return 'n' + ( hash >>> 0 ).toString( 36 );
+		}
+
+		function shouldPersist( node ) {
+			return !! cfg.ajaxUrl && !! cfg.ncNonce &&
+				! node.hasAttribute( 'data-davix-notice-flash' ) &&
+				! node.classList.contains( 'notice-success' ) &&
+				! node.classList.contains( 'updated' );
+		}
+
+		function persistDismiss( key ) {
+			dismissedSet[ key ] = true;
+			var body = new window.FormData();
+			body.append( 'action', 'davix_nc_dismiss' );
+			body.append( 'nonce', cfg.ncNonce );
+			body.append( 'fingerprint', key );
+			window.fetch( cfg.ajaxUrl, { method: 'POST', credentials: 'same-origin', body: body } ).catch( function () {} );
+		}
+
 		/* ── Eligibility / collection ────────────────────────────── */
 		function collectIfEligible( node ) {
 			if ( seen.has( node ) || node.closest( '.davix-nc' ) ) {
@@ -132,6 +166,15 @@
 			}
 
 			seen.add( node );
+
+			// Dismissed before (and still the same text): remove it for good instead of listing it again.
+			if ( shouldPersist( node ) && dismissedSet[ fingerprint( node ) ] ) {
+				if ( node.parentNode ) {
+					node.parentNode.removeChild( node );
+				}
+				return;
+			}
+
 			addCard( node );
 		}
 
@@ -255,7 +298,7 @@
 				list.appendChild( card );
 			}
 
-			state.items.push( { id: id, node: node, card: card } );
+			state.items.push( { id: id, node: node, card: card, fp: shouldPersist( node ) ? fingerprint( node ) : '' } );
 
 			refreshChrome();
 		}
@@ -292,6 +335,9 @@
 			var item = findItem( id );
 			if ( ! item ) {
 				return;
+			}
+			if ( item.fp ) {
+				persistDismiss( item.fp );
 			}
 			var realDismiss = item.node.querySelector( '.notice-dismiss' );
 			if ( realDismiss ) {
@@ -420,6 +466,7 @@
 			var kind = 'error' === type ? 'error' : ( 'success' === type ? 'success' : ( 'warning' === type ? 'warning' : 'info' ) );
 			var node = document.createElement( 'div' );
 			node.className = 'notice notice-' + kind;
+			node.setAttribute( 'data-davix-notice-flash', 'true' ); // the plugin's own action results are never remembered
 			var p = document.createElement( 'p' );
 			p.textContent = String( message == null ? '' : message );
 			node.appendChild( p );

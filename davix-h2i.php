@@ -52,7 +52,18 @@ if ( version_compare( PHP_VERSION, DAVIX_H2I_MIN_PHP, '<' ) ) {
 }
 
 require_once DAVIX_H2I_DIR . 'src/Autoloader.php';
+require_once DAVIX_H2I_DIR . 'src/davix-nc-dismiss.php'; // remembers dismissed notices (shared with the other Davix plugins)
+// The kits every Davix plugin shares (kept identical by the AI Engine's tools/sync_shared.py): links, documentation buttons, tours, the Help tab, guided setup.
+foreach ( array( 'links/class-davix-links.php', 'tour/class-davix-tour-kit.php', 'help/class-davix-help-kit.php', 'wizard/class-davix-wizard-kit.php', 'debug/class-davix-debug-log-kit.php', 'usage/class-davix-usage-kit.php', 'usage/class-davix-usage-ui.php' ) as $davix_h2i_kit ) {
+    require_once DAVIX_H2I_DIR . 'includes/shared/' . $davix_h2i_kit;
+}
+unset( $davix_h2i_kit );
+Davix_Usage_Kit::register( 'h2i', array( 'file' => __FILE__ ) );
+add_action( 'plugins_loaded', array( 'Davix_Usage_UI', 'init' ), 5 );
 \DavixWP\Autoloader::register( DAVIX_H2I_DIR . 'src/' );
+
+// Agent -> Tools: one read-only status tool (connection, plan and queue; never the key).
+\DavixWP\Support\AgentCapabilities::init();
 
 // The Davix H2I PHP SDK, unmodified (vendor/davix-h2i-sdk). If another plugin already loaded the SDK, that copy is used.
 if ( ! class_exists( '\Davix\H2I\Client', false ) ) {

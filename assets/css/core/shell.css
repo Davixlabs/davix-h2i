@@ -424,7 +424,7 @@ body.davix-h2i-admin-page .wrap > h1.wp-heading-inline {
 .davix-admin-header-setup:hover, .davix-admin-header-setup:focus-visible { color: #000; transform: translateY(-1px); box-shadow: 0 0 20px rgba(255, 100, 180, 0.55); outline: 0; text-decoration: none; }
 .davix-admin-header-setup .dashicons, .davix-admin-header-setup__long, .davix-admin-header-setup__short { color: #000; }
 .davix-admin-header-setup .dashicons { width: 16px; height: 16px; font-size: 16px; }
-.davix-admin-header-setup__dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; background: #ffd23f; border: 2px solid var(--dvs-bg-dark, #0b0d10); border-radius: 50%; }
+.davix-admin-header-setup__dot { position: absolute; top: -2px; right: -2px; width: 9px; height: 9px; background: #ffc9e5; border: 2px solid var(--dvs-bg-dark, #0b0d10); border-radius: 50%; }
 .davix-admin-header-setup__short { display: none; }
 @media (max-width: 600px) {
   .davix-admin-header-setup { padding: 0 10px 0 8px; }
@@ -435,3 +435,5 @@ body.davix-h2i-admin-page .wrap > h1.wp-heading-inline {
   .davix-admin-header-setup__short { display: none; }
   .davix-admin-header-setup { width: 32px; padding: 0; justify-content: center; }
 }
+/* Header setup pill: dark text on the gradient, whatever the page styles say */
+html body.wp-admin .davix-admin-header-setup .davix-admin-header-setup__long, html body.wp-admin .davix-admin-header-setup .davix-admin-header-setup__short, html body.wp-admin .davix-admin-header-setup .dashicons { color: #0b0d10 !important; -webkit-text-fill-color: #0b0d10 !important; }

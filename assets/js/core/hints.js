@@ -25,7 +25,7 @@
     if (!spec.body && !spec.title && !spec.example && !spec.tip) return '';
     const attrs = ['title', 'body', 'example', 'tip', 'def', 'label'].filter(k => spec[k]).map(k => ' data-hint-' + k + '="' + esc(spec[k]) + '"').join('');
     const label = spec.label || spec.title || 'More information';
-    return '<button type="button" class="hint-btn" aria-label="Help: ' + esc(label) + '" aria-haspopup="dialog"' + attrs + '>' + QUESTION + '</button>';
+    return '<button type="button" class="hint-btn davix-hint" aria-label="Help: ' + esc(label) + '" aria-haspopup="dialog"' + attrs + '>' + QUESTION + '</button>';
   }
 
   // "text with `code` and\n\n- list" -> safe HTML
@@ -71,7 +71,8 @@
     pop.style.maxWidth = Math.min(340, vw - margin * 2) + 'px';
     pop.style.left = '0px'; pop.style.top = '0px';
     const r = pop.getBoundingClientRect();
-    const band = window.DvxBand ? window.DvxBand(owner) : { top: 0, bottom: vh };
+    const bar = document.getElementById('wpadminbar');
+    const band = window.DvxBand ? window.DvxBand(owner) : { top: bar ? Math.round(bar.getBoundingClientRect().bottom) : 0, bottom: vh };
     const below = band.bottom - b.bottom - gap, above = b.top - band.top - gap;
     const placeBelow = r.height <= below || below >= above;
     const maxH = Math.max(120, (placeBelow ? below : above) - margin);
@@ -91,6 +92,9 @@
 
   let openedAt = 0;
   function open(btn) {
+    // a mark that is scrolled out of view, or under the admin bar, does not open anything
+    const rect = btn.getBoundingClientRect(), bar = document.getElementById('wpadminbar');
+    if (rect.bottom <= (bar ? bar.getBoundingClientRect().bottom : 0) || rect.top >= window.innerHeight || !rect.width) return;
     openedAt = Date.now();
     clearTimeout(closeTimer); clearTimeout(openTimer);
     if (owner === btn && pop) return;
@@ -144,7 +148,36 @@
   document.addEventListener('focusin', e => { const btn = btnOf(e.target); if (btn && !canHover() && !pop) open(btn); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && pop) { const o = owner; close(); if (o) o.focus(); } });
   window.addEventListener('resize', () => { if (pop) place(); });
-  window.addEventListener('scroll', e => { if (!pop || pop.contains(e.target)) return; if (pinned) place(); else if (Date.now() - openedAt > 450) close(true); }, true);
+  // the pop-up never follows the page: any scroll of the page (not of the pop-up itself) hides it
+  window.addEventListener('scroll', e => { if (!pop || pop.contains(e.target)) return; if (Date.now() - openedAt > 150) close(true); }, true);
+
+  // A hint mark always stays on the same row as its label: the last word of the label and the mark are kept together, so a label that wraps never leaves the mark alone on a line.
+  function keepOnRow() {
+    document.querySelectorAll('.hint-btn:not([data-kept])').forEach(btn => {
+      btn.setAttribute('data-kept', '1');
+      const parent = btn.parentElement;
+      if (!parent || parent.classList.contains('hint-keep')) return;
+      const disp = getComputedStyle(parent).display;
+      if (disp.indexOf('flex') >= 0 || disp.indexOf('grid') >= 0) return;   // the items of a flex row never wrap apart, and a text item would lose its trailing space
+      const prev = btn.previousSibling;
+      if (!prev || prev.nodeType !== 3) return;
+      const m = /^([\s\S]*?)(\S+)\s*$/.exec(prev.textContent);
+      if (!m) return;
+      const wrap = document.createElement('span');
+      wrap.className = 'hint-keep';
+      wrap.style.whiteSpace = 'nowrap';
+      prev.textContent = m[1];
+      parent.insertBefore(wrap, btn);
+      wrap.appendChild(document.createTextNode(m[2] + ' '));
+      wrap.appendChild(btn);
+    });
+  }
+  let keepQueued = false;
+  const queueKeep = () => { if (!keepQueued) { keepQueued = true; requestAnimationFrame(() => { keepQueued = false; keepOnRow(); }); } };
+  if (window.MutationObserver) {
+    const start = () => { keepOnRow(); new MutationObserver(queueKeep).observe(document.body, { childList: true, subtree: true }); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+  }
 
   global.DavixH2IUI = global.DavixH2IUI || {};
   global.Dvx && (global.Dvx.hint = hint);

@@ -51,6 +51,7 @@ final class Plugin {
         // The modules write translated labels while they register, and WordPress wants translations only from init on (earlier, WP 6.7+ reports
         // "translation loading triggered too early", and on a site that shows notices the output breaks the sign-in cookie). So they load first thing at init.
         add_action( 'init', array( $this, 'load_modules' ), 0 );
+        add_action( 'init', array( \DavixWP\Support\StorageDatasets::class, 'register' ), 1 ); // shows H2I's data in Davix AI Engine > Storage when it is active.
         add_action( 'init', array( $this, 'init' ) );
         add_filter( 'cron_schedules', array( $this, 'cron_schedules' ) ); // phpcs:ignore WordPress.WP.CronInterval
         add_action( 'davix_h2i_run_queue', array( $this, 'run_queue' ) );
