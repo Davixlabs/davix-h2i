@@ -1,0 +1,6574 @@
+# Copyright (C) 2026 Davix Labs
+# This file is distributed under the GPLv2 or later.
+msgid ""
+msgstr ""
+"Project-Id-Version: Davix H2I 2.2.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/davix-h2i\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"POT-Creation-Date: 2026-11-09T11:47:34+00:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: davix-h2i\n"
+
+#. Plugin Name of the plugin
+#: davix-h2i.php
+#: src/Admin/Drawer.php:72
+#: src/Admin/Drawer.php:98
+#: src/Admin/Drawer.php:105
+#: src/Admin/Embed.php:44
+#: src/Admin/Embed.php:74
+#: src/Admin/Shell.php:46
+#: src/Admin/Shell.php:47
+#: src/Modules/Dashboard/DashboardModule.php:115
+#: src/Modules/Help/Kit.php:35
+#: src/Modules/Integrations/Posts/ListActions.php:33
+#: src/Support/storage-manager.php:25
+msgid "Davix H2I"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: davix-h2i.php
+msgid "https://h2i.davixlabs.io/docs/wordpress-plugin/"
+msgstr ""
+
+#. Description of the plugin
+#: davix-h2i.php
+msgid "Use your Davix H2I account inside WordPress: optimize and edit images, make social cards, add alt text and SEO with AI, work with PDFs, and keep a history of everything it does."
+msgstr ""
+
+#. Author of the plugin
+#: davix-h2i.php
+msgid "Davix Labs"
+msgstr ""
+
+#. Author URI of the plugin
+#: davix-h2i.php
+msgid "https://davix.dev"
+msgstr ""
+
+#. translators: 1: required PHP version, 2: current PHP version
+#: davix-h2i.php:44
+#, php-format
+msgid "Davix H2I needs PHP %1$s or newer. This site runs PHP %2$s, so the plugin is switched off."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:238
+#: includes/shared/debug/class-davix-debug-log-kit.php:497
+#: includes/shared/debug/class-davix-debug-log-kit.php:505
+#: includes/shared/wizard/class-davix-wizard-kit.php:543
+msgid "You do not have permission to do this."
+msgstr ""
+
+#. translators: %s: what the hint explains
+#: includes/shared/debug/class-davix-debug-log-kit.php:282
+#: includes/shared/usage/class-davix-usage-ui.php:789
+#: src/Admin/Ui.php:252
+#, php-format
+msgid "Help: %s"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:293
+#: src/Modules/Help/HelpModule.php:35
+#: src/Modules/Help/HelpModule.php:38
+#: src/Modules/Help/HelpModule.php:90
+msgid "Debug Logs"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:293
+msgid "Turn on detailed logging while you look for a problem, and use View log to read what was written. Problems are always written; the details only while the switch is on. Keys and passwords are never written."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:317
+#: includes/shared/debug/class-davix-debug-log-kit.php:567
+msgid "Clear this log? Logging will continue immediately after clearing."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:329
+#: includes/shared/debug/class-davix-debug-log-kit.php:408
+msgid "0 B (not created yet)"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:336
+#: includes/shared/debug/class-davix-debug-log-kit.php:567
+msgid "Clear failed."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:339
+#: includes/shared/debug/class-davix-debug-log-kit.php:565
+msgid "Unexpected error."
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/debug/class-davix-debug-log-kit.php:370
+#, php-format
+msgid "Enable %s debug mode"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:376
+#: src/Admin/Assets.php:164
+msgid "Settings saved."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:376
+#: includes/shared/debug/class-davix-debug-log-kit.php:509
+msgid "Log cleared."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:391
+msgid "Enabled"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:391
+msgid "Disabled"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:395
+msgid "Problems (errors and warnings) are always written. Switch this on only while you look for a problem, and off again afterwards. Keys and passwords are never written."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:403
+msgid "Log file:"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:408
+msgid "Current size:"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:409
+msgid "View log"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:411
+#: includes/shared/debug/class-davix-debug-log-kit.php:557
+msgid "Download"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:412
+msgid "Clear Log"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:416
+msgid "Logging is enabled. The file will be created the next time something is written."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:419
+msgid "Disabled — only problems (errors and warnings) are written. Enable it and save to also record the details."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:425
+msgid "Largest size of the log"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:428
+msgid "When the log gets bigger than this, the oldest half is deleted."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:439
+#: src/Admin/Ui.php:37
+#: src/Admin/Ui.php:73
+msgid "Save Settings"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:440
+#: src/Admin/Ui.php:75
+msgid "Restore Defaults"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:485
+msgid "The log has no entries yet."
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:518
+msgid "Log file exists but has no entries yet."
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/debug/class-davix-debug-log-kit.php:521
+#, php-format
+msgid "%s – Log Viewer"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:555
+msgid "Auto-refresh (5s)"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:556
+#: src/Modules/Account/Admin/PlanPage.php:23
+msgid "Refresh"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:558
+msgid "Clear This Log"
+msgstr ""
+
+#: includes/shared/debug/class-davix-debug-log-kit.php:559
+#: includes/shared/tour/class-davix-tour-kit.php:137
+#: includes/shared/wizard/class-davix-wizard-kit.php:480
+#: src/Admin/Drawer.php:118
+msgid "Back"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/help/class-davix-help-kit.php:124
+#, php-format
+msgid "%s help"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/help/class-davix-help-kit.php:130
+#, php-format
+msgid "How can we help with %s?"
+msgstr ""
+
+#. translators: %s: version
+#: includes/shared/help/class-davix-help-kit.php:135
+#: includes/shared/help/class-davix-help-kit.php:243
+#, php-format
+msgid "Version %s"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:143
+msgid "Search the documentation"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:144
+msgid "Search the documentation... (press / to jump here)"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:145
+msgid "Clear the search"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:155
+msgid "Guided setup"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:155
+msgid "A few plain questions. We check your site and set everything up for you."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:156
+msgid "Done. Run again"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:156
+msgid "Start"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:162
+#: includes/shared/help/class-davix-help-kit.php:225
+msgid "Guided tours"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:162
+msgid "We point at each part of a screen and say what it does. Replay any tour, any time."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:163
+msgid "Seen. Replay"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:163
+#: includes/shared/help/class-davix-help-kit.php:179
+msgid "Open"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:173
+#: includes/shared/help/class-davix-help-kit.php:333
+#: src/Modules/Help/Kit.php:67
+msgid "Quick start"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:188
+#: includes/shared/help/class-davix-help-kit.php:330
+#: src/Modules/Help/Kit.php:54
+msgid "Where to find things"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:202
+#: includes/shared/help/class-davix-help-kit.php:327
+msgid "Fix a problem"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:202
+msgid "Start with what you see"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:225
+msgid "Each screen has a short tour that starts by itself the first time you open it."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:229
+#: includes/shared/help/class-davix-help-kit.php:399
+msgid "Seen. Replay it"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:229
+#: includes/shared/help/class-davix-help-kit.php:400
+msgid "Not seen yet"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:235
+msgid "Start tours by themselves"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:236
+msgid "Done. Every tour will start again."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:236
+msgid "Show every tour again"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:243
+msgid "What is new"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:246
+msgid "Fixed"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:246
+msgid "New"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:253
+msgid "Support"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:255
+msgid "Talk to us"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:256
+msgid "Send us the system report with your message and we can usually answer straight away."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:258
+#: includes/shared/help/class-davix-help-kit.php:396
+msgid "Contact support"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:259
+msgid "Copy system report"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:261
+msgid "Download the debug log"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:265
+msgid "Report a bug"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:266
+msgid "Suggest a feature"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:271
+msgid "What is in the system report?"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:273
+msgid "Plugin, WordPress and PHP versions, and the server type"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:274
+msgid "Your theme and the active plugins"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:275
+msgid "Which options of this plugin are on"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:276
+msgid "No keys, tokens, passwords, e-mail addresses or visitor data"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:284
+msgid "Your site right now"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:290
+msgid "Open Site Health"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:295
+msgid "Resources"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:297
+msgid "Full documentation"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:298
+msgid "Video tutorials"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:299
+msgid "Community"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:300
+msgid "Changelog"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:301
+#: src/Modules/Help/Kit.php:39
+msgid "Davix website"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:337
+#: includes/shared/help/class-davix-help-kit.php:342
+#: includes/shared/help/class-davix-help-kit.php:345
+#: includes/shared/links/class-davix-links.php:352
+#: src/Modules/Help/Kit.php:38
+msgid "Documentation"
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:393
+msgid "System report copied. Paste it into your message."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:394
+msgid "Your browser blocked copying. Select the report and copy it by hand."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:395
+msgid "Nothing matches that. Try other words, or ask us directly."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:397
+msgid "Keep typing: two letters or more."
+msgstr ""
+
+#: includes/shared/help/class-davix-help-kit.php:398
+msgid "Read more"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:200
+msgid "OpenAI API keys page"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:201
+msgid "Claude (Anthropic) API keys page"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:202
+msgid "OpenRouter keys page"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:203
+msgid "Perplexity API page"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:204
+msgid "Open @BotFather in Telegram"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:205
+msgid "Open Chatwoot"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:206
+msgid "Typesense Cloud"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:207
+msgid "Google Cloud credentials page"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:208
+msgid "Cloudflare API tokens page"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:209
+msgid "Slack: how to make a webhook"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:210
+msgid "Discord: how to make a webhook"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:211
+msgid "HubSpot: how to make a private app token"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:212
+msgid "Notion: your integrations"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:213
+msgid "Airtable: create a token"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:214
+msgid "Mailchimp: how to find your API key"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:215
+msgid "Get your Davix H2I API key"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:275
+msgid "OpenAI documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:276
+msgid "Claude documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:277
+msgid "OpenRouter documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:278
+msgid "Perplexity documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:279
+msgid "Telegram documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:280
+msgid "Chatwoot documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:281
+msgid "Typesense documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:282
+msgid "Cloudflare documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:283
+msgid "Slack documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:284
+msgid "Discord documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:285
+msgid "HubSpot documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:286
+msgid "Notion documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:287
+msgid "Airtable documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:288
+msgid "Mailchimp documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:289
+msgid "Google Sheets documentation"
+msgstr ""
+
+#: includes/shared/links/class-davix-links.php:327
+#: includes/shared/links/class-davix-links.php:329
+#: src/Modules/Account/Admin/ConnectionPage.php:60
+msgid "Where to get it:"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:127
+msgid "Press Save"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:127
+msgid "This option is kept when you press Save."
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:136
+#: includes/shared/wizard/class-davix-wizard-kit.php:480
+#: src/Modules/History/HistoryModule.php:89
+msgid "Next"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:138
+#: includes/shared/usage/class-davix-usage-ui.php:470
+#: includes/shared/usage/class-davix-usage-ui.php:540
+#: src/Admin/Assets.php:167
+#: src/Admin/Ui.php:263
+#: src/Admin/Ui.php:271
+#: src/Modules/Activity/ActivityModule.php:40
+#: src/Modules/Activity/ActivityModule.php:50
+#: src/Modules/History/HistoryModule.php:54
+#: src/Modules/History/HistoryModule.php:67
+msgid "Done"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:139
+msgid "Skip tour"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:140
+msgid "Do not start tours by themselves"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:141
+msgid "Show or hide the tour"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:142
+msgid "Try it if you like. Nothing is saved until you press Save."
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:143
+#, php-format
+msgid "Step %1$s of %2$s"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:144
+msgid "Guided tour"
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:145
+msgid "Tour finished. You can replay it from the Help tab."
+msgstr ""
+
+#: includes/shared/tour/class-davix-tour-kit.php:146
+msgid "Tours will not start by themselves. You can still replay them from the Help tab."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:92
+msgid "Text and chat"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:93
+msgid "Speech to text"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:94
+msgid "Text to speech"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:95
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Core/AutoKinds.php:26
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/Automation/AutomationModule.php:88
+#: src/Modules/Dashboard/DashboardModule.php:89
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:218
+#: src/Modules/Settings/SettingsModule.php:88
+msgid "Images"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:96
+msgid "Embeddings (search index)"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:97
+msgid "Moderation"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:155
+msgid "logged-out visitors"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:155
+msgid "logged-in users"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:666
+msgid "All plugins"
+msgstr ""
+
+#. translators: 1: which budget, 2: when it starts again
+#: includes/shared/usage/class-davix-usage-kit.php:858
+#, php-format
+msgid "The AI budget of %1$s has been reached, so AI requests are paused until %2$s."
+msgstr ""
+
+#. translators: %s: plugin name or "All plugins"
+#: includes/shared/usage/class-davix-usage-kit.php:932
+#, php-format
+msgid "The AI budget of %s"
+msgstr ""
+
+#. translators: 1: what, 2: amounts
+#: includes/shared/usage/class-davix-usage-kit.php:935
+#, php-format
+msgid "%1$s has been reached: %2$s."
+msgstr ""
+
+#. translators: 1: what, 2: amounts
+#: includes/shared/usage/class-davix-usage-kit.php:936
+msgid "AI requests are paused until the budget starts again."
+msgstr ""
+
+#. translators: 1: what, 2: amounts
+#: includes/shared/usage/class-davix-usage-kit.php:936
+msgid "Requests still go through because this budget only warns."
+msgstr ""
+
+#. translators: 1: what, 2: percent, 3: amounts
+#: includes/shared/usage/class-davix-usage-kit.php:938
+#, php-format
+msgid "%1$s is %2$d%% used: %3$s."
+msgstr ""
+
+#. translators: 1: plugin name, 2: used amount
+#: includes/shared/usage/class-davix-usage-kit.php:978
+#, php-format
+msgid "The AI budget of %1$s has been reached (%2$s)."
+msgstr ""
+
+#. translators: 1: plugin name, 2: used amount
+#: includes/shared/usage/class-davix-usage-kit.php:978
+#, php-format
+msgid "The AI budget of %1$s is nearly used up (%2$s)."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1022
+msgid "Once a week"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1086
+msgid "Add the Telegram bot token first."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1094
+msgid "Telegram did not accept the request."
+msgstr ""
+
+#. translators: %s: number
+#: includes/shared/usage/class-davix-usage-kit.php:1361
+#, php-format
+msgid "%s request"
+msgid_plural "%s requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1364
+msgid "Weekly AI summary"
+msgstr ""
+
+#. translators: %s: site
+#: includes/shared/usage/class-davix-usage-kit.php:1365
+#, php-format
+msgid "AI use on %s this week"
+msgstr ""
+
+#. translators: %s: site
+#: includes/shared/usage/class-davix-usage-kit.php:1366
+msgid "Here is what AI cost over the last 7 days and where it was used."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1368
+msgid "Estimated cost"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1368
+msgid "last 7 days"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1369
+#: includes/shared/usage/class-davix-usage-ui.php:416
+#: src/Modules/Settings/SettingsModule.php:32
+msgid "Requests"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1370
+#: includes/shared/usage/class-davix-usage-ui.php:415
+msgid "Tokens"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1372
+msgid "Open the dashboard"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1373
+msgid "Usage settings and budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1374
+msgid "You get this every Monday. Switch it off in the Usage settings."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1377
+msgid "By plugin"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1384
+msgid "This is a test message with sample numbers. "
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1391
+#: includes/shared/usage/class-davix-usage-ui.php:434
+msgid "This month"
+msgstr ""
+
+#. translators: %s: site
+#: includes/shared/usage/class-davix-usage-kit.php:1414
+#, php-format
+msgid "[%s] Weekly AI summary"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1428
+msgid "Budget reached"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1428
+msgid "Budget warning"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/usage/class-davix-usage-kit.php:1429
+#, php-format
+msgid "AI budget of %s"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1431
+msgid "Used"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1431
+#: includes/shared/usage/class-davix-usage-ui.php:429
+msgid "Share"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1432
+msgid "Budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1433
+msgid "Open the Usage settings"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1434
+msgid "You are getting this because notifications are on for this budget."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1437
+msgid "Message shown instead of AI answers"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1437
+#: includes/shared/usage/class-davix-usage-ui.php:673
+msgid "The AI budget has been reached."
+msgstr ""
+
+#. translators: %s: site name
+#: includes/shared/usage/class-davix-usage-kit.php:1444
+#, php-format
+msgid "[%s] AI spending notice"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1494
+#: src/Admin/Embed.php:62
+#: src/Modules/Integrations/Rest/Routes.php:42
+#: src/Modules/Integrations/Rest/Routes.php:103
+#: src/Modules/Setup/Admin/Page.php:33
+#: src/Modules/Widgets/Rest/Routes.php:27
+#: src/Rest/CoreRoutes.php:246
+#: src/Updates/Updater.php:125
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1505
+msgid "Add an e-mail address first."
+msgstr ""
+
+#. translators: %s: site
+#: includes/shared/usage/class-davix-usage-kit.php:1507
+#, php-format
+msgid "[%s] Test of the weekly AI summary"
+msgstr ""
+
+#. translators: %s: addresses
+#: includes/shared/usage/class-davix-usage-kit.php:1509
+#, php-format
+msgid "Test e-mail sent to %s."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1511
+msgid "The server could not send the e-mail. Check the site's mail settings."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-kit.php:1519
+msgid "Add a Telegram chat ID first."
+msgstr ""
+
+#. translators: %d: number of chats
+#: includes/shared/usage/class-davix-usage-kit.php:1526
+#, php-format
+msgid "Test message sent to %d chat."
+msgid_plural "Test message sent to %d chats."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: 1: chat, 2: reason
+#: includes/shared/usage/class-davix-usage-kit.php:1529
+#, php-format
+msgid "Chat %1$s: %2$s"
+msgstr ""
+
+#. translators: %s: bot name
+#: includes/shared/usage/class-davix-usage-kit.php:1539
+#, php-format
+msgid "Connected as @%s."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:197
+msgid "Loading usage…"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:237
+#: includes/shared/wizard/class-davix-wizard-kit.php:508
+#: src/Admin/Components/AutoPanel.php:54
+#: src/Modules/Activity/ActivityModule.php:59
+#: src/Modules/History/HistoryModule.php:86
+#: src/Modules/Library/LibraryModule.php:266
+#: src/Modules/Library/LibraryModule.php:280
+#: src/Modules/Setup/Admin/Page.php:76
+msgid "Loading…"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:296
+msgid "Site content"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:297
+msgid "Published posts"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:298
+msgid "Published pages"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:299
+msgid "Drafts"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:300
+msgid "Scheduled"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:303
+msgid "Comments"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:304
+msgid "Waiting for approval"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:305
+msgid "Approved"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:306
+msgid "Spam"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:311
+msgid "plugin updates are available."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:311
+msgid "theme updates are available."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:311
+msgid "WordPress update is available."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:313
+#: src/Admin/Components/AutoPanel.php:40
+msgid "Update"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:316
+msgid "Updates"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:317
+msgid "Updates waiting"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:321
+msgid "People"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:322
+msgid "Users"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:323
+#: includes/shared/usage/class-davix-usage-ui.php:649
+msgid "Administrators"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:326
+msgid "Shop"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:327
+msgid "Processing orders"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:328
+msgid "On hold"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:329
+msgid "Completed"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:414
+msgid "Spend"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:417
+msgid "Projected this period"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:418
+msgid "Input"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:419
+msgid "Output"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:420
+msgid "Cost"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:421
+msgid "Show"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:422
+msgid "Group by"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:423
+msgid "Plugin"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:424
+msgid "Model"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:425
+msgid "Provider"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:426
+#: src/Modules/Ai/AiModule.php:123
+msgid "Feature"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:427
+msgid "Columns"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:428
+#: src/Modules/Widgets/Types/ChartType.php:45
+msgid "Line"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:430
+msgid "Today"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:431
+msgid "7 days"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:432
+msgid "30 days"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:433
+msgid "90 days"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:435
+msgid "Last month"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:436
+msgid "Plugins"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:437
+msgid "Top models"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:438
+msgid "Budgets"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:439
+msgid "Recent requests"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:440
+msgid "Efficiency"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:441
+msgid "Tokens per request"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:442
+msgid "Cost per request"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:443
+msgid "Requests blocked by a budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:444
+msgid "Requests without a known price"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:445
+msgid "No AI requests in this period yet."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:446
+msgid "No budget is set."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:447
+msgid "Set a budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:448
+msgid "On track"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:449
+msgid "Over budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:450
+msgid "No limit set"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:451
+#: includes/shared/wizard/class-davix-wizard-kit.php:479
+msgid "of"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:452
+msgid "used"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:453
+msgid "Requests stop at the limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:454
+msgid "Warns only"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:455
+msgid "resets"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:456
+msgid "Export"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:457
+msgid "share"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:458
+msgid "vs previous period"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:459
+#: src/Modules/Activity/ActivityModule.php:50
+msgid "All"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:460
+msgid "Total"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:461
+msgid "per day"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:462
+msgid "Busiest day"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:463
+msgid "Uses most"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:464
+msgid "Most requests"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:465
+msgid "Usage over time"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:466
+msgid "Needs attention"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:467
+#: src/Admin/Components/AutoPanel.php:43
+#: src/Modules/Activity/ActivityModule.php:50
+#: src/Modules/Activity/ActivityModule.php:59
+#: src/Modules/Ai/AiModule.php:60
+msgid "Status"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:468
+msgid "No widgets are shown. Use Customize to add some."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:469
+msgid "Customize"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:471
+msgid "Move earlier"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:472
+msgid "Move later"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:473
+msgid "Make it one column wide"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:474
+msgid "Make it two columns wide"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:475
+msgid "Remove from the dashboard"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:476
+msgid "Add a widget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:477
+msgid "Copy"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:478
+msgid "Shortcuts"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:479
+msgid "Copied"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:480
+msgid "compact"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:481
+msgid "tall"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:482
+msgid "Drag to make it one or two columns wide"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:483
+msgid "Drag to make it taller or shorter"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:484
+msgid "Drag to change width and height"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:485
+msgid "Budget left"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:486
+msgid "By provider"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:487
+msgid "By day of the week"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:488
+msgid "left"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:489
+msgid "days at this pace"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:490
+msgid "nothing spent yet"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:491
+msgid "Average per day"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:492
+#: src/Modules/History/HistoryModule.php:84
+msgid "When"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:493
+msgid "Problems"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:494
+msgid "Warnings"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:495
+msgid "Hints"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:496
+msgid "Previous period"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:497
+msgid "AI usage"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:498
+#: src/Admin/Components/AutoPanel.php:61
+#: src/Admin/Drawer.php:123
+#: src/Modules/History/HistoryModule.php:97
+#: src/Modules/Library/LibraryModule.php:244
+msgid "Close"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:499
+#: src/Admin/Components/AutoPanel.php:86
+#: src/Modules/Library/LibraryModule.php:250
+msgid "Save"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:500
+#, php-format
+msgid "%s at a glance"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:501
+msgid "Finish the setup"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:502
+msgid "This is the recommended dashboard. Press Customize to add more widgets, resize them, and make your own."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:504
+msgid "What AI has cost in the chosen period. This is an estimate from the provider's prices."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:505
+msgid "Tokens are the small pieces of text AI reads and writes. More tokens means a higher cost."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:506
+msgid "How many times your site asked AI for something."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:507
+msgid "Where the cost will end this month if use stays like it is now."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:508
+msgid "How AI use goes up and down over time. Look for sudden jumps."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:509
+msgid "Which plugin or feature uses AI the most."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:510
+msgid "How much of your monthly limit is still free."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:511
+msgid "Your limits and how close each one is. Set them in Usage settings."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:512
+msgid "The AI models used the most. Cheaper models can lower the cost."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:513
+msgid "Which AI company the requests went to."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:514
+msgid "On which days of the week AI is used most."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:515
+msgid "The latest AI requests, newest first."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:516
+msgid "Average cost and size of one request."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:517
+msgid "The main numbers of this plugin. Start here."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:518
+msgid "One score for how healthy this plugin is."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:519
+msgid "Things to fix or look at. Each has a button that takes you there."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:520
+msgid "Quick checks of what is switched on and working."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:521
+msgid "Buttons for the things you do most."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:522
+msgid "The same numbers over time, to spot trends."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:523
+msgid "A few questions and the plugin is ready. You only do it once."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:524
+msgid "A ready example to copy into your own code."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:526
+msgid "Export this dashboard as a PDF report"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:527
+msgid "Dashboard report"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:528
+msgid "Generated"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:529
+#, php-format
+msgid "This report is a snapshot of the %1$s dashboard of %2$s. It shows the widgets chosen on the dashboard at the moment of export, with the same numbers, charts and colours. Figures cover the period set in each widget (by default the current month)."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:530
+msgid "Widget colour"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:531
+msgid "Pick a colour to tell this widget apart from the others. Blue is the default."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:532
+msgid "Brand colours"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:533
+msgid "More colours"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:534
+msgid "Your own colour"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:535
+msgid "Add a colour"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:536
+msgid "Add and use"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:537
+msgid "Cancel"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:538
+msgid "Remove this colour"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:539
+#: src/Admin/Components/OpPanel.php:100
+#: src/Modules/Ai/AiModule.php:107
+msgid "Default"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:541
+msgid "Reset to the default layout"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:567
+msgid "Budget saved."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:573
+msgid "How limits apply"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:577
+msgid "Budget type"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:578
+msgid "One shared budget for all plugins"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:579
+msgid "A separate limit for each plugin"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:580
+msgid "A shared budget is one amount that every plugin draws from; when it is used up, all of them stop. Separate limits count each plugin on its own."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:581
+#: includes/shared/usage/class-davix-usage-ui.php:670
+msgid "Weekly summary"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:581
+#: includes/shared/usage/class-davix-usage-ui.php:670
+msgid "Send a summary of AI use every Monday"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:581
+msgid "It goes through every channel that has recipients below: e-mail to the addresses, Telegram to the chat IDs. Fill in one of them for that channel only, or both to use both. The alert switches below do not affect it."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:587
+msgid "Shared budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:587
+msgid "All plugins together"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:604
+msgid "Save budget"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:641
+msgid "Limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:641
+msgid "Use a limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:641
+msgid "Turn this on to count the AI spending against the limit below."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:642
+msgid "Money limit (USD)"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:642
+msgid "The most to spend in one budget period. Empty or 0 means no money limit."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:643
+msgid "Token limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:643
+msgid "Optional. The most tokens (input and output) in one budget period. Empty or 0 means no token limit."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:644
+#: includes/shared/usage/class-davix-usage-ui.php:744
+msgid "Starts again on day"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:644
+msgid "The day of the month the counter goes back to zero. Day 1 is a calendar month."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:645
+msgid "When it is reached"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:646
+#: includes/shared/usage/class-davix-usage-ui.php:742
+msgid "Warn me and keep going"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:647
+msgid "Stop AI requests"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:648
+msgid "Stopping is done by the plugin, not by the AI provider. Visitors see the message below."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:649
+msgid "Let administrators keep using AI after the limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:649
+msgid "So you can still test while visitors are stopped."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:656
+#: src/Modules/Notify/Admin/Page.php:16
+#: src/Modules/Notify/NotifyModule.php:22
+msgid "Notifications"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/usage/class-davix-usage-ui.php:656
+#, php-format
+msgid "%s: notifications"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:661
+msgid "Warn me at (%)"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:661
+msgid "A notice and an e-mail are sent when this share of the limit is used."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:662
+msgid "E-mail alert"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:662
+msgid "Send an e-mail at the warning level and at the limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:662
+msgid "Alerts only: the warning at your percentage and the message when the budget is reached. The weekly summary has its own switch."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:663
+msgid "E-mail addresses"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:663
+msgid "One address per line. Used for e-mail alerts and the weekly e-mail. Empty means the site admin address."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:664
+msgid "Telegram alert"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:664
+msgid "Send a Telegram message at the warning level and at the limit"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:664
+msgid "Alerts only, the same moments as the e-mail. Use it together with the e-mail or instead of it. Needs the bot token below."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:665
+msgid "Telegram chat IDs"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:665
+msgid "One chat ID per line (a person, a group or @channel). Used for Telegram alerts and the weekly Telegram message. The bot must be allowed to write to it."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:670
+msgid "It goes through every channel that has recipients above: e-mail to the addresses, Telegram to the chat IDs, or both. The alert switches do not affect it."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:673
+msgid "Message when stopped"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:673
+msgid "Shown instead of an AI answer when requests are stopped. Empty uses a standard message."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:688
+#: includes/shared/usage/class-davix-usage-ui.php:729
+msgid "Limit per kind of request"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:689
+msgid "Add plugin"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:692
+msgid "A plugin you do not add here follows the shared limits above. Add a plugin to give it its own limits for single kinds of AI request."
+msgstr ""
+
+#. translators: %s: plugin name
+#. translators: %s: kind of request
+#. translators: %s: chip
+#: includes/shared/usage/class-davix-usage-ui.php:731
+#: includes/shared/usage/class-davix-usage-ui.php:772
+#: src/Modules/Images/Admin/ChipPicker.php:43
+#, php-format
+msgid "Remove %s"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:740
+msgid "When one is reached"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:741
+msgid "Stop that kind of request"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:743
+msgid "Applies to every amount below. Only the request that reached its limit is stopped; the rest of the plugin keeps working."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:744
+msgid "The day of the month these amounts go back to zero."
+msgstr ""
+
+#. translators: %s: kind of request, for example "Chatbot · Text and chat"
+#: includes/shared/usage/class-davix-usage-ui.php:766
+#, php-format
+msgid "The most this kind of AI request (%s) may cost in one budget period: one amount for logged-in users and one for logged-out visitors. Leave an amount empty or 0 for no limit. Remove the card with the red button and this kind of request follows the budget above again."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:768
+msgid "Logged-in users"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:768
+msgid "The most signed-in users together may spend on this kind of request in one budget period. Empty or 0 means no limit for them."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:769
+msgid "Logged-out visitors"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:769
+msgid "The most visitors who are not signed in may spend on this kind of request in one budget period. Empty or 0 means no limit for them."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:779
+msgid "Add request"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:780
+msgid "A kind of request you do not add follows the budget above."
+msgstr ""
+
+#. translators: %s: what the hint explains
+#: includes/shared/usage/class-davix-usage-ui.php:789
+#: src/Admin/Ui.php:247
+msgid "More information"
+msgstr ""
+
+#. translators: %s: amount
+#: includes/shared/usage/class-davix-usage-ui.php:795
+#, php-format
+msgid "%s used"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:810
+msgid "This period"
+msgstr ""
+
+#. translators: 1: money limit, 2: percent used
+#: includes/shared/usage/class-davix-usage-ui.php:819
+#, php-format
+msgid "of %1$s · %2$d%% used"
+msgstr ""
+
+#. translators: %s: token count
+#: includes/shared/usage/class-davix-usage-ui.php:821
+#, php-format
+msgid "%s tokens · no money limit"
+msgstr ""
+
+#. translators: %d: percent
+#: includes/shared/usage/class-davix-usage-ui.php:826
+#, php-format
+msgid "%d percent of the budget used"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:887
+msgid "Telegram bot token"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:888
+msgid "Saved. Type a new token to replace it."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:889
+#: includes/shared/usage/class-davix-usage-ui.php:897
+#: src/Modules/Account/Admin/ConnectionPage.php:50
+msgid "Test"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:890
+msgid "Create a bot with @BotFather in Telegram and paste its token here. One bot serves every Davix plugin."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:899
+msgid "Send a test e-mail"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:900
+msgid "Send a test Telegram message"
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:902
+msgid "Uses the addresses and chat IDs typed above, even before you save."
+msgstr ""
+
+#: includes/shared/usage/class-davix-usage-ui.php:918
+msgid "You do not have permission."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:116
+#: includes/shared/wizard/class-davix-wizard-kit.php:148
+msgid "Resume Setup"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:118
+msgid "I do not want the setup"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/wizard/class-davix-wizard-kit.php:143
+#, php-format
+msgid "%s setup is not finished"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/wizard/class-davix-wizard-kit.php:144
+msgid "Finish the setup wizard to finish configuring this plugin. It takes a few minutes and you only do it once."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:149
+#: src/Modules/Setup/SetupModule.php:103
+msgid "I do not need it"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/wizard/class-davix-wizard-kit.php:230
+#: includes/shared/wizard/class-davix-wizard-kit.php:498
+#, php-format
+msgid "Set up %s"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:240
+msgid "You do not have permission to access this page."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:402
+#: src/Admin/Components/AutoPanel.php:43
+msgid "On"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:402
+#: src/Admin/Components/AutoPanel.php:43
+msgid "Off"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:409
+#: src/Modules/Activity/ActivityModule.php:91
+msgid "empty"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:479
+#: includes/shared/wizard/class-davix-wizard-kit.php:504
+#: src/Modules/Setup/Admin/Page.php:72
+#: src/Modules/Setup/SetupModule.php:57
+#: src/Modules/Setup/SetupModule.php:90
+msgid "Setup"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:479
+msgid "Steps"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:479
+msgid "Step"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:480
+msgid "Let us start"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:481
+msgid "Accept and finish"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:481
+msgid "Setting up…"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:481
+msgid "Save and leave"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:482
+msgid "Working out the best settings for your site…"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:482
+#: src/Modules/Activity/ActivityModule.php:24
+#: src/Modules/Activity/ActivityModule.php:66
+msgid "Review"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:482
+msgid "What we will set, for you to accept"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:483
+msgid "This is exactly what will change, and why. Nothing changes on your site until you press Accept. You can set up again at any time."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:484
+msgid "Nothing will be changed. Everything stays as it is now."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:484
+#: src/Operations/Executor.php:170
+#: src/Operations/Executor.php:173
+#: src/Operations/Executor.php:179
+#: src/Operations/Executor.php:196
+#: src/Operations/Executor.php:417
+#: src/Operations/Executor.php:449
+msgid "Done."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:505
+#: src/Modules/Setup/Admin/Page.php:73
+msgid "Finish later"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:537
+#: includes/shared/wizard/class-davix-wizard-kit.php:571
+msgid "Unknown request."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:540
+msgid "Your session expired. Reload the page and try again."
+msgstr ""
+
+#. translators: %s: the value before
+#: includes/shared/wizard/class-davix-wizard-kit.php:583
+#, php-format
+msgid "It was: %s"
+msgstr ""
+
+#. translators: %d: number of settings
+#: includes/shared/wizard/class-davix-wizard-kit.php:587
+#, php-format
+msgid "%d setting will change"
+msgid_plural "%d settings will change"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:595
+msgid "Good to know"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:627
+msgid "Your earlier settings were put back and nothing was changed."
+msgstr ""
+
+#. translators: %d: number of settings
+#: includes/shared/wizard/class-davix-wizard-kit.php:641
+#, php-format
+msgid "%d setting was saved"
+msgid_plural "%d settings were saved"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of settings
+#: includes/shared/wizard/class-davix-wizard-kit.php:641
+msgid "Your earlier values were kept safe, so a change can be undone."
+msgstr ""
+
+#. translators: %d: number of settings
+#: includes/shared/wizard/class-davix-wizard-kit.php:644
+#, php-format
+msgid "%d setting you had chosen yourself was kept"
+msgid_plural "%d settings you had chosen yourself were kept"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: plugin name
+#: includes/shared/wizard/class-davix-wizard-kit.php:651
+#, php-format
+msgid "%s is ready"
+msgstr ""
+
+#. translators: %s: plugin name
+#: includes/shared/wizard/class-davix-wizard-kit.php:652
+msgid "Your settings are saved. Open the Help tab for a short tour of every screen."
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:654
+msgid "Open the settings"
+msgstr ""
+
+#: includes/shared/wizard/class-davix-wizard-kit.php:655
+msgid "You can run this setup again at any time from the Help tab."
+msgstr ""
+
+#: src/Admin/Assets.php:165
+msgid "Could not save settings."
+msgstr ""
+
+#: src/Admin/Assets.php:166
+msgid "Working…"
+msgstr ""
+
+#: src/Admin/Assets.php:168
+#: src/Admin/Ui.php:264
+#: src/Modules/Activity/ActivityModule.php:40
+#: src/Modules/Activity/ActivityModule.php:50
+#: src/Modules/History/HistoryModule.php:55
+#: src/Modules/History/HistoryModule.php:67
+msgid "Failed"
+msgstr ""
+
+#: src/Admin/Assets.php:169
+msgid "Are you sure?"
+msgstr ""
+
+#: src/Admin/Assets.php:170
+#: src/Modules/Images/Rest/Routes.php:39
+msgid "Choose at least one file first."
+msgstr ""
+
+#: src/Admin/Assets.php:171
+#: src/Admin/Ui.php:195
+msgid "Choose from Media Library"
+msgstr ""
+
+#: src/Admin/Assets.php:172
+msgid "units"
+msgstr ""
+
+#: src/Admin/Assets.php:173
+msgid "unit"
+msgstr ""
+
+#: src/Admin/Assets.php:174
+#: src/Modules/Widgets/Builders/Bricks/Base.php:35
+#: src/Modules/Widgets/Builders/Elementor/Widget.php:48
+#: src/Modules/Widgets/Data.php:26
+msgid "Generate"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:33
+msgid "New rule"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:39
+msgid "Works on"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:39
+msgid "Anything"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:39
+msgid "The content itself"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:39
+msgid "Its pictures"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:39
+msgid "Its PDFs"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:39
+msgid "Its other files"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:40
+msgid "It happens on"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:40
+msgid "Any moment"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:40
+msgid "Publish"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:223
+msgid "Kind of work"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:218
+msgid "All kinds"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/Ai/AiModule.php:52
+#: src/Modules/Ai/AiModule.php:82
+#: src/Modules/Help/Kit.php:59
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:218
+#: src/Modules/Settings/SettingsModule.php:89
+msgid "AI"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+msgid "Text of a post"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Core/AutoKinds.php:37
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/Automation/AutomationModule.php:89
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:218
+#: src/Modules/Pdf/PdfModule.php:101
+#: src/Modules/Widgets/Operations.php:35
+#: src/Modules/Widgets/Types/PdfType.php:39
+#: src/Modules/Widgets/Types/PdfType.php:133
+msgid "PDF"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:218
+msgid "Documents"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:42
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/Automation/AutomationModule.php:74
+#: src/Modules/History/HistoryModule.php:66
+#: src/Modules/Library/LibraryModule.php:218
+#: src/Modules/Render/RenderModule.php:68
+#: src/Modules/Render/RenderModule.php:69
+msgid "Render"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:43
+msgid "On and off"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:47
+msgid "Search a rule"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:53
+msgid "Move"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:53
+#: src/Modules/Help/Kit.php:43
+msgid "What it does"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:53
+#: src/Modules/Analyze/AnalyzeModule.php:29
+msgid "Options"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:55
+msgid "← Swipe the table sideways to see everything →"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:56
+msgid "The rules run from the first number to the last. Each one works on the result of the one before it. If a rule fails, the next one carries on with the last good result. Drag a row by its handle to change the order. Open a rule to change it, switch it on or off, or delete it."
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:59
+msgid "Automatic rule"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:68
+msgid "It happens when"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:69
+msgid "What to work on"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:72
+#: src/Modules/Images/Operations.php:97
+msgid "What to do"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:74
+#: src/Admin/Shell.php:70
+#: src/Modules/Ai/AiModule.php:59
+#: src/Modules/Help/Kit.php:63
+#: src/Modules/Settings/SettingsModule.php:18
+#: src/Modules/Widgets/Builders/Bricks/Base.php:39
+#: src/Modules/Widgets/Builders/Elementor/Widget.php:56
+msgid "Settings"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:76
+msgid "Which files"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:77
+msgid "Only these types"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:77
+msgid "Leave all unticked to use every type this action supports."
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:78
+msgid "Smallest file (KB)"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:78
+msgid "Skip files smaller than this. 0 means every file."
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:79
+msgid "Also files Davix H2I already changed"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:81
+msgid "Off: the rule only works on files that no rule or action of Davix H2I has changed yet, so a picture that was already optimized when it was uploaded is not changed a second time. On: it also works on files that were already changed."
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:82
+#: src/Admin/Drawer.php:54
+#: src/Modules/History/HistoryModule.php:67
+#: src/Modules/History/HistoryModule.php:81
+#: src/Support/ParamSummary.php:39
+msgid "Result"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:82
+#: src/Admin/Drawer.php:54
+msgid "Replace the original (a backup is kept)"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:82
+#: src/Admin/Drawer.php:54
+msgid "Save as a new copy"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:87
+#: src/Modules/Library/LibraryModule.php:252
+msgid "Delete"
+msgstr ""
+
+#: src/Admin/Components/AutoPanel.php:89
+msgid "Rule is on"
+msgstr ""
+
+#: src/Admin/Components/FilterBar.php:26
+msgid "Filter"
+msgstr ""
+
+#: src/Admin/Components/FilterBar.php:31
+msgid "Search"
+msgstr ""
+
+#: src/Admin/Components/FilterBar.php:48
+msgid "Clear all"
+msgstr ""
+
+#: src/Admin/Components/OpPanel.php:31
+msgid "Choose"
+msgstr ""
+
+#. translators: %d: number of options
+#: src/Admin/Components/OpPanel.php:47
+#, php-format
+msgid "More options (%d)"
+msgid_plural "More options (%d)"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of options
+#: src/Admin/Components/OpPanel.php:48
+msgid "Leave these as they are unless you need them. Only the options you change are sent."
+msgstr ""
+
+#: src/Admin/Drawer.php:46
+#: src/Rest/AutoRoutes.php:94
+#: src/Rest/CoreRoutes.php:206
+#: src/Rest/CoreRoutes.php:285
+msgid "Unknown action."
+msgstr ""
+
+#: src/Admin/Drawer.php:54
+msgid "Use my default"
+msgstr ""
+
+#: src/Admin/Drawer.php:55
+#: src/Modules/Images/Drawer/ImageTab.php:31
+msgid "New file name (optional)"
+msgstr ""
+
+#: src/Admin/Drawer.php:55
+#: src/Modules/Images/Drawer/ImageTab.php:31
+msgid "Leave empty to keep the name and add 1, 2, 3"
+msgstr ""
+
+#: src/Admin/Drawer.php:55
+#: src/Modules/Images/Drawer/ImageTab.php:31
+msgid "The new copy gets this name. Empty: it keeps the original name with a number after it, so it is never the same as the original."
+msgstr ""
+
+#: src/Admin/Drawer.php:83
+msgid "Edit image"
+msgstr ""
+
+#: src/Admin/Drawer.php:86
+msgid "Edit PDF"
+msgstr ""
+
+#: src/Admin/Drawer.php:88
+msgid "Edit file"
+msgstr ""
+
+#: src/Admin/Drawer.php:121
+#: src/Admin/Shell.php:145
+msgid "H2I"
+msgstr ""
+
+#: src/Admin/Drawer.php:141
+msgid "Run"
+msgstr ""
+
+#: src/Admin/Portal.php:26
+msgid "Full usage in your portal"
+msgstr ""
+
+#: src/Admin/Portal.php:27
+msgid "Manage your subscription"
+msgstr ""
+
+#. translators: %s: link
+#: src/Admin/Shell.php:85
+#, php-format
+msgid "Davix H2I is almost ready. %s to start optimizing your media."
+msgstr ""
+
+#: src/Admin/Shell.php:86
+msgid "Add your API key"
+msgstr ""
+
+#: src/Admin/Shell.php:130
+msgid "Nothing to show."
+msgstr ""
+
+#: src/Admin/Shell.php:135
+msgid "Work"
+msgstr ""
+
+#: src/Admin/Shell.php:136
+msgid "Manage"
+msgstr ""
+
+#: src/Admin/Shell.php:137
+#: src/Modules/Account/AccountModule.php:18
+#: src/Modules/Help/Kit.php:62
+msgid "Account"
+msgstr ""
+
+#: src/Admin/Shell.php:143
+msgid "Davix"
+msgstr ""
+
+#: src/Admin/Shell.php:146
+msgid "Your Davix H2I account, inside WordPress"
+msgstr ""
+
+#: src/Admin/Shell.php:155
+msgid "Docs"
+msgstr ""
+
+#: src/Admin/Shell.php:161
+msgid "Davix H2I navigation"
+msgstr ""
+
+#: src/Admin/Shell.php:163
+msgid "Toggle sidebar"
+msgstr ""
+
+#: src/Admin/Shell.php:163
+msgid "Collapse sidebar"
+msgstr ""
+
+#: src/Admin/Shell.php:163
+msgid "Expand sidebar"
+msgstr ""
+
+#: src/Admin/Shell.php:223
+msgid "Choose what to do"
+msgstr ""
+
+#: src/Admin/Shell.php:268
+msgid "Upgrade"
+msgstr ""
+
+#: src/Admin/Shell.php:271
+#: src/Modules/Ai/AiModule.php:135
+msgid "Beta"
+msgstr ""
+
+#: src/Admin/Shell.php:285
+msgid "Connect your Davix H2I account"
+msgstr ""
+
+#: src/Admin/Shell.php:285
+msgid "Add your API key to start. You can create one in your Dashboard."
+msgstr ""
+
+#: src/Admin/Shell.php:287
+msgid "This site is not connected yet."
+msgstr ""
+
+#: src/Admin/Shell.php:289
+msgid "Add API key"
+msgstr ""
+
+#: src/Admin/Ui.php:128
+#: src/Modules/Library/LibraryModule.php:286
+msgid "Expand to full-screen editor"
+msgstr ""
+
+#: src/Admin/Ui.php:197
+#: src/Modules/Widgets/Data.php:42
+msgid "Remove"
+msgstr ""
+
+#: src/Admin/Ui.php:206
+msgid "Add a size"
+msgstr ""
+
+#: src/Admin/Ui.php:265
+#: src/Modules/History/HistoryModule.php:67
+msgid "Needs review"
+msgstr ""
+
+#: src/Admin/Ui.php:266
+#: src/Modules/History/HistoryModule.php:67
+msgid "Restored"
+msgstr ""
+
+#: src/Admin/Ui.php:267
+msgid "Rejected"
+msgstr ""
+
+#: src/Admin/Ui.php:268
+#: src/Modules/Activity/ActivityModule.php:40
+#: src/Modules/Activity/ActivityModule.php:50
+msgid "Waiting"
+msgstr ""
+
+#: src/Admin/Ui.php:269
+#: src/Modules/Activity/ActivityModule.php:40
+#: src/Modules/Activity/ActivityModule.php:50
+msgid "Running"
+msgstr ""
+
+#: src/Admin/Ui.php:270
+#: src/Modules/Activity/ActivityModule.php:50
+msgid "In the cloud"
+msgstr ""
+
+#: src/Admin/Ui.php:272
+#: src/Modules/Activity/ActivityModule.php:50
+msgid "Cancelled"
+msgstr ""
+
+#: src/Connection/ConnectionTester.php:34
+#: src/Modules/Account/Admin/ConnectionPage.php:41
+msgid "Enter an API key first."
+msgstr ""
+
+#: src/Connection/ConnectionTester.php:46
+msgid "This plugin needs a customer API key from your Dashboard."
+msgstr ""
+
+#. translators: %s: plan name
+#: src/Connection/ConnectionTester.php:57
+#, php-format
+msgid "Connected. Plan: %s."
+msgstr ""
+
+#: src/Connection/ConnectionTester.php:58
+msgid "Connected."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:27
+#: src/Connection/ErrorMapper.php:148
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:39
+msgid "The request took too long. Try again, or raise the timeout in Settings."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:46
+msgid "Could not reach Davix H2I. Check this site's internet connection and the server address."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:114
+msgid "The API key was not accepted. Check it in Account."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:116
+msgid "This API key has expired. Create a new one in your Dashboard."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:118
+msgid "Your plan's allowance for this period is used up."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:120
+#: src/Modules/Widgets/Generator.php:142
+#: src/Operations/Executor.php:56
+msgid "Your plan does not include this feature."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:122
+msgid "This file type is not included in your plan."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:125
+msgid "Too many requests at once. Slowing down for a moment."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:127
+msgid "Background processing is not included in your plan, so this ran directly."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:129
+msgid "Too many background jobs are running. This will continue shortly."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:131
+msgid "This file is larger than your plan allows."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:133
+msgid "The AI is not set up on your Davix H2I service yet (no AI provider is connected). Ask whoever runs the service to connect one."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:137
+msgid "This file cannot be converted to that format. Choose another format."
+msgstr ""
+
+#. translators: %s: option name
+#: src/Connection/ErrorMapper.php:141
+#, php-format
+msgid "The option \"%s\" is not valid."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:142
+msgid "One of the options is not valid."
+msgstr ""
+
+#: src/Connection/ErrorMapper.php:145
+#: src/Operations/Executor.php:56
+msgid "This feature is not available right now."
+msgstr ""
+
+#: src/Core/AutoKinds.php:27
+#: src/Modules/Automation/AutomationModule.php:89
+#: src/Modules/Dashboard/DashboardModule.php:92
+msgid "PDFs"
+msgstr ""
+
+#: src/Core/AutoKinds.php:28
+#: src/Modules/Automation/AutomationModule.php:90
+msgid "Other files"
+msgstr ""
+
+#: src/Core/AutoKinds.php:36
+#: src/Modules/Images/ImagesModule.php:62
+#: src/Modules/Widgets/Types/AiImageType.php:33
+msgid "Image"
+msgstr ""
+
+#: src/Core/AutoKinds.php:38
+#: src/Modules/Activity/ActivityModule.php:59
+#: src/Modules/Documents/DocumentsModule.php:66
+#: src/Modules/History/HistoryModule.php:79
+msgid "File"
+msgstr ""
+
+#: src/Core/AutoRules.php:217
+msgid "This action is no longer available."
+msgstr ""
+
+#: src/Core/AutoRules.php:220
+msgid "This rule is off."
+msgstr ""
+
+#: src/Core/AutoRules.php:224
+msgid "The file is not a kind this rule is for."
+msgstr ""
+
+#: src/Core/AutoRules.php:229
+msgid "The file is smaller than the rule asks for."
+msgstr ""
+
+#: src/Core/AutoRules.php:232
+msgid "Nothing to do: it is already there."
+msgstr ""
+
+#: src/Core/AutoRules.php:238
+msgid "Nothing to do for this file."
+msgstr ""
+
+#: src/Core/AutoRules.php:242
+msgid "Already done."
+msgstr ""
+
+#: src/Core/Plugin.php:92
+msgid "Every minute (Davix H2I)"
+msgstr ""
+
+#: src/Jobs/Chain.php:127
+msgid "The step did not finish."
+msgstr ""
+
+#. translators: 1: steps that worked, 2: steps that ran
+#: src/Jobs/Chain.php:166
+#, php-format
+msgid "%1$d of %2$d steps worked."
+msgstr ""
+
+#. translators: 1: step name, 2: the reason
+#: src/Jobs/Chain.php:170
+#, php-format
+msgid "%1$s did not work: %2$s"
+msgstr ""
+
+#. translators: 1: file name, 2: what went wrong
+#: src/Jobs/Chain.php:195
+#, php-format
+msgid "Automatic rules for \"%1$s\": %2$s The chain went on with the result of the last step that worked."
+msgstr ""
+
+#: src/Jobs/Chain.php:208
+msgid "See the steps in History"
+msgstr ""
+
+#: src/Jobs/Queue.php:238
+msgid "The queue is paused because your plan's allowance is used up."
+msgstr ""
+
+#: src/Jobs/Queue.php:241
+msgid "The queue is paused. You paused it."
+msgstr ""
+
+#: src/Jobs/Queue.php:243
+msgid "The queue is paused. Check your API key."
+msgstr ""
+
+#: src/Jobs/Worker.php:197
+msgid "The job did not finish."
+msgstr ""
+
+#: src/Media/AttachmentWriter.php:39
+#: src/Media/AttachmentWriter.php:139
+msgid "The file could not be found."
+msgstr ""
+
+#: src/Media/AttachmentWriter.php:74
+#: src/Media/AttachmentWriter.php:154
+#: src/Media/AttachmentWriter.php:163
+msgid "The new file could not be saved in the uploads folder."
+msgstr ""
+
+#. translators: %d: number of minutes
+#: src/Media/Recovery.php:49
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Media/ResultFetcher.php:29
+msgid "The kept result could not be read."
+msgstr ""
+
+#: src/Modules/Account/AccountModule.php:23
+msgid "Connect your Davix H2I account and see your plan"
+msgstr ""
+
+#: src/Modules/Account/AccountModule.php:30
+#: src/Modules/Account/Admin/ConnectionPage.php:21
+msgid "Connection"
+msgstr ""
+
+#: src/Modules/Account/AccountModule.php:39
+#: src/Modules/Account/Admin/PlanPage.php:28
+msgid "Plan & usage"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:23
+msgid "Use the API key from your Dashboard. This plugin works with your own account, so every action uses your plan."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:28
+#: src/Modules/Account/Admin/ConnectionPage.php:35
+msgid "API key"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:28
+msgid "Connect this site to your Davix H2I account."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:31
+msgid "Get your API key"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:31
+msgid "Get it there, then paste it below."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:39
+msgid "Testing…"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:40
+msgid "Not tested"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:46
+msgid "Show key"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:60
+msgid "Davix H2I API key page"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:65
+msgid "The key is set in wp-config.php (DAVIX_H2I_API_KEY). Remove it there to change it here."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:67
+msgid "A key is saved (shown masked). Leave blank to keep it, or paste a new key to replace it."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:69
+msgid "Paste the key from your Dashboard, test it, then save."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:78
+msgid "Save connection"
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:80
+msgid "Remove key"
+msgstr ""
+
+#. translators: 1: plan, 2: email
+#: src/Modules/Account/Admin/ConnectionPage.php:88
+#, php-format
+msgid "Connected as %2$s on the %1$s plan."
+msgstr ""
+
+#: src/Modules/Account/Admin/ConnectionPage.php:90
+msgid "your account"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:26
+msgid "See plans"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:28
+msgid "Your plan, how much of it you have used, and what it includes. The full figures are in your portal."
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:31
+msgid "Plan details are not available yet. Test your connection first."
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:45
+#: src/Modules/Dashboard/DashboardModule.php:83
+msgid "Plan"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:48
+#: src/Modules/Dashboard/DashboardModule.php:87
+msgid "Used this period"
+msgstr ""
+
+#. translators: 1: total, 2: unit
+#: src/Modules/Account/Admin/PlanPage.php:48
+#, php-format
+msgid "of %1$s %2$s"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:50
+#: src/Modules/Images/Chips.php:103
+#: src/Modules/Widgets/Types/AiImageType.php:46
+#: src/Modules/Widgets/Types/ChartType.php:55
+#: src/Modules/Widgets/Types/PdfType.php:67
+#: src/Modules/Widgets/Types/QrType.php:66
+msgid "Left"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:50
+msgid "You can continue past it"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:54
+msgid "Renews"
+msgstr ""
+
+#. translators: %d: percent
+#: src/Modules/Account/Admin/PlanPage.php:59
+#, php-format
+msgid "%d%% used"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:62
+msgid "API keys"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:73
+msgid "What your plan includes"
+msgstr ""
+
+#. translators: 1: number of actions the plan has, 2: number of actions of the plugin
+#: src/Modules/Account/Admin/PlanPage.php:75
+#, php-format
+msgid "Your plan includes %1$d of the %2$d actions of this plugin."
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:79
+#: src/Modules/Ai/AiModule.php:133
+msgid "Unavailable"
+msgstr ""
+
+#: src/Modules/Account/Admin/PlanPage.php:79
+#: src/Modules/Ai/AiModule.php:129
+msgid "Not included"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:20
+msgid "Activity"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:21
+msgid "Background work and suggestions waiting for you"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:23
+#: src/Modules/Activity/ActivityModule.php:36
+msgid "Background jobs"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:33
+msgid "Run now"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:34
+msgid "Retry failed"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:35
+msgid "Clear finished"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:36
+msgid "Uploads and bulk runs wait here and run in the background, so your site never slows down."
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:38
+msgid "Resume"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:48
+msgid "Search a file or an action"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:51
+#: src/Modules/Delivery/Admin/ModernPage.php:36
+#: src/Modules/Delivery/DeliveryModule.php:24
+#: src/Modules/Delivery/Operation.php:25
+msgid "Modern formats"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+#: src/Modules/History/HistoryModule.php:68
+msgid "Started from"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+#: src/Modules/History/HistoryModule.php:68
+msgid "Any source"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+#: src/Modules/History/HistoryModule.php:68
+msgid "Uploads"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+msgid "Posts published or updated"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+#: src/Modules/History/HistoryModule.php:68
+msgid "Bulk runs"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+#: src/Modules/History/HistoryModule.php:68
+msgid "Media Library"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:52
+#: src/Modules/History/HistoryModule.php:68
+msgid "Editor"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:53
+#: src/Modules/History/HistoryModule.php:69
+msgid "From"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:54
+#: src/Modules/History/HistoryModule.php:70
+msgid "To"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:59
+#: src/Modules/History/HistoryModule.php:80
+#: src/Modules/Library/LibraryModule.php:224
+#: src/Modules/Library/LibraryModule.php:266
+#: src/Modules/Library/LibraryModule.php:269
+msgid "Action"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:59
+msgid "Tries"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:59
+#: src/Modules/Library/LibraryModule.php:266
+#: src/Modules/Library/LibraryModule.php:280
+msgid "Updated"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:66
+msgid "Suggestions the AI made in the background (from a list or a bulk run) wait here for your approval. Each shows what is there now; untick what you do not want, then apply."
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:68
+msgid "Nothing to review."
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:91
+msgid "Now"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:93
+msgid "Use this"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:95
+msgid "Apply"
+msgstr ""
+
+#: src/Modules/Activity/ActivityModule.php:95
+msgid "Reject"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:53
+msgid "How the AI writes, and what is ready"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:69
+msgid "Image title"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:69
+msgid "Give new images a clear title."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:70
+msgid "Write a search title, description and keywords for new images and PDFs."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:71
+msgid "Summary of a document"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:71
+msgid "Write a short summary of every new PDF or text file."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:72
+msgid "Check new images for unsafe content."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:78
+#: src/Modules/Automation/AutomationModule.php:78
+#: src/Modules/Integrations/IntegrationsModule.php:27
+msgid "Write"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:103
+msgid "AI settings"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:103
+msgid "How the AI writes: the language and the style."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:104
+msgid "Writing"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:106
+msgid "Language"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:106
+msgid "The main language of your website: the AI writes in it. When it is not set, the AI decides and normally follows the language of the content."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:107
+msgid "Tone"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:107
+msgid "The style of the text. Default leaves it to the AI."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:115
+msgid "AI status"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:115
+msgid "Which AI features are ready right now. This comes straight from your Davix H2I service."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:118
+msgid "AI status is not available yet."
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:123
+msgid "In your plan"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:123
+msgid "Readiness"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:129
+msgid "Included"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:131
+msgid "Ready"
+msgstr ""
+
+#: src/Modules/Ai/AiModule.php:147
+msgid "Not set (the AI decides)"
+msgstr ""
+
+#. translators: %s: language name
+#: src/Modules/Ai/AiModule.php:151
+#, php-format
+msgid "My website: %s"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:18
+#: src/Modules/Widgets/Types/AiImageType.php:49
+#: src/Modules/Widgets/Types/ChartType.php:58
+#: src/Modules/Widgets/Types/QrType.php:70
+msgid "Alternative text"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:18
+msgid "Describe an image for people who cannot see it."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:19
+#: src/Modules/Widgets/Types/AiImageType.php:48
+#: src/Modules/Widgets/Types/ChartType.php:57
+#: src/Modules/Widgets/Types/QrType.php:69
+msgid "Caption"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:19
+msgid "A short caption, with hashtags if you like."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:20
+msgid "Tags"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:20
+msgid "Keywords that describe the image."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:21
+msgid "Safety check"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:21
+msgid "Check an image for unsafe content."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:22
+msgid "SEO title and description"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:22
+msgid "Search title, description, keywords and slug."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:23
+msgid "Summary"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:23
+msgid "A short summary of a text or document."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:24
+msgid "Title ideas"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:24
+msgid "Headlines for your content."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:25
+msgid "Social post"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:25
+msgid "Post text for a social network."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:26
+msgid "Product description"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:26
+msgid "Product text from photos and notes."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:27
+msgid "Translate"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:27
+msgid "Translate a text into another language."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:28
+msgid "Choose a category"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:28
+msgid "Pick the best fitting labels for a text from a list you give."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:29
+#: src/Modules/Integrations/Posts/AutoText.php:29
+msgid "Fix grammar and spelling"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:29
+msgid "Correct a text and list what changed."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:30
+msgid "Rewrite"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:30
+msgid "Say a text again the way you ask, without adding facts."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:31
+msgid "Keywords"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:31
+msgid "The key terms of a text, most important first."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:32
+msgid "Pull out details"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:32
+msgid "Find named details in a text, such as the material or size of a product."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:33
+msgid "Description of a document"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:33
+msgid "A description and a one-line caption for a document."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:35
+msgid "Write with Davix H2I"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:35
+msgid "Write, rewrite, shorten, lengthen, correct, summarize or translate the text of any field."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:36
+msgid "Read the text in the image"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:36
+msgid "The words that are written in a picture."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:39
+msgid "Create an image"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:39
+msgid "Describe it and get a new image."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:39
+#: src/Modules/Widgets/Types/AiImageType.php:36
+msgid "Describe the image"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:40
+msgid "New background"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:40
+msgid "Keep the subject, change the scene."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:40
+msgid "Describe the new background"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:41
+msgid "Product photo"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:41
+msgid "Studio-style product photography."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:42
+msgid "Edit with AI"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:42
+msgid "Say what to change in the picture: the background, an object, a colour."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:42
+msgid "What to change"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:43
+msgid "Remove the background (AI)"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:43
+msgid "Cut the subject out of the picture."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:44
+msgid "Expand the picture"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:44
+msgid "Extend the picture past its edges; what is there stays exactly as it is."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:45
+msgid "Variations"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:45
+msgid "New versions of the picture."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:46
+msgid "Social image"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:46
+msgid "An image for a social network post."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:47
+msgid "Thumbnail"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:47
+msgid "A thumbnail with a title."
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:48
+msgid "Upscale"
+msgstr ""
+
+#: src/Modules/Ai/Operations.php:48
+msgid "Make an image larger and sharper."
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:18
+msgid "Analyze images"
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:19
+msgid "Quality, how much you could save, and which images look alike."
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:28
+msgid "Checks"
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:28
+msgid "Which checks to run. Add \"similarity\" to find look-alikes across the chosen images."
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:36
+msgid "Compare two images"
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:37
+msgid "See how different two images are."
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:45
+msgid "Second image"
+msgstr ""
+
+#: src/Modules/Analyze/AnalyzeModule.php:54
+#: src/Modules/Automation/AutomationModule.php:71
+msgid "Analyze"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:24
+#: src/Modules/Help/Kit.php:58
+#: src/Modules/Images/Chips.php:26
+#: src/Modules/Images/Chips.php:31
+msgid "Automatic"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:29
+msgid "What happens by itself when you upload a file or publish or update a post"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:85
+msgid "A file is uploaded"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:86
+msgid "A post, page, product or template is published or updated"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:88
+msgid "An image is uploaded"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:88
+msgid "image"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:88
+msgid "What to do with every new image that is uploaded: make it smaller, change its format or size, add a watermark, remove the background, write its alt text and more. The same settings as in the Media Library sidebar."
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:89
+msgid "A PDF is uploaded"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:89
+msgid "What to do with every new PDF that is uploaded: compress it, stamp it, protect it, make pictures of its pages, write a summary and more."
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:90
+msgid "Another file is uploaded"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:90
+msgid "file"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:90
+msgid "What to do with every other new file that is uploaded: Word, Excel and PowerPoint documents, text and CSV files, and the files other actions can use."
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:91
+msgid "Posts"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:91
+msgid "A post"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:91
+msgid "post"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:91
+msgid "What to do when a post is published or updated: with the post itself, or with the pictures, PDFs and other files it uses."
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:92
+msgid "Pages"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:92
+msgid "A page"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:92
+msgid "page"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:92
+msgid "What to do when a page is published or updated: with the page itself, or with the pictures, PDFs and other files it uses."
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:95
+msgid "Products"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:95
+msgid "A product"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:95
+msgid "product"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:95
+msgid "What to do when a product is published or updated: with the product itself, or with its pictures, gallery, PDFs and other files."
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:97
+#: src/Modules/Library/LibraryModule.php:34
+#: src/Modules/Library/LibraryModule.php:277
+msgid "Templates"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:97
+msgid "A template"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:97
+msgid "template"
+msgstr ""
+
+#: src/Modules/Automation/AutomationModule.php:97
+msgid "What to do when a template (Elementor, Bricks or a block theme) is published or updated: with the template itself, or with the files it uses."
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:22
+msgid "Make images smaller"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:23
+msgid "Smart optimization of every image. A backup of each original is kept."
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:31
+msgid "Make WebP and AVIF copies"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:32
+msgid "Smaller copies of your images that browsers use automatically. The originals are not changed."
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:39
+msgid "Write alt text"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:40
+msgid "The AI describes every image that has no alt text. You can review each suggestion before it is saved."
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:47
+msgid "Remove location data from photos"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:48
+msgid "Takes the GPS position out of your photos, for privacy."
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:56
+msgid "Compress PDFs"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:57
+msgid "Makes your PDF files smaller for faster downloads."
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:82
+msgid "Files not done yet (recommended)"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:82
+msgid "All files, again"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:82
+msgid "Files uploaded in the last 30 days"
+msgstr ""
+
+#: src/Modules/Bulk/Catalog.php:84
+msgid "Product images (WooCommerce)"
+msgstr ""
+
+#: src/Modules/Bulk/Plans.php:55
+msgid "This action is not available with your plan."
+msgstr ""
+
+#: src/Modules/Bulk/Plans.php:60
+msgid "There is nothing to do: no file matches."
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:25
+#: src/Modules/Dashboard/DashboardModule.php:66
+msgid "Dashboard"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:26
+msgid "Your plan, your library and what is happening"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:66
+msgid "Your plan, your library and what is happening. The full figures of your account are in your portal."
+msgstr ""
+
+#. translators: %d: percent
+#: src/Modules/Dashboard/DashboardModule.php:73
+#, php-format
+msgid "You have used %d%% of your plan this period."
+msgstr ""
+
+#. translators: %d: percent
+#: src/Modules/Dashboard/DashboardModule.php:73
+#: src/Modules/Notify/Banner.php:35
+msgid "See your plan"
+msgstr ""
+
+#. translators: 1: date, 2: how long from now
+#: src/Modules/Dashboard/DashboardModule.php:83
+#, php-format
+msgid "Renews on %1$s (%2$s)"
+msgstr ""
+
+#. translators: %s: total
+#: src/Modules/Dashboard/DashboardModule.php:87
+#, php-format
+msgid "of %s"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:90
+msgid "Processed by Davix H2I"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:90
+msgid "of images"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:91
+msgid "Without alternative text"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:96
+msgid "Open Activity"
+msgstr ""
+
+#. translators: %d: count
+#: src/Modules/Dashboard/DashboardModule.php:99
+#, php-format
+msgid "%d background job failed."
+msgid_plural "%d background jobs failed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count
+#: src/Modules/Dashboard/DashboardModule.php:99
+msgid "See what happened"
+msgstr ""
+
+#. translators: %d: count
+#: src/Modules/Dashboard/DashboardModule.php:102
+#, php-format
+msgid "%d image has no alternative text."
+msgid_plural "%d images have no alternative text."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: count
+#: src/Modules/Dashboard/DashboardModule.php:102
+msgid "Fix"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:120
+msgid "Work on many files in the Media Library"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:121
+msgid "Generate something new"
+msgstr ""
+
+#: src/Modules/Dashboard/DashboardModule.php:122
+msgid "Open History"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:36
+msgid "WebP and AVIF are much smaller than JPEG and PNG. The plugin keeps a modern copy next to every image and shows it only to browsers that can use it. Your originals are never changed."
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:38
+msgid "Your images"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:40
+msgid "JPEG and PNG images"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:41
+msgid "With modern copies"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:42
+msgid "Still to do"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:44
+msgid "Make copies for the images I already have (tick them, then choose Davix H2I)"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:45
+msgid "Make copies for every new upload"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:48
+msgid "How it works"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:51
+msgid "Show modern copies on my site"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:51
+msgid "Turn off to stop using the copies without deleting them."
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:52
+msgid "Formats"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:52
+msgid "WebP (every current browser)"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:52
+msgid "AVIF (smallest, newest browsers)"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:52
+msgid "Each format you add is one more copy of every size, so it costs more of your plan."
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:53
+#: src/Modules/Widgets/Types/AiImageType.php:42
+msgid "Quality"
+msgstr ""
+
+#: src/Modules/Delivery/Admin/ModernPage.php:53
+msgid "80 is a good balance. Lower is smaller."
+msgstr ""
+
+#: src/Modules/Delivery/DeliveryModule.php:33
+msgid "Modern formats (WebP and AVIF)"
+msgstr ""
+
+#: src/Modules/Delivery/DeliveryModule.php:34
+msgid "Make smaller copies of every new image for faster pages. The original stays as it is."
+msgstr ""
+
+#: src/Modules/Delivery/Operation.php:26
+msgid "Make WebP and AVIF copies for faster pages. The originals stay as they are."
+msgstr ""
+
+#: src/Modules/Delivery/Sidecars.php:126
+msgid "The service did not return the format that was asked for."
+msgstr ""
+
+#: src/Modules/Delivery/Sidecars.php:135
+msgid "The modern copy could not be saved in the uploads folder."
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:18
+msgid "Convert the file"
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:19
+msgid "Word, Excel, PowerPoint, PDF and more, to another format."
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:33
+msgid "Read document metadata"
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:33
+msgid "List every tag of a document."
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:39
+#: src/Modules/Images/Operations.php:90
+#: src/Modules/Pdf/PdfModule.php:58
+msgid "Metadata"
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:39
+msgid "See every tag of the document, then remove or change what you like."
+msgstr ""
+
+#: src/Modules/Documents/DocumentsModule.php:47
+msgid "Turn new Word, Excel, PowerPoint or text files into PDFs (or another format) as they arrive."
+msgstr ""
+
+#: src/Modules/Generators/GeneratorsModule.php:18
+#: src/Modules/Generators/GeneratorsModule.php:56
+#: src/Modules/Widgets/Operations.php:32
+#: src/Modules/Widgets/Types/QrType.php:17
+#: src/Modules/Widgets/Types/QrType.php:70
+#: src/Modules/Widgets/Types/QrType.php:148
+msgid "QR code"
+msgstr ""
+
+#: src/Modules/Generators/GeneratorsModule.php:19
+msgid "A QR code for a link or text, with an optional logo."
+msgstr ""
+
+#: src/Modules/Generators/GeneratorsModule.php:26
+msgid "Logo in the middle (optional)"
+msgstr ""
+
+#: src/Modules/Generators/GeneratorsModule.php:28
+msgid "Link or text"
+msgstr ""
+
+#: src/Modules/Generators/GeneratorsModule.php:42
+msgid "Site icon pack"
+msgstr ""
+
+#: src/Modules/Generators/GeneratorsModule.php:43
+msgid "All the icon sizes for browsers and phones from one image."
+msgstr ""
+
+#: src/Modules/Help/HelpModule.php:29
+#: src/Modules/Help/HelpModule.php:32
+#: src/Modules/Help/HelpModule.php:57
+msgid "Help"
+msgstr ""
+
+#: src/Modules/Help/HelpModule.php:30
+msgid "Help and guided tours"
+msgstr ""
+
+#: src/Modules/Help/HelpModule.php:36
+msgid "Turn on logging and read the log"
+msgstr ""
+
+#: src/Modules/Help/HelpModule.php:57
+#: src/Modules/Help/Kit.php:96
+msgid "Search the help, start the guided setup or a tour, and reach support."
+msgstr ""
+
+#: src/Modules/Help/HelpModule.php:90
+msgid "Turn on detailed logging while you look for a problem. Keys and signed links are never written."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:36
+msgid "Optimize and edit images, make social cards, add alt text and SEO with AI, and work with PDFs, all from your Davix H2I account inside WordPress."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:46
+msgid "Makes your images smaller and sharper without you opening another program."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:47
+msgid "Writes alt text, titles and descriptions for your pictures and pages."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:48
+msgid "Works on a file in the Media Library or on the page you are writing."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:49
+msgid "Runs by itself on new uploads when you make an automatic rule."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:50
+msgid "Keeps a history of everything it did, so you can see it and undo it."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:57
+msgid "Overview"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:57
+#: src/Modules/Help/Kit.php:91
+msgid "Your plan, what you used, and what to do next."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:58
+msgid "Rules that work on new uploads and posts by themselves."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:59
+msgid "The AI settings: language, tone and what to write."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:60
+msgid "History and Activity"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:60
+msgid "Everything that was done, and the jobs running now."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:61
+#: src/Modules/Library/LibraryModule.php:30
+msgid "Library"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:61
+#: src/Modules/Help/Kit.php:94
+msgid "Your saved presets and pipelines."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:62
+#: src/Modules/Help/Kit.php:95
+msgid "Your connection and your plan."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:63
+msgid "Performance, output and safety options."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:70
+msgid "Connect your account"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:70
+msgid "Account, Connection: paste your Davix H2I API key and press Test."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:71
+msgid "Try it on one picture"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:71
+msgid "Open the Media Library, choose a picture and press Edit with Davix H2I."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:72
+msgid "Make it automatic"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:72
+msgid "Automatic, add a rule so new uploads are made smaller by themselves."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:76
+msgid "Trouble"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:79
+msgid "The key does not work"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:79
+msgid "Create a new key in your Davix H2I account and paste it again in Account, Connection."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:80
+msgid "Nothing happens to new uploads"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:80
+msgid "Check that an automatic rule is on and that your plan still has units left."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:81
+msgid "A picture looks too soft"
+msgstr ""
+
+#: src/Modules/Help/Kit.php:81
+msgid "Raise the quality in the rule or in Settings, then run it again from History."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:92
+msgid "The jobs running now and the ones that just finished."
+msgstr ""
+
+#: src/Modules/Help/Kit.php:93
+msgid "Everything Davix H2I did, with the choice to undo it."
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:22
+#: src/Modules/History/HistoryModule.php:48
+#: src/Modules/Settings/SettingsModule.php:56
+msgid "History"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:26
+msgid "Everything you did with Davix H2I from this site"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:46
+msgid "Export CSV"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:47
+msgid "Clear history"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:48
+msgid "What you did through this plugin: library actions, uploads, editor tools and bulk runs. Actions from Studio or the API are not shown here."
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:53
+msgid "Actions"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:56
+msgid "Space saved"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:64
+msgid "Search file, action or request ID"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:67
+msgid "Any result"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:68
+msgid "Plugin screens"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:68
+msgid "Posts published"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:68
+msgid "Generators"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:82
+msgid "Size change"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:83
+msgid "By"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:89
+msgid "Previous"
+msgstr ""
+
+#: src/Modules/History/HistoryModule.php:92
+msgid "Action details"
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:63
+#: src/Modules/Settings/SettingsModule.php:92
+msgid "Automatic rules"
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:113
+msgid "Not found."
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:148
+#: src/Support/ParamSummary.php:140
+msgid "No"
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:148
+#: src/Support/ParamSummary.php:140
+msgid "Yes"
+msgstr ""
+
+#. translators: %s: date
+#: src/Modules/History/Rest/Routes.php:150
+#, php-format
+msgid "until %s"
+msgstr ""
+
+#. translators: %d: number
+#: src/Modules/History/Rest/Routes.php:152
+#, php-format
+msgid "Result file %d"
+msgstr ""
+
+#. translators: %d: number
+#: src/Modules/History/Rest/Routes.php:152
+msgid "Result file"
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:190
+msgid "You cannot restore this file."
+msgstr ""
+
+#. translators: %s: how long originals are kept, e.g. "3 hours"
+#: src/Modules/History/Rest/Routes.php:194
+#, php-format
+msgid "This cannot be recovered: the original is kept for %s after a change, and that time has passed."
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:197
+msgid "The original was put back."
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:203
+msgid "This suggestion cannot be applied."
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:229
+#: src/Modules/Integrations/Rest/Routes.php:115
+msgid "Some of it was not saved."
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:229
+#: src/Modules/Integrations/Posts/AutoText.php:211
+#: src/Modules/Integrations/Rest/Routes.php:115
+#: src/Operations/Executor.php:299
+msgid "Saved."
+msgstr ""
+
+#: src/Modules/History/Rest/Routes.php:235
+msgid "This suggestion cannot be changed."
+msgstr ""
+
+#: src/Modules/Images/Admin/ChipPicker.php:26
+msgid "Add optimization chip"
+msgstr ""
+
+#: src/Modules/Images/Admin/ChipPicker.php:31
+msgid "Select a chip"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:20
+msgid "Fit inside"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:20
+msgid "Fill and crop"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:20
+msgid "Pad to exact size"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:20
+msgid "Force exact size"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:23
+msgid "Smart Optimization"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:25
+msgid "Largest size (KB)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:26
+#: src/Modules/Images/Chips.php:133
+#: src/Modules/Images/Chips.php:135
+msgid "Color space"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:26
+#: src/Modules/Images/Chips.php:76
+#: src/Modules/Images/Chips.php:135
+msgid "Grayscale"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:27
+msgid "Keep metadata"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:28
+msgid "Progressive (JPEG, PNG)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:29
+#: src/Modules/Images/Chips.php:39
+msgid "Lossless (WebP, AVIF)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:30
+msgid "Encoder effort"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:31
+msgid "JPEG chroma subsampling"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:35
+msgid "Format Conversion"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:37
+#: src/Modules/Render/RenderModule.php:187
+#: src/Modules/Render/RenderModule.php:220
+msgid "Format"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:38
+msgid "Quality (1-100)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:43
+#: src/Modules/Images/Operations.php:43
+msgid "Resize"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:45
+#: src/Modules/Images/Chips.php:57
+#: src/Modules/Render/RenderModule.php:185
+#: src/Modules/Render/RenderModule.php:218
+msgid "Width"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:46
+#: src/Modules/Images/Chips.php:58
+#: src/Modules/Render/RenderModule.php:186
+#: src/Modules/Render/RenderModule.php:219
+msgid "Height"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:47
+msgid "Resize mode"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:48
+msgid "Allow enlarging"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:49
+msgid "Anchor when cropping or padding"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:49
+msgid "Center"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:49
+msgid "Most detail"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:49
+msgid "Most interesting part"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:53
+msgid "Crop"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:55
+msgid "Left (x)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:56
+msgid "Top (y)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:62
+msgid "Transform"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:64
+#: src/Modules/Images/Chips.php:158
+msgid "Rotate (degrees)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:65
+msgid "Flip"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:65
+msgid "None"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:65
+msgid "Horizontal"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:65
+msgid "Vertical"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:69
+msgid "Effects"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:71
+#: src/Modules/Images/Chips.php:119
+msgid "Blur"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:72
+msgid "Sharpen"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:73
+msgid "Brightness (1 = normal)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:74
+msgid "Saturation (1 = normal)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:75
+msgid "Contrast (1 = normal)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:77
+msgid "Sepia"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:78
+msgid "Hue shift (degrees)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:79
+msgid "Gamma"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:80
+msgid "Exposure (stops)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:81
+msgid "Black and white threshold (0-255)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:82
+msgid "Tint color"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:83
+msgid "Invert colors"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:84
+msgid "Smooth noise (median window)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:85
+msgid "Film grain (1-100)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:86
+msgid "Vignette (0-1)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:87
+msgid "Vignette color"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:88
+msgid "Pixelate (block size)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:89
+msgid "Posterize (color levels)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:90
+msgid "Duotone: shadows"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:91
+msgid "Duotone: highlights"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:92
+msgid "Emboss"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:93
+msgid "Edge detection"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:97
+msgid "Padding"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:99
+msgid "All sides"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:100
+msgid "Top"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:101
+#: src/Modules/Widgets/Types/AiImageType.php:46
+#: src/Modules/Widgets/Types/ChartType.php:55
+#: src/Modules/Widgets/Types/PdfType.php:67
+#: src/Modules/Widgets/Types/QrType.php:66
+msgid "Right"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:102
+msgid "Bottom"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:104
+#: src/Modules/Images/Chips.php:118
+msgid "Color"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:108
+msgid "Frame"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:110
+msgid "Border width"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:111
+msgid "Border color"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:112
+msgid "Corner radius"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:116
+msgid "Background"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:123
+msgid "Auto-rotate (from the camera)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:127
+msgid "Trim borders"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:129
+msgid "How different the border must be (1-255)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:139
+msgid "Privacy and metadata"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:141
+#: src/Modules/Images/Operations.php:98
+msgid "Remove location (GPS)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:142
+#: src/Modules/Images/Operations.php:99
+msgid "Author"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:143
+#: src/Modules/Images/Operations.php:100
+msgid "Copyright"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:144
+#: src/Modules/Images/Operations.php:101
+#: src/Modules/Library/LibraryModule.php:283
+msgid "Description"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:148
+#: src/Modules/Images/Operations.php:64
+msgid "Watermark"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:150
+#: src/Modules/Integrations/IntegrationsModule.php:29
+#: src/Modules/Widgets/Types/QrType.php:47
+msgid "Text"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:151
+msgid "Logo image (instead of or with text)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:152
+msgid "Position"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:153
+msgid "Opacity (0-1)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:154
+msgid "Logo size (share of the image, 0.01-1)"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:155
+msgid "Margin"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:156
+msgid "Text size"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:157
+msgid "Text color"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:159
+msgid "Repeat across the whole image"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:160
+msgid "Space between repeats"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:161
+msgid "Blend mode"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:162
+msgid "Text weight"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:163
+msgid "Italic text"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:164
+msgid "Letter spacing"
+msgstr ""
+
+#: src/Modules/Images/Chips.php:172
+#: src/Modules/Widgets/Types/ChartType.php:52
+msgid "Normal"
+msgstr ""
+
+#: src/Modules/Images/Drawer/ImageTab.php:21
+msgid "How to work on the image"
+msgstr ""
+
+#: src/Modules/Images/Drawer/ImageTab.php:22
+msgid "One action"
+msgstr ""
+
+#: src/Modules/Images/Drawer/ImageTab.php:23
+#: src/Modules/Images/ImagesModule.php:29
+msgid "Several steps"
+msgstr ""
+
+#: src/Modules/Images/Drawer/ImageTab.php:28
+msgid "Output mode"
+msgstr ""
+
+#: src/Modules/Images/Drawer/ImageTab.php:29
+msgid "Replace original (a backup is kept)"
+msgstr ""
+
+#: src/Modules/Images/Drawer/ImageTab.php:29
+msgid "Save new copy"
+msgstr ""
+
+#: src/Modules/Images/ImagesModule.php:30
+msgid "Pick as many steps as you like (smart optimization, format, resize, crop, effects, watermark and more) and they run one after the other."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:20
+msgid "Optimize"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:21
+msgid "Make files smaller without visible loss."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:28
+msgid "Smart optimize"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:29
+msgid "Picks the best settings for each image."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:36
+msgid "Convert format"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:37
+msgid "WebP, AVIF, PNG, JPEG and more."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:44
+msgid "Change the size of an image."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:50
+msgid "Crop, rotate and effects"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:51
+msgid "Crop, rotate, flip, and adjust colors."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:57
+msgid "Several edits at once"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:65
+msgid "Add your text or logo."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:67
+msgid "Logo image (optional)"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:72
+msgid "Remove background"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:73
+msgid "Remove a plain background and make it transparent."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:80
+msgid "Read metadata"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:81
+msgid "See EXIF, size, color profile and more."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:91
+msgid "See every tag of the image, then remove or change what you like."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:97
+msgid "Change the listed fields, keep the rest"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:97
+msgid "Remove everything, then write the listed fields"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:97
+msgid "Remove all metadata"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:106
+msgid "Responsive sizes"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:107
+msgid "Create a set of sizes in one go."
+msgstr ""
+
+#: src/Modules/Images/Operations.php:110
+msgid "Sizes"
+msgstr ""
+
+#: src/Modules/Images/Operations.php:110
+msgid "One image is made for each row. Use 0 for the height to keep the proportions."
+msgstr ""
+
+#: src/Modules/Images/Rest/Routes.php:43
+msgid "Add at least one chip first."
+msgstr ""
+
+#: src/Modules/Images/Rest/Routes.php:47
+#: src/Rest/CoreRoutes.php:190
+msgid "You are not allowed to change this file."
+msgstr ""
+
+#. translators: %d: number of files
+#: src/Modules/Images/Rest/Routes.php:52
+#, php-format
+msgid "Choose up to %d files at a time: each result waits for your OK."
+msgstr ""
+
+#: src/Modules/Integrations/IntegrationsModule.php:30
+msgid "Search engines"
+msgstr ""
+
+#: src/Modules/Integrations/IntegrationsModule.php:37
+msgid "Files"
+msgstr ""
+
+#: src/Modules/Integrations/IntegrationsModule.php:40
+msgid "Make"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:28
+msgid "Write a missing text"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:28
+msgid "Fills a text of the post that is empty (a title, an excerpt, search engine texts ...). A text that is there is never replaced."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:29
+msgid "Corrects the text of a field and changes nothing else."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:30
+msgid "Rewrite a text"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:30
+msgid "Says the text of a field again, the way you ask, keeping its meaning."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:31
+msgid "Make a text shorter"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:31
+msgid "Shortens the text of a field and keeps what matters."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:32
+msgid "Make a text longer"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:32
+msgid "Makes the text of a field richer, using only what it and the page already say."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:33
+msgid "Summarize the page into a field"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:33
+msgid "Writes a short summary of the page into a field that is empty (the excerpt, a search engine description ...)."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:34
+msgid "Translate a text"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:34
+msgid "Translates the text of a field into the language you choose. The field is replaced."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:40
+#: src/Modules/Widgets/Types/ChartType.php:48
+msgid "Title"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:41
+msgid "Excerpt"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:42
+msgid "Body text"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:46
+msgid "Search engine title"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:47
+msgid "Search engine description"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:48
+msgid "Search engine keyword"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:101
+msgid "Which text"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:103
+msgid "Translate into"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:106
+msgid "What it should be like (optional)"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:109
+msgid "Only a text that is empty is filled. Nothing a person wrote is replaced."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/AutoText.php:109
+msgid "The text is changed in place. The old text is kept in History, and you can put it back from there. A text that was already done is not done again."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/MetaBox.php:50
+msgid "Write the name, the descriptions, the search engine text, the tags and the categories of this product, field by field, and work on its photos. You see every suggestion next to what is there now before it goes in."
+msgstr ""
+
+#. translators: %s: what this is called, such as "post" or "page"
+#: src/Modules/Integrations/Posts/MetaBox.php:52
+#, php-format
+msgid "Write the title, the excerpt and the search engine text of this %s, field by field, and work on its images. You see every suggestion next to what is there now before it goes in."
+msgstr ""
+
+#: src/Modules/Integrations/Posts/Placement.php:24
+msgid "Product image (replaces the main image)"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/Placement.php:25
+msgid "Product gallery (added to it)"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/Placement.php:27
+msgid "Featured image (replaces the current one)"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/Placement.php:31
+msgid "Social image (shown when shared)"
+msgstr ""
+
+#. translators: %s: the name of a picture
+#: src/Modules/Integrations/Posts/Placement.php:38
+#, php-format
+msgid "Replace “%s” everywhere on this page"
+msgstr ""
+
+#: src/Modules/Integrations/Posts/Swap.php:29
+msgid "These two files cannot be swapped."
+msgstr ""
+
+#: src/Modules/Integrations/Seo/Seo.php:39
+msgid "No supported SEO plugin is active (Yoast SEO, Rank Math or Davix SEO)."
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:31
+msgid "Presets and templates saved in your account"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:33
+#: src/Modules/Library/LibraryModule.php:263
+msgid "Presets"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:138
+#: src/Modules/Library/LibraryModule.php:145
+msgid "The settings are not valid."
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:219
+msgid "Any action"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:226
+#: src/Modules/Library/LibraryModule.php:280
+#: src/Modules/Library/LibraryModule.php:289
+msgid "Variables"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:226
+msgid "Any"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:226
+msgid "With variables"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:226
+msgid "Without variables"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:228
+msgid "Updated from"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:229
+msgid "Updated to"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:234
+msgid "Search a preset"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:234
+msgid "Search a template"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:263
+msgid "Saved sets of options for an action. They live in your Davix H2I account, so the Dashboard and Studio show the same presets."
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:265
+msgid "New preset"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:266
+#: src/Modules/Library/LibraryModule.php:268
+#: src/Modules/Library/LibraryModule.php:280
+#: src/Modules/Library/LibraryModule.php:282
+msgid "Name"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:267
+msgid "Preset"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:269
+msgid "A preset belongs to one action and cannot be moved to another."
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:277
+msgid "HTML documents with {{variables}} that you render later. They live in your account, so the Dashboard and Studio show the same templates."
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:279
+msgid "New template"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:281
+msgid "Template"
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:289
+msgid "Found automatically from the {{names}} in your HTML. Give each one a default value and say if it is required."
+msgstr ""
+
+#: src/Modules/Library/LibraryModule.php:290
+msgid "Use in H2I Render"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:16
+msgid "Send a test"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:16
+msgid "Be told when something needs you: your plan is nearly used up, the background work stopped, or a bulk run finished."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:18
+msgid "Email"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:21
+msgid "Send me an email"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:21
+msgid "Only when something needs you, and never more than once for the same thing."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:22
+msgid "Send it to"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:22
+msgid "Leave empty to use the administrator email of the site."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:23
+msgid "Warn me when my plan is this full (%)"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:23
+msgid "You also see a notice in the dashboard, and again when it is used up."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:28
+msgid "Webhook"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:28
+msgid "For your own tools (Zapier, n8n, Slack bridges). Each call is signed so you can check it came from this plugin."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:31
+#: src/Modules/Widgets/Types/PdfType.php:48
+msgid "Address"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:31
+msgid "Leave empty to switch it off. Addresses on private networks are refused."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:32
+msgid "Tell it about"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:33
+msgid "Plan nearly used up"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:34
+msgid "Background work paused"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:35
+msgid "A bulk run finished"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:36
+msgid "A job failed (at most once a minute)"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:38
+msgid "Signing secret"
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:38
+msgid "Your tool checks the X-Davix-Signature header: \"sha256=\" and the HMAC-SHA256 of the body made with this secret."
+msgstr ""
+
+#: src/Modules/Notify/Admin/Page.php:41
+msgid "Make a new secret"
+msgstr ""
+
+#: src/Modules/Notify/Banner.php:32
+msgid "Davix H2I: your plan's allowance is used up. Work that needs it is waiting."
+msgstr ""
+
+#. translators: %d: percent
+#: src/Modules/Notify/Banner.php:34
+#, php-format
+msgid "Davix H2I: you have used %d%% of your plan's allowance this period."
+msgstr ""
+
+#: src/Modules/Notify/Events.php:47
+msgid "The background work of Davix H2I is paused because your plan's allowance is used up. Nothing is lost: it continues when the allowance renews or you upgrade."
+msgstr ""
+
+#: src/Modules/Notify/Events.php:48
+msgid "The background work of Davix H2I is paused because your API key was refused. Open the plugin and check the key."
+msgstr ""
+
+#: src/Modules/Notify/Events.php:49
+msgid "Davix H2I paused its background work"
+msgstr ""
+
+#: src/Modules/Notify/Events.php:80
+#, php-format
+msgid "You have used all of your %2$s allowance (%1$d%%). Work that needs it waits until it renews or you upgrade."
+msgstr ""
+
+#: src/Modules/Notify/Events.php:81
+#, php-format
+msgid "You have used %1$d%% of your %2$s allowance this period."
+msgstr ""
+
+#: src/Modules/Notify/Events.php:82
+msgid "Your Davix H2I allowance is running low"
+msgstr ""
+
+#. translators: 1: action, 2: files done, 3: files failed
+#: src/Modules/Notify/Events.php:88
+#, php-format
+msgid "The run \"%1$s\" has finished: %2$d done, %3$d failed."
+msgstr ""
+
+#: src/Modules/Notify/Events.php:89
+msgid "A Davix H2I bulk run finished"
+msgstr ""
+
+#: src/Modules/Notify/Rest/Routes.php:24
+msgid "Davix H2I test message"
+msgstr ""
+
+#: src/Modules/Notify/Rest/Routes.php:24
+msgid "This is a test from the Davix H2I plugin. Your notifications work."
+msgstr ""
+
+#: src/Modules/Notify/Webhook.php:25
+msgid "No webhook address is set."
+msgstr ""
+
+#. translators: %d: HTTP status
+#: src/Modules/Notify/Webhook.php:57
+#, php-format
+msgid "Your address answered with status %d."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:27
+msgid "Compress PDF"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:27
+msgid "Make PDFs smaller for faster downloads."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:32
+msgid "PDF to images"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:32
+msgid "Thumbnails and page images."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:36
+msgid "Merge PDFs"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:36
+msgid "Combine several PDFs into one."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:41
+msgid "Split a PDF"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:41
+msgid "Cut a PDF into several files."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:45
+msgid "Extract pages"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:45
+msgid "Keep only the pages you choose."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:49
+msgid "Watermark a PDF"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:49
+msgid "Stamp text on every page."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:54
+msgid "Read PDF metadata"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:54
+msgid "List every tag of a PDF."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:58
+msgid "See every tag of the PDF, then remove or change what you like."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:62
+msgid "Protect or unlock"
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:62
+msgid "Add or remove a password."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:70
+msgid "Make new PDFs smaller for faster downloads."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:80
+msgid "Make a picture of the first page (or the pages you choose) of every new PDF."
+msgstr ""
+
+#: src/Modules/Pdf/PdfModule.php:90
+msgid "Stamp your text on every page of new PDFs. A copy is saved; the original is kept."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:36
+msgid "HTML to image"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:36
+msgid "Turn a template into an image, such as a social card."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:46
+msgid "HTML to PDF"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:46
+msgid "Turn a page or template into a PDF."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:56
+#: src/Modules/Widgets/Operations.php:33
+#: src/Modules/Widgets/Types/ChartType.php:19
+msgid "Chart"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:56
+msgid "A chart from your data."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:60
+#: src/Modules/Widgets/Types/ChartType.php:35
+msgid "Data"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:60
+msgid "A list of rows."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:71
+msgid "Social card for a published post"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:72
+msgid "Makes a card image from your template and can use it as the featured image."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:80
+msgid "Uses each new upload in your own HTML: put {selected_image_url} where the file goes, and {attachment_title} for its name. The result is saved to your Media Library."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:83
+msgid "Place a new image in your HTML"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:84
+msgid "Uses each uploaded image as {selected_image_url} in your own HTML (a frame, a banner, a share card) and saves the result as a new image."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:90
+msgid "PDF copy of a published post"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:91
+msgid "Saves every published post as a PDF in your Media Library, laid out with your own template."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:135
+msgid "You cannot do this for this item."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:150
+msgid "You cannot do this for this post."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:188
+msgid "Use the card as the featured image when there is none"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:190
+msgid "Tokens you can use"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:222
+msgid "Put {selected_image_url} where the uploaded image goes. {attachment_title} and {site_name} also work. The service must be able to reach your site to load the image."
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:251
+msgid "Page size"
+msgstr ""
+
+#: src/Modules/Render/RenderModule.php:252
+#: src/Modules/Widgets/Types/PdfType.php:50
+msgid "Landscape"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:26
+msgid "Site"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:27
+msgid "The site title"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:28
+msgid "The site tagline"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:29
+msgid "The site address"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:30
+msgid "The site logo address"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:31
+msgid "Today's date"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:32
+msgid "The current year"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:33
+msgid "The name of the person who runs it"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:35
+msgid "Post or page"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:36
+msgid "The post title"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:37
+msgid "The post excerpt"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:38
+msgid "The full text of the post"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:39
+msgid "The post address"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:40
+msgid "The author name"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:41
+msgid "The post date"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:42
+msgid "The categories, separated by commas"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:43
+msgid "The tags, separated by commas"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:44
+msgid "The featured image address"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:46
+msgid "Media"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:47
+msgid "The chosen image address"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:48
+msgid "The chosen file address (an image or a PDF)"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:49
+msgid "The chosen media title"
+msgstr ""
+
+#. translators: %d: the number of the gallery image
+#: src/Modules/Render/Tokens.php:53
+#: src/Modules/Render/Tokens.php:63
+msgid "WooCommerce product"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:54
+msgid "The product name"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:55
+msgid "The price"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:56
+msgid "The SKU"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:57
+msgid "The short description"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:58
+msgid "The product image address"
+msgstr ""
+
+#. translators: %d: the number of the gallery image
+#: src/Modules/Render/Tokens.php:63
+#, php-format
+msgid "The address of gallery image %d"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:97
+msgid "Main image"
+msgstr ""
+
+#. translators: %d: the number of the gallery image
+#: src/Modules/Render/Tokens.php:101
+#, php-format
+msgid "Gallery image %d"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:104
+msgid "Featured image"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:19
+msgid "Speed, reliability, privacy and data"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:21
+#: src/Modules/Settings/SettingsModule.php:31
+msgid "Performance"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:22
+#: src/Modules/Settings/SettingsModule.php:52
+msgid "Privacy & data"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:23
+#: src/Modules/Settings/SettingsModule.php:107
+msgid "Import / Export"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:31
+msgid "How the plugin talks to Davix H2I and how it works through your queue."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:34
+msgid "Timeout (seconds)"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:34
+msgid "How long to wait for one answer. Large files and AI can take longer."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:35
+msgid "Retries"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:35
+msgid "Only temporary problems are retried, and never twice for the same file."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:36
+msgid "Protect against double charges"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:36
+msgid "Sends a unique request key so a repeated request is never counted twice."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:39
+msgid "Background work"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:41
+msgid "Run in the background by default"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:41
+msgid "The default for the \"Run in the background\" switch on action screens."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:42
+msgid "Jobs per minute"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:42
+msgid "How many queued files are handled each time the queue runs."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:43
+msgid "Let Davix H2I process large jobs in the cloud"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:43
+msgid "Uses your plan's background jobs when it includes them. Otherwise jobs run normally."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:52
+msgid "What the plugin keeps on this site, and who can use it."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:53
+msgid "What is sent"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:53
+msgid "Files are sent to your Davix H2I service only when an action runs on them. AI features are off on upload until you turn them on in AI settings."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:54
+msgid "Your API key is stored encrypted and is never shown or logged."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:58
+msgid "Keep a history of actions"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:59
+msgid "Keep history for (days)"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:59
+msgid "0 keeps it until you clear it."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:60
+msgid "Keep finished jobs for (days)"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:61
+msgid "Keep the original of a changed file for"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:61
+msgid "After Davix H2I changes a file or its text, the original stays for this long and History can put it back. After that it is deleted."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:62
+msgid "Unit of that time"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:62
+msgid "Minutes"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:62
+msgid "Hours"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:65
+msgid "Access"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:67
+msgid "Who can use the plugin"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:68
+msgid "Anyone who can upload files"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:69
+msgid "Anyone who can edit posts"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:70
+msgid "Anyone who can publish posts"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:71
+msgid "Administrators only"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:72
+msgid "Connection and settings always need an administrator."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:75
+msgid "Plan badges and cleanup"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:77
+msgid "Show \"Upgrade\" on features outside my plan"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:78
+msgid "Remove all plugin data when the plugin is deleted"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:78
+msgid "Settings, history, jobs and backups. Your media files are never deleted."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:88
+msgid "Chips, sizes, output, auto-optimize and watermark."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:89
+msgid "The language and style the AI writes in."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:90
+msgid "PDF & Documents"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:90
+msgid "Default PDF options and upload rules."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:91
+msgid "H2I Render"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:91
+msgid "Your template, social card and defaults."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:92
+msgid "What runs by itself when a new file is uploaded."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:93
+msgid "Performance & privacy"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:93
+msgid "Timeouts, queue, history and who can use the plugin."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:107
+msgid "Move your plugin settings to another site, keep a backup, or start again. Your API key and server address are never included."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:112
+msgid "Export settings"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:112
+msgid "Download a file with the settings you choose."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:118
+msgid "Download settings file"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:124
+msgid "Import settings"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:124
+msgid "Load a settings file from another site. It replaces the sections you tick."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:127
+msgid "Drop a settings file here"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:128
+msgid "or click to choose a .json file"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:131
+msgid "Import selected settings"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:137
+msgid "Start again"
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:137
+msgid "Put every setting back to what it was when you first installed the plugin. Your API key, history and saved media are not touched."
+msgstr ""
+
+#: src/Modules/Settings/SettingsModule.php:138
+msgid "Reset all settings"
+msgstr ""
+
+#: src/Modules/Setup/Admin/Page.php:61
+msgid "Set up Davix H2I"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:37
+msgid "New images"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:37
+msgid "New PDFs"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:37
+msgid "New files"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:44
+msgid "The post itself"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:44
+msgid "Pictures it uses"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:44
+msgid "PDFs it uses"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:44
+msgid "Files it uses"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:45
+msgid "when published or updated"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:45
+msgid "when published"
+msgstr ""
+
+#. translators: 1: what it works on, 2: kinds of post, 3: when
+#: src/Modules/Setup/Applier.php:47
+#, php-format
+msgid "%1$s · %2$s, %3$s"
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:74
+msgid "A part of this setup is not available with your plan."
+msgstr ""
+
+#: src/Modules/Setup/Applier.php:106
+msgid "There are too many automatic rules already. Remove one first."
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:87
+msgid "You have not finished the setup"
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:87
+msgid "Set up Davix H2I in a few minutes"
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:89
+msgid "Finish setup"
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:89
+msgid "Set up"
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:100
+msgid "You have not finished the setup."
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:100
+msgid "Davix H2I is not set up yet."
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:101
+msgid "Your answers are saved. Continue where you stopped: it takes a few minutes, and nothing is changed until you press Finish."
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:101
+msgid "A short guided setup connects your account and puts the automatic work in place: smaller pictures, alt text, posts and PDFs. Nothing is changed until you press Finish."
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:102
+msgid "Continue setup"
+msgstr ""
+
+#: src/Modules/Setup/SetupModule.php:102
+msgid "Start setup"
+msgstr ""
+
+#: src/Modules/Widgets/Builders/Bricks/Base.php:51
+msgid "Media file ID (set by Generate)"
+msgstr ""
+
+#: src/Modules/Widgets/Builders/Bricks/Base.php:52
+msgid "Made with (set by Generate)"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:23
+msgid "No picture yet"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:24
+msgid "Up to date"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:25
+msgid "The settings changed: the picture is out of date"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:27
+msgid "This is the new picture. Nothing is saved until you use it."
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:28
+msgid "Use this picture"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:29
+msgid "Try again"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:30
+msgid "Regenerate"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:31
+msgid "Making…"
+msgstr ""
+
+#. translators: %1$s: number of units
+#: src/Modules/Widgets/Data.php:33
+#, php-format
+msgid "This uses %1$s of your plan."
+msgstr ""
+
+#. translators: %1$s: number of units
+#: src/Modules/Widgets/Data.php:35
+#, php-format
+msgid "You have %1$s left."
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:36
+msgid "That is more than you have left."
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:37
+msgid "Replace the earlier picture (it keeps its place everywhere it is used)"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:38
+msgid "Choose the one to use"
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:39
+msgid "Your plan does not include this."
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:40
+msgid "This PDF is made when a visitor presses the button. Nothing to generate here."
+msgstr ""
+
+#: src/Modules/Widgets/Data.php:41
+msgid "Choose from the Media Library"
+msgstr ""
+
+#: src/Modules/Widgets/Generator.php:124
+#: src/Modules/Widgets/Generator.php:163
+msgid "It could not be made now."
+msgstr ""
+
+#: src/Modules/Widgets/Generator.php:176
+msgid "It could not be saved now."
+msgstr ""
+
+#: src/Modules/Widgets/Generator.php:185
+msgid "The service did not return an image."
+msgstr ""
+
+#: src/Modules/Widgets/Operations.php:34
+#: src/Modules/Widgets/Types/AiImageType.php:17
+msgid "AI image"
+msgstr ""
+
+#: src/Modules/Widgets/Pdf.php:53
+#: src/Modules/Widgets/Pdf.php:100
+msgid "The PDF could not be made now. Please try again later."
+msgstr ""
+
+#: src/Modules/Widgets/Pdf.php:53
+msgid "Making your PDF…"
+msgstr ""
+
+#: src/Modules/Widgets/Pdf.php:60
+msgid "PDF button: open the editor and press Generate."
+msgstr ""
+
+#: src/Modules/Widgets/Pdf.php:130
+msgid "Please wait a moment before asking again."
+msgstr ""
+
+#. translators: %s: kind of widget
+#: src/Modules/Widgets/Render.php:32
+#, php-format
+msgid "%s: open the editor and press Generate."
+msgstr ""
+
+#: src/Modules/Widgets/Rest/Routes.php:32
+#: src/Modules/Widgets/Store.php:29
+msgid "This kind of widget is not known."
+msgstr ""
+
+#: src/Modules/Widgets/Store.php:87
+msgid "The folder for the PDF could not be made."
+msgstr ""
+
+#: src/Modules/Widgets/Store.php:94
+msgid "The PDF could not be saved."
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:21
+msgid "An image the AI makes from your description. Choose the one you like."
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:34
+#: src/Modules/Widgets/Types/ChartType.php:37
+#: src/Modules/Widgets/Types/QrType.php:35
+msgid "Display"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:36
+msgid "A red barn beside a quiet lake at sunrise, soft light"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:37
+msgid "Style (optional)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:37
+msgid "photograph, watercolor, flat illustration ..."
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:38
+msgid "Leave out (optional)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:38
+msgid "text, people, blur"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:39
+msgid "Shape"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:40
+msgid "Square 1:1"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:40
+msgid "Wide 16:9"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:40
+msgid "Tall 9:16"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:40
+msgid "Cinema 21:9"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:42
+msgid "Small (512)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:42
+msgid "Standard (1K)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:42
+msgid "Large (2K)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:43
+#: src/Modules/Widgets/Types/ChartType.php:53
+#: src/Modules/Widgets/Types/QrType.php:57
+msgid "File type"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:44
+msgid "How many to make"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:44
+msgid "Each image costs one call of your plan. You choose which one the page uses."
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:46
+#: src/Modules/Widgets/Types/ChartType.php:55
+#: src/Modules/Widgets/Types/PdfType.php:67
+#: src/Modules/Widgets/Types/QrType.php:66
+msgid "Alignment"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:46
+#: src/Modules/Widgets/Types/ChartType.php:55
+#: src/Modules/Widgets/Types/PdfType.php:67
+#: src/Modules/Widgets/Types/QrType.php:66
+msgid "Centre"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:47
+#: src/Modules/Widgets/Types/ChartType.php:56
+msgid "Largest width on the page (px, 0 = full width)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:49
+msgid "Defaults to your description"
+msgstr ""
+
+#: src/Modules/Widgets/Types/AiImageType.php:59
+msgid "Describe the image you want first."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:23
+msgid "A bar, line, area, pie or other chart made from a small table of data."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:36
+#: src/Modules/Widgets/Types/QrType.php:34
+msgid "Look"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:39
+msgid "Data (CSV)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:39
+msgid "The first line holds the column names. One row per line, values separated by commas. You can paste from a spreadsheet saved as CSV."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:40
+msgid "Column for the categories (x)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:40
+msgid "A column name from the first line. For a pie, the slices."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:41
+msgid "Column for the values (y)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:42
+msgid "Column for colour groups (optional)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:42
+msgid "Marks with the same value in this column share a colour."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:44
+msgid "Kind of chart"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:45
+msgid "Bars"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:45
+msgid "Area"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:45
+msgid "Dots (scatter)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:46
+msgid "Pie"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:46
+msgid "Donut"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:46
+msgid "Stacked bars"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:46
+msgid "Grouped bars"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:46
+msgid "Histogram"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:49
+msgid "Theme"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:49
+msgid "Light"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:49
+msgid "Dark"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:50
+msgid "Width of the file (px)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:51
+msgid "Height of the file (px)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:52
+msgid "Sharpness"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:52
+msgid "Sharp (for high-density screens)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:52
+msgid "Very sharp"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:58
+#: src/Modules/Widgets/Types/ChartType.php:125
+msgid "A chart"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:69
+msgid "The data needs a first line with the column names and at least one row."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:91
+msgid "categories (x)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:91
+msgid "values (y)"
+msgstr ""
+
+#. translators: 1: kind of column 2: the names that exist
+#: src/Modules/Widgets/Types/ChartType.php:94
+#, php-format
+msgid "The column for the %1$s is not in the data. The columns are: %2$s."
+msgstr ""
+
+#: src/Modules/Widgets/Types/ChartType.php:98
+msgid "The column for the colour groups is not in the data."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:23
+msgid "PDF button"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:27
+msgid "A button that downloads this page (or any address) as a PDF."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:40
+msgid "When it is made"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:41
+msgid "Button"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:43
+msgid "What becomes the PDF"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:44
+msgid "The text and images of this page"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:45
+msgid "This page as visitors see it (needs the page to be published)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:46
+msgid "Another public address"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:47
+msgid "The first works for drafts too. The second keeps your theme's look."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:49
+msgid "Paper"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:51
+msgid "Page margin (px)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:52
+msgid "Print colours and backgrounds"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:53
+msgid "Bookmarks from the headings"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:55
+msgid "The PDF is made"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:56
+msgid "Once, by you (press Generate). Visitors get that file."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:57
+msgid "When a visitor presses the button"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:58
+msgid "Once is free for visitors and never surprises your plan. Live is always fresh but uses your plan when a new PDF is needed."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:59
+msgid "A live PDF is reused"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:60
+msgid "Until the page is changed"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:61
+msgid "For 24 hours"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:62
+msgid "Never: make a new one every time"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:63
+msgid "Reusing it means many visitors cost one call, not many."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:65
+msgid "Button text"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:65
+msgid "Download PDF"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:66
+msgid "Style"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:66
+msgid "Filled"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:66
+msgid "Outline"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:66
+msgid "Plain link"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:68
+msgid "Button colour"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:69
+msgid "Text colour"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:70
+msgid "Show a download icon"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:71
+msgid "File name of the download"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:71
+msgid "The title of the page"
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:108
+msgid "Type the address that should become the PDF."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:114
+msgid "Save the page first, so there is something to make a PDF of."
+msgstr ""
+
+#: src/Modules/Widgets/Types/PdfType.php:119
+msgid "Publish the page first (and remove its password), or choose \"The text and images of this page\"."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:21
+msgid "A QR code that opens this page, a link, a Wi-Fi network or a contact."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:33
+msgid "Content"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:37
+msgid "What the code opens"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:38
+msgid "This page"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:39
+msgid "A link"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:40
+msgid "Some text"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:41
+msgid "A Wi-Fi network"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:42
+msgid "An email"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:43
+msgid "A phone number"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:44
+msgid "A text message"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:46
+msgid "Link"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:48
+msgid "Network name"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:49
+msgid "Password"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:50
+msgid "Security"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:50
+msgid "Open network (no password)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:51
+msgid "Email address"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:52
+msgid "Subject"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:53
+#: src/Modules/Widgets/Types/QrType.php:55
+msgid "Message"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:54
+msgid "Phone number"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:57
+msgid "SVG stays sharp when printed large."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:58
+msgid "Size of the file (px)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:59
+msgid "Code colour"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:60
+msgid "Background colour"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:61
+msgid "Transparent background"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:62
+msgid "Quiet border"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:62
+msgid "The empty border around the code. Scanners need some."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:63
+msgid "Damage protection"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:63
+msgid "Low (7%)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:63
+msgid "Medium (15%)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:63
+msgid "High (25%)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:63
+msgid "Highest (30%), best with a logo"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:64
+msgid "Logo in the middle"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:64
+msgid "Choose \"Highest\" protection when you add a logo."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:67
+msgid "Width on the page (px)"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:68
+msgid "Make the code a link"
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:68
+msgid "Visitors on a computer can click it. Only for a page or a link."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:80
+msgid "Save the page first, so it has an address the code can open."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:85
+msgid "Type the link the code should open."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:87
+msgid "Type the text the code should hold."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:90
+msgid "Type the name of the Wi-Fi network."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:99
+msgid "Type a valid email address."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:113
+msgid "Type the phone number."
+msgstr ""
+
+#: src/Modules/Widgets/Types/QrType.php:117
+msgid "Choose what the code should open."
+msgstr ""
+
+#: src/Operations/Definition.php:136
+msgid "(optional)"
+msgstr ""
+
+#: src/Operations/Executor.php:46
+#: src/Operations/Executor.php:128
+#: src/Operations/Executor.php:288
+msgid "This action is not available."
+msgstr ""
+
+#: src/Operations/Executor.php:103
+msgid "Processing in the background."
+msgstr ""
+
+#: src/Operations/Executor.php:176
+#: src/Operations/Executor.php:209
+msgid "No file came back."
+msgstr ""
+
+#: src/Operations/Executor.php:260
+msgid "This result is no longer kept. Run it again."
+msgstr ""
+
+#: src/Operations/Executor.php:299
+msgid "Some of it was not saved. Nothing was changed for those fields."
+msgstr ""
+
+#: src/Operations/Executor.php:373
+msgid "Already as small as it can be. The original was kept."
+msgstr ""
+
+#: src/Operations/Executor.php:534
+msgid "Choose a file first."
+msgstr ""
+
+#: src/Operations/Executor.php:543
+msgid "The file could not be found on this site."
+msgstr ""
+
+#: src/Operations/Executor.php:546
+msgid "This action does not work with this kind of file."
+msgstr ""
+
+#. translators: %s: size
+#: src/Operations/Executor.php:549
+#, php-format
+msgid "This file is larger than your plan allows (%s)."
+msgstr ""
+
+#: src/Operations/Preview.php:49
+msgid "The result could not be kept for you to look at."
+msgstr ""
+
+#: src/Operations/ResultCheck.php:22
+msgid "The AI did not return any text."
+msgstr ""
+
+#: src/Operations/ResultCheck.php:28
+msgid "The result file is empty."
+msgstr ""
+
+#: src/Operations/ResultCheck.php:31
+msgid "The result is not an image that can be opened."
+msgstr ""
+
+#: src/Operations/ResultCheck.php:36
+msgid "The result is not a PDF that can be opened."
+msgstr ""
+
+#: src/Rest/AutoRoutes.php:84
+msgid "The rules are not valid."
+msgstr ""
+
+#: src/Rest/CoreRoutes.php:79
+msgid "That key has characters that are not allowed."
+msgstr ""
+
+#: src/Rest/CoreRoutes.php:120
+#: src/Rest/CoreRoutes.php:128
+#: src/Rest/CoreRoutes.php:145
+msgid "Unknown settings section."
+msgstr ""
+
+#: src/Rest/CoreRoutes.php:165
+msgid "This is not a Davix H2I settings file."
+msgstr ""
+
+#: src/Rest/CoreRoutes.php:196
+msgid "You are not allowed to use this file."
+msgstr ""
+
+#: src/Support/Logger.php:37
+msgid "Logs for the calls Davix H2I makes, the jobs it runs and the automatic rules."
+msgstr ""
+
+#: src/Support/Logger.php:40
+msgid "Enable Davix H2I debug mode"
+msgstr ""
+
+#: src/Support/Logger.php:43
+msgid "Records each call to the Davix H2I service, the queue, automatic rules and notifications, and every problem. Keys and signed links are never written."
+msgstr ""
+
+#: src/Support/ParamSummary.php:40
+msgid "Saved as a new copy"
+msgstr ""
+
+#: src/Support/ParamSummary.php:40
+msgid "Replaced the original"
+msgstr ""
+
+#. translators: 1: list name, 2: number
+#: src/Support/ParamSummary.php:109
+#, php-format
+msgid "%1$s %2$d"
+msgstr ""
+
+#: src/Support/storage-manager.php:30
+msgid "Cleaned by Davix H2I itself on its daily schedule. Change the retention in Davix H2I > Settings."
+msgstr ""
+
+#: src/Support/storage-manager.php:33
+msgid "Image history"
+msgstr ""
+
+#: src/Support/storage-manager.php:41
+msgid "Job queue"
+msgstr ""
+
+#: src/Support/storage-manager.php:49
+msgid "Original image backups"
+msgstr ""
+
+#: src/Support/storage-manager.php:53
+msgid "The originals that make \"Restore\" possible. Removed only by you, from the Media Library or the H2I Restore tab."
+msgstr ""
+
+#: src/Support/storage-manager.php:57
+msgid "Generated PDF files"
+msgstr ""
+
+#: src/Support/storage-manager.php:64
+msgid "Preview files"
+msgstr ""
+
+#: src/Support/storage-manager.php:68
+msgid "Removed by Davix H2I a day after nobody came back for them."
+msgstr ""
+
+#: src/Support/storage-manager.php:71
+msgid "Cached data (temporary)"
+msgstr ""
+
+#: src/Support/storage-manager.php:78
+msgid "expired entries are removed"
+msgstr ""
+
+#: src/Updates/Updater.php:63
+msgid "See the release page for what changed."
+msgstr ""
+
+#: src/Updates/Updater.php:75
+msgid "Use your Davix H2I account inside WordPress."
+msgstr ""
+
+#: src/Updates/Updater.php:91
+msgid "The update package address is not one of this plugin's releases, so nothing was installed."
+msgstr ""
+
+#: src/Updates/Updater.php:99
+msgid "The checksum of the update could not be read, so nothing was installed. Try again in a few minutes."
+msgstr ""
+
+#: src/Updates/Updater.php:109
+msgid "The downloaded update does not match its checksum, so nothing was installed."
+msgstr ""
+
+#: src/Updates/Updater.php:118
+msgid "Check for updates"
+msgstr ""
+
+#. translators: %d: days
+#: src/Usage/UsageView.php:30
+#, php-format
+msgid "in %d day"
+msgid_plural "in %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/js/modules/integrations/toolbar.js:107
+msgid "Davix H2I: what can be done with this text"
+msgstr ""
+
+#: assets/js/modules/integrations/toolbar.js:121
+msgid "Edit this image with Davix H2I"
+msgstr ""
+
+#: assets/js/modules/integrations/toolbar.js:121
+msgid "Make an image with Davix H2I"
+msgstr ""
+
+#: assets/js/modules/integrations/toolbar.js:155
+msgid "Davix H2I: text, files and what can be made for this page"
+msgstr ""
