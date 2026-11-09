@@ -22,7 +22,7 @@ final class HistoryModule extends Module {
             'label'  => __( 'History', 'davix-h2i' ),
             'icon'   => 'dashicons-backup',
             'group'  => 'manage',
-            'order'  => 10,
+            'order'  => 20,
             'desc'   => __( 'Everything you did with Davix H2I from this site', 'davix-h2i' ),
             'render' => array( $this, 'render' ),
         ) );

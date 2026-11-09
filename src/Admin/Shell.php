@@ -28,9 +28,17 @@ final class Shell {
 
     public function hooks() {
         add_action( 'admin_menu', array( $this, 'menu' ) );
+        add_action( 'admin_head', array( $this, 'menu_icon_style' ) );
         add_filter( 'admin_body_class', array( $this, 'body_class' ) );
         add_filter( 'plugin_action_links_' . DAVIX_H2I_BASENAME, array( $this, 'action_links' ) );
         add_action( 'admin_notices', array( $this, 'connect_notice' ) );
+    }
+
+    /** The menu icon must paint on EVERY admin screen, not only on the plugin's own page, so it is printed here and not in shell.css. */
+    public function menu_icon_style() {
+        $mask = esc_url( DAVIX_H2I_URL . 'assets/image/logo/davix-h2i-logo-monochrome-white-transparent.svg?v=2' );
+        echo '<style id="davix-h2i-menu-icon">#adminmenu li.toplevel_page_davix-h2i div.wp-menu-image:before{content:"";font-family:inherit;background-color:currentColor;width:20px;height:20px;padding:7px 0;-webkit-mask:url("' . $mask . '") center/contain no-repeat;mask:url("' . $mask . '") center/contain no-repeat;-webkit-mask-origin:content-box;mask-origin:content-box;}</style>' . "
+"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the URL is escaped above, the rest is static.
     }
 
     public function menu() {
@@ -41,7 +49,7 @@ final class Shell {
             self::SLUG,
             array( $this, 'render' ),
             'none',
-            58
+            '59.50'
         );
     }
 
@@ -144,7 +152,7 @@ final class Shell {
                         <span class="dvs-badge dvs-badge--info davix-admin-header-plan"><?php echo esc_html( $plan['name'] ); ?></span>
                     <?php endif; ?>
                     <?php do_action( 'davix_h2i_header_actions' ); // the setup button, until the wizard is finished ?>
-                    <a class="davix-admin-header-link davix-admin-header-link--icon-only" href="<?php echo esc_url( 'https://h2i.davixlabs.io/docs/wordpress-plugin/' ); ?>" target="_blank" rel="noopener noreferrer" title="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>" aria-label="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>">
+                    <a class="davix-admin-header-link davix-admin-header-link--icon-only" href="<?php echo esc_url( \DavixWP\Support\Links::get( 'plugin_docs_url' ) ); ?>" target="_blank" rel="noopener noreferrer" title="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>" aria-label="<?php esc_attr_e( 'Docs', 'davix-h2i' ); ?>">
                         <span class="dashicons dashicons-book" aria-hidden="true"></span>
                     </a>
                 </div>
@@ -200,6 +208,7 @@ final class Shell {
         $subtabs = $this->context->subtabs( $tab_id );
         if ( ! $subtabs ) {
             echo '<div class="davix-h2i-tab-panel active" data-davix-h2i-tab="' . esc_attr( $tab_id ) . '">';
+        $this->tour_state( $tab_id );
             if ( is_callable( $tab['render'] ) ) {
                 call_user_func( $tab['render'], $this->context );
             }
@@ -208,6 +217,7 @@ final class Shell {
         }
         $active = self::active_subtab( $this->context, $tab_id );
         echo '<div class="davix-h2i-tab-panel active" data-davix-h2i-tab="' . esc_attr( $tab_id ) . '">';
+        $this->tour_state( $tab_id );
         // A tab with a single screen needs no bar of sub-tabs.
         if ( ! empty( $tab['picker'] ) && count( $subtabs ) > 1 ) {
             echo '<div class="davix-h2i-picker"><label for="davix-h2i-picker-select">' . esc_html__( 'Choose what to do', 'davix-h2i' ) . '</label><select id="davix-h2i-picker-select" data-davix-h2i-picker>';
@@ -261,6 +271,13 @@ final class Shell {
             return ' ' . Ui::badge( __( 'Beta', 'davix-h2i' ), 'info' );
         }
         return '';
+    }
+
+    /** Once the account is connected the screens show their real content: that look gets its own tour (see Davix_Tour_Kit::state_mark). */
+    private function tour_state( $tab_id ) {
+        if ( 'account' !== $tab_id && class_exists( '\Davix_Tour_Kit' ) && KeyStore::has() ) {
+            \Davix_Tour_Kit::state_mark( 'connected' );
+        }
     }
 
     private function connect_card() {

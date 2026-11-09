@@ -27,7 +27,7 @@ final class LibraryModule extends Module {
     public function register( Context $c ) {
         $this->context = $c;
         $c->add_tab( array(
-            'id' => 'library', 'label' => __( 'Library', 'davix-h2i' ), 'icon' => 'dashicons-portfolio', 'group' => 'manage', 'order' => 30,
+            'id' => 'library', 'label' => __( 'Library', 'davix-h2i' ), 'icon' => 'dashicons-portfolio', 'group' => 'work', 'order' => 6,
             'desc' => __( 'Presets and templates saved in your account', 'davix-h2i' ),
         ) );
         $c->add_subtab( 'library', array( 'id' => 'presets', 'label' => __( 'Presets', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'presets' ) ) );
@@ -239,7 +239,7 @@ final class LibraryModule extends Module {
 
     private function editor_open( $title ) {
         echo '<div class="dvs-drawer-backdrop" data-lb-backdrop hidden></div>';
-        echo '<aside class="dvs-drawer dvx-side-drawer dvx-side-drawer--wide davix-admin davix-h2i-theme" data-lb-editor hidden role="dialog" aria-modal="true" aria-label="' . esc_attr( $title ) . '">';
+        echo '<aside class="dvs-drawer dvx-side-drawer dvx-side-drawer--wide davix-admin davix-h2i-theme" data-lb-editor data-davix-doc="davix-h2i/drawer/preset" hidden role="dialog" aria-modal="true" aria-label="' . esc_attr( $title ) . '">';
         echo '<div class="dvs-drawer-header"><div class="dvs-drawer-brand"><h2 class="dvs-drawer-title" data-lb-editor-title>' . esc_html( $title ) . '</h2></div>';
         echo '<button type="button" class="dvs-drawer-close" data-lb-close aria-label="' . esc_attr__( 'Close', 'davix-h2i' ) . '"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
         echo '<div class="dvs-drawer-body dvx-side-drawer__body" data-lb-editor-body>';

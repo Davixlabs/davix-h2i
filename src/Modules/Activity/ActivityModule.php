@@ -17,7 +17,7 @@ final class ActivityModule extends Module {
 
     public function register( Context $c ) {
         $c->add_tab( array(
-            'id' => 'activity', 'label' => __( 'Activity', 'davix-h2i' ), 'icon' => 'dashicons-update', 'group' => 'manage', 'order' => 20,
+            'id' => 'activity', 'label' => __( 'Activity', 'davix-h2i' ), 'icon' => 'dashicons-update', 'group' => 'manage', 'order' => 10,
             'desc' => __( 'Background work and suggestions waiting for you', 'davix-h2i' ),
         ) );
         $c->add_subtab( 'activity', array( 'id' => 'jobs', 'label' => __( 'Background jobs', 'davix-h2i' ), 'order' => 10, 'render' => array( $this, 'jobs' ) ) );
