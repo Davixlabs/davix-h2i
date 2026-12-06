@@ -57,6 +57,52 @@ At the bottom of the panel: **Save**, **Delete**, and the **Rule is on** switch.
 
 **The filter button everywhere.** History, Background jobs, Presets and Templates all have a search box and the same Filter button. On a phone the filters open as a sheet at the bottom of the screen. Background jobs can be filtered by status, kind of work, where the job started, and dates; presets by kind of work, action and date; templates by whether they have variables, and by date.
 
+## Where a file comes from, and what it must be like
+
+Every new file is marked with the place it was added from, the moment it arrives: **the Media Library**, **a post or page editor** (with the kind of content), **a WooCommerce product**, **Elementor**, **Bricks**, **another builder** (Divi, Beaver, Oxygen, Breakdance), **the Customizer or site icon**, **a visitor or a form**, **an app or the REST API**, **an import** or **WP-CLI**. A copy that the plugin makes keeps the place of the file it came from. Files from before this version count as "Somewhere else".
+
+In the rule editor, under **Which files**:
+- **Only files that come from**: tick the places the rule is for. Leave all unticked for files from anywhere. When you tick an editor, a builder or a product page, **Only for this content** lets you choose the kinds of content (for example only products).
+- **Only if the file**: at least or at most this wide or high, at most this big, the shape (landscape, portrait, square), text in its name or not in it, and the roles of the people who uploaded it.
+- **Stop after this rule**: when the rule applies to a file, the rules below it do not run for that file. Put the rule of one place first with "stop" on, and let the general rules below take care of everything else.
+- **Name**: an optional name of your own, shown in the list and in the test.
+
+The conditions are checked at each rule's turn, on the file as it is then (a PNG that an earlier rule turned into WebP is a WebP for the next rule).
+
+## Test your rules
+
+Above the table of the Images, PDFs and Other files tabs, **Test your rules** opens a small form: choose one of your files, say where it would be uploaded from (or "the place it really came from"), the kind of content and the role of the uploader, and press **Test**. You see every rule in order with **Runs**, **Skipped** (and the reason) or **Not reached** (an earlier rule stops the list). Nothing is queued and nothing is sent to the service.
+
+## Starters
+
+**Automatic > Starters** has ready-made automations: Web-ready pictures, Product photos (only for files that come from a product page), Pictures for posts and pages (editors and builders), Watermark pictures from the Media Library (only), Shrink very large photos, Remove location from photos, Alternative text for every picture, and Smaller PDFs. **Add** turns one into ordinary rules (with their own names) that you can change, switch off and re-order in the Images, PDFs and Posts tabs. Adding one again replaces its rules instead of doubling them; **Remove** takes them away.
+
+## Recipes
+
+A recipe is a named piece of work: an action with its settings (for example "Small and WebP"). Make one in the rule editor with **Save these settings as a recipe**. Then:
+- **By hand**: in the Media Library sidebar, the **Recipes** tab lists them; tick one or more and press **Run** to run them, in order and in the background, on the files you picked. In **Library > Recipes** you can rename and delete them and run one on files you choose.
+- **In rules**: **Use a saved recipe** makes the rule do what the recipe says. When you change the recipe, every rule that uses it changes too. If you delete the recipe, the rules keep working with what it said last.
+
+## More tools
+
+The sidebar has a **More tools** tab (and **AI tools** for the AI ones) next to Image, PDF and File, for the tools that WordPress sites use now and then: SVG (optimize, trace a picture), picture edits (invisible watermark, blur parts or the background, hide text, change a colour, artistic filters, make it look better, scan clean-up, cut out photos, social media sizes, print size, sticker, profile picture, main colours), PDFs (clean, remove blank pages, straighten pages, remove repeated pages, page numbers and headers, cover page, delete pages by their text, one long picture, a PDF check), documents (preview picture, make smaller, protect, accessibility check, get the text) and AI (erase an object, change the style, find personal data). The safe ones that can run on every new upload are also offered to the automatic rules. Every tool has its own settings, and **More options** shows everything else the service supports.
+
+## Other plugins on your site
+
+If another image optimizer is active (Smush, ShortPixel, Imagify, EWWW, TinyPNG, reSmush.it, WebP Express and similar), a note on **Overview**, **Automatic** and **Starters** says that two optimizers working on every upload repeat or undo each other and you pay twice: switch off the automatic optimization of one of them. If a cloud storage plugin keeps your files away from the server (WP Offload Media, WP-Stateless, Media Cloud, Cloudinary), the note says to keep a copy of the files on the server or to use "Save as a new copy". Developers can add plugins to the list with the filter `davix_h2i_known_plugins`.
+
+## Files from visitors
+
+A file that a visitor uploads through a form or a front-end uploader is **not** processed by automatic rules and is never sent to Davix H2I, unless you turn on **Process files uploaded by visitors** in **Settings > Privacy & data**. Suggested wording for your privacy policy is added to **Settings > Privacy** of WordPress. A rule that asks for files from visitors says so in its editor while the setting is off.
+
+## When something goes wrong
+
+The plugin explains a problem the way the Davix H2I app does. A notice says what happened in plain words; **What can I do?** opens a card with why it happened, the steps to fix it, and buttons for the likely fix (add or renew a key, upgrade, open the docs, contact support). **Technical details** holds the request id to give to support. The same card appears in the sidebar, the editors, the connection test, Activity and History. A paused queue in Activity has its own explanation and a button to resume.
+
+## Hints and examples
+
+Every setting has a **?** mark beside its label: it says what the setting does and what to type. Every empty box shows a grey example (never sent unless you type it). Leave a box empty to use the default.
+
 ## Moving around
 
 Tabs and sub-tabs open instantly, without reloading the page, and the browser's back and forward buttons work. On a phone the tabs are a bar you scroll sideways: the tab you are on is kept in the middle. On a tablet the sidebar is a narrow rail that the menu button opens; on a computer the menu button folds and unfolds the sidebar, and it remembers your choice.

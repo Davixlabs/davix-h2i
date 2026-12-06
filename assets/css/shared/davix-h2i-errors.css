@@ -1,0 +1,39 @@
+/* The error card and the error pop-up (assets/js/errors/davix-h2i-error-card.js). Works in light and dark, left to right and right to left, on every screen size. */
+.h2ie{display:block;text-align:start;color:var(--text);background:var(--surface);border:1px solid var(--danger);border-radius:var(--radius,10px);padding:14px 16px;font-size:13px;line-height:1.55;overflow-wrap:anywhere;min-width:0;max-width:100%;box-sizing:border-box;}
+.h2ie.plain{background:none;border:0;padding:0;}
+.h2ie p{margin:4px 0 0;}
+.h2ie-lead{font-size:12px;font-weight:600;color:var(--danger);margin-bottom:2px;}
+.h2ie-title{font-size:15px;font-weight:700;color:var(--text);}
+.h2ie-msg{font-weight:600;}
+.h2ie-why,.h2ie-hint{opacity:.85;}
+.h2ie-sub{margin-top:10px;font-weight:700;font-size:12px;}
+.h2ie-steps{margin:4px 0 0;padding-inline-start:20px;}
+.h2ie-steps li{margin:3px 0;}
+.h2ie-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.h2ie-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text);font:inherit;font-weight:600;text-decoration:none;cursor:pointer;}
+.h2ie-btn:first-child{background:var(--pink);border-color:var(--pink);color:#fff;}
+.h2ie-btn:hover{filter:brightness(1.08);text-decoration:none;}
+.h2ie-btn:focus-visible{outline:2px solid var(--pink);outline-offset:2px;}
+.h2ie-tech{margin-top:10px;font-size:11.5px;opacity:.75;}
+.h2ie-tech summary{cursor:pointer;width:fit-content;}
+.h2ie-tech div{margin-top:3px;}
+.h2ie-tech code{font-family:var(--font-mono);user-select:all;}
+.error-banner > .h2ie{background:none;border:0;padding:0;font-size:13px;}
+.error-banner{max-height:60vh;overflow:auto;}
+.toast.h2ie-toast{align-items:flex-start;max-width:min(380px,calc(100vw - 32px));}
+@media (max-width:600px){.toast.h2ie-toast{max-width:none;}}
+.toast.h2ie-toast > .dot{margin-top:5px;}
+.h2ie-toast-body{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere;}
+.h2ie-toast-body b{font-size:13px;}
+.h2ie-toast-step{opacity:.85;}
+.h2ie-toast-more{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--pink);font:inherit;font-weight:700;cursor:pointer;}
+.modal .h2ie{border:0;padding:0;background:none;}
+@media (max-width:600px){
+  .h2ie{padding:12px;}
+  .h2ie-actions .h2ie-btn{flex:1 1 100%;}
+}
+.h2ie-why-box{margin-top:8px;}
+.h2ie-why-box summary{cursor:pointer;font-weight:600;width:fit-content;}
+.h2ie-why-box > .h2ie{margin-top:6px;}
+.as-msg.as-error{max-width:min(680px,100%);}
+.empty-state .h2ie{max-width:560px;margin:10px auto 0;}

@@ -31,6 +31,7 @@ final class AutoRules {
 
     public static function hooks() {
         add_filter( 'wp_generate_attachment_metadata', array( __CLASS__, 'on_metadata' ), 20, 2 );
+        UploadOrigin::hooks();
         AutoPosts::hooks();
         add_action( 'init', array( __CLASS__, 'maybe_migrate' ), 20 );
         Chain::hooks();
@@ -86,7 +87,11 @@ final class AutoRules {
             }
             $params = isset( $r['params'] ) && is_array( $r['params'] ) ? $r['params'] : array();
             $mode  = isset( $r['mode'] ) && in_array( $r['mode'], array( 'replace', 'copy' ), true ) ? $r['mode'] : '';
-            $out[] = array_merge( self::where( $r, $def, $on_publish ? $types : array() ), array(
+            $recipe = isset( $r['recipe'] ) ? sanitize_key( $r['recipe'] ) : '';
+            if ( '' !== $recipe && ! Recipes::find( $recipe ) ) {
+                $r['recipe'] = '';
+            }
+            $out[] = array_merge( self::where( $r, $def, $on_publish ? $types : array() ), AutoConditions::sanitize( $r ), array(
                 'id'        => $id,
                 'action'    => $action,
                 'enabled'   => ! isset( $r['enabled'] ) || ! empty( $r['enabled'] ),
@@ -142,10 +147,18 @@ final class AutoRules {
         );
     }
 
-    /** A stored rule with the fields newer versions added filled in. */
+    /** A stored rule with the fields newer versions added filled in; a rule that runs a recipe takes the recipe's action and settings. */
     private static function complete( array $rule ) {
+        $rule += array( 'origin' => '' ) + AutoConditions::defaults();
+        if ( '' !== $rule['recipe'] ) {
+            $recipe = Recipes::find( $rule['recipe'] );
+            if ( $recipe ) {
+                $rule['action'] = $recipe['action'];
+                $rule['params'] = $recipe['params'];
+                $rule['mode']   = $recipe['mode'];
+            }
+        }
         $def = self::action( isset( $rule['action'] ) ? $rule['action'] : '' );
-        $rule += array( 'origin' => '' );
         if ( isset( $rule['target'], $rule['on'], $rule['kind'], $rule['post_types'] ) ) {
             return $rule;
         }
@@ -153,7 +166,7 @@ final class AutoRules {
         return array_merge( $rule, self::where( $rule, $def, $legacy ) );
     }
 
-    private static function clean_params( array $params, $depth = 0 ) {
+    public static function clean_params( array $params, $depth = 0 ) {
         $out = array();
         foreach ( $params as $k => $v ) {
             $key = is_int( $k ) ? $k : (string) preg_replace( '/[^A-Za-z0-9_.\-]/', '', (string) $k );
@@ -192,6 +205,9 @@ final class AutoRules {
 
     // ------------------------------------------------------------------ engine
     public static function find( $id ) {
+        if ( Recipes::is_id( $id ) ) {
+            return Recipes::as_rule( $id ); // a recipe run by hand
+        }
         foreach ( self::rules() as $rule ) {
             if ( $rule['id'] === $id ) {
                 return $rule;
@@ -201,6 +217,9 @@ final class AutoRules {
     }
 
     public static function label( array $rule ) {
+        if ( ! empty( $rule['name'] ) ) {
+            return (string) $rule['name'];
+        }
         $action = self::action( $rule['action'] );
         return $action && '' !== $action['label'] ? $action['label'] : $rule['action'];
     }
@@ -211,7 +230,7 @@ final class AutoRules {
      *
      * @return array{operation:string,params:array,then?:array}|string
      */
-    public static function plan_for( array $rule, $attachment_id ) {
+    public static function plan_for( array $rule, $attachment_id, $origin = null ) {
         $action = self::action( $rule['action'] );
         if ( ! $action ) {
             return __( 'This action is no longer available.', 'davix-h2i' );
@@ -227,6 +246,10 @@ final class AutoRules {
         $size_kb = $file && is_file( $file ) ? filesize( $file ) / 1024 : 0;
         if ( $size_kb < (int) $rule['min_kb'] ) {
             return __( 'The file is smaller than the rule asks for.', 'davix-h2i' );
+        }
+        $fits = AutoConditions::check( $rule, $attachment_id, $origin );
+        if ( true !== $fits ) {
+            return $fits;
         }
         if ( is_callable( $action['skip'] ) && call_user_func( $action['skip'], $attachment_id, $rule['params'] ) ) {
             return __( 'Nothing to do: it is already there.', 'davix-h2i' );
@@ -253,15 +276,79 @@ final class AutoRules {
             return $metadata;
         }
         $generated = StateMarker::is_touched( $attachment_id );
-        $ids       = array();
-        foreach ( self::rules() as $rule ) {
-            $action = self::action( $rule['action'] );
-            if ( $action && ! empty( $rule['enabled'] ) && 'file' === $rule['target'] && 'upload' === $action['trigger'] && ( ! $generated || ! empty( $rule['generated'] ) ) ) {
-                $ids[] = $rule['id'];
-            }
-        }
+        $ids       = self::upload_rule_ids( $attachment_id, $generated );
         Chain::start( $attachment_id, $ids, get_current_user_id() );
         return $metadata;
+    }
+
+    /**
+     * The rules that start from this new file, in list order. A rule marked "stop after this" ends the list for the file when it is sure to apply
+     * (its kind, its place and its conditions fit now); the later rules are not even queued. Everything else is decided at each rule's turn.
+     *
+     * @return string[]
+     */
+    public static function upload_rule_ids( $attachment_id, $generated = false, $origin = null ) {
+        $mime = (string) get_post_mime_type( $attachment_id );
+        $ids  = array();
+        foreach ( self::rules() as $rule ) {
+            $action = self::action( $rule['action'] );
+            if ( ! $action || empty( $rule['enabled'] ) || 'file' !== $rule['target'] || 'upload' !== $action['trigger'] || ( $generated && empty( $rule['generated'] ) ) ) {
+                continue;
+            }
+            $ids[] = $rule['id'];
+            if ( ! empty( $rule['stop'] ) && '' !== $mime && self::mime_matches( $rule, $action, $mime ) && true === AutoConditions::check( $rule, $attachment_id, $origin ) ) {
+                break;
+            }
+        }
+        return $ids;
+    }
+
+    /**
+     * What would happen to this file if it were uploaded now (from the place given, or the one it really came from): for every rule that starts from an
+     * upload, in list order, whether it runs, and if not why. Nothing is queued and nothing is sent. Later rules are judged on the file as it is now:
+     * when an earlier rule changes it (a PNG that becomes WebP), their turn can come out differently.
+     *
+     * @param int        $attachment_id The file.
+     * @param array|null $origin        A made-up origin (source, post_type, role) or null for the real one.
+     * @return array<int,array{id:string,label:string,status:string,reason:string,position:int,stop:bool,from:string}>
+     */
+    public static function explain( $attachment_id, $origin = null ) {
+        $rows    = array();
+        $stopped = false;
+        $n       = 0;
+        $mime    = (string) get_post_mime_type( $attachment_id );
+        foreach ( self::rules() as $rule ) {
+            $action = self::action( $rule['action'] );
+            if ( 'file' !== $rule['target'] || ( $action && 'upload' !== $action['trigger'] ) ) {
+                continue;
+            }
+            $n++;
+            $row = array(
+                'id'       => $rule['id'],
+                'label'    => self::label( $rule ),
+                'position' => $n,
+                'stop'     => ! empty( $rule['stop'] ),
+                'from'     => AutoConditions::describe( $rule ),
+                'status'   => 'skips',
+                'reason'   => '',
+            );
+            if ( $stopped ) {
+                $row['status'] = 'not_reached';
+                $row['reason'] = __( 'An earlier rule is set to stop the rules after it.', 'davix-h2i' );
+            } else {
+                $plan = self::plan_for( $rule, $attachment_id, $origin );
+                if ( is_string( $plan ) ) {
+                    $row['reason'] = $plan;
+                } else {
+                    $row['status'] = 'runs';
+                    if ( ! empty( $rule['stop'] ) && '' !== $mime ) {
+                        $stopped = true;
+                    }
+                }
+            }
+            $rows[] = $row;
+        }
+        return $rows;
     }
 
     private static function without_internal( array $params ) {

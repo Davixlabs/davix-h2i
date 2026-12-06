@@ -95,10 +95,10 @@ final class Operations {
             'defaults'    => array( 'mode' => 'merge' ),
             'fields'      => array(
                 array( 'name' => 'mode', 'type' => 'select', 'label' => __( 'What to do', 'davix-h2i' ), 'options' => array( 'merge' => __( 'Change the listed fields, keep the rest', 'davix-h2i' ), 'replace' => __( 'Remove everything, then write the listed fields', 'davix-h2i' ), 'strip' => __( 'Remove all metadata', 'davix-h2i' ) ), 'default' => 'merge' ),
-                array( 'name' => 'strip_gps', 'type' => 'switch', 'label' => __( 'Remove location (GPS)', 'davix-h2i' ), 'default' => false ),
-                array( 'name' => 'author', 'type' => 'text', 'label' => __( 'Author', 'davix-h2i' ) ),
-                array( 'name' => 'copyright', 'type' => 'text', 'label' => __( 'Copyright', 'davix-h2i' ) ),
-                array( 'name' => 'description', 'type' => 'text', 'label' => __( 'Description', 'davix-h2i' ) ),
+                array( 'name' => 'strip_gps', 'type' => 'switch', 'label' => __( 'Remove location (GPS)', 'davix-h2i' ), 'default' => false, 'help' => __( 'Takes the place where the picture was taken (its GPS position) out of the file, so nobody who downloads it can see it. The other information stays.', 'davix-h2i' ) ),
+                array( 'name' => 'author', 'type' => 'text', 'label' => __( 'Author', 'davix-h2i' ), 'placeholder' => 'Ada Lovelace', 'help' => __( 'The name of the photographer or author, stored inside the file (it shows in the file\'s properties). Leave it empty to keep what is there.', 'davix-h2i' ) ),
+                array( 'name' => 'copyright', 'type' => 'text', 'label' => __( 'Copyright', 'davix-h2i' ), 'placeholder' => '© 2026 My Company', 'help' => __( 'A copyright line stored inside the file. Leave it empty to keep what is there.', 'davix-h2i' ) ),
+                array( 'name' => 'description', 'type' => 'text', 'label' => __( 'Description', 'davix-h2i' ), 'placeholder' => 'A harbour at sunrise', 'help' => __( 'A short description stored inside the file (it shows in the file\'s properties). Leave it empty to keep what is there.', 'davix-h2i' ) ),
             ),
         ) ) );
         $c->add_operation( array_merge( $common, array(

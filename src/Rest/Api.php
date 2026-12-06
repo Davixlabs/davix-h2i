@@ -31,7 +31,9 @@ final class Api {
                     try {
                         $result = call_user_func( $callback, $request );
                     } catch ( \Throwable $e ) {
-                        return new \WP_Error( 'davix_h2i_error', $e->getMessage(), array( 'status' => 500 ) );
+                        // said the way Studio says it: what happened, why and what to do (assets/js/core/errors-ui.js reads `h2i`)
+                        $mapped = \DavixWP\Connection\ErrorMapper::map( $e );
+                        return new \WP_Error( 'davix_h2i_error', $mapped['message'], array( 'status' => 500, 'h2i' => $mapped ) );
                     }
                     return is_wp_error( $result ) ? $result : rest_ensure_response( $result );
                 },

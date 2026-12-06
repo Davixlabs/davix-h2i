@@ -1,0 +1,7 @@
+.dvx-recipes-how { margin: 14px 2px 0; font-size: 12.5px; color: var(--dvs-text-secondary); }
+.dvx-recipes-actions { white-space: nowrap; text-align: right; }
+.dvx-recipes-actions .dvs-btn { margin-left: 6px; }
+.dvx-recipes-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; margin: 0 0 8px; border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.12)); border-radius: 10px; }
+.dvx-recipes-item small { display: block; margin-top: 2px; color: var(--dvs-text-muted); }
+.dvx-recipes-drawer .dvx-toolbar { margin-top: 14px; }
+@media (max-width: 782px) { .dvx-recipes-actions { white-space: normal; } .dvx-recipes-actions .dvs-btn { margin: 4px 6px 0 0; } }

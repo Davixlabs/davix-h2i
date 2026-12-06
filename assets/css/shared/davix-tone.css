@@ -1,0 +1,119 @@
+/**
+ * Davix — the tone layer. One rule for every Davix screen so a beginner can read a number before reading a word:
+ *
+ *   green  = good (the number is where it should be)
+ *   yellow = in the middle (look at it when you have time)
+ *   red    = bad (something fails, is lost, or is too high or too low)
+ *
+ * It is the same card, table and badge as before; only the colour is the colour of the meaning. Nothing here changes a layout.
+ *
+ * How to use it in a screen:
+ *   - any tile or card:   data-tone="good|warn|bad"      (a tinted background, a bar on the left, the value in the tone colour)
+ *   - a table cell:       <td data-tone="bad">92%</td>   (the cell is tinted)
+ *   - a small badge:      <span class="dsp-badge" data-tone="warn">  (the classes is-ok / is-warn / is-bad work too)
+ *   - the shared dashboard widget reads  'tone' => 'good|warn|bad'  from each KPI of the model.
+ */
+:root {
+	--dvt-good: 34, 197, 94;
+	--dvt-warn: 245, 158, 11;
+	--dvt-bad: 239, 68, 68;
+	--dvt-good-text: #4ade80;
+	--dvt-warn-text: #fbbf24;
+	--dvt-bad-text: #f87171;
+}
+[data-tone="good"] { --dvt: var(--dvt-good); --dvt-text: var(--dvt-good-text); }
+[data-tone="warn"] { --dvt: var(--dvt-warn); --dvt-text: var(--dvt-warn-text); }
+[data-tone="bad"]  { --dvt: var(--dvt-bad);  --dvt-text: var(--dvt-bad-text); }
+
+/* Tiles and cards: a tinted background, a bar on the left, the figure in the colour of its meaning */
+:is(.dsp-tile, .dvx-kpi, .dvx-ud-kpi, .davix-seo-stat-card, .dpwa-kpi, .dvs-tone-card)[data-tone],
+.dvx-kpi--good, .dvx-kpi--ok, .dvx-kpi--warn, .dvx-kpi--bad, .dvx-ud-kpi--good, .dvx-ud-kpi--ok, .dvx-ud-kpi--warn, .dvx-ud-kpi--bad {
+	background: linear-gradient(135deg, rgba(var(--dvt), .2), rgba(var(--dvt), .07)) !important;
+	border-color: rgba(var(--dvt), .55) !important;
+	box-shadow: inset 4px 0 0 rgba(var(--dvt), .95) !important;
+}
+.dvx-kpi--good, .dvx-kpi--ok, .dvx-ud-kpi--good, .dvx-ud-kpi--ok { --dvt: var(--dvt-good); --dvt-text: var(--dvt-good-text); }
+.dvx-kpi--warn, .dvx-ud-kpi--warn { --dvt: var(--dvt-warn); --dvt-text: var(--dvt-warn-text); }
+.dvx-kpi--bad,  .dvx-ud-kpi--bad  { --dvt: var(--dvt-bad);  --dvt-text: var(--dvt-bad-text); }
+:is(.dsp-tile, .dvx-kpi, .dvx-ud-kpi, .davix-seo-stat-card, .dpwa-kpi, .dvs-tone-card)[data-tone] :is(.dsp-tile-value, .dvx-kpi__v, .dvx-ud-stat-big, .davix-seo-stat-value, .dpwa-kpi-value),
+.dvx-kpi--good .dvx-kpi__v, .dvx-kpi--ok .dvx-kpi__v, .dvx-kpi--warn .dvx-kpi__v, .dvx-kpi--bad .dvx-kpi__v,
+.dvx-ud-kpi--good .dvx-ud-stat-big, .dvx-ud-kpi--ok .dvx-ud-stat-big, .dvx-ud-kpi--warn .dvx-ud-stat-big, .dvx-ud-kpi--bad .dvx-ud-stat-big {
+	color: var(--dvt-text) !important;
+	background: none !important;
+	-webkit-text-fill-color: var(--dvt-text) !important;
+}
+
+/* Table cells: the whole cell is tinted, the figure is bold */
+td[data-tone], th[data-tone], .dvs-tone-cell[data-tone] {
+	background: rgba(var(--dvt), .17) !important;
+	color: var(--dvt-text) !important;
+	font-weight: 600;
+	box-shadow: inset 3px 0 0 rgba(var(--dvt), .9);
+}
+td[data-tone] small, td[data-tone] .dsp-muted { color: inherit; opacity: .8; }
+
+/* Badges and chips: a clear tint with a border, the same in every plugin */
+:is(.dsp-badge, .dvs-badge, .dvs-pill, .dvs-status-chip, .davix-status-chip)[data-tone],
+.dsp-badge.is-ok, .dsp-badge.is-pass, .dsp-badge.is-good, .dsp-badge.is-warn, .dsp-badge.is-bad, .dsp-badge.is-fail,
+.dvs-badge--ok, .dvs-badge--success, .dvs-badge--warning, .dvs-badge--critical, .dvs-badge--error, .dvs-badge--danger {
+	background: rgba(var(--dvt), .2) !important;
+	color: var(--dvt-text) !important;
+	border: 1px solid rgba(var(--dvt), .55) !important;
+	font-weight: 600;
+}
+.dsp-badge.is-ok, .dsp-badge.is-pass, .dsp-badge.is-good, .dvs-badge--ok, .dvs-badge--success { --dvt: var(--dvt-good); --dvt-text: var(--dvt-good-text); }
+.dsp-badge.is-warn, .dvs-badge--warning { --dvt: var(--dvt-warn); --dvt-text: var(--dvt-warn-text); }
+.dsp-badge.is-bad, .dsp-badge.is-fail, .dvs-badge--critical, .dvs-badge--error, .dvs-badge--danger { --dvt: var(--dvt-bad); --dvt-text: var(--dvt-bad-text); }
+
+/* The dashboard widget styles its cards with strong rules of its own; these match them in strength so the tone wins */
+html body .dvx-ud-kpi.dvx-ud-kpi--good, html body .dvx-ud-kpi.dvx-ud-kpi--ok, html body .dvx-ud-kpi.dvx-ud-kpi--warn, html body .dvx-ud-kpi.dvx-ud-kpi--bad {
+	background: linear-gradient(135deg, rgba(var(--dvt), .22), rgba(var(--dvt), .08)) !important;
+	border-color: rgba(var(--dvt), .55) !important;
+}
+html body .dvx-ud-kpi.dvx-ud-kpi--good .dvx-ud-stat-big, html body .dvx-ud-kpi.dvx-ud-kpi--ok .dvx-ud-stat-big, html body .dvx-ud-kpi.dvx-ud-kpi--warn .dvx-ud-stat-big, html body .dvx-ud-kpi.dvx-ud-kpi--bad .dvx-ud-stat-big {
+	background: none !important;
+	-webkit-background-clip: border-box !important;
+	background-clip: border-box !important;
+	color: var(--dvt-text) !important;
+	-webkit-text-fill-color: var(--dvt-text) !important;
+}
+
+/* The number alone: a tile or cell that means nothing by its label keeps its default design; only its figure takes the colour (data-value-tone) */
+[data-value-tone="good"] { --dvt-v: var(--dvt-good-text); }
+[data-value-tone="warn"] { --dvt-v: var(--dvt-warn-text); }
+[data-value-tone="bad"]  { --dvt-v: var(--dvt-bad-text); }
+html body :is(.dsp-tile, .dvx-kpi, .dvx-ud-kpi, .davix-seo-stat-card, .dpwa-kpi, .dvs-tone-card)[data-value-tone] :is(.dsp-tile-value, .dvx-kpi__v, .dvx-ud-stat-big, .davix-seo-stat-value, .dpwa-kpi-value) {
+	color: var(--dvt-v) !important;
+	background: none !important;
+	-webkit-background-clip: border-box !important;
+	background-clip: border-box !important;
+	-webkit-text-fill-color: var(--dvt-v) !important;
+}
+td[data-value-tone], .dvs-tone-cell[data-value-tone] { color: var(--dvt-v) !important; font-weight: 700; }
+
+/* A tinted tile keeps its words white: the label and the small text under the figure stay plain, only the figure carries the colour */
+html body :is(.dsp-tile, .dvx-kpi, .dvx-ud-kpi, .davix-seo-stat-card, .dpwa-kpi, .dvs-tone-card):is([data-tone], .dvx-kpi--good, .dvx-kpi--ok, .dvx-kpi--warn, .dvx-kpi--bad, .dvx-ud-kpi--good, .dvx-ud-kpi--ok, .dvx-ud-kpi--warn, .dvx-ud-kpi--bad) :is(.dsp-tile-label, .dsp-tile-sub, .dvx-kpi__l, .dvx-ud-kpi-label, .dvx-ud-stat-sub, .davix-seo-stat-label, .dpwa-kpi-label, .dpwa-kpi-sub, [class*="label"], [class*="-sub"]) {
+	color: #fff !important;
+	-webkit-text-fill-color: #fff !important;
+}
+
+
+/* Image fields (logo, avatar, icon): a small preview, one small button, and a red trash can once there is an image */
+.davix-media-picker { display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; vertical-align: middle; }
+.davix-media-picker .davix-media-preview { width: var(--dvx-media-size, 48px); height: var(--dvx-media-size, 48px); object-fit: contain; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .14); background: #fff; flex: none; }
+.davix-media-picker:not(.has-image) .davix-media-preview { display: none; }
+.davix-media-picker .davix-media-ic { flex: none; display: block; }
+.davix-media-picker .davix-media-choose, .davix-media-picker .davix-media-remove { display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; height: 32px; min-height: 32px; padding: 0 14px; border-radius: 8px; font-size: 13px; line-height: 1; cursor: pointer; }
+.davix-media-picker .davix-media-ic--replace { display: none; }
+.davix-media-picker.has-image .davix-media-ic--up, .davix-media-picker.has-image .davix-media-choose-label { display: none; }
+.davix-media-picker.has-image .davix-media-ic--replace { display: block; }
+.davix-media-picker.has-image .davix-media-choose, .davix-media-picker .davix-media-remove { width: 32px; padding: 0; }
+.davix-media-picker:not(.has-image) .davix-media-remove { display: none !important; }
+.davix-media-picker .davix-media-remove { border-color: rgba(239, 68, 68, .45) !important; color: #f87171 !important; background: rgba(239, 68, 68, .08) !important; }
+.davix-media-picker .davix-media-remove:hover, .davix-media-picker .davix-media-remove:focus { background: rgba(239, 68, 68, .18) !important; border-color: #ef4444 !important; color: #fca5a5 !important; }
+.davix-media-picker .davix-media-choose:hover, .davix-media-picker .davix-media-choose:focus { color: #4da3ff; border-color: #4da3ff; }
+
+
+/* Service marks (Slack, Google, Telegram...): the one-colour logo as a mask over the brand gradient, one size and one colour for all of them */
+.dvx-svc { display: inline-block; width: 20px; height: 20px; flex: none; vertical-align: middle; background: linear-gradient(135deg, #4da3ff 0%, #ff64b4 100%); -webkit-mask: var(--dvx-svc) center / contain no-repeat; mask: var(--dvx-svc) center / contain no-repeat; }
+.davix-ar-integration-card-head .dvx-svc { width: 20px; height: 20px; }

@@ -3,8 +3,6 @@
 namespace DavixWP\Modules\Help;
 
 use DavixWP\Admin\Assets;
-use DavixWP\Modules\Setup\Admin\Page as SetupPage;
-use DavixWP\Modules\Setup\State as SetupState;
 use DavixWP\Support\Links;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -132,7 +130,7 @@ final class Kit {
             'tour'      => array( 'available' => true, 'seen' => false ),
             'tours'     => array( 'slug' => self::SLUG, 'auto' => $state['auto'], 'items' => array() ),
             'support'   => array( 'contact' => Links::get( 'support_url' ) ),
-            'setup'     => array( 'url' => SetupPage::url(), 'done' => ! SetupState::incomplete() ),
+            'setup'     => (array) apply_filters( 'davix_h2i_setup_state', array( 'url' => '', 'done' => true ) ),
             'report_lines' => $report_lines,
         ) ) );
     }

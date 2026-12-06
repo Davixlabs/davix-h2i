@@ -28,9 +28,6 @@ use DavixWP\Core\Services;
 use DavixWP\History\Repository;
 use DavixWP\Jobs\Queue;
 use DavixWP\Media\Recovery;
-use DavixWP\Modules\Bulk\Catalog;
-use DavixWP\Modules\Bulk\Plans;
-use DavixWP\Modules\Bulk\Scope;
 use DavixWP\Operations\Executor;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -270,11 +267,11 @@ final class AgentCapabilities {
 
     /* ------------------------------------------------------------------ helpers */
 
-    private static function ok( $extra = array() ) {
+    public static function ok( $extra = array() ) {
         return array_merge( array( 'status' => 'success' ), $extra );
     }
 
-    private static function err( $m ) {
+    public static function err( $m ) {
         return array( 'status' => 'error', 'error' => $m );
     }
 
@@ -319,6 +316,10 @@ final class AgentCapabilities {
     /* ------------------------------------------------------------------ the plugin's own actions */
 
     private static function actions() {
+        return array_merge( self::base_actions(), self::own_actions(), (array) apply_filters( 'davix_h2i_agent_actions', array() ) );
+    }
+
+    private static function base_actions() {
         return array(
             'get_status'            => array(
                 'label'       => 'Get H2I Status',
@@ -392,52 +393,6 @@ final class AgentCapabilities {
                         $results[] = array( 'object_id' => $id, 'ok' => ! empty( $r['ok'] ), 'status' => isset( $r['status'] ) ? $r['status'] : '', 'message' => isset( $r['message'] ) ? $r['message'] : '', 'history_id' => isset( $r['history_id'] ) ? (int) $r['history_id'] : 0, 'attachment_ids' => isset( $r['attachment_ids'] ) ? $r['attachment_ids'] : array(), 'error' => ! empty( $r['error'] ) && is_array( $r['error'] ) ? ( isset( $r['error']['message'] ) ? $r['error']['message'] : '' ) : '' );
                     }
                     return self::ok( array( 'mode' => $mode, 'results' => $results ) );
-                },
-            ),
-            'list_bulk_actions'     => array(
-                'label'       => 'List H2I Bulk Actions',
-                'description' => 'List the ready-made bulk actions (make images smaller, WebP and AVIF copies, alt text, remove GPS, compress PDFs) with how many files each would handle for every scope (todo, all, recent, products), and the plans that ran lately. Read only.',
-                'callback'    => static function () {
-                    $items = array();
-                    foreach ( Catalog::all() as $id => $item ) {
-                        $counts = array();
-                        foreach ( array_keys( Catalog::scopes( $item ) ) as $scope ) {
-                            $counts[ $scope ] = (int) Scope::count( $item, $scope );
-                        }
-                        $items[] = array( 'action' => $id, 'label' => $item['label'], 'description' => $item['description'], 'operation' => $item['operation'], 'files_by_scope' => $counts );
-                    }
-                    $plans = array();
-                    foreach ( Plans::all() as $p ) {
-                        $plans[] = Plans::with_counts( $p );
-                    }
-                    return self::ok( array( 'actions' => $items, 'plans' => $plans ) );
-                },
-            ),
-            'start_bulk_plan'       => array(
-                'label'       => 'Start An H2I Bulk Plan',
-                'description' => 'Queue a bulk action for many files (use list_bulk_actions for the action names and how many files each scope covers). It works in the background, uses the plan\'s allowance and changes media; originals are kept for a short time. Show the person the action, the scope and the file count and wait for their confirmation.',
-                'type'        => 'write',
-                'risk'        => 'dangerous',
-                'schema'      => array(
-                    'action' => array( 'type' => 'string', 'description' => 'optimize, modern, alt, gps or pdf.' ),
-                    'scope'  => array( 'type' => 'string', 'description' => 'todo (default, not done yet), all, recent or products.' ),
-                    'mode'   => array( 'type' => 'string', 'description' => 'copy or replace. Empty uses the setting.' ),
-                ),
-                'required'    => array( 'action' ),
-                'callback'    => static function ( $input = null ) {
-                    $r = Plans::start( isset( $input['action'] ) ? sanitize_key( $input['action'] ) : '', array( 'scope' => isset( $input['scope'] ) ? sanitize_key( $input['scope'] ) : 'todo', 'mode' => isset( $input['mode'] ) ? sanitize_key( $input['mode'] ) : '' ) );
-                    return is_wp_error( $r ) ? self::err( $r->get_error_message() ) : self::ok( array( 'plan' => $r ) );
-                },
-            ),
-            'cancel_bulk_plan'      => array(
-                'label'       => 'Cancel An H2I Bulk Plan',
-                'description' => 'Stop a bulk plan: files not yet started are cancelled, files already done stay done. Needs the person\'s confirmation.',
-                'type'        => 'write',
-                'schema'      => array( 'plan_id' => array( 'type' => 'string' ) ),
-                'required'    => array( 'plan_id' ),
-                'callback'    => static function ( $input = null ) {
-                    $r = Plans::cancel( isset( $input['plan_id'] ) ? sanitize_text_field( $input['plan_id'] ) : '' );
-                    return $r ? self::ok( array( 'plan' => $r ) ) : self::err( 'No plan has that id. Use list_bulk_actions.' );
                 },
             ),
             'list_queue'            => array(
@@ -585,6 +540,11 @@ final class AgentCapabilities {
                     'mode'    => array( 'type' => 'string', 'description' => 'copy, replace or empty for the setting.' ),
                     'params'  => array( 'type' => 'object', 'description' => 'The action\'s own options.', 'properties' => new \stdClass() ),
                     'enabled' => array( 'type' => 'boolean' ),
+                    'from'    => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Where the file must come from: media_library, editor, product, elementor, bricks, builder, customizer, frontend, rest, import, cli, other. Empty: anywhere.' ),
+                    'from_types' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'For files from an editor, builder or product page: only these content types (post, page, product ...).' ),
+                    'only'    => array( 'type' => 'object', 'description' => 'More conditions: max_kb, min_w, max_w, min_h, max_h, shape (landscape, portrait, square), name_has, name_not, roles.', 'properties' => new \stdClass() ),
+                    'stop'    => array( 'type' => 'boolean', 'description' => 'When this rule applies to a file, the rules after it do not run for that file.' ),
+                    'recipe'  => array( 'type' => 'string', 'description' => 'The id of a saved recipe (list_recipes): the rule then does what the recipe says.' ),
                 ),
                 'required'    => array( 'action' ),
                 'callback'    => static function ( $input = null ) {
@@ -597,6 +557,11 @@ final class AgentCapabilities {
                         'params'  => isset( $input['params'] ) && is_array( $input['params'] ) ? $input['params'] : array(),
                         'enabled' => ! isset( $input['enabled'] ) || ! empty( $input['enabled'] ),
                         'origin'  => 'agent',
+                        'from'       => isset( $input['from'] ) ? (array) $input['from'] : array(),
+                        'from_types' => isset( $input['from_types'] ) ? (array) $input['from_types'] : array(),
+                        'only'       => isset( $input['only'] ) && is_array( $input['only'] ) ? $input['only'] : array(),
+                        'stop'       => ! empty( $input['stop'] ),
+                        'recipe'     => isset( $input['recipe'] ) ? sanitize_key( $input['recipe'] ) : '',
                     );
                     if ( ! in_array( $new['action'], AutoRules::action_ids(), true ) ) {
                         return self::err( 'Unknown action. Use list_auto_rules.' );
@@ -749,6 +714,84 @@ final class AgentCapabilities {
                         $out[ $f['key'] ] = empty( $f['secret'] ) ? self::get_value( $f['key'] ) : '(hidden)';
                     }
                     return self::ok( array( 'plugin' => 'davix-h2i', 'settings' => $out, 'automatic_rules' => AutoRules::rules() ) );
+                },
+            ),
+        );
+    }
+
+    /** What an agent can do with the places a file comes from, recipes, starter automations and the test of the rules. */
+    private static function own_actions() {
+        return array(
+            'list_recipes'              => array(
+                'label'       => 'List H2I Recipes',
+                'description' => 'List the saved recipes (a named piece of work: an action with its settings) that can be run on files or used in automatic rules. Read only.',
+                'callback'    => static function () {
+                    return self::ok( array( 'recipes' => \DavixWP\Core\Recipes::all() ) );
+                },
+            ),
+            'run_recipe'                => array(
+                'label'       => 'Run An H2I Recipe On Files',
+                'description' => 'Run saved recipes on media files, in the background and in order. The files are changed (a backup of the original is kept) or copied, as each recipe says. It uses the plan\'s allowance. Needs the person\'s confirmation.',
+                'type'        => 'write',
+                'risk'        => 'dangerous',
+                'schema'      => array(
+                    'recipes' => array( 'type' => 'array', 'items' => array( 'type' => 'string' ), 'description' => 'Recipe ids from list_recipes.' ),
+                    'ids'     => array( 'type' => 'array', 'items' => array( 'type' => 'integer' ), 'description' => 'Media Library attachment ids.' ),
+                ),
+                'required'    => array( 'recipes', 'ids' ),
+                'callback'    => static function ( $input = null ) {
+                    $ids = isset( $input['ids'] ) ? array_map( 'intval', (array) $input['ids'] ) : array();
+                    foreach ( $ids as $id ) {
+                        if ( ! current_user_can( 'edit_post', $id ) ) {
+                            return self::err( 'You cannot change one of these files.' );
+                        }
+                    }
+                    $n = \DavixWP\Core\Recipes::run( isset( $input['recipes'] ) ? array_map( 'sanitize_key', (array) $input['recipes'] ) : array(), $ids, get_current_user_id() );
+                    return self::ok( array( 'queued' => $n ) );
+                },
+            ),
+            'list_starter_automations'  => array(
+                'label'       => 'List H2I Starter Automations',
+                'description' => 'List the ready-made automations (web-ready pictures, product photos, privacy, smaller PDFs ...) and which ones are already added. Read only.',
+                'callback'    => static function () {
+                    $have = \DavixWP\Core\Starters::installed();
+                    $out  = array();
+                    foreach ( \DavixWP\Core\Starters::all() as $id => $s ) {
+                        $out[] = array( 'id' => $id, 'title' => $s['title'], 'description' => $s['description'], 'installed' => in_array( $id, $have, true ) );
+                    }
+                    return self::ok( array( 'starters' => $out ) );
+                },
+            ),
+            'add_starter_automation'    => array(
+                'label'       => 'Add An H2I Starter Automation',
+                'description' => 'Add the rules of a starter automation (list_starter_automations). They run on new uploads, change files and use the plan, so this needs the person\'s confirmation.',
+                'type'        => 'write',
+                'risk'        => 'dangerous',
+                'schema'      => array( 'id' => array( 'type' => 'string' ) ),
+                'required'    => array( 'id' ),
+                'callback'    => static function ( $input = null ) {
+                    $saved = \DavixWP\Core\Starters::apply( isset( $input['id'] ) ? sanitize_key( $input['id'] ) : '' );
+                    return null === $saved ? self::err( 'No starter has that id. Use list_starter_automations.' ) : self::ok( array( 'rules_now' => count( $saved ) ) );
+                },
+            ),
+            'test_auto_rules'           => array(
+                'label'       => 'Test The H2I Automatic Rules On A File',
+                'description' => 'Say which automatic rules would run for a media file, in order, and why the others would not, as if it were uploaded from a place you give (media_library, editor, product, elementor, bricks, frontend ...). Nothing is changed or sent. Read only.',
+                'schema'      => array(
+                    'attachment_id' => array( 'type' => 'integer' ),
+                    'source'        => array( 'type' => 'string', 'description' => 'The place to pretend. Empty: the place it really came from.' ),
+                    'post_type'     => array( 'type' => 'string' ),
+                    'role'          => array( 'type' => 'string' ),
+                ),
+                'required'    => array( 'attachment_id' ),
+                'callback'    => static function ( $input = null ) {
+                    $id = isset( $input['attachment_id'] ) ? (int) $input['attachment_id'] : 0;
+                    if ( ! $id || 'attachment' !== get_post_type( $id ) ) {
+                        return self::err( 'That is not a file of the Media Library.' );
+                    }
+                    $source = isset( $input['source'] ) ? sanitize_key( $input['source'] ) : '';
+                    $origin = '' !== $source ? array( 'source' => $source, 'post_type' => isset( $input['post_type'] ) ? sanitize_key( $input['post_type'] ) : '', 'role' => isset( $input['role'] ) ? sanitize_key( $input['role'] ) : '' ) : null;
+                    return self::ok( array( 'origin' => $origin ? $origin : \DavixWP\Core\UploadOrigin::of( $id ), 'rules' => \DavixWP\Core\AutoRules::explain( $id, $origin ) ) );
                 },
             ),
         );

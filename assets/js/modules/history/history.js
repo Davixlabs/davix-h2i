@@ -54,7 +54,7 @@
                         return '<tr data-dvx-row data-i="' + i + '"><td><div class="dvx-cell">' +
                             (r.thumb ? '<img class="dvx-thumb" src="' + esc(r.thumb) + '" alt="" />' : '<span class="dvx-thumb dvx-thumb--none"><span class="dashicons dashicons-format-image"></span></span>') +
                             '<div class="dvx-cell__text"><div class="dvx-cell__title">' + esc(r.object_title || '-') + '</div><div class="dvx-muted">' + esc(SOURCE[r.source] || r.source) + '</div></div></div></td>' +
-                            '<td>' + esc(r.label) + '</td><td>' + badge(r.status) + (r.error_message ? '<div class="dvx-muted">' + esc(r.error_message) + '</div>' : '') + '</td>' +
+                            '<td>' + esc(r.label) + '</td><td>' + badge(r.status) + (r.error_message ? '<div class="dvx-muted">' + (window.DvxErrors ? window.DvxErrors.rowLine(r) : esc(r.error_message)) + '</div>' : '') + '</td>' +
                             '<td class="dvx-num">' + change(r) + '</td><td>' + esc(r.user_name || '-') + '</td><td title="' + esc(r.when) + '">' + esc(r.ago) + ' ago</td></tr>';
                     }).join('');
                 }
@@ -83,7 +83,7 @@
                     dl('File', r.file_gone ? esc(r.object_title) + ' <span class="dvx-muted">(deleted from your Media Library)</span>' : r.edit_url ? '<a href="' + esc(r.edit_url) + '">' + esc(r.object_title) + '</a>' : esc(r.object_title)) +
                     dl('When', esc(r.when)) + dl('Done by', esc(r.user_name)) + dl('Started from', esc(SOURCE[r.source] || r.source)) +
                     dl('Size', r.bytes_before ? change(r) : '') + dl('Support reference', r.request_id ? '<code>' + esc(r.request_id) + '</code>' : '') + '</dl>';
-                if (r.error_message) { h += '<div class="dvx-callout is-danger"><p>' + esc(r.error_message) + '</p></div>'; }
+                if (r.error_message || r.error_code) { h += window.DvxErrors && window.DvxErrors.known(r) ? window.DvxErrors.html(r, { plain: false, lead: 'This did not work.' }) : '<div class="dvx-callout is-danger"><p>' + esc(r.error_message) + '</p></div>'; }
                 var res = r.result || {};
                 if (res.outputs && res.outputs.length) {
                     h += '<h4>Result files</h4><div class="dvx-outputs">';

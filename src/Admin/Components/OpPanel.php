@@ -27,7 +27,7 @@ final class OpPanel {
         }
         // Extra files: a logo, a mask, a second PDF. Every file the service accepts besides the main one.
         foreach ( Definition::extra_files( $def ) as $field => $label ) {
-            echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html( $label ) . '</label>';
+            echo '<div class="davix-h2i-field-group">' . Ui::label_html( '', $label, sprintf( /* translators: %s: name of the extra file */ __( 'Choose the %s. It is sent to the service together with the picture you opened. Use a file from your Media Library or upload one.', 'davix-h2i' ), strtolower( $label ) ) ) . '';
             echo '<div class="dvx-toolbar"><button type="button" class="dvs-btn" data-dvx-pick-extra="' . esc_attr( $field ) . '">' . esc_html__( 'Choose', 'davix-h2i' ) . '</button><span class="dvx-muted" data-extra-label="' . esc_attr( $field ) . '"></span></div></div>';
         }
         $endpoint = Contract::endpoint( $def['endpoint'] );

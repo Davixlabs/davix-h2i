@@ -108,6 +108,11 @@ final class AutoPosts {
                     $rule = AutoRules::find( $id );
                     if ( $rule && ( ! $touched || ! empty( $rule['generated'] ) ) ) {
                         $ids[] = $id;
+                        $mime  = (string) get_post_mime_type( $file );
+                        $act   = AutoRules::action( $rule['action'] );
+                        if ( ! empty( $rule['stop'] ) && $act && AutoRules::mime_matches( $rule, $act, $mime ) && true === AutoConditions::check( $rule, $file ) ) {
+                            break; // "stop after this rule": the ones after it are not for this file
+                        }
                     }
                 }
                 if ( $ids ) {

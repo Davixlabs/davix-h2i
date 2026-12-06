@@ -27,11 +27,13 @@ final class ConnectionTester {
             'key_type'   => '',
             'request_id' => '',
             'code'       => '',
+            'error'      => null,
         );
         $key = null === $key || '' === trim( (string) $key ) ? null : trim( (string) $key );
         if ( null === $key && ! KeyStore::has() ) {
             $result['code']    = 'missing_key';
             $result['message'] = __( 'Enter an API key first.', 'davix-h2i' );
+            $result['error']   = self::local( 'missing_key', $result['message'] );
             return $result;
         }
 
@@ -44,6 +46,7 @@ final class ConnectionTester {
             if ( 'customer' !== $type ) {
                 $result['code']    = 'wrong_key_type';
                 $result['message'] = __( 'This plugin needs a customer API key from your Dashboard.', 'davix-h2i' );
+                $result['error']   = self::local( 'wrong_key_type', $result['message'] );
                 return $result;
             }
 
@@ -73,7 +76,13 @@ final class ConnectionTester {
             $result['code']       = $mapped['code'];
             $result['message']    = $mapped['message'];
             $result['request_id'] = $mapped['request_id'];
+            $result['error']      = $mapped; // the whole thing, so the screen can explain it the way Studio does
         }
         return $result;
+    }
+
+    /** An error of the plugin itself (no key, a key of the wrong kind), in the shape of a mapped one. */
+    private static function local( $code, $message ) {
+        return array( 'code' => $code, 'kind' => 'other', 'message' => $message, 'hint' => '', 'request_id' => '', 'status' => 0, 'retryable' => false, 'retry_after' => 0, 'fatal' => false, 'details' => array(), 'help' => array( 'links' => array() ), 'support' => null );
     }
 }

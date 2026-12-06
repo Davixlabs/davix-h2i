@@ -29,6 +29,9 @@ final class AutomationModule extends Module {
                 'desc'       => __( 'What happens by itself when you upload a file or publish or update a post', 'davix-h2i' ),
             )
         );
+        // ready-made automations first: one click adds the rules, each one knowing where its files come from
+        $c->add_subtab( 'automatic', array( 'id' => 'starters', 'label' => __( 'Starters', 'davix-h2i' ), 'order' => 5, 'render' => array( $this, 'starters' ) ) );
+        $c->add_assets( 'davix-h2i-automation', array( 'css' => array( 'modules/automation/automation' ), 'js' => array( 'modules/automation/starters' ), 'screens' => array( 'tab:automatic' ) ) );
         // one sub-tab for every thing that can start a rule: its rules, and a new rule that already knows what starts it
         $order = 10;
         foreach ( self::triggers() as $trigger ) {
@@ -55,6 +58,14 @@ final class AutomationModule extends Module {
                 return in_array( $tab, array( 'images', 'pdf', 'render' ), true ) ? 'automatic' : $tab;
             }
         );
+    }
+
+    /** The gallery of starter automations. */
+    public function starters() {
+        \DavixWP\Admin\Ui::panel_open( __( 'Starter automations', 'davix-h2i' ), array( 'lead' => __( 'Ready-made automations. Add one and it becomes ordinary rules in the Images, PDFs or Posts tabs, where you can change, switch off or re-order them. Adding one again replaces its rules instead of doubling them.', 'davix-h2i' ) ) );
+        \DavixWP\Support\Compat::render();
+        echo '<div class="dvx-starters" data-dvx-starters><div class="dvs-empty-state"><p>' . esc_html__( 'Loading…', 'davix-h2i' ) . '</p></div></div>';
+        \DavixWP\Admin\Ui::panel_close();
     }
 
     /** The sidebar tab an action belongs to (see davix_h2i_auto_section). */

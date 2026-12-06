@@ -80,3 +80,13 @@ Uploads only add a row to the queue (`Jobs\Queue`). `Jobs\Worker` runs from WP-C
 | Post meta `_davix_h2i_state`, `_backup`, `_generated`, `_source`, `_tags`, `_seo`, `_flags` | what was done to an attachment |
 | Uploads `davix-h2i/` | backups and the debug log (protected) |
 | Transients | plan data, usage, library counts |
+
+## What 2.3 added
+
+- **Where a file came from**: `Core\UploadOrigin` reads the request while a file is added (`add_attachment`) and keeps `_davix_h2i_origin` (source, post id and type, builder, role, user). `of()` follows `_davix_h2i_source` so a copy has the origin of its original. The filter `davix_h2i_upload_origin` changes it, `davix_h2i_upload_sources` adds sources.
+- **Conditions**: `Core\AutoConditions` holds the "where from" and "only if" part of a rule (`from`, `from_types`, `only`, `stop`, `recipe`, `name`): `sanitize()`, `check()` (true, or the reason as a sentence) and `describe()`. `AutoRules::plan_for()` calls it at each rule's turn, `AutoRules::upload_rule_ids()` uses `stop`, and `AutoRules::explain()` is the test box (the same decisions, nothing queued).
+- **Recipes and starters**: `Core\Recipes` (option `davix_h2i_recipes`, ids `rcp_...` so they never collide with a rule id) and `Core\Starters` (ordinary rules marked with the origin `starter-<id>`). `Modules/Recipes` has the Library sub-tab and the sidebar tab; `Modules/Automation` has the Starters sub-tab.
+- **More tools**: `Modules/Tools/catalog.php` lists the tools, one line each; the file field, the settings and the options come from the contract, so the module needs no code for a new tool. The architecture check reads the same catalog.
+- **Other plugins**: `Support\Compat` (optimizers, CDNs, cloud storage), `Support\Privacy` (policy text), the setting `runtime.visitor_uploads`.
+- **The contract is read one endpoint at a time** (`Operations\Contract`): positions in `contract.json` are found once and kept in the option `davix_h2i_contract_idx`.
+- **Agents**: `Support\AgentCapabilities` merges the actions of the filter `davix_h2i_agent_actions` (the Bulk module adds its own); the recipe, starter and test abilities are in the class.

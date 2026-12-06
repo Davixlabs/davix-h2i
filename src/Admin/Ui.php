@@ -114,6 +114,18 @@ final class Ui {
             ),
             $spec
         );
+        // The empty box shows what the setting has before anyone changes it, when it has such a value.
+        if ( '' === (string) $spec['placeholder'] && in_array( $spec['type'], array( 'number', 'text', 'textarea' ), true ) && isset( $spec['name'] ) ) {
+            $default = Options::default_of( $spec['name'] );
+            if ( is_scalar( $default ) && '' !== (string) $default && ! is_bool( $default ) ) {
+                $spec['placeholder'] = (string) $default;
+            }
+        }
+        // A sentence that explains a setting is the hint mark beside its label, not a line under the box: the screens stay light, and every setting says how to fill it.
+        if ( '' !== (string) $spec['help'] && '' === (string) $spec['tip'] && ! isset( $spec['hint_def'] ) ) {
+            $spec['tip']  = $spec['help'];
+            $spec['help'] = '';
+        }
         $name  = $spec['name'];
         $value = array_key_exists( 'value', $spec ) ? $spec['value'] : Options::get( $name, isset( $spec['default'] ) ? $spec['default'] : '' );
         $id    = 'dvx-' . preg_replace( '/[^a-z0-9]+/i', '-', $name );
@@ -250,6 +262,15 @@ final class Ui {
             $attrs .= ' data-hint-def="' . esc_attr( wp_json_encode( $def ) ) . '" data-hint-label="' . esc_attr( $label ) . '"';
         }
         echo ' <button type="button" class="hint-btn davix-hint" aria-label="' . esc_attr( sprintf( /* translators: %s: what the hint explains */ __( 'Help: %s', 'davix-h2i' ), $label ) ) . '" aria-haspopup="dialog"' . $attrs . '><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg></button>'; // phpcs:ignore WordPress.Security.EscapeOutput -- built here, escaped above
+    }
+
+    /** A label with its hint mark, as HTML (for a field written by hand). */
+    public static function label_html( $for, $text, $tip = '' ) {
+        ob_start();
+        echo '<label class="davix-h2i-label"' . ( '' !== (string) $for ? ' for="' . esc_attr( $for ) . '"' : '' ) . '>' . esc_html( $text );
+        self::tip( $tip, null, $text );
+        echo '</label>';
+        return ob_get_clean();
     }
 
     // ---------------------------------------------------------------- bits

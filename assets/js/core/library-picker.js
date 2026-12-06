@@ -201,7 +201,7 @@
     function presetField(endpoint, apply) {
         var g = document.createElement('div');
         g.className = 'davix-h2i-field-group dvx-lib__field dvx-lib__preset';
-        g.innerHTML = '<label class="davix-h2i-label">Preset</label><select class="davix-h2i-select" data-lib-preset disabled><option value="">Loading your presets…</option></select><p class="description davix-h2i-helptext" data-lib-hint></p>';
+        g.innerHTML = '<label class="davix-h2i-label">Preset <button type="button" class="hint-btn davix-hint" aria-haspopup="dialog" aria-label="Help: Preset" data-hint-body="A preset is a saved set of settings for this action. Pick one to fill the fields below with its values; you can still change them before you run."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg></button></label><select class="davix-h2i-select" data-lib-preset disabled><option value="">Loading your presets…</option></select><p class="description davix-h2i-helptext" data-lib-hint></p>';
         var select = Dvx.qs('select', g);
         var hint = Dvx.qs('[data-lib-hint]', g);
         var link = (window.DavixH2I && DavixH2I.adminUrl) ? ' <a href="' + esc(DavixH2I.adminUrl + '&tab=library') + '">Library</a>' : '';

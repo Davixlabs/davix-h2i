@@ -66,6 +66,8 @@ foreach ( (array) ( $contract['endpoints'] ?? array() ) as $e ) {
 $aliases = array( 'images.metadata-edit' => 'images.metadata', 'delivery.modern' => 'images.variants', 'widget.qr' => 'images.qr', 'widget.chart' => 'render.chart', 'widget.ai-image' => 'ai.generation.generate', 'widget.pdf' => 'render.html-to-pdf', 'pdfs.metadata-edit' => 'pdfs.metadata', 'documents.metadata-edit' => 'documents.metadata' );
 // operations the plugin adds on top of the agreed list (a face of an agreed endpoint, or one more endpoint of the contract the plugin uses)
 $extra   = array( 'ai.documents.classify', 'ai.documents.rewrite', 'ai.documents.keywords', 'ai.documents.extract', 'ai.ocr.text', 'ai.content.document-description', 'ai.generation.edit', 'ai.generation.remove-background', 'ai.generation.expand', 'ai.generation.variations', 'delivery.modern', 'widget.qr', 'widget.chart', 'widget.ai-image', 'widget.pdf', 'pdfs.metadata', 'pdfs.metadata-edit', 'documents.metadata', 'documents.metadata-edit' );
+// the tools of the More tools module (src/Modules/Tools/catalog.php) are named there, one line each
+$extra   = array_merge( $extra, array_keys( include $root . '/src/Modules/Tools/catalog.php' ) );
 $seen    = array();
 foreach ( glob( $root . '/src/Modules/*', GLOB_ONLYDIR ) as $dir ) {
     $name = basename( $dir );

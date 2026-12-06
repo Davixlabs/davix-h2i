@@ -41,7 +41,8 @@
 
     // ------------------------------------------------------------------------------------------------ small pieces
     const dis = readOnly ? ' disabled' : '';
-    const label = (text, hint) => '<label class="pfw-l"' + (hint ? ' title="' + esc(hint) + '"' : '') + '>' + esc(text) + '</label>';
+    const QMARK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg>';
+    const label = (text, hint) => '<label class="pfw-l">' + esc(text) + (hint ? ' <button type="button" class="hint-btn davix-hint" aria-haspopup="dialog" aria-label="Help: ' + esc(text) + '" data-hint-body="' + esc(hint) + '">' + QMARK + '</button>' : '') + '</label>';
     const btn = (act, path, text, extra = '') => readOnly ? '' : '<button type="button" class="pfw-b ' + extra + '" data-act="' + act + '" data-p="' + esc(P(path)) + '">' + text + '</button>';
     const xBtn = (act, path, title) => readOnly ? '' : '<button type="button" class="pfw-x" data-act="' + act + '" data-p="' + esc(P(path)) + '" title="' + esc(title || 'Remove') + '" aria-label="' + esc(title || 'Remove') + '">' + I.x + '</button>';
     const addBtn = (act, path, text) => readOnly ? '' : '<button type="button" class="pfw-add" data-act="' + act + '" data-p="' + esc(P(path)) + '">' + I.plus + '<span>' + esc(text) + '</span></button>';
@@ -66,7 +67,7 @@
 
     function field(prop, val, path, wide) {
       const sp = prop; const composite = !S.LEAF.has(sp.type);
-      return '<div class="pfw-f' + (composite || sp.type === 'textarea' || wide ? ' wide' : '') + '">' + label(prop.label || S.humanize(prop.name), prop.hint) + node(sp, val, path) + '</div>';
+      return '<div class="pfw-f' + (composite || sp.type === 'textarea' || wide ? ' wide' : '') + '">' + label(prop.label || S.humanize(prop.name), prop.hint || prop.description || ('Fill in ' + String(prop.label || S.humanize(prop.name)).toLowerCase() + '. Leave it empty to keep the default.')) + node(sp, val, path) + '</div>';
     }
 
     // ------------------------------------------------------------------------------------------------ nodes

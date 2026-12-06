@@ -40,6 +40,25 @@ if ( ! class_exists( 'Davix_Links' ) ) {
 			return rtrim( str_replace( '\\', '/', (string) $path ), '/' ) . '/';
 		}
 
+		/**
+		 * The mark of a service (Slack, Google, Telegram...) in the Davix brand colours: the one-colour logo is a mask over the blue to pink
+		 * gradient (see .dvx-svc in davix-tone.css), so every service looks the same and is readable on the dark surface. The files are
+		 * assets/images/services/<name>.svg in any registered plugin. Returns '' when there is no mark for the name.
+		 */
+		public static function service_logo( $name, $label = '' ) {
+			$name = preg_replace( '/[^a-z0-9_-]/', '', strtolower( (string) $name ) );
+			if ( '' === $name ) {
+				return '';
+			}
+			foreach ( array_keys( self::$files ) as $dir ) {
+				if ( is_readable( $dir . 'assets/images/services/' . $name . '.svg' ) ) {
+					$url = plugins_url( 'assets/images/services/' . $name . '.svg', $dir . 'x.php' );
+					return '<span class="dvx-svc" role="img" aria-label="' . esc_attr( '' !== $label ? $label : $name ) . '" style="--dvx-svc:url(\'' . esc_url( $url ) . '\')"></span>';
+				}
+			}
+			return '';
+		}
+
 		/** Called by every copy of this file with the folder of its plugin. */
 		public static function register( $plugin_dir ) {
 			$dir = self::norm( $plugin_dir );
@@ -213,6 +232,8 @@ if ( ! class_exists( 'Davix_Links' ) ) {
 				'airtable'          => __( 'Airtable: create a token', 'davix-h2i' ),
 				'mailchimp'         => __( 'Mailchimp: how to find your API key', 'davix-h2i' ),
 				'h2i'               => __( 'Get your Davix H2I API key', 'davix-h2i' ),
+				'bing'              => __( 'Open Bing Webmaster Tools (Settings, API access)', 'davix-h2i' ),
+				'google_search_console' => __( 'Open Google Search Console', 'davix-h2i' ),
 			);
 			$out = array();
 			foreach ( array_keys( self::$files ) as $dir ) {
@@ -287,6 +308,8 @@ if ( ! class_exists( 'Davix_Links' ) ) {
 				'airtable'      => __( 'Airtable documentation', 'davix-h2i' ),
 				'mailchimp'     => __( 'Mailchimp documentation', 'davix-h2i' ),
 				'google_sheets' => __( 'Google Sheets documentation', 'davix-h2i' ),
+				'bing'          => __( 'Bing Webmaster API documentation', 'davix-h2i' ),
+				'google_search_console' => __( 'How to add and verify your site in Search Console', 'davix-h2i' ),
 			);
 			$out = array();
 			foreach ( array_keys( self::$files ) as $dir ) {

@@ -172,8 +172,8 @@ final class Executor {
                 $outcome['data']    = $data;
                 $outcome['message'] = __( 'Done.', 'davix-h2i' );
             } else {
-                if ( ! $urls && in_array( $def['store'], self::FILE_STORES, true ) ) {
-                    return self::failure( $req, self::simple_error( 'result_invalid', __( 'No file came back.', 'davix-h2i' ) ), $request_id );
+                if ( ! $urls && in_array( $def['store'], self::FILE_STORES, true ) && empty( $req['params']['report_only'] ) ) {
+                    return self::failure( $req, self::simple_error( 'result_invalid', self::no_file_message( $def ) ), $request_id );
                 } elseif ( ! $urls ) {
                     $outcome['data']    = $data;
                     $outcome['message'] = __( 'Done.', 'davix-h2i' );
@@ -188,6 +188,17 @@ final class Executor {
         $outcome['history_id'] = self::record( $def, $req, $outcome, $info );
         do_action( 'davix_h2i_operation_finished', $outcome, $req );
         return $outcome;
+    }
+
+    /** What to say when the service finished but sent no file back (it found nothing to change, or nothing to cut out). */
+    private static function no_file_message( array $def ) {
+        if ( 'images.crop-photos' === $def['id'] ) {
+            return __( 'No separate photos were found in this picture. This action is for a scan or a sheet that holds several photos.', 'davix-h2i' );
+        }
+        if ( 'images.redact-text' === $def['id'] ) {
+            return __( 'No text matching your words was found, so nothing was changed. Check the words and their spelling, or lower the minimum confidence.', 'davix-h2i' );
+        }
+        return __( 'No file came back.', 'davix-h2i' );
     }
 
     // ------------------------------------------------------------ two steps: look, then save
@@ -205,8 +216,8 @@ final class Executor {
                 $outcome['preview'] = array( 'kind' => 'text', 'token' => '', 'files' => array(), 'current' => 'text' === $def['store'] && $req['object_id'] ? TextWriter::current( $def['id'], $req['object_id'] ) : array() );
                 return $outcome;
             }
-            if ( ! $urls && 'files' === $def['result'] && in_array( $def['store'], self::FILE_STORES, true ) ) {
-                return self::failure( $req, self::simple_error( 'result_invalid', __( 'No file came back.', 'davix-h2i' ) ), (string) $outcome['request_id'] );
+            if ( ! $urls && 'files' === $def['result'] && in_array( $def['store'], self::FILE_STORES, true ) && empty( $req['params']['report_only'] ) ) {
+                return self::failure( $req, self::simple_error( 'result_invalid', self::no_file_message( $def ) ), (string) $outcome['request_id'] );
             }
             if ( 'json' === $def['result'] || ! $urls ) {
                 $outcome['data']    = $data;

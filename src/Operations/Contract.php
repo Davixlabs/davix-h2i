@@ -13,11 +13,23 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Contract {
 
-    /** @var array|null */
-    private static $data = null;
+    /** Where the list of endpoint positions is kept (not autoloaded). */
+    const INDEX_OPTION = 'davix_h2i_contract_idx';
 
-    /** @var array<string,array> */
-    private static $index = array();
+    /** @var array<string,array{0:int,1:int}>|null endpoint id => [byte offset, length] inside contract.json */
+    private static $map = null;
+
+    /** @var string */
+    private static $version = '';
+
+    /** @var array<string,array> the endpoints read so far */
+    private static $cache = array();
+
+    /** @var array|null the whole contract, only when the positions could not be found (never normally) */
+    private static $full = null;
+
+    /** @var resource|null */
+    private static $handle = null;
 
     public static function path() {
         $dir = '';
@@ -30,36 +42,145 @@ final class Contract {
         return $dir . '/resources/contract.json';
     }
 
-    public static function load() {
-        if ( null === self::$data ) {
+    /**
+     * The contract is several megabytes: decoding all of it into PHP arrays takes about 30 MB on every request, and sites often have 128 MB in all.
+     * So the position of each endpoint inside the file is found once (and kept), and an endpoint is read from the file only when it is asked for.
+     * Replacing the SDK folder changes the file, which makes the positions be found again.
+     */
+    private static function index() {
+        if ( null !== self::$map ) {
+            return self::$map;
+        }
+        self::$map = array();
+        $path      = self::path();
+        if ( ! is_readable( $path ) ) {
+            return self::$map;
+        }
+        $sig   = (string) filesize( $path ) . '-' . (string) filemtime( $path );
+        $saved = function_exists( 'get_option' ) ? get_option( self::INDEX_OPTION ) : false;
+        if ( is_array( $saved ) && isset( $saved['sig'], $saved['map'] ) && $saved['sig'] === $sig && is_array( $saved['map'] ) && $saved['map'] ) {
+            self::$map     = $saved['map'];
+            self::$version = isset( $saved['version'] ) ? (string) $saved['version'] : '';
+            return self::$map;
+        }
+        $built = self::scan( $path );
+        if ( $built ) {
+            self::$map     = $built['map'];
+            self::$version = $built['version'];
+            if ( function_exists( 'update_option' ) ) {
+                update_option( self::INDEX_OPTION, array( 'sig' => $sig, 'version' => $built['version'], 'map' => $built['map'] ), false );
+            }
+            return self::$map;
+        }
+        // Positions not found (a contract written in another shape): read everything, as before.
+        $full = self::full();
+        foreach ( $full['endpoints'] as $endpoint ) {
+            self::$map[ $endpoint['id'] ] = array( 0, 0 );
+        }
+        self::$version = isset( $full['contractVersion'] ) ? (string) $full['contractVersion'] : '';
+        return self::$map;
+    }
+
+    /**
+     * Finds where each endpoint object starts and ends, and checks every one by decoding it.
+     *
+     * @return array{map:array,version:string}|null
+     */
+    private static function scan( $path ) {
+        $json = file_get_contents( $path );
+        if ( ! is_string( $json ) || '' === $json ) {
+            return null;
+        }
+        $start = strpos( $json, '"endpoints":[' );
+        if ( false === $start ) {
+            return null;
+        }
+        $version = preg_match( '/"contractVersion":"([^"]*)"/', substr( $json, 0, 400 ), $v ) ? $v[1] : '';
+        if ( ! preg_match_all( '/(?:\[|\},)\{"id":"([^"]+)","method":"/', $json, $m, PREG_OFFSET_CAPTURE ) ) {
+            return null;
+        }
+        $starts = array();
+        foreach ( $m[0] as $i => $hit ) {
+            if ( $hit[1] < $start ) {
+                continue;
+            }
+            $starts[] = array( $m[1][ $i ][0], $hit[1] + strlen( $hit[0] ) - strlen( '{"id":"' ) - strlen( $m[1][ $i ][0] ) - strlen( '","method":"' ) );
+        }
+        if ( ! $starts ) {
+            return null;
+        }
+        $map = array();
+        $n   = count( $starts );
+        foreach ( $starts as $k => $row ) {
+            $from = $row[1];
+            if ( $k + 1 < $n ) {
+                $to = $starts[ $k + 1 ][1] - 1; // the comma before the next object
+            } else {
+                $end = strpos( $json, '}],"', $from );
+                if ( false === $end ) {
+                    return null;
+                }
+                $to = $end + 1;
+            }
+            $one = json_decode( substr( $json, $from, $to - $from ), true );
+            if ( ! is_array( $one ) || ! isset( $one['id'] ) || $one['id'] !== $row[0] ) {
+                return null;
+            }
+            $map[ $row[0] ] = array( $from, $to - $from );
+        }
+        return array( 'map' => $map, 'version' => $version );
+    }
+
+    private static function full() {
+        if ( null === self::$full ) {
             $json       = is_readable( self::path() ) ? file_get_contents( self::path() ) : false;
             $parsed     = $json ? json_decode( $json, true ) : null;
-            self::$data = is_array( $parsed ) ? $parsed : array( 'endpoints' => array() );
-            foreach ( self::$data['endpoints'] as $endpoint ) {
-                self::$index[ $endpoint['id'] ] = $endpoint;
-            }
+            self::$full = is_array( $parsed ) ? $parsed : array( 'endpoints' => array() );
         }
-        return self::$data;
+        return self::$full;
     }
 
     public static function version() {
-        $data = self::load();
-        return isset( $data['contractVersion'] ) ? (string) $data['contractVersion'] : '';
+        self::index();
+        return self::$version;
     }
 
     public static function has( $id ) {
-        self::load();
-        return isset( self::$index[ $id ] );
+        return isset( self::index()[ $id ] );
     }
 
     public static function endpoint( $id ) {
-        self::load();
-        return isset( self::$index[ $id ] ) ? self::$index[ $id ] : null;
+        $map = self::index();
+        if ( ! isset( $map[ $id ] ) ) {
+            return null;
+        }
+        if ( isset( self::$cache[ $id ] ) ) {
+            return self::$cache[ $id ];
+        }
+        $one = null;
+        if ( null === self::$full && $map[ $id ][1] > 0 ) {
+            if ( null === self::$handle ) {
+                self::$handle = @fopen( self::path(), 'rb' );
+            }
+            if ( self::$handle && 0 === fseek( self::$handle, $map[ $id ][0] ) ) {
+                $raw = fread( self::$handle, $map[ $id ][1] );
+                $one = is_string( $raw ) ? json_decode( $raw, true ) : null;
+            }
+        }
+        if ( ! is_array( $one ) ) {
+            foreach ( self::full()['endpoints'] as $endpoint ) {
+                if ( $endpoint['id'] === $id ) {
+                    $one = $endpoint;
+                    break;
+                }
+            }
+        }
+        self::$cache[ $id ] = is_array( $one ) ? $one : null;
+        return self::$cache[ $id ];
     }
 
     public static function ids() {
-        self::load();
-        return array_keys( self::$index );
+        return array_keys( self::index() );
     }
 
     /**
@@ -153,6 +274,21 @@ final class Contract {
         if ( isset( $field['maximum'] ) ) {
             $spec['max'] = $field['maximum'];
         }
+        // the example the contract gives for the setting: shown in the empty box (a setting without one gets one from assets/js/core/placeholders.js)
+        $example = '';
+        if ( isset( $field['placeholder'] ) && '' !== (string) $field['placeholder'] ) {
+            $example = (string) $field['placeholder'];
+        } elseif ( isset( $field['example'] ) && ( is_string( $field['example'] ) || is_numeric( $field['example'] ) ) ) {
+            $example = (string) $field['example'];
+        } elseif ( isset( $field['example'] ) && is_array( $field['example'] ) && 'json' === $spec['type'] ) {
+            $example = (string) wp_json_encode( $field['example'] );
+        }
+        if ( '' === $example && preg_match( '/password|passphrase/i', (string) $field['name'] ) ) {
+            $example = __( 'Type the password', 'davix-h2i' );
+        }
+        if ( '' !== $example && ! in_array( $spec['type'], array( 'select', 'switch', 'file' ), true ) ) {
+            $spec['placeholder'] = trim( (string) strtok( $example, "\n" ) );
+        }
         return $spec;
     }
 
@@ -162,13 +298,19 @@ final class Contract {
         $name = ucfirst( strtolower( trim( $name ) ) );
         // Words that are written in capitals: Max size KB, Output DPI.
         return preg_replace_callback( '/\b(kb|mb|dpi|gps|exif|icc|url|urls|seo|pdf|ocr|html|css|json|qr|jpeg|png|webp|avif|gif|tiff|svg|ai)\b/i', function ( $m ) {
-            return strtoupper( $m[1] );
+            return 'urls' === strtolower( $m[1] ) ? 'URLs' : strtoupper( $m[1] );
         }, $name );
     }
 
     /** Test helper: forget what was loaded. */
     public static function reset() {
-        self::$data  = null;
-        self::$index = array();
+        self::$map     = null;
+        self::$version = '';
+        self::$cache   = array();
+        self::$full    = null;
+        if ( self::$handle ) {
+            fclose( self::$handle );
+        }
+        self::$handle = null;
     }
 }

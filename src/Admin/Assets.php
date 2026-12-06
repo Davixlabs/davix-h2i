@@ -18,13 +18,13 @@ final class Assets {
 
     /** Loaded in this order: the cascade of the original stylesheet depends on it. */
     const CORE_CSS = array(
-        'core/tokens', 'core/shell', 'core/panel', 'core/controls', 'core/fullscreen-editor', 'core/drawer', 'core/buttons',
+        'core/tokens', 'shared/davix-h2i-errors', 'core/errors', 'core/shell', 'core/panel', 'core/controls', 'core/fullscreen-editor', 'core/drawer', 'core/buttons',
         'core/components', 'core/chips', 'core/extras', 'core/content', 'core/responsive', 'core/forms-layout', 'core/auto', 'core/filter-bar', 'core/dialog', 'core/media-library',
         'core/log-viewer', 'core/data', 'core/hints', 'core/review', 'core/fields', 'core/library-picker', 'core/code-preview', 'core/param-ui', 'core/notification-center', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'kit/tokens', 'core/davix-shell', 'core/davix-subtabs', 'core/davix-brand-swap', 'core/davix-drawer-subtabs', 'core/sidebars',
     );
 
     const CORE_JS = array(
-        'core/dvx', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/hint-attach', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/param-ui', 'core/library-picker', 'core/code-preview', 'core/filter-bar', 'core/dialog', 'core/auto', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'core/dropdown', 'core/spa',
+        'core/dvx', 'shared/errors/davix-h2i-error-help', 'shared/errors/davix-h2i-error-help-account', 'shared/errors/davix-h2i-error-help-ai', 'shared/errors/davix-h2i-error-help-files', 'shared/errors/davix-h2i-error-help-limits', 'shared/errors/davix-h2i-error-help-requests', 'shared/errors/davix-h2i-error-help-server', 'shared/errors/davix-h2i-error-card', 'core/errors-ui', 'shared/field-placeholders', 'core/placeholders', 'core/notification-center', 'core/tabs', 'core/forms', 'core/chips', 'core/help', 'core/hints', 'core/hint-attach', 'core/expand', 'core/plan-gate', 'core/runner', 'core/review', 'core/field-specs', 'core/fields', 'core/field-forms', 'core/param-ui', 'core/library-picker', 'core/code-preview', 'core/filter-bar', 'core/dialog', 'core/auto', 'core/auto-test', 'core/drawer', 'core/connection-test', 'core/dropdown-kit', 'core/menu-fit', 'core/dropdown', 'core/spa',
     );
 
     /** @var Context */
@@ -160,6 +160,21 @@ final class Assets {
                 'opHints'   => $hints,
                 'opBatch'   => $batch,
                 'maxReview' => \DavixWP\Operations\Executor::MAX_TO_REVIEW,
+                // where the buttons of an error explanation lead: the screens of this plugin, and the customer portal of the connected server
+                'errors'    => array(
+                    'links' => array(
+                        'upgrade'  => \DavixWP\Admin\Portal::url( 'subscription' ),
+                        'usage'    => \DavixWP\Admin\Portal::url( 'usage' ),
+                        'keys'     => \DavixWP\Admin\Portal::url( 'keys' ),
+                        'signin'   => \DavixWP\Admin\Portal::url( 'overview' ),
+                        'docs'     => (string) \DavixWP\Support\Links::get( 'plugin_docs_url' ),
+                        'support'  => (string) \DavixWP\Support\Links::get( 'support_url' ),
+                        'account'  => \DavixWP\Admin\Shell::url( 'account' ),
+                        'settings' => \DavixWP\Admin\Shell::url( 'settings' ),
+                        'activity' => \DavixWP\Admin\Shell::url( 'activity' ),
+                        'help'     => \DavixWP\Admin\Shell::url( 'help' ),
+                    ),
+                ),
                 'i18n'      => array(
                     'saved'      => __( 'Settings saved.', 'davix-h2i' ),
                     'saveFailed' => __( 'Could not save settings.', 'davix-h2i' ),

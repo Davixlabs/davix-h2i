@@ -45,7 +45,19 @@
         var enabledEl = Dvx.qs('[data-auto-enabled]', editor);
         var saveBtn = Dvx.qs('[data-auto-save]', editor);
         var delBtn = Dvx.qs('[data-auto-delete]', editor);
-        var state = { rules: [], actions: {} };
+        var nameEl = Dvx.qs('[data-auto-name]', editor);
+        var fromBox = Dvx.qs('[data-auto-from]', editor);
+        var fromTypesBox = Dvx.qs('[data-auto-fromtypes]', editor);
+        var fromTypesWrap = Dvx.qs('[data-auto-fromtypesbox]', editor);
+        var visitNote = Dvx.qs('[data-auto-visitnote]', editor);
+        var rolesBox = Dvx.qs('[data-auto-roles]', editor);
+        var stopEl = Dvx.qs('[data-auto-stop]', editor);
+        var recipeBox = Dvx.qs('[data-auto-recipebox]', editor);
+        var recipeSel = Dvx.qs('[data-auto-recipe]', editor);
+        var recipeNote = Dvx.qs('[data-auto-recipenote]', editor);
+        var saveRecipeBtn = Dvx.qs('[data-auto-saverecipe]', editor);
+        var state = { rules: [], actions: {}, choices: {}, recipes: [] };
+        var CONTENT_SOURCES = ['editor', 'product', 'elementor', 'bricks', 'builder'];
         var current = null;      // the rule being edited, or null for a new one
         var virtual = false;     // the open form belongs to a made-up action (the image chips)
         var extraSel = {};       // files chosen from the Media Library for the action (a logo, a mask ...): field => attachment id
@@ -111,12 +123,31 @@
             return true;
         }
 
+        function recipeById(id) { return state.recipes.filter(function (r) { return r.id === id; })[0] || null; }
+
+        /** The conditions of a rule in words (where it comes from, then what the file must be like). */
+        function conditionText(rule) {
+            var bits = [], src = (state.choices && state.choices.sources) || {}, o = rule.only || {};
+            if (rule.from && rule.from.length) { bits.push('From ' + rule.from.map(function (s) { return src[s] || s; }).join(', ')); }
+            if (o.max_kb) { bits.push('up to ' + o.max_kb + ' KB'); }
+            if (o.min_w || o.max_w || o.min_h || o.max_h) { bits.push('with size limits'); }
+            if (o.shape) { bits.push(o.shape); }
+            if (o.name_has) { bits.push('name has "' + o.name_has + '"'); }
+            if (o.name_not) { bits.push('name has no "' + o.name_not + '"'); }
+            if (o.roles && o.roles.length) { bits.push('uploaded by ' + o.roles.join(', ')); }
+            return bits.join(' · ');
+        }
+
         function summary(rule) {
             var a = actionOf(rule);
             var bits = [];
             if (rule.target !== 'file') { bits.push(whenText(rule)); }
             if (rule.types && rule.types.length) { bits.push('Only ' + rule.types.map(function (t) { return (a.types && a.types[t]) || t; }).join(', ')); }
             if (rule.min_kb) { bits.push(rule.min_kb + ' KB or more'); }
+            var cond = conditionText(rule);
+            if (cond) { bits.push(cond); }
+            if (rule.recipe) { var rc = recipeById(rule.recipe); if (rc) { bits.push('Recipe: ' + rc.name); } }
+            if (rule.stop) { bits.push('Stops the rules after it'); }
             if (a.choose_mode && rule.target !== 'post') { bits.push(rule.mode === 'copy' ? 'New copy' : 'Replaces the original'); }
             if (rule.generated && rule.target !== 'post') { bits.push('Also files already changed'); }
             if (a.cost) { bits.push(Dvx.units(a.cost) + ' each'); }
@@ -162,7 +193,7 @@
                 rows += '<tr class="dvx-row-click' + (r.enabled ? '' : ' is-off') + '" tabindex="0" role="button" data-id="' + esc(r.id) + '" data-group="' + esc(r.target) + '">' +
                     '<td class="dvx-auto-table__grip"><span class="dvx-auto-grip' + (filtering ? ' is-locked' : '') + '" data-grip title="' + (filtering ? 'Clear the filters to change the order' : 'Drag to change the order') + '" aria-label="Drag to change the order">' + GRIP + '</span></td>' +
                     '<td class="dvx-auto-pos">' + place[r.id] + '</td>' +
-                    '<td><strong>' + esc(a.label) + '</strong>' + (r.enabled ? '' : ' <span class="dvs-badge dvs-badge--info">Off</span>') + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td>' +
+                    '<td><strong>' + esc(r.name || a.label) + '</strong>' + (r.enabled ? '' : ' <span class="dvs-badge dvs-badge--info">Off</span>') + (a.description ? '<div class="dvx-muted">' + esc(a.description) + '</div>' : '') + '</td>' +
                     '<td class="dvx-muted">' + esc(summary(r)) + '</td></tr>';
             });
             body.innerHTML = rows;
@@ -172,6 +203,8 @@
             return Dvx.api('auto/rules').then(function (res) {
                 state.rules = res.rules || [];
                 state.actions = res.actions || {};
+                state.choices = res.choices || {};
+                state.recipes = res.recipes || [];
                 draw();
             }).catch(function (err) { body.innerHTML = '<tr><td colspan="4">' + esc(err.message) + '</td></tr>'; });
         }
@@ -384,6 +417,75 @@
             return 'Each ' + (target === 'files:image' ? 'picture' : (target === 'files:pdf' ? 'PDF' : 'other file')) + ' the ' + n + ' uses goes through these rules, one after the other. Files that were already done are left alone.';
         }
 
+        function checks(box, map, chosen, name) {
+            box.innerHTML = Object.keys(map || {}).map(function (k) {
+                return '<label class="davix-h2i-checkbox-item"><input type="checkbox" data-c="' + name + '" value="' + esc(k) + '"' + (chosen && chosen.indexOf(k) > -1 ? ' checked' : '') + ' /> ' + esc(map[k]) + '</label>';
+            }).join('');
+        }
+        function ticked(box) { return Dvx.qsa('input[type=checkbox]', box).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+
+        /** Where it comes from, and what the file must be like: filled from the rule, and the parts that only matter sometimes are shown when they do. */
+        function showConditions(rule) {
+            var ch = state.choices || {}, o = (rule && rule.only) || {};
+            checks(fromBox, ch.sources, rule ? rule.from : [], 'from');
+            checks(fromTypesBox, ch.post_types, rule ? rule.from_types : [], 'fromtypes');
+            checks(rolesBox, ch.roles, o.roles || [], 'roles');
+            var map = { minw: 'min_w', maxw: 'max_w', minh: 'min_h', maxh: 'max_h', maxkb: 'max_kb', shape: 'shape', name_has: 'name_has', name_not: 'name_not' };
+            Dvx.qsa('[data-auto-only]', editor).forEach(function (el) {
+                var key = el.getAttribute('data-auto-only');
+                var v = o[map[key] || key];
+                el.value = v === undefined || v === null ? '' : v;
+            });
+            stopEl.checked = rule ? !!rule.stop : false;
+            fromChanged();
+        }
+        function fromChanged() {
+            var from = ticked(fromBox);
+            fromTypesWrap.hidden = !from.some(function (s) { return CONTENT_SOURCES.indexOf(s) > -1; }) || !Object.keys((state.choices || {}).post_types || {}).length;
+            visitNote.hidden = !(from.indexOf('frontend') > -1 && !(state.choices || {}).visitors);
+        }
+        fromBox.addEventListener('change', fromChanged);
+
+        /** The recipes that fit the kind of file, and the one this rule uses. */
+        function showRecipes(rule) {
+            var kind = chosenKind();
+            var list = state.recipes.filter(function (r) { return !kind || r.kind === kind; });
+            recipeBox.hidden = !list.length || chosenTarget() === 'post';
+            recipeSel.innerHTML = '<option value="">No recipe: set the work here</option>' + list.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('');
+            recipeSel.value = rule && rule.recipe && recipeById(rule.recipe) ? rule.recipe : '';
+            applyRecipeLock();
+        }
+        function applyRecipeLock() {
+            var rc = recipeSel.value ? recipeById(recipeSel.value) : null;
+            recipeNote.hidden = !rc;
+            recipeNote.textContent = rc ? 'These settings come from the recipe "' + rc.name + '". Change them in Library, Recipes, and every rule that uses it follows.' : '';
+            saveRecipeBtn.hidden = !!rc;
+            actionSel.disabled = !!rc || !!current;
+            Dvx.qsa('input, select, textarea, button', formBox).forEach(function (el) { el.disabled = !!rc; });
+            if (rc) { settingsBox.hidden = false; }
+        }
+        recipeSel.addEventListener('change', function () {
+            var rc = recipeSel.value ? recipeById(recipeSel.value) : null;
+            if (rc) {
+                actionSel.value = rc.action;
+                loadForm(rc.action, { params: rc.params, types: [], id: '' }).then(applyRecipeLock);
+            } else {
+                loadForm(actionSel.value, current).then(applyRecipeLock);
+            }
+        });
+        saveRecipeBtn.addEventListener('click', function () {
+            if (!actionSel.value) { Dvx.toast('Choose what to do first.', 'error'); return; }
+            var name = window.prompt('Name this recipe (for example "Small and WebP"):');
+            if (!name || !name.trim()) { return; }
+            var rule;
+            try { rule = gather(); } catch (e) { Dvx.toast(e.message, 'error'); return; }
+            Dvx.api('recipes', { method: 'POST', body: { name: name.trim(), action: rule.action, params: rule.params, mode: rule.mode, kind: rule.kind } }).then(function (res) {
+                state.recipes.push(res.recipe);
+                showRecipes(current);
+                Dvx.toast('Recipe saved. Find it in Library, Recipes.', 'success');
+            }).catch(function (err) { Dvx.toast(err.message, 'error'); });
+        });
+
         function edit(rule) {
             current = rule;
             titleEl.textContent = rule ? actionOf(rule).label : 'New rule: ' + ((triggerById(scopeId) || {}).short || '');
@@ -392,12 +494,14 @@
             minEl.value = rule && rule.min_kb ? rule.min_kb : '';
             genEl.checked = rule ? !!rule.generated : false;
             modeEl.value = rule ? rule.mode : '';
+            nameEl.value = rule && rule.name ? rule.name : '';
             enabledEl.checked = rule ? !!rule.enabled : true;
             delBtn.hidden = !rule;
             settingsBox.hidden = true;
             filtersBox.hidden = true;
             startChosen(rule);
-            loadForm(rule ? rule.action : '', rule);
+            showConditions(rule);
+            loadForm(rule ? rule.action : '', rule).then(function () { showRecipes(rule); });
             open();
         }
 
@@ -420,9 +524,26 @@
             }
             var w = whenSel.value;
             var isFile = target === 'file';
+            var recipe = recipeSel.value && !recipeBox.hidden ? recipeById(recipeSel.value) : null;
+            if (recipe) { params = recipe.params || {}; }
+            var only = {};
+            var num = { minw: 'min_w', maxw: 'max_w', minh: 'min_h', maxh: 'max_h', maxkb: 'max_kb' };
+            Dvx.qsa('[data-auto-only]', editor).forEach(function (el) {
+                var key = el.getAttribute('data-auto-only');
+                if (num[key]) { var n = Number(el.value); if (n > 0) { only[num[key]] = n; } } else if (el.value) { only[key] = el.value; }
+            });
+            var roles = ticked(rolesBox);
+            if (roles.length) { only.roles = roles; }
+            var withFile = target !== 'post';
             return {
                 id: current ? current.id : '',
-                action: actionSel.value,
+                name: nameEl.value.trim(),
+                recipe: recipe ? recipe.id : '',
+                from: withFile ? ticked(fromBox) : [],
+                from_types: withFile ? ticked(fromTypesBox) : [],
+                only: withFile ? only : {},
+                stop: withFile ? stopEl.checked : false,
+                action: recipe ? recipe.action : actionSel.value,
                 enabled: enabledEl.checked,
                 target: target,
                 on: isFile ? ['upload'] : (w === 'both' ? ['publish', 'update'] : [w]),
@@ -431,7 +552,7 @@
                 types: target === 'post' ? [] : Dvx.qsa('input[type=checkbox]', typesBox).filter(function (c) { return c.checked; }).map(function (c) { return c.value; }),
                 min_kb: target === 'post' ? 0 : (Number(minEl.value) || 0),
                 generated: target === 'post' ? false : genEl.checked,
-                mode: modeWrap.hidden || target === 'post' ? '' : modeEl.value,
+                mode: recipe ? recipe.mode : (modeWrap.hidden || target === 'post' ? '' : modeEl.value),
                 params: params
             };
         }

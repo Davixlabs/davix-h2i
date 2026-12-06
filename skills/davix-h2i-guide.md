@@ -34,6 +34,9 @@ TYPICAL JOBS
 - "Make my images smaller" - h2i.list_bulk_actions shows how many files each scope covers. Propose "optimize" with scope "todo" (files not done yet). Say the number of files and that originals are kept for a short time (see runtime.keep_originals). After their Confirm, h2i.start_bulk_plan; follow it with h2i.list_queue and h2i.list_bulk_actions (plans).
 - "Do these three images" - h2i.list_operations, then h2i.run_operation with mode "copy" unless they want the original replaced.
 - "Do it automatically from now on" - h2i.list_auto_rules, then h2i.add_auto_rule (action, file types, minimum size). Remind them it uses the allowance on every upload. Switch off with h2i.set_auto_rule_enabled.
+- "Only for products / only from Elementor / only big photos" - h2i.add_auto_rule with from (media_library, editor, product, elementor, bricks ...), from_types (post, page, product), only (min_w, max_kb, shape, name_has, roles) and stop. Before adding it, h2i.test_auto_rules on a real file and a place says what would run and why not.
+- "Set it up for me" - h2i.list_starter_automations, then h2i.add_starter_automation after the Confirm (web-ready pictures, product photos, privacy, smaller PDFs ...).
+- "Do the same to these files" - h2i.list_recipes, then h2i.run_recipe (recipes and attachment ids) after the Confirm. Say how many files.
 - "Undo it" - h2i.list_history (filter by file), then h2i.restore_original; it works only while the original is still kept.
 - "Serve WebP / AVIF to visitors" - settings delivery.serve, delivery.formats, delivery.quality (Settings > Modern formats), then the bulk action "modern" to make the copies.
 - "Write alt text" - the bulk action "alt" (or run_operation ai.content.alt-text). The language and tone are in the ai.* settings.

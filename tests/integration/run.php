@@ -102,7 +102,7 @@ $ctx = Services::get( 'context' );
 $dvx_visible = array_filter( array_keys( $ctx->operations() ), function ( $op ) {
     return 0 !== strpos( $op, 'widget.' );
 } );
-dvx_ok( count( $dvx_visible ) === 59, 'exactly 59 operations: the 43 agreed ones, the four text tools (rewrite, keywords, details, text in an image), the four AI picture edits (edit, remove the background, expand, variations), the description of a document, Modern formats, for PDFs and documents the metadata read and edit, and choosing a category (' . count( $dvx_visible ) . '); the widget faces are hidden extras' );
+dvx_ok( count( $dvx_visible ) - count( array_intersect( $dvx_visible, array_keys( include DAVIX_H2I_DIR . 'src/Modules/Tools/catalog.php' ) ) ) === 59, 'exactly 59 operations plus the tools of More tools (one line each in Modules/Tools/catalog.php): the 43 agreed ones, the four text tools (rewrite, keywords, details, text in an image), the four AI picture edits (edit, remove the background, expand, variations), the description of a document, Modern formats, for PDFs and documents the metadata read and edit, and choosing a category (' . count( $dvx_visible ) . '); the widget faces are hidden extras' );
 foreach ( $ctx->operations() as $id => $def ) {
     dvx_ok( Contract::has( $def['endpoint'] ), "operation $id (endpoint {$def['endpoint']}) exists in the SDK contract" );
     foreach ( \DavixWP\Operations\Definition::fields( $def ) as $spec ) {
@@ -481,6 +481,8 @@ require __DIR__ . '/render-variables.php'; // site variables of the render actio
 require __DIR__ . '/filters.php'; // the filter button of the lists, and the filters of the jobs list
 require __DIR__ . '/auto-scopes.php'; // rules that start from an upload or from a post, and the order they run in
 require __DIR__ . '/rule-switch.php'; // a rule that is off never runs
+require __DIR__ . '/v23.php'; // where a file came from, conditions, the test box, recipes, starters, other plugins
+require __DIR__ . '/v24.php'; // explained errors, hint marks, examples in boxes
 require __DIR__ . '/wizard.php'; // the setup wizard: what the answers make, and what happens to the rules that are already there
 require __DIR__ . '/swap.php'; // the files of a post, and putting a new file in the place of an old one
 require __DIR__ . '/social.php'; // the social image of a post (last: it defines the SEO plugin's constant)

@@ -17,6 +17,14 @@
         var dot = widget.querySelector('.dvs-connection-test__indicator');
         var msg = widget.querySelector('.dvs-connection-test__message');
         var stored = widget.getAttribute('data-has-stored') === '1';
+        // under the line of the result: what went wrong, why and what to do, with buttons (the explanation Studio gives), when there is one
+        var card = document.createElement('div');
+        card.className = 'dvs-connection-test__card';
+        card.hidden = true;
+        msg.parentNode.insertBefore(card, msg.nextSibling);
+        function explain(error) {
+            if (error && window.DvxErrors && window.DvxErrors.known(error)) { card.innerHTML = window.DvxErrors.html(error, { plain: false }); card.hidden = false; } else { card.innerHTML = ''; card.hidden = true; }
+        }
         var testing = widget.getAttribute('data-testing-label') || 'Testing…';
         var missing = widget.getAttribute('data-missing-label') || 'Enter an API key first.';
         var storeKey = 'davixH2IConnTest:' + (widget.getAttribute('data-scope') || 'key') + ':';
@@ -28,6 +36,7 @@
             dot.setAttribute('title', label || '');
             dot.setAttribute('aria-label', label || '');
             msg.textContent = showMessage ? label : '';
+            if ('error' !== state) { explain(null); }
             msg.classList.toggle('dvs-connection-test__message--error', 'error' === state);
         }
 
@@ -75,9 +84,10 @@
                     var ok = !!(res && res.ok);
                     var label = (res && res.message) || (ok ? 'Connected' : 'Connection failed');
                     set(ok ? 'success' : 'error', label, true);
+                    explain(ok ? null : (res && (res.error || { code: res.code, message: res.message, request_id: res.request_id })));
                     remember(ok ? 'success' : 'error', label);
                 })
-                .catch(function (err) { set('error', (err && err.message) || 'Connection failed', true); })
+                .catch(function (err) { set('error', (err && err.message) || 'Connection failed', true); explain(err); })
                 .then(function () { btn.disabled = false; });
         });
 

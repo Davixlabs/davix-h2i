@@ -850,3 +850,23 @@ html body.wp-admin:not(#dvx) .dvx-ud .dvx-ud-meter--warn > span { background:lin
 /* Customize buttons sit side by side on the right (the hint, when there is one, takes the space on the left) */
 html body.wp-admin:not(#dvx) .dvx-ud-toolbar { display:flex; flex-wrap:wrap; justify-content:flex-end !important; align-items:center; gap:8px; }
 .dvx-ud-w-title { gap:6px; }
+
+/* World map widget (visitors by country) */
+.dvx-ud-map { display:grid; grid-template-columns:minmax(0,1fr); gap:14px; }
+.dvx-ud-map-stage { position:relative; min-width:0; }
+.dvx-ud-map-svg { display:block; width:100%; height:auto; }
+.dvx-ud-map-c { fill:var(--ud-raise); stroke:var(--ud-card); stroke-width:.6; transition:filter .12s; }
+.dvx-ud-map-c.is-on:hover { filter:brightness(1.35); }
+.dvx-ud-map-tip { position:absolute; transform:translate(-50%,-100%); pointer-events:none; background:#0d1117; border:1px solid var(--ud-line); border-radius:8px; padding:6px 10px; display:flex; flex-direction:column; gap:1px; font-size:12px; white-space:nowrap; z-index:2; box-shadow:0 6px 18px rgba(0,0,0,.35); }
+.dvx-ud-map-tip[hidden] { display:none; }
+.dvx-ud-map-tip strong { color:var(--ud-title); font-size:13px; }
+.dvx-ud-map-tip span { color:var(--ud-sub); }
+.dvx-ud-map-top { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px 24px; }
+.dvx-ud-map-top li { display:grid; grid-template-columns:minmax(0,1fr); gap:2px; min-width:0; }
+.dvx-ud-map-top strong { font-size:13px; font-weight:600; color:var(--ud-title); overflow-wrap:break-word; }
+.dvx-ud-map-top em { font-style:normal; font-size:12px; color:var(--ud-sub); }
+.dvx-ud-map-bar { margin-top:3px; height:4px; border-radius:3px; background:var(--ud-raise); overflow:hidden; }
+.dvx-ud-map-bar i { display:block; height:100%; background:var(--ud-accent); border-radius:3px; }
+.dvx-ud-btn .dashicons { width:16px; height:16px; font-size:16px; line-height:1; }
+.dvx-ud-pdf { flex:0 0 auto; display:block; }
+.dvx-ud-toolbar .dvx-ud-btn--cancel { margin-left:8px; }

@@ -46,7 +46,10 @@ final class Plugin {
 
         CoreSettings::register();
         AutoRules::register_settings();
+        Recipes::register_settings();
         AutoRules::hooks();
+        \DavixWP\Support\Privacy::hooks();
+        add_action( 'davix_h2i_overview_top', array( '\DavixWP\Support\Compat', 'render' ) );
 
         // The modules write translated labels while they register, and WordPress wants translations only from init on (earlier, WP 6.7+ reports
         // "translation loading triggered too early", and on a site that shows notices the output breaks the sign-in cookie). So they load first thing at init.

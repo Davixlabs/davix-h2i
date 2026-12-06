@@ -28,17 +28,19 @@ final class Shell {
 
     public function hooks() {
         add_action( 'admin_menu', array( $this, 'menu' ) );
-        add_action( 'admin_head', array( $this, 'menu_icon_style' ) );
+        add_action( 'admin_enqueue_scripts', array( $this, 'menu_icon_style' ) );
         add_filter( 'admin_body_class', array( $this, 'body_class' ) );
         add_filter( 'plugin_action_links_' . DAVIX_H2I_BASENAME, array( $this, 'action_links' ) );
         add_action( 'admin_notices', array( $this, 'connect_notice' ) );
     }
 
-    /** The menu icon must paint on EVERY admin screen, not only on the plugin's own page, so it is printed here and not in shell.css. */
+    /** The menu icon must paint on EVERY admin screen, not only on the plugin's own page, so its style is added to the admin as a whole and not to shell.css. */
     public function menu_icon_style() {
         $mask = esc_url( DAVIX_H2I_URL . 'assets/image/logo/davix-h2i-logo-monochrome-white-transparent.svg?v=2' );
-        echo '<style id="davix-h2i-menu-icon">#adminmenu li.toplevel_page_davix-h2i div.wp-menu-image:before{content:"";font-family:inherit;background-color:currentColor;width:20px;height:20px;padding:7px 0;-webkit-mask:url("' . $mask . '") center/contain no-repeat;mask:url("' . $mask . '") center/contain no-repeat;-webkit-mask-origin:content-box;mask-origin:content-box;}</style>' . "
-"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the URL is escaped above, the rest is static.
+        $css  = '#adminmenu li.toplevel_page_davix-h2i div.wp-menu-image:before{content:"";font-family:inherit;background-color:currentColor;width:20px;height:20px;padding:7px 0;-webkit-mask:url("' . $mask . '") center/contain no-repeat;mask:url("' . $mask . '") center/contain no-repeat;-webkit-mask-origin:content-box;mask-origin:content-box;}';
+        wp_register_style( 'davix-h2i-menu-icon', false, array(), DAVIX_H2I_VERSION );
+        wp_enqueue_style( 'davix-h2i-menu-icon' );
+        wp_add_inline_style( 'davix-h2i-menu-icon', $css );
     }
 
     public function menu() {

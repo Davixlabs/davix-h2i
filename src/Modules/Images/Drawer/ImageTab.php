@@ -25,10 +25,10 @@ final class ImageTab {
         echo '<div data-img-single hidden></div>';
         echo '<div data-img-pipeline>';
         ChipPicker::render( 'drawer-image', 'drawer', array( 'smart' ), array() );
-        echo '<div class="davix-h2i-output-options"><div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html__( 'Output mode', 'davix-h2i' ) . '</label>';
+        echo '<div class="davix-h2i-output-options"><div class="davix-h2i-field-group">' . Ui::label_html( '', __( 'Output mode', 'davix-h2i' ), __( 'Choose what happens to the original picture. Replace keeps the same file and address (a backup is kept so you can undo). Save as a new copy leaves the original untouched and adds a second file.', 'davix-h2i' ) ) . '';
         Ui::control( 'select', 'dvx-drawer-image-mode', 'drawer[mode]', (string) Options::get( 'images.output.mode', 'replace' ), array( 'options' => array( 'replace' => __( 'Replace original (a backup is kept)', 'davix-h2i' ), 'copy' => __( 'Save new copy', 'davix-h2i' ) ) ) );
         echo '</div>';
-        echo '<div class="davix-h2i-field-group" data-dvx-copyname hidden><label class="davix-h2i-label">' . esc_html__( 'New file name (optional)', 'davix-h2i' ) . '</label><input type="text" class="davix-h2i-input" data-dvx-copyname-input placeholder="' . esc_attr__( 'Leave empty to keep the name and add 1, 2, 3', 'davix-h2i' ) . '" autocomplete="off" /><p class="description">' . esc_html__( 'The new copy gets this name. Empty: it keeps the original name with a number after it, so it is never the same as the original.', 'davix-h2i' ) . '</p></div>';
+        echo '<div class="davix-h2i-field-group" data-dvx-copyname hidden>' . Ui::label_html( '', __( 'New file name (optional)', 'davix-h2i' ), __( 'The file name of the new copy, without the extension, for example summer-banner. Leave it empty to keep the original name with a number after it (photo-1).', 'davix-h2i' ) ) . '<input type="text" class="davix-h2i-input" data-dvx-copyname-input placeholder="' . esc_attr__( 'Leave empty to keep the name and add 1, 2, 3', 'davix-h2i' ) . '" autocomplete="off" /><p class="description">' . esc_html__( 'The new copy gets this name. Empty: it keeps the original name with a number after it, so it is never the same as the original.', 'davix-h2i' ) . '</p></div>';
         echo '</div></div></div>';
     }
 }

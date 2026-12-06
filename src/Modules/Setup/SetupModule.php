@@ -20,6 +20,10 @@ final class SetupModule extends Module {
 
     public function register( Context $c ) {
         State::register();
+        // the Help page asks where the wizard is and whether it is finished, without knowing this module
+        add_filter( 'davix_h2i_setup_state', function () {
+            return array( 'url' => Page::url(), 'done' => ! State::incomplete() );
+        } );
         $c->add_assets(
             'davix-h2i-setup',
             array(

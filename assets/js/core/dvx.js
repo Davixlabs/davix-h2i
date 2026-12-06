@@ -36,14 +36,21 @@
                     var err = new Error((data && data.message) || res.statusText || 'Request failed');
                     err.status = res.status;
                     err.data = data;
+                    // the same explanation as in Studio: kept with the message, so a toast that is given only the message can show all of it
+                    if (window.DvxErrors) { window.DvxErrors.remember(err); }
                     throw err;
                 }
                 return data;
             });
+        }, function (netErr) {
+            if (window.DvxErrors && netErr && !(netErr.name === 'AbortError')) { window.DvxErrors.remember(netErr); }
+            throw netErr;
         });
     }
 
     function toast(message, type) {
+        // an error that has an explanation shows it (what happened, what to do, a button for the rest), exactly as Studio does
+        if (type === 'error' && window.DvxErrors && (message && message.__h2ie ? window.DvxErrors.toast(message) : window.DvxErrors.toastByMessage(message))) { return; }
         if (window.DavixNC && document.querySelector('#davix-h2i-admin')) {
             window.DavixNC.push(message, type);
             return;

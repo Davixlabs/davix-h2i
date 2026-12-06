@@ -36,8 +36,8 @@ final class RenderModule extends Module {
             'id' => 'render.html-to-image', 'label' => __( 'HTML to image', 'davix-h2i' ), 'description' => __( 'Turn a template into an image, such as a social card.', 'davix-h2i' ),
             'group' => 'render', 'input' => 'none', 'store' => 'new', 'accepts' => array(),
             'fields' => array(
-                array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'default' => self::DEFAULT_HTML ),
-                array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'default' => self::DEFAULT_CSS ),
+                array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'default' => self::DEFAULT_HTML, 'placeholder' => '<h1>Hello</h1>', 'help' => __( 'The page that is turned into the picture. Write ordinary HTML. Words in single braces, such as {post_title}, are filled in by the plugin.', 'davix-h2i' ) ),
+                array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'default' => self::DEFAULT_CSS, 'placeholder' => 'body { font-family: sans-serif; }', 'help' => __( 'The look of the page, written as CSS. Leave it empty to use only what the HTML says.', 'davix-h2i' ) ),
                 'width', 'height', 'format', 'deviceScaleFactor', 'transparent', 'fullPage', 'waitForSelector',
             ),
             'defaults' => array( 'width' => 1200, 'height' => 630, 'format' => 'png' ),
@@ -46,8 +46,8 @@ final class RenderModule extends Module {
             'id' => 'render.html-to-pdf', 'label' => __( 'HTML to PDF', 'davix-h2i' ), 'description' => __( 'Turn a page or template into a PDF.', 'davix-h2i' ),
             'group' => 'render', 'input' => 'none', 'store' => 'new', 'accepts' => array(), 'release' => '2.2',
             'fields' => array(
-                array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'default' => '' ),
-                array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'default' => '' ),
+                array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'default' => '', 'placeholder' => '<h1>Report</h1><p>Text</p>', 'help' => __( 'The page that is turned into the PDF. Write ordinary HTML, or give a web address below instead.', 'davix-h2i' ) ),
+                array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'default' => '', 'placeholder' => 'body { font-family: sans-serif; }', 'help' => __( 'The look of the page, written as CSS. Leave it empty to use only what the HTML says.', 'davix-h2i' ) ),
                 'url', 'format', 'landscape', 'printBackground', 'margin',
             ),
             'defaults' => array( 'format' => $r['pdf']['format'], 'landscape' => (bool) $r['pdf']['landscape'], 'printBackground' => (bool) $r['pdf']['printBackground'], 'margin' => (int) $r['pdf']['margin'] ),
@@ -180,12 +180,12 @@ final class RenderModule extends Module {
         $p = array_merge( array( 'html' => self::DEFAULT_HTML, 'css' => self::DEFAULT_CSS, 'width' => 1200, 'height' => 630, 'format' => 'png', 'set_featured' => false ), is_array( $params ) ? $params : array() );
         echo '<div data-auto-plain>';
         Ui::table_open();
-        Ui::row( array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'rows' => 8, 'value' => $p['html'], 'attrs' => 'data-vp="html"' ) );
-        Ui::row( array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'rows' => 8, 'value' => $p['css'], 'attrs' => 'data-vp="css"' ) );
-        Ui::row( array( 'name' => 'width', 'type' => 'number', 'min' => 1, 'label' => __( 'Width', 'davix-h2i' ), 'value' => $p['width'], 'attrs' => 'data-vp="width"' ) );
-        Ui::row( array( 'name' => 'height', 'type' => 'number', 'min' => 1, 'label' => __( 'Height', 'davix-h2i' ), 'value' => $p['height'], 'attrs' => 'data-vp="height"' ) );
-        Ui::row( array( 'name' => 'format', 'type' => 'select', 'label' => __( 'Format', 'davix-h2i' ), 'options' => array( 'png' => 'PNG', 'jpeg' => 'JPEG', 'webp' => 'WebP' ), 'value' => $p['format'], 'attrs' => 'data-vp="format"' ) );
-        Ui::row( array( 'name' => 'set_featured', 'type' => 'switch', 'label' => __( 'Use the card as the featured image when there is none', 'davix-h2i' ), 'value' => ! empty( $p['set_featured'] ) ? 1 : 0, 'attrs' => 'data-vp="set_featured" data-vp-type="switch"' ) );
+        Ui::row( array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'rows' => 8, 'value' => $p['html'], 'attrs' => 'data-vp="html"', 'placeholder' => '<h1>{post_title}</h1>', 'help' => __( 'The page that is turned into the picture. Write ordinary HTML. Words in single braces, such as {post_title} or {site_name}, are filled in by the plugin (the { } menu lists them).', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'rows' => 8, 'value' => $p['css'], 'attrs' => 'data-vp="css"', 'placeholder' => 'body { font-family: sans-serif; }', 'help' => __( 'The look of the page: colours, fonts and sizes, written as CSS. Leave it empty to use only what the HTML says.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'width', 'type' => 'number', 'min' => 1, 'label' => __( 'Width', 'davix-h2i' ), 'value' => $p['width'], 'attrs' => 'data-vp="width"', 'placeholder' => '1200', 'help' => __( 'The width of the picture in pixels. 1200 is the usual size of a social card.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'height', 'type' => 'number', 'min' => 1, 'label' => __( 'Height', 'davix-h2i' ), 'value' => $p['height'], 'attrs' => 'data-vp="height"', 'placeholder' => '630', 'help' => __( 'The height of the picture in pixels. 630 goes with a width of 1200 for a social card.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'format', 'type' => 'select', 'label' => __( 'Format', 'davix-h2i' ), 'help' => __( 'The kind of picture to make. PNG is sharp and can be see-through, JPEG and WebP make smaller files.', 'davix-h2i' ), 'options' => array( 'png' => 'PNG', 'jpeg' => 'JPEG', 'webp' => 'WebP' ), 'value' => $p['format'], 'attrs' => 'data-vp="format"' ) );
+        Ui::row( array( 'name' => 'set_featured', 'type' => 'switch', 'label' => __( 'Use the card as the featured image when there is none', 'davix-h2i' ), 'help' => __( 'When the post has no featured image, the card becomes it. A post that already has one is left alone.', 'davix-h2i' ), 'value' => ! empty( $p['set_featured'] ) ? 1 : 0, 'attrs' => 'data-vp="set_featured" data-vp-type="switch"' ) );
         Ui::table_close();
         echo '<h4>' . esc_html__( 'Tokens you can use', 'davix-h2i' ) . '</h4><div class="dvx-table-wrap"><table class="dvx-table"><tbody>';
         foreach ( Tokens::supported() as $token => $desc ) {
@@ -213,11 +213,11 @@ final class RenderModule extends Module {
         $p = array_merge( array( 'html' => self::IMAGE_HTML, 'css' => self::IMAGE_CSS, 'width' => 1200, 'height' => 630, 'format' => 'png' ), is_array( $params ) ? $params : array() );
         echo '<div data-auto-plain>';
         Ui::table_open();
-        Ui::row( array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'rows' => 8, 'value' => $p['html'], 'attrs' => 'data-vp="html"' ) );
-        Ui::row( array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'rows' => 8, 'value' => $p['css'], 'attrs' => 'data-vp="css"' ) );
-        Ui::row( array( 'name' => 'width', 'type' => 'number', 'min' => 1, 'label' => __( 'Width', 'davix-h2i' ), 'value' => $p['width'], 'attrs' => 'data-vp="width"' ) );
-        Ui::row( array( 'name' => 'height', 'type' => 'number', 'min' => 1, 'label' => __( 'Height', 'davix-h2i' ), 'value' => $p['height'], 'attrs' => 'data-vp="height"' ) );
-        Ui::row( array( 'name' => 'format', 'type' => 'select', 'label' => __( 'Format', 'davix-h2i' ), 'options' => array( 'png' => 'PNG', 'jpeg' => 'JPEG', 'webp' => 'WebP' ), 'value' => $p['format'], 'attrs' => 'data-vp="format"' ) );
+        Ui::row( array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'rows' => 8, 'value' => $p['html'], 'attrs' => 'data-vp="html"', 'placeholder' => '<h1>{post_title}</h1>', 'help' => __( 'The page that is turned into the picture. Write ordinary HTML. Words in single braces, such as {post_title} or {site_name}, are filled in by the plugin (the { } menu lists them).', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'rows' => 8, 'value' => $p['css'], 'attrs' => 'data-vp="css"', 'placeholder' => 'body { font-family: sans-serif; }', 'help' => __( 'The look of the page: colours, fonts and sizes, written as CSS. Leave it empty to use only what the HTML says.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'width', 'type' => 'number', 'min' => 1, 'label' => __( 'Width', 'davix-h2i' ), 'value' => $p['width'], 'attrs' => 'data-vp="width"', 'placeholder' => '1200', 'help' => __( 'The width of the picture in pixels. 1200 is the usual size of a social card.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'height', 'type' => 'number', 'min' => 1, 'label' => __( 'Height', 'davix-h2i' ), 'value' => $p['height'], 'attrs' => 'data-vp="height"', 'placeholder' => '630', 'help' => __( 'The height of the picture in pixels. 630 goes with a width of 1200 for a social card.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'format', 'type' => 'select', 'label' => __( 'Format', 'davix-h2i' ), 'help' => __( 'The kind of picture to make. PNG is sharp and can be see-through, JPEG and WebP make smaller files.', 'davix-h2i' ), 'options' => array( 'png' => 'PNG', 'jpeg' => 'JPEG', 'webp' => 'WebP' ), 'value' => $p['format'], 'attrs' => 'data-vp="format"' ) );
         Ui::table_close();
         echo '<p class="description">' . esc_html__( 'Put {selected_image_url} where the uploaded image goes. {attachment_title} and {site_name} also work. The service must be able to reach your site to load the image.', 'davix-h2i' ) . '</p></div>';
     }
@@ -246,10 +246,10 @@ final class RenderModule extends Module {
         $p = array_merge( array( 'html' => self::PDF_HTML, 'css' => self::PDF_CSS, 'format' => 'A4', 'landscape' => false ), is_array( $params ) ? $params : array() );
         echo '<div data-auto-plain>';
         Ui::table_open();
-        Ui::row( array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'rows' => 8, 'value' => $p['html'], 'attrs' => 'data-vp="html"' ) );
-        Ui::row( array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'rows' => 6, 'value' => $p['css'], 'attrs' => 'data-vp="css"' ) );
-        Ui::row( array( 'name' => 'format', 'type' => 'select', 'label' => __( 'Page size', 'davix-h2i' ), 'options' => array( 'A4' => 'A4', 'Letter' => 'Letter', 'A3' => 'A3', 'Legal' => 'Legal' ), 'value' => $p['format'], 'attrs' => 'data-vp="format"' ) );
-        Ui::row( array( 'name' => 'landscape', 'type' => 'switch', 'label' => __( 'Landscape', 'davix-h2i' ), 'value' => ! empty( $p['landscape'] ) ? 1 : 0, 'attrs' => 'data-vp="landscape" data-vp-type="switch"' ) );
+        Ui::row( array( 'name' => 'html', 'type' => 'code', 'label' => 'HTML', 'rows' => 8, 'value' => $p['html'], 'attrs' => 'data-vp="html"', 'placeholder' => '<h1>{post_title}</h1>', 'help' => __( 'The page that is turned into the picture. Write ordinary HTML. Words in single braces, such as {post_title} or {site_name}, are filled in by the plugin (the { } menu lists them).', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'css', 'type' => 'code', 'label' => 'CSS', 'rows' => 6, 'value' => $p['css'], 'attrs' => 'data-vp="css"', 'placeholder' => 'body { font-family: sans-serif; }', 'help' => __( 'The look of the page: colours, fonts and sizes, written as CSS. Leave it empty to use only what the HTML says.', 'davix-h2i' ) ) );
+        Ui::row( array( 'name' => 'format', 'type' => 'select', 'label' => __( 'Page size', 'davix-h2i' ), 'help' => __( 'The paper size of the PDF. A4 is used in most countries, Letter in the US and Canada.', 'davix-h2i' ), 'options' => array( 'A4' => 'A4', 'Letter' => 'Letter', 'A3' => 'A3', 'Legal' => 'Legal' ), 'value' => $p['format'], 'attrs' => 'data-vp="format"' ) );
+        Ui::row( array( 'name' => 'landscape', 'type' => 'switch', 'label' => __( 'Landscape', 'davix-h2i' ), 'help' => __( 'Turns the page on its side: wider than high. Off keeps the usual upright page.', 'davix-h2i' ), 'value' => ! empty( $p['landscape'] ) ? 1 : 0, 'attrs' => 'data-vp="landscape" data-vp-type="switch"' ) );
         Ui::table_close();
         echo '</div>';
     }

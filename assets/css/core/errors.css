@@ -1,0 +1,78 @@
+/* The error card. Its structure comes from the shared file (assets/css/shared/davix-h2i-errors.css); the look below is the plugin's own: a tinted card with a red edge and an icon, numbered steps, a quiet box for the technical details. */
+.h2ie, .h2ie-toast, .dvx-error-modal {
+  --text: var(--dvs-text-primary, #fff);
+  --surface: var(--dvs-surface-2, #1a1d24);
+  --border: var(--dvs-border, rgba(255, 255, 255, 0.14));
+  --danger: var(--dvs-danger, #f87171);
+  --pink: var(--dvs-blue, #ff64b4);
+  --radius: var(--dvs-radius-md, 10px);
+  --font-mono: var(--dvs-font-mono, ui-monospace, Menlo, Consolas, monospace);
+}
+.h2ie { margin: 8px 0; }
+.h2ie.plain { margin: 0; }
+.h2ie-btn { box-sizing: border-box; }
+a.h2ie-btn, a.h2ie-btn:visited { color: var(--text); }
+.h2ie-btn:first-child, a.h2ie-btn:first-child, a.h2ie-btn:first-child:visited { color: #fff; }
+.h2ie-btn:first-child:hover { color: #fff; }
+
+/* the toast that explains: it is wider than a plain one and keeps its button */
+.davix-h2i-toast.h2ie-toast { align-items: flex-start; max-width: min(400px, calc(100vw - 32px)); }
+.h2ie-toast .h2ie-toast-body { flex: 1 1 auto; }
+.h2ie-toast .h2ie-toast-more { color: var(--pink); }
+
+/* the pop-up with the whole explanation */
+.dvx-error-modal { position: fixed; inset: 0; z-index: calc(var(--dvs-z-toast, 100000) + 5); display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 7, 12, 0.72); }
+.dvx-error-modal__box { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; border-radius: var(--dvs-radius-lg, 14px); background: var(--dvs-surface-1, #12151b); border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.14)); box-shadow: var(--dvs-shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.5)); }
+.dvx-error-modal__head { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.14)); color: var(--dvs-text-heading, #fff); }
+.dvx-error-modal__close { width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--dvs-text-secondary, #b7bcc8); font-size: 22px; line-height: 1; cursor: pointer; }
+.dvx-error-modal__close:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+.dvx-error-modal__body { padding: 16px 18px 18px; }
+
+/* in a list or a table cell, a short explained line */
+.dvx-muted .h2ie, .dvx-result .h2ie { margin-top: 6px; }
+.dvx-result.is-error .h2ie.plain { margin-top: 4px; }
+
+/* the toast: dark like the rest of the plugin, with a red edge; its button is easy to see on it */
+.davix-h2i-toast.h2ie-toast { background: var(--dvs-surface-3, #20242d); border: 1px solid var(--danger); color: #fff; }
+.davix-h2i-toast.h2ie-toast .h2ie-toast-more { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.davix-h2i-toast.h2ie-toast .h2ie-toast-step { opacity: .85; }
+
+/* under the result of the connection test */
+.dvs-connection-test__card { margin-top: 12px; max-width: 640px; }
+.dvs-connection-test__card[hidden] { display: none; }
+
+/* ---- the plugin's own look ---- */
+.h2ie:not(.plain) {
+  position: relative; padding: 14px 16px 14px 52px; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-left: 4px solid var(--danger); background: color-mix(in srgb, var(--danger) 8%, var(--surface)); box-shadow: 0 1px 0 rgba(0, 0, 0, .25);
+}
+.h2ie:not(.plain)::before {
+  content: "!"; position: absolute; left: 14px; top: 14px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--danger); color: #1a0a0a; font: 800 15px/1 var(--dvs-font, system-ui, sans-serif);
+}
+.h2ie-lead { text-transform: uppercase; letter-spacing: .05em; font-size: 10.5px; }
+.h2ie-title { font-size: 15.5px; line-height: 1.35; }
+.h2ie-why, .h2ie-hint { opacity: .78; margin-top: 6px; }
+.h2ie-sub { text-transform: uppercase; letter-spacing: .05em; font-size: 10.5px; opacity: .7; margin-top: 14px; }
+.h2ie .h2ie-steps { list-style: none; counter-reset: dvxstep; padding: 0; margin: 8px 0 0; }
+.h2ie .h2ie-steps li { counter-increment: dvxstep; position: relative; padding-left: 30px; margin: 7px 0; min-height: 22px; }
+.h2ie .h2ie-steps li::before {
+  content: counter(dvxstep); position: absolute; left: 0; top: 0; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center;
+  font: 700 11px/1 var(--dvs-font, system-ui, sans-serif); color: var(--text); background: rgba(255, 255, 255, .1); border: 1px solid var(--border);
+}
+.h2ie-actions { margin-top: 14px; }
+.h2ie-btn { transition: transform .12s, filter .12s; }
+.h2ie-btn:hover { transform: translateY(-1px); }
+.h2ie-tech { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--border); opacity: 1; color: var(--dvs-text-secondary, #b7bcc8); }
+.h2ie-tech summary { font-weight: 600; }
+.h2ie-tech div { padding: 6px 8px; margin-top: 6px; border-radius: 6px; background: rgba(0, 0, 0, .25); }
+.dvx-error-modal .h2ie:not(.plain), .dvx-error-modal .h2ie { border: 0; border-left: 0; background: none; box-shadow: none; padding: 0; }
+.dvx-error-modal .h2ie::before { display: none; }
+.dvx-error-modal__box { animation: dvxErrIn .16s ease-out; }
+@keyframes dvxErrIn { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+
+/* the toast sits below the WordPress bar, with the same red mark */
+.davix-h2i-toast.h2ie-toast { border-left: 4px solid var(--danger); padding-left: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+.davix-h2i-toast.h2ie-toast .h2ie-toast-more { display: inline-block; margin-top: 4px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); text-decoration: none; font-weight: 700; }
+.davix-h2i-toast.h2ie-toast .h2ie-toast-more:hover { background: rgba(255, 255, 255, .2); }
+@media (prefers-reduced-motion: reduce) { .dvx-error-modal__box { animation: none; } .h2ie-btn { transition: none; } }

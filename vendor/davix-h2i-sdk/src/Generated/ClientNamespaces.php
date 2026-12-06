@@ -35,6 +35,12 @@ trait ClientNamespaces
         return new \Davix\H2I\Api\ApiDocuments($this);
     }
 
+    /** @return \Davix\H2I\Api\ApiEmail */
+    public function email()
+    {
+        return new \Davix\H2I\Api\ApiEmail($this);
+    }
+
     /** @return \Davix\H2I\Api\ApiFiles */
     public function files()
     {
@@ -105,6 +111,12 @@ trait ClientNamespaces
     public function render()
     {
         return new \Davix\H2I\Api\ApiRender($this);
+    }
+
+    /** @return \Davix\H2I\Api\ApiReports */
+    public function reports()
+    {
+        return new \Davix\H2I\Api\ApiReports($this);
     }
 
     /** @return \Davix\H2I\Api\ApiSubscription */

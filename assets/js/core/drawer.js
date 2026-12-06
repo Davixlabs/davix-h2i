@@ -228,7 +228,7 @@
             loadForm(ops[0], Dvx.qs('[data-dvx-drawer-opform]', host));
             return;
         }
-        host.innerHTML = '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="dvx-drawer-op">Action</label><select id="dvx-drawer-op" class="davix-h2i-select"><option value="">Choose an action…</option>' +
+        host.innerHTML = '<div class="davix-h2i-field-group"><label class="davix-h2i-label" for="dvx-drawer-op">Action <button type="button" class="hint-btn davix-hint" aria-haspopup="dialog" aria-label="Help: Action" data-hint-body="What Davix H2I should do with this file. Choose one and its settings appear below. Every setting has a ? with an example, so you can leave the ones you do not need empty."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 4.4"/><path d="M12 17.6h.01"/></svg></button></label><select id="dvx-drawer-op" class="davix-h2i-select"><option value="">Choose an action…</option>' +
             ops.map(function (op) { return '<option value="' + esc(op) + '">' + esc(label(op)) + '</option>'; }).join('') + '</select></div><div data-dvx-drawer-opform></div>';
         runBtn.disabled = true;
         actionOp = '';

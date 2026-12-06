@@ -39,6 +39,7 @@ final class CoreSettings {
                 'log_max_kb'           => 512,
                 'uninstall_cleanup'    => false,
                 'upgrade_badges'       => true,
+                'visitor_uploads'      => false,
                 'access'               => array( 'use' => 'upload_files', 'manage' => 'manage_options' ),
             ),
             array( __CLASS__, 'sanitize_runtime' )
@@ -72,6 +73,7 @@ final class CoreSettings {
             'log_max_kb'        => max( 32, min( 4096, isset( $v['log_max_kb'] ) ? (int) $v['log_max_kb'] : 512 ) ),
             'uninstall_cleanup' => ! empty( $v['uninstall_cleanup'] ),
             'upgrade_badges'    => ! empty( $v['upgrade_badges'] ),
+            'visitor_uploads'   => ! empty( $v['visitor_uploads'] ),
             'access'            => array( 'use' => $use, 'manage' => 'manage_options' ),
         );
     }

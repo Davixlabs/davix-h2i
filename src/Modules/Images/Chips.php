@@ -138,10 +138,10 @@ final class Chips {
             'privacy'    => array(
                 'label'  => __( 'Privacy and metadata', 'davix-h2i' ),
                 'fields' => array(
-                    array( 'name' => 'strip_gps', 'label' => __( 'Remove location (GPS)', 'davix-h2i' ), 'type' => 'switch' ),
-                    array( 'name' => 'author', 'label' => __( 'Author', 'davix-h2i' ), 'type' => 'text' ),
-                    array( 'name' => 'copyright', 'label' => __( 'Copyright', 'davix-h2i' ), 'type' => 'text' ),
-                    array( 'name' => 'description', 'label' => __( 'Description', 'davix-h2i' ), 'type' => 'text' ),
+                    array( 'name' => 'strip_gps', 'label' => __( 'Remove location (GPS)', 'davix-h2i' ), 'type' => 'switch', 'help' => __( 'Takes the place where the picture was taken (its GPS position) out of the file, so nobody who downloads it can see it. The other information stays.', 'davix-h2i' ) ),
+                    array( 'name' => 'author', 'label' => __( 'Author', 'davix-h2i' ), 'type' => 'text', 'placeholder' => 'Ada Lovelace', 'help' => __( 'The name of the photographer or author, stored inside the file. Leave it empty to keep what is there.', 'davix-h2i' ) ),
+                    array( 'name' => 'copyright', 'label' => __( 'Copyright', 'davix-h2i' ), 'type' => 'text', 'placeholder' => '© 2026 My Company', 'help' => __( 'A copyright line stored inside the file. Leave it empty to keep what is there.', 'davix-h2i' ) ),
+                    array( 'name' => 'description', 'label' => __( 'Description', 'davix-h2i' ), 'type' => 'text', 'placeholder' => 'A harbour at sunrise', 'help' => __( 'A short description stored inside the file. Leave it empty to keep what is there.', 'davix-h2i' ) ),
                 ),
             ),
             'watermark'  => array(

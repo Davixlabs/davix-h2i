@@ -271,6 +271,9 @@
 			( m.summaries || [] ).concat( m.summary ? [ m.summary ] : [] ).forEach( function ( sm, i ) {
 				if ( sm && sm.items && sm.items.length ) { pw( 'summary' + ( sm.id ? '-' + sm.id : ( i ? '-' + i : '' ) ), sm.title || p.label, { rows: [ 2, 3 ], hidden: !! sm.hidden, desc: sm.desc }, function ( body, c, sz ) { self.fillSummary( body, sm, sz ); } ); }
 			} );
+			if ( m.map && m.map.countries ) {
+				pw( 'map', m.map.title || p.label, { def: 2, rows: [ 4, 7 ], desc: m.map.desc }, function ( body, c, sz ) { self.fillMap( body, m.map, sz ); } );
+			}
 			( m.lists || [] ).forEach( function ( ls ) {
 				pw( 'list-' + ls.id, ls.title, { rows: [ 2, 3 ], hidden: !! ls.hidden, desc: ls.desc }, function ( body, c, sz ) { self.fillList( body, ls, sz ); } );
 			} );
@@ -311,6 +314,7 @@
 			case 'vault': w( 'kpis', 2 ); w( 'attention', 1 ); w( 'facts', 1 ); w( 'chart', 2 ); break;
 			case 'h2i': w( 'setup', 2 ); w( 'kpis', 2 ); w( 'chart', 2 ); w( 'attention', 1 ); w( 'facts', 1 ); break;
 			case 'detective': w( 'kpis', 2 ); w( 'gauge', 1 ); w( 'attention', 1 ); w( 'summary', 1 ); w( 'facts', 1 ); w( 'chart', 2 ); w( 'actions', 2 ); break;
+			case 'analytics': w( 'kpis', 2 ); w( 'chart', 2 ); w( 'map', 2, true ); w( 'list-pages', 1 ); w( 'list-sources', 1 ); w( 'list-goals', 1 ); w( 'list-events', 1 ); w( 'list-changes', 1 ); w( 'summary', 1 ); w( 'attention', 1 ); w( 'facts', 1 ); w( 'actions', 2 ); break;
 			default:
 				w( 'setup', 2 ); w( 'kpis', 2 ); add( 'ai-spend', 1 ); add( 'ai-budgetleft', 1 ); add( 'ai-chart', 2, true ); w( 'attention', 1 ); w( 'facts', 1 ); add( 'ai-plugins', 1 ); add( 'ai-models', 1 ); add( 'ai-recent', 2 );
 		}
@@ -400,11 +404,17 @@
 			if ( t.hint ) { bar.appendChild( el( 'p', 'dvx-ud-hint', t.hint ) ); }
 			btn( t.customize, '', function () { self.backup = JSON.stringify( self.layout ); self.editing = true; self.build(); } );
 		} else {
-			// Nothing is kept until Save; Cancel puts the dashboard back as it was; Export reports what is on the screen now.
+			// Nothing is kept until Save; Export reports what is on the screen now; Cancel (last, apart from Save) puts the dashboard back as it was.
 			btn( t.save, 'is-on', function () { self.editing = false; self.persist(); self.build(); } );
-			btn( t.cancel, 'dvx-ud-btn--cancel', function () { try { self.layout = JSON.parse( self.backup || '{}' ) || {}; } catch ( e ) { self.layout = {}; } self.editing = false; self.build(); } );
-			btn( t.export, 'dvx-ud-btn--export', function () { self.exportReport(); }, t.exporthint );
+			var pdf = btn( t.export, 'dvx-ud-btn--export', function () { self.exportReport(); }, t.exporthint ); pdf.insertBefore( ( function () {
+				var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS( ns, 'svg' );
+				svg.setAttribute( 'viewBox', '0 0 24 24' ); svg.setAttribute( 'width', '16' ); svg.setAttribute( 'height', '16' ); svg.setAttribute( 'fill', 'none' ); svg.setAttribute( 'stroke', 'currentColor' );
+				svg.setAttribute( 'stroke-width', '1.7' ); svg.setAttribute( 'stroke-linecap', 'round' ); svg.setAttribute( 'stroke-linejoin', 'round' ); svg.setAttribute( 'aria-hidden', 'true' ); svg.setAttribute( 'class', 'dvx-ud-pdf' );
+				[ 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z', 'M14 3v5h5', 'M9 13h6', 'M9 17h4' ].forEach( function ( d ) { var p = document.createElementNS( ns, 'path' ); p.setAttribute( 'd', d ); svg.appendChild( p ); } );
+				return svg;
+			}() ), pdf.firstChild );
 			btn( t.usedefault, '', function () { self.layout = {}; self.build(); } );
+			btn( t.cancel, 'dvx-ud-btn--cancel', function () { try { self.layout = JSON.parse( self.backup || '{}' ) || {}; } catch ( e ) { self.layout = {}; } self.editing = false; self.build(); } );
 		}
 		this.root.appendChild( bar );
 
@@ -1426,6 +1436,7 @@
 		grid.style.setProperty( '--pn', String( n === 1 ? 1 : 2 ) );
 		kpis.forEach( function ( k ) {
 			var box = el( 'div', 'dvx-ud-kpi' + ( k.tone ? ' dvx-ud-kpi--' + k.tone : '' ) );
+			if ( k.vtone ) { box.setAttribute( 'data-value-tone', k.vtone ); }
 			box.appendChild( el( 'div', 'dvx-ud-kpi-label', k.label ) );
 			var row = el( 'div', 'dvx-ud-stat-row' );
 			row.appendChild( el( 'span', 'dvx-ud-stat-big', String( k.value ) ) );
@@ -1562,6 +1573,55 @@
 		} );
 		body.appendChild( list );
 		if ( ls.url ) { var a = el( 'a', 'dvx-ud-cta', ls.cta || '›' ); a.href = ls.url; body.appendChild( a ); }
+	};
+	/**
+	 * A world map: every country is shaded by its value (visitors, views...). The country shapes come from one JSON file (mp.src, code => { n, d }),
+	 * fetched once and kept. Hover shows the name and the number; a click goes to mp.url with the country added, when the model has one.
+	 */
+	App.prototype.fillMap = function ( body, mp, sz ) {
+		var wrap = el( 'div', 'dvx-ud-map' ), stage = el( 'div', 'dvx-ud-map-stage' ), tip = el( 'div', 'dvx-ud-map-tip' ), side = el( 'div', 'dvx-ud-map-side' );
+		var rows = ( mp.countries || [] ).slice(), max = 0, byCode = {};
+		rows.forEach( function ( r ) { byCode[ r.code ] = r; if ( r.value > max ) { max = r.value; } } );
+		tip.hidden = true;
+		stage.appendChild( tip ); wrap.appendChild( stage );
+		if ( ! rows.length ) { stage.appendChild( el( 'p', 'dvx-ud-setup', mp.empty || '' ) ); }
+		var draw = function ( shapes ) {
+			var ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS( ns, 'svg' );
+			svg.setAttribute( 'viewBox', '0 0 900 441' ); svg.setAttribute( 'class', 'dvx-ud-map-svg' ); svg.setAttribute( 'role', 'img' ); svg.setAttribute( 'aria-label', mp.title || '' );
+			Object.keys( shapes ).forEach( function ( code ) {
+				var sh = shapes[ code ], path = document.createElementNS( ns, 'path' ), r = byCode[ code ];
+				path.setAttribute( 'd', sh.d ); path.setAttribute( 'data-code', code );
+				if ( r && max > 0 ) {
+					var k = Math.max( 0.18, Math.sqrt( r.value / max ) );
+					path.setAttribute( 'class', 'dvx-ud-map-c is-on' ); path.style.fill = 'rgba(77,163,255,' + k.toFixed( 2 ) + ')';
+				} else { path.setAttribute( 'class', 'dvx-ud-map-c' ); }
+				var show = function ( ev ) {
+					var box = stage.getBoundingClientRect(), x = ev.clientX - box.left, y = ev.clientY - box.top;
+					tip.textContent = ''; tip.appendChild( el( 'strong', '', sh.n ) ); tip.appendChild( el( 'span', '', r ? r.label : ( mp.none || '0' ) ) );
+					tip.hidden = false; tip.style.left = Math.min( Math.max( x, 60 ), box.width - 60 ) + 'px'; tip.style.top = ( y - 10 ) + 'px';
+				};
+				path.addEventListener( 'mousemove', show ); path.addEventListener( 'mouseenter', show );
+				path.addEventListener( 'mouseleave', function () { tip.hidden = true; } );
+				if ( mp.url && r ) { path.addEventListener( 'click', function () { window.location.href = mp.url + ( mp.url.indexOf( '?' ) > -1 ? '&' : '?' ) + 'country=' + code; } ); path.style.cursor = 'pointer'; }
+				svg.appendChild( path );
+			} );
+			stage.insertBefore( svg, tip );
+		};
+		if ( rows.length && mp.src ) {
+			if ( ! App._mapShapes ) { App._mapShapes = window.fetch( mp.src, { credentials: 'same-origin' } ).then( function ( r ) { return r.json(); } ); }
+			App._mapShapes.then( draw ).catch( function () { stage.appendChild( el( 'p', 'dvx-ud-setup', mp.empty || '' ) ); App._mapShapes = null; } );
+		}
+		if ( rows.length ) {
+			var top = rows.slice().sort( function ( a, b ) { return b.value - a.value; } ).slice( 0, sz.tall ? 8 : 5 ), list = el( 'ol', 'dvx-ud-map-top' );
+			top.forEach( function ( r ) {
+				var li = el( 'li' ), bar = el( 'span', 'dvx-ud-map-bar' ), fill = el( 'i' );
+				fill.style.width = ( max ? Math.max( 3, Math.round( r.value / max * 100 ) ) : 0 ) + '%'; bar.appendChild( fill );
+				li.appendChild( el( 'strong', '', r.name ) ); li.appendChild( el( 'em', '', r.label ) ); li.appendChild( bar ); list.appendChild( li );
+			} );
+			side.appendChild( list ); wrap.appendChild( side );
+		}
+		body.appendChild( wrap );
+		if ( mp.url ) { var a = el( 'a', 'dvx-ud-cta', mp.cta || '›' ); a.href = mp.url; body.appendChild( a ); }
 	};
 	/** Shortcuts: real buttons to the pages of the plugin. */
 	App.prototype.fillActions = function ( body, actions ) {

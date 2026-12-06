@@ -26,7 +26,7 @@ final class AnalyzeModule extends Module {
                 'csv'         => array( 'checks' ),
                 'fields'      => array(
                     array( 'name' => 'checks', 'type' => 'json', 'label' => __( 'Checks', 'davix-h2i' ), 'default' => array( 'dimensions', 'quality', 'efficiency', 'hash', 'optimization' ), 'help' => __( 'Which checks to run. Add "similarity" to find look-alikes across the chosen images.', 'davix-h2i' ) ),
-                    array( 'name' => 'options', 'type' => 'json', 'label' => __( 'Options', 'davix-h2i' ), 'default' => array( 'hashType' => 'phash', 'similarityThreshold' => 8 ) ),
+                    array( 'name' => 'options', 'type' => 'json', 'label' => __( 'Options', 'davix-h2i' ), 'help' => __( 'How alike two pictures must be to count as look-alikes. hashType is the way they are compared (phash is a good choice); similarityThreshold is how many differences are allowed, from 0 (identical) to 64. Change the number and keep the rest.', 'davix-h2i' ), 'default' => array( 'hashType' => 'phash', 'similarityThreshold' => 8 ) ),
                 ),
             )
         );

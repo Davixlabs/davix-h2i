@@ -3,6 +3,7 @@
 namespace DavixWP\Modules\Images\Admin;
 
 use DavixWP\Admin\Ui;
+use DavixWP\Modules\Images\ChipHelp;
 use DavixWP\Modules\Images\Chips;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -27,7 +28,7 @@ final class ChipPicker {
         $sid   = 'dvx-chip-select-' . $group;
 
         echo '<div class="davix-h2i-chip-picker" data-chip-group="' . esc_attr( $group ) . '">';
-        echo '<label class="davix-h2i-label" for="' . esc_attr( $sid ) . '">' . esc_html( $label ) . '</label>';
+        echo Ui::label_html( $sid, $label, __( 'Pick an optimization from the list. It is added as a chip below, and its settings appear under the chips. Remove a chip with its x. The chips run in the order shown.', 'davix-h2i' ) );
         echo '<select id="' . esc_attr( $sid ) . '" class="davix-h2i-chip-select davix-h2i-select" data-chip-select="' . esc_attr( $group ) . '"><option value="">' . esc_html__( 'Select a chip', 'davix-h2i' ) . '</option>';
         foreach ( $defs as $key => $def ) {
             echo '<option value="' . esc_attr( $key ) . '">' . esc_html( $def['label'] ) . '</option>';
@@ -53,12 +54,26 @@ final class ChipPicker {
                 $fid   = 'dvx-' . $group . '-' . $key . '-' . $field['name'];
                 $fname = Ui::field_name( $path . '.fields.' . $key . '.' . $field['name'] );
                 $value = isset( $values[ $key ][ $field['name'] ] ) ? $values[ $key ][ $field['name'] ] : '';
-                echo '<div class="davix-h2i-chip-field-row ' . ( 'switch' === $field['type'] ? 'is-checkbox' : '' ) . '"><label class="davix-h2i-chip-field-label davix-h2i-label" for="' . esc_attr( $fid ) . '">' . esc_html( $field['label'] ) . '</label><div class="davix-h2i-chip-field-control">';
+                echo '<div class="davix-h2i-chip-field-row ' . ( 'switch' === $field['type'] ? 'is-checkbox' : '' ) . '"><label class="davix-h2i-chip-field-label davix-h2i-label" for="' . esc_attr( $fid ) . '">' . esc_html( $field['label'] ) . self::tip_html( $key, $field ) . '</label><div class="davix-h2i-chip-field-control">';
+                if ( empty( $field['placeholder'] ) && '' !== ChipHelp::example( $key, $field['name'] ) && in_array( $field['type'], array( 'number', 'text' ), true ) ) {
+                    $field['placeholder'] = ChipHelp::example( $key, $field['name'] );
+                }
                 Ui::control( $field['type'], $fid, $fname, $value, $field );
                 echo '</div></div>';
             }
             echo '</div>';
         }
         echo '</div>';
+    }
+
+    /** The hint mark beside the label of one setting of a chip. */
+    private static function tip_html( $chip, array $field ) {
+        $text = ! empty( $field['help'] ) ? $field['help'] : ChipHelp::hint( $chip, $field['name'] );
+        if ( '' === $text ) {
+            return '';
+        }
+        ob_start();
+        Ui::tip( $text, null, $field['label'] );
+        return ob_get_clean();
     }
 }

@@ -1,20 +1,15 @@
-# davix/h2i-sdk (PHP)
+# davixlabs/h2i-sdk (PHP)
 
 Official Davix H2I client for PHP 7.4+ (ext-curl, ext-json). Methods, enum constants and metadata are **generated from the canonical Davix H2I contract**.
 
-## Install (private)
+## Install
 
-Every app release pushes this SDK, with the same version number, to the private repository `Davixlabs/davix-h2i-sdk-php`. Composer installs it from there:
-
-```json
-{
-  "repositories": [{ "type": "vcs", "url": "https://github.com/Davixlabs/davix-h2i-sdk-php" }],
-  "require": { "davix/h2i-sdk": "^1.3" }
-}
+```bash
+composer require davixlabs/h2i-sdk
 ```
 
-Give Composer read access once with `composer config --global github-oauth.github.com YOUR_GITHUB_TOKEN`. Without Composer, download
-`davix-h2i-php-sdk-<version>.tgz` from the app release page and `require 'autoload.php';`.
+Every app release copies this SDK, with the same version number, to the repository `Davixlabs/davix-h2i-sdk-php`; Packagist reads that repository.
+Without Composer, download `davix-h2i-php-sdk-<version>.tgz` and `require 'autoload.php';`.
 
 ## Use
 

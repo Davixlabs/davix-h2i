@@ -67,6 +67,12 @@ jobs:
           unzip -l "$z" | grep -qE "davix-h2i/(tests|bin|\.github)/" && { echo "::error::The zip contains development folders."; exit 1; }
           unzip -l "$z" | grep -q "davix-h2i/src/Updates/Updater.php" || { echo "::error::The zip does not contain the updater."; exit 1; }
           (cd out && sha256sum -c "davix-h2i-$V.zip.sha256")
+      - name: A copy with a fixed name, for the "download for free" link that always gives the newest version
+        env:
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          # https://github.com/<repo>/releases/latest/download/davix-h2i.zip always downloads the newest release. The updater keeps using the versioned zip and its checksum.
+          cp "out/davix-h2i-$V.zip" out/davix-h2i.zip
       - name: Attach the zip to the release
         if: github.event_name == 'release'
         env:

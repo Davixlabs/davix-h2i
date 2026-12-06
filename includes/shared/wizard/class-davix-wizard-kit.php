@@ -183,8 +183,8 @@ if ( ! class_exists( 'Davix_Wizard_Kit' ) ) {
 			.davix-setup-reminder__btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-height: 36px; padding: 0 18px; border: 1px solid transparent; border-radius: 8px; font-size: 13px; font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: filter 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }
 			.davix-setup-reminder__btn--primary { background: linear-gradient(135deg, #4da3ff 0%, #ff64b4 100%); color: #0b0d10; box-shadow: 0 4px 14px rgba(77, 163, 255, 0.28); }
 			.davix-setup-reminder__btn--primary:hover, .davix-setup-reminder__btn--primary:focus { color: #0b0d10; filter: brightness(1.06); box-shadow: 0 6px 18px rgba(77, 163, 255, 0.38); }
-			.davix-setup-reminder__btn--secondary { background: #ffffff; border-color: rgba(11, 13, 16, 0.18); color: #0b0d10; }
-			.davix-setup-reminder__btn--secondary:hover, .davix-setup-reminder__btn--secondary:focus { border-color: #4da3ff; color: #0b0d10; outline: none; }
+			.davix-setup-reminder__btn--secondary { background: #12151B; border-color: #2a3140; color: #f1f4f8; }
+			.davix-setup-reminder__btn--secondary:hover, .davix-setup-reminder__btn--secondary:focus { border-color: #4da3ff; background: #1b2330; color: #ffffff; outline: none; }
 			.notice.davix-setup-reminder a.davix-setup-reminder__btn, .notice.davix-setup-reminder a.davix-setup-reminder__btn:hover, .notice.davix-setup-reminder a.davix-setup-reminder__btn:focus { text-decoration: none; color: #0b0d10; }
 			.davix-setup-reminder__btn:focus-visible { outline: 2px solid #4da3ff; outline-offset: 2px; }
 			@media (max-width: 782px) {

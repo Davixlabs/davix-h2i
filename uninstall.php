@@ -38,10 +38,10 @@ function davix_h2i_remove_site_data() {
         }
     }
 
-    foreach ( array( 'connection', 'runtime', 'images', 'ai', 'pdf', 'render', 'auto', 'delivery', 'notify', 'wizard' ) as $section ) {
+    foreach ( array( 'connection', 'runtime', 'images', 'ai', 'pdf', 'render', 'auto', 'recipes', 'delivery', 'notify', 'wizard' ) as $section ) {
         delete_option( 'davix_h2i_' . $section );
     }
-    foreach ( array( 'davix_h2i_key', 'davix_h2i_version', 'davix_h2i_db_version', 'davix_h2i_limits_at', 'davix_h2i_auto_migrated', 'davix_h2i_usage_told', 'davix_h2i_bulk_plans', 'davix_h2i_deleted_originals' ) as $option ) {
+    foreach ( array( 'davix_h2i_key', 'davix_h2i_version', 'davix_h2i_db_version', 'davix_h2i_limits_at', 'davix_h2i_auto_migrated', 'davix_h2i_usage_told', 'davix_h2i_bulk_plans', 'davix_h2i_deleted_originals', 'davix_h2i_contract_idx' ) as $option ) {
         delete_option( $option );
     }
     foreach ( array( 'davix_h2i_activated', 'davix_h2i_limits', 'davix_h2i_ai_caps', 'davix_h2i_usage', 'davix_h2i_health', 'davix_h2i_queue_paused', 'davix_h2i_worker_lock', 'davix_h2i_latest_release', 'davix_h2i_modern_counts', 'davix_h2i_nt_failed', 'davix_h2i_nt_failed_count', 'davix_h2i_nt_paused_quota', 'davix_h2i_nt_paused_auth' ) as $transient ) {
@@ -51,7 +51,7 @@ function davix_h2i_remove_site_data() {
     $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'davix_h2i_jobs' ); // phpcs:ignore WordPress.DB
     $wpdb->query( 'DROP TABLE IF EXISTS ' . $wpdb->prefix . 'davix_h2i_history' ); // phpcs:ignore WordPress.DB
 
-    foreach ( array( '_davix_h2i_state', '_davix_h2i_generated', '_davix_h2i_backup', '_davix_h2i_original_text', '_davix_h2i_source', '_davix_h2i_tags', '_davix_h2i_seo', '_davix_h2i_flags', '_davix_h2i_modern' ) as $meta_key ) {
+    foreach ( array( '_davix_h2i_state', '_davix_h2i_generated', '_davix_h2i_backup', '_davix_h2i_original_text', '_davix_h2i_source', '_davix_h2i_tags', '_davix_h2i_seo', '_davix_h2i_flags', '_davix_h2i_modern', '_davix_h2i_origin' ) as $meta_key ) {
         delete_metadata( 'post', 0, $meta_key, '', true );
     }
 

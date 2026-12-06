@@ -39,6 +39,20 @@ final class Options {
     }
 
     /** The whole section, merged over its defaults. */
+    /** The value a setting has before anyone changes it ("runtime.timeout" -> 60), or null when it has none. */
+    public static function default_of( $path ) {
+        $parts   = explode( '.', (string) $path );
+        $section = array_shift( $parts );
+        $node    = self::defaults( $section );
+        foreach ( $parts as $part ) {
+            if ( ! is_array( $node ) || ! array_key_exists( $part, $node ) ) {
+                return null;
+            }
+            $node = $node[ $part ];
+        }
+        return $node;
+    }
+
     public static function section( $section ) {
         if ( isset( self::$cache[ $section ] ) ) {
             return self::$cache[ $section ];

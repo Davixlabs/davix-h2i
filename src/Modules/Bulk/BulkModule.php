@@ -16,6 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class BulkModule extends Module {
 
     public function register( Context $c ) {
+        Abilities::register();
         $c->add_cli( 'bulk', Cli\BulkCommand::class );
         add_action( 'davix_h2i_run_queue', array( Plans::class, 'tick' ), 20 );
     }

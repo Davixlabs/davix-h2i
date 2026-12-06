@@ -18,7 +18,7 @@ final class ErrorMapper {
 
     /**
      * @param \Throwable $e
-     * @return array{code:string,kind:string,message:string,hint:string,request_id:string,status:int,retryable:bool,retry_after:int,fatal:bool}
+     * @return array{code:string,kind:string,message:string,hint:string,request_id:string,status:int,retryable:bool,retry_after:int,fatal:bool,details:array,help:array,support:array|null}
      */
     public static function map( $e ) {
         $out = array(
@@ -31,6 +31,9 @@ final class ErrorMapper {
             'retryable'   => false,
             'retry_after' => 0,
             'fatal'       => false,
+            'details'     => array(),
+            'help'        => array( 'links' => array() ),
+            'support'     => null,
         );
 
         if ( $e instanceof TimeoutException ) {
@@ -64,6 +67,21 @@ final class ErrorMapper {
         $out['retryable']   = (bool) $e->retryable;
         $out['retry_after'] = $e->retryAfterMs ? (int) ceil( $e->retryAfterMs / 1000 ) : 0;
         $out['message']     = self::message_for( $out['code'], $e );
+        $out['details']     = is_array( $e->details ) ? $e->details : array();
+        // what the service says about the error (its explanation is shown from the code; these are the addresses it names: renew, usage, support)
+        $error = is_array( $e->body ) && isset( $e->body['error'] ) && is_array( $e->body['error'] ) ? $e->body['error'] : array();
+        if ( ! empty( $error['help'] ) && is_array( $error['help'] ) ) {
+            $out['help'] = array( 'links' => isset( $error['help']['links'] ) && is_array( $error['help']['links'] ) ? $error['help']['links'] : array() );
+            if ( isset( $error['help']['support'] ) && is_array( $error['help']['support'] ) ) {
+                $out['support'] = $error['help']['support'];
+            }
+        }
+        if ( ! empty( $error['support'] ) && is_array( $error['support'] ) ) {
+            $out['support'] = $error['support'];
+        }
+        if ( ! empty( $e->renewalUrl ) ) {
+            $out['help']['links'][] = array( 'type' => 'renew', 'url' => (string) $e->renewalUrl );
+        }
 
         switch ( $out['code'] ) {
             case 'invalid_api_key':

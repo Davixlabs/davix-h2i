@@ -37,6 +37,24 @@ class Davix_Usage_UI {
         add_action( 'admin_post_' . self::SAVE_ACTION, array( __CLASS__, 'handle_save' ) );
         add_action( 'wp_ajax_' . self::LAYOUT_ACTION, array( __CLASS__, 'ajax_layout' ) );
         add_action( 'admin_notices', array( 'Davix_Usage_Kit', 'admin_notice' ) );
+        add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_tone' ), 20 );
+    }
+
+    /** The tone layer (green good, yellow in the middle, red bad) on every Davix admin screen, once, from whichever plugin comes first. */
+    public static function enqueue_tone( $hook ) {
+        if ( false === strpos( (string) $hook, 'davix' ) || wp_style_is( 'davix-tone', 'enqueued' ) ) {
+            return;
+        }
+        $root = dirname( __FILE__, 4 );
+        $css  = 'assets/css/shared/davix-tone.css';
+        if ( ! file_exists( $root . '/' . $css ) ) {
+            return;
+        }
+        wp_enqueue_style( 'davix-tone', plugin_dir_url( $root . '/index.php' ) . $css, array(), (string) filemtime( $root . '/' . $css ) );
+        $js = 'assets/js/shared/davix-tone.js';
+        if ( file_exists( $root . '/' . $js ) ) {
+            wp_enqueue_script( 'davix-tone', plugin_dir_url( $root . '/index.php' ) . $js, array(), (string) filemtime( $root . '/' . $js ), true );
+        }
     }
 
     // ───────────────────────────────────────────────────────────────────────────── assets
@@ -453,7 +471,7 @@ class Davix_Usage_UI {
             'paused'       => __( 'Requests stop at the limit', 'davix-h2i' ),
             'warnonly'     => __( 'Warns only', 'davix-h2i' ),
             'resets'       => __( 'resets', 'davix-h2i' ),
-            'export'       => __( 'Export', 'davix-h2i' ),
+            'export'       => __( 'Export PDF', 'davix-h2i' ),
             'share_of'     => __( 'share', 'davix-h2i' ),
             'vsprev'       => __( 'vs previous period', 'davix-h2i' ),
             'all'          => __( 'All', 'davix-h2i' ),

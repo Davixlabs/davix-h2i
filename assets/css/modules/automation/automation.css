@@ -1,0 +1,8 @@
+/* Starter automations: a grid of cards. */
+.dvx-starters { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 14px; }
+.dvx-starter { display: flex; flex-direction: column; gap: 8px; padding: 18px; border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.12)); border-radius: 14px; background: rgba(255, 255, 255, 0.03); }
+.dvx-starter.is-on { border-color: var(--dvs-blue, #ff64b4); box-shadow: 0 0 0 1px rgba(255, 100, 180, 0.35); }
+.dvx-starter h3 { margin: 0; font-size: 16px; color: var(--dvs-text-primary, #fff); }
+.dvx-starter p { margin: 0; flex: 1; font-size: 13px; line-height: 1.55; color: var(--dvs-text-secondary); }
+.dvx-starter__group { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--dvs-blue, #ff64b4); }
+.dvx-starter__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }

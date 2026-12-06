@@ -3,7 +3,7 @@
  * Plugin Name: Davix H2I
  * Plugin URI: https://h2i.davixlabs.io/docs/wordpress-plugin/
  * Description: Use your Davix H2I account inside WordPress: optimize and edit images, make social cards, add alt text and SEO with AI, work with PDFs, and keep a history of everything it does.
- * Version: 2.2.0
+ * Version: 2.3.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Davix Labs
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DAVIX_H2I_VERSION', '2.2.0' );
+define( 'DAVIX_H2I_VERSION', '2.3.0' );
 define( 'DAVIX_H2I_FILE', __FILE__ );
 define( 'DAVIX_H2I_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DAVIX_H2I_URL', plugin_dir_url( __FILE__ ) );

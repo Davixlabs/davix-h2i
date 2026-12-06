@@ -35,7 +35,7 @@ final class ActivityModule extends Module {
             . '<button type="button" class="dvs-btn" data-ac-clear>' . esc_html__( 'Clear finished', 'davix-h2i' ) . '</button>';
         Ui::panel_open( __( 'Background jobs', 'davix-h2i' ), array( 'actions' => $actions, 'lead' => __( 'Uploads and bulk runs wait here and run in the background, so your site never slows down.', 'davix-h2i' ) ) );
         echo '<div data-ac-root>';
-        echo '<div class="dvx-callout is-warning' . ( $paused ? '' : ' dvx-hidden' ) . '" data-ac-paused><p>' . esc_html( Queue::pause_text( $paused ? $paused['reason'] : '' ) ) . '</p><div class="dvx-callout__actions"><button type="button" class="dvs-btn" data-ac-resume>' . esc_html__( 'Resume', 'davix-h2i' ) . '</button></div></div>';
+        echo '<div class="dvx-callout is-warning' . ( $paused ? '' : ' dvx-hidden' ) . '" data-ac-paused data-dvx-explain="' . esc_attr( ! $paused ? '' : ( 'quota' === $paused['reason'] ? 'monthly_quota_exceeded' : ( 'manual' === $paused['reason'] ? 'queue_paused' : 'invalid_api_key' ) ) ) . '"><p>' . esc_html( Queue::pause_text( $paused ? $paused['reason'] : '' ) ) . '</p><div class="dvx-callout__actions"><button type="button" class="dvs-btn" data-ac-resume>' . esc_html__( 'Resume', 'davix-h2i' ) . '</button></div></div>';
         echo '<div class="dvx-stats" data-ac-stats>';
         foreach ( array( 'queued' => __( 'Waiting', 'davix-h2i' ), 'running' => __( 'Running', 'davix-h2i' ), 'done' => __( 'Done', 'davix-h2i' ), 'failed' => __( 'Failed', 'davix-h2i' ) ) as $key => $label ) {
             Ui::stat( $label, number_format_i18n( $counts[ $key ] + ( 'running' === $key ? $counts['waiting_remote'] : 0 ) ) );
@@ -86,7 +86,7 @@ final class ActivityModule extends Module {
                     continue;
                 }
                 $was = isset( $now[ $key ] ) ? trim( (string) $now[ $key ] ) : null;
-                echo '<div class="davix-h2i-field-group"><label class="davix-h2i-label">' . esc_html( str_replace( '_', ' ', $key ) ) . '</label>';
+                echo '<div class="davix-h2i-field-group">' . Ui::label_html( '', str_replace( '_', ' ', $key ), __( 'This is the text the AI suggests. Read it, change it if you like, and press Apply to save it. Untick "Use this" to keep what is there now.', 'davix-h2i' ) );
                 if ( null !== $was ) {
                     echo '<div class="dvx-rv-was"><span>' . esc_html__( 'Now', 'davix-h2i' ) . '</span>' . ( '' !== $was ? esc_html( $was ) : '<em>' . esc_html__( 'empty', 'davix-h2i' ) . '</em>' ) . '</div>';
                 }

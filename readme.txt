@@ -4,7 +4,7 @@ Tags: image optimization, media library, pdf, alt text, ai
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -19,11 +19,14 @@ Davix H2I for WordPress connects your site to your own Davix H2I account with yo
 * **WebP and AVIF delivery**: modern copies are kept next to your images and shown only to browsers that can use them. Originals never change.
 * **Notifications**: a warning when your plan is nearly used up, an email when background work stops, and signed webhooks for your own tools.
 * **Images**: optimize, convert, resize, crop, rotate, effects, watermark, remove a plain background, edit metadata, create responsive sizes. Chips let you combine steps.
-* **Automatic rules** for new uploads (optimize, resize, watermark, remove location data, alt text, compress PDFs), run in the background. Uploads never wait.
+* **Automatic rules** for new uploads (optimize, convert to WebP, resize, watermark, remove location data, alt text, compress PDFs), run in the background. Uploads never wait. Each rule can say where the file must come from (the Media Library, a post or page editor, a WooCommerce product, Elementor, Bricks and more), what the file must be like (size, shape, name, who uploaded it), and can stop the rules after it.
+* **Starter automations** and **recipes**: add a ready-made set of rules with one click, and save your own named pieces of work to run by hand or in rules.
+* **Test your rules**: choose a file and a place and see which rules would run and why the others would not.
+* **More tools**: SVG optimization, blur or hide parts of a picture, PDF clean-up, page numbers, document previews, an accessibility check and a few AI helpers.
 * **AI**: alt text, captions, tags, SEO text, safety checks, summaries, translation, grammar and image creation (the features your plan includes and that are ready).
 * **PDF and documents**: compress, thumbnails, merge, split, extract pages, watermark, password protection, convert.
 * **H2I Render**: HTML to image or PDF, social cards for new posts, charts.
-* **Create**: write text, create images, turn a page into an image or PDF, charts and QR codes.
+* **Generate**: write text, create images, turn a page into an image or PDF, charts and QR codes (the Generate button of the Media Library).
 * **Media Library sidebar**: every action that fits the files you pick, with all the options the service supports.
 * **History**: a list of everything you did through this plugin, with the original one click away.
 * **Background jobs**, bulk runs with a cost estimate, and a debug log.
@@ -42,6 +45,7 @@ What is sent, and when:
 * The file or text of an action, only when you run it, or when you switch on an automatic rule (for example an automatic rule for optimizing or AI on upload).
 * Your API key, in a request header, to identify your account.
 * Nothing is sent for browsing the plugin screens, except plan and usage questions (no files).
+* Files that visitors upload through forms are never sent unless you turn on "Process files uploaded by visitors" in Settings, Privacy & data. Suggested wording for your privacy policy is added to Settings, Privacy of WordPress.
 
 AI features are off for new uploads until you switch them on in AI > Settings.
 
@@ -72,7 +76,23 @@ When a new version is out, the Plugins page shows "There is a new version of Dav
 
 == Changelog ==
 
+= 2.3.0 =
+* New: automatic rules know where a file came from. The place is recorded when a file is added (Media Library, post or page editor, WooCommerce product, Elementor, Bricks, another builder, Customizer, a visitor or form, REST API, import, WP-CLI) and kept on the file; copies made by the plugin inherit it. A rule can be limited to some places and some kinds of content, and a rule can be marked "stop after this rule".
+* New: more conditions on a rule: largest size, width and height limits, shape, text in the name or not in it, and who uploaded it. A rule can have a name of its own.
+* New: Test your rules. Choose a file, a place and a role: see which rules would run, in order, and why each of the others would not. Nothing is queued or sent.
+* New: Starters (ready-made automations such as web-ready pictures, product photos, a watermark for Media Library pictures only, privacy and smaller PDFs) and Recipes (named pieces of work you run by hand from a new Recipes tab in the Media Library sidebar or from Library, Recipes, or use in rules so that changing the recipe changes every rule that uses it).
+* New: More tools in the Media Library sidebar and in the automatic rules: SVG optimize and trace, invisible watermark, blur parts of a picture or its background, hide text, change a colour, artistic filters, scan clean-up, social media sizes, print sizes, stickers, profile pictures, main colours, PDF clean-up, remove blank pages, straighten pages, page numbers and headers, cover page, delete pages by text, a long picture of a PDF, a PDF check, a preview picture and compression of Office files, an accessibility check, and AI object erase, style change and personal-data search.
+* New: the plugin tells you about other optimizers (Smush, ShortPixel, Imagify, EWWW and more) that work on the same uploads, and about cloud storage plugins that keep files away from the server.
+* New: files that visitors upload through forms are not processed unless you allow it (Settings, Privacy & data), and the plugin adds suggested wording to the WordPress privacy policy page.
+* New: AI agents can list and run recipes, add starter automations and test the rules, and the rule they add can use the new conditions.
+* Improved: when something goes wrong the plugin explains it the way the Davix H2I app does: what happened, why, what to do, and buttons (renew, upgrade, add a key, open the docs, contact support) with the technical details one click away. It shows in the Media Library sidebar, the editors, the connection test, Activity and History.
+* Improved: every setting has a ? mark with a plain explanation and an example inside its empty box, in the sidebar, the rules, the settings, the render, notify and library screens, and in the forms of rows.
+* Improved: the PHP SDK is the one the app publishes now (388 endpoints). The contract is read one endpoint at a time instead of all at once, which saves about 30 MB of memory on every request.
+* Improved: the setup wizard state, the Bulk abilities and the menu icon no longer cross module borders, so the architecture check passes.
+* Fixed: a rule that was saved with "Replace the original" showed an empty Result box in its editor.
+
 = 2.2.0 =
+
 * New: Widgets. A QR code, a chart, an AI image and a PDF button for the block editor, Elementor and Bricks (and the shortcodes [davix_qr], [davix_chart], [davix_ai_image], [davix_pdf]). A picture is made once, when you press Generate, and kept in your Media Library: visitors never cause a call. Change a setting and the widget says it is out of date until you press Regenerate; you choose whether to replace the earlier picture or keep it.
 * New: PDF button, two ways. Stored: you press Generate and the button always downloads that file. Live: the PDF is made when a visitor presses the button (signed, rate limited, and reused until the page changes, for 24 hours, or never).
 * New: Posts, Pages and Products lists get two bulk actions: write alt text for the images of the ticked items, and make those images smaller. They run in the background.

@@ -22,7 +22,7 @@
                             var tone = { done: 'success', failed: 'danger', cancelled: 'warning' }[j.status] || 'info';
                             var label = { queued: 'Waiting', running: 'Running', waiting_remote: 'In the cloud', done: 'Done', failed: 'Failed', cancelled: 'Cancelled' }[j.status] || j.status;
                             return '<tr><td>' + esc(j.title || (j.object_id ? '#' + j.object_id : '-')) + '</td><td>' + esc(j.operation) + '</td><td><span class="dvs-badge dvs-badge--' + tone + '">' + esc(label) + '</span>' +
-                                (j.error_message ? '<div class="dvx-muted">' + esc(j.error_message) + '</div>' : '') + '</td><td>' + esc(j.attempts) + '</td><td class="dvx-muted">' + esc(j.updated_at) + '</td><td>' +
+                                (j.error_message ? '<div class="dvx-muted">' + (window.DvxErrors ? window.DvxErrors.rowLine(j) : esc(j.error_message)) + '</div>' : '') + '</td><td>' + esc(j.attempts) + '</td><td class="dvx-muted">' + esc(j.updated_at) + '</td><td>' +
                                 (j.status === 'queued' || j.status === 'waiting_remote' ? '<button class="dvs-btn" data-cancel="' + j.id + '">Cancel</button>' : '') + '</td></tr>';
                         }).join('');
                     }

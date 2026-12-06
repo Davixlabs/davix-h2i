@@ -53,3 +53,25 @@ An operation with `'store' => 'custom'` and a `store_handler` callable( `$files`
 ## Add a module
 
 Create `src/Modules/<Name>/module.php` (manifest) and `<Name>Module.php` extending `DavixWP\Core\Module`; put its CSS in `assets/css/modules/<name>/` and JS in `assets/js/modules/<name>/` and register them with `$c->add_assets()`. Run `php bin/check-architecture.php`.
+
+## Add a tool to More tools
+
+Add one line to `src/Modules/Tools/catalog.php`: the contract id, `kind` (image, pdf, doc, ai), `store` (replace, copy, new, none), `label` and `description` in plain words, and optionally `auto => true` (it may run on every upload), `accepts`, `multiple`, `result`. Then add the two words to `strings.php` so they can be translated. The settings come from the contract. A tool whose endpoint is not in the SDK in use is simply not offered. The architecture check and the operation count in `run.php` read the catalog.
+
+## Errors, hints and examples in the interface
+
+- `bin/update-studio.js` copies the app's error files (card, help entries, styles) and the example table from the app into `assets/*/shared/`. Run it after the app changes; never edit those copies.
+- `assets/js/core/errors-ui.js` (`window.DvxErrors`) adds the plugin's own help entries and buttons and shows toasts and modals. A server error reaches it through `ErrorMapper::map()` (`WP_Error` data `h2i`). Put `data-dvx-explain="<error code>"` on any element to make it open the card.
+- Hints: `Ui::tip()` / `Ui::label_html()` print the ? mark; `Ui::row()` turns `help` into one. Chip settings are explained in `Modules/Images/ChipHelp.php` (the test fails when one is missing).
+- Examples: the contract's `placeholder`/`example`, `Options::default_of()`, then `assets/js/core/placeholders.js` fills every empty box left.
+
+## Hooks
+
+| Hook | What it does |
+|---|---|
+| `davix_h2i_upload_origin` (filter) | change the origin read for a new file: `( array $origin, int $attachment_id, array $request )` |
+| `davix_h2i_upload_sources` (filter) | add a place to the list a rule can choose from |
+| `davix_h2i_known_plugins` (filter) | add a plugin file to the list of optimizers and cloud storage plugins the notes look for: `'dir/plugin.php' => array( 'Name', 'optimizer|cdn|offload' )` |
+| `davix_h2i_starter_automations` (filter) | add or change a starter automation |
+| `davix_h2i_agent_actions` (filter) | add actions to the abilities of the plugin for AI agents |
+| `davix_h2i_setup_state` (filter) | the setup wizard says where it is and whether it is finished (the Help page asks; the Setup module answers) |

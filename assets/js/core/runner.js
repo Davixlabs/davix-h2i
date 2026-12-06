@@ -76,8 +76,13 @@
         }
         html += '<div class="dvx-result__body"><strong>' + esc(title) + '</strong><div>';
         if (failed) {
-            html += esc((err && err.message) || (outcome && outcome.message) || Dvx.i18n.failed);
-            if (outcome && outcome.error && outcome.error.hint) { html += '<br><span class="dvx-muted">' + esc(outcome.error.hint) + '</span>'; }
+            var shown = (outcome && outcome.error) || err;
+            if (window.DvxErrors && shown && window.DvxErrors.known(shown)) {
+                html += window.DvxErrors.html(shown, { plain: true });
+            } else {
+                html += esc((err && err.message) || (outcome && outcome.message) || Dvx.i18n.failed);
+                if (outcome && outcome.error && outcome.error.hint) { html += '<br><span class="dvx-muted">' + esc(outcome.error.hint) + '</span>'; }
+            }
         } else if (outcome.queued) {
             html += esc('Queued. It will run in the background.');
         } else {

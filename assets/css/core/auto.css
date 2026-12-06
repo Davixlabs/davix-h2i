@@ -38,3 +38,23 @@ body.dvx-auto-dragging, body.dvx-auto-dragging * { cursor: grabbing !important; 
 [data-auto-editor] .dvx-auto-row { flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 12px; }
 [data-auto-editor] .dvx-auto-row > .davix-h2i-label { flex: 1 1 auto; min-width: 0; margin: 0; }
 [data-auto-editor] .dvx-auto-row > .dvs-switch { flex: none; }
+
+/* where a file comes from, and what it must be like: the extra parts of the rule's side panel */
+[data-auto-editor] .dvx-auto-grid, .dvx-auto-test .dvx-auto-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+@media (max-width: 600px) { [data-auto-editor] .dvx-auto-grid, .dvx-auto-test .dvx-auto-grid { grid-template-columns: minmax(0, 1fr); } }
+[data-auto-editor] .davix-h2i-checkbox-list { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.dvx-auto-recipenote { margin: 10px 0; font-size: 12.5px; color: var(--dvs-text-secondary); }
+/* the test box above the table */
+.dvx-auto-test { margin: 0 0 18px; border: 1px solid var(--dvs-border, rgba(255, 255, 255, 0.12)); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
+.dvx-auto-test > summary { cursor: pointer; padding: 12px 16px; font-weight: 700; color: var(--dvs-text-primary, #fff); list-style: none; display: flex; align-items: center; gap: 8px; }
+.dvx-auto-test > summary::-webkit-details-marker { display: none; }
+.dvx-auto-test > summary::before { content: ''; width: 8px; height: 8px; border-right: 2px solid var(--dvs-blue, #ff64b4); border-bottom: 2px solid var(--dvs-blue, #ff64b4); transform: rotate(-45deg); transition: transform .15s; }
+.dvx-auto-test[open] > summary::before { transform: rotate(45deg); }
+.dvx-auto-test__body { padding: 0 16px 16px; }
+.dvx-auto-test__search { margin-bottom: 8px; }
+.dvx-auto-test__out { margin-top: 14px; }
+.dvx-auto-test__file, .dvx-auto-test__sum { margin: 0 0 10px; font-size: 13px; line-height: 1.5; }
+.dvx-auto-test__sum { font-weight: 700; }
+/* in a grid, a label sits over its box (the theme puts them side by side elsewhere) */
+.dvx-auto-grid .davix-h2i-field-group { display: flex; flex-direction: column; align-items: stretch; gap: 6px; }
+.dvx-auto-grid .davix-h2i-field-group > .davix-h2i-label { margin: 0; }

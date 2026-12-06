@@ -98,12 +98,12 @@ final class AutoText {
         $p = array_merge( array( 'field' => self::default_field( $task ), 'instructions' => '', 'language' => '' ), is_array( $params ) ? $params : array() );
         echo '<div data-auto-plain>';
         Ui::table_open();
-        Ui::row( array( 'name' => 'field', 'type' => 'select', 'label' => __( 'Which text', 'davix-h2i' ), 'options' => self::fields(), 'value' => $p['field'], 'attrs' => 'data-vp="field"' ) );
+        Ui::row( array( 'name' => 'field', 'type' => 'select', 'label' => __( 'Which text', 'davix-h2i' ), 'help' => __( 'The part of the post the rule works on: its title, excerpt, body or the texts for search engines.', 'davix-h2i' ), 'options' => self::fields(), 'value' => $p['field'], 'attrs' => 'data-vp="field"' ) );
         if ( 'translate' === $task ) {
-            Ui::row( array( 'name' => 'language', 'type' => 'text', 'label' => __( 'Translate into', 'davix-h2i' ), 'value' => $p['language'], 'attrs' => 'data-vp="language" placeholder="French"' ) );
+            Ui::row( array( 'name' => 'language', 'type' => 'text', 'label' => __( 'Translate into', 'davix-h2i' ), 'help' => __( 'The language to translate into, written as a name or a code: French, German, es, ar.', 'davix-h2i' ), 'value' => $p['language'], 'attrs' => 'data-vp="language" placeholder="French"' ) );
         }
         if ( in_array( $task, array( 'write', 'rewrite', 'shorter', 'longer', 'summarize' ), true ) ) {
-            Ui::row( array( 'name' => 'instructions', 'type' => 'text', 'label' => __( 'What it should be like (optional)', 'davix-h2i' ), 'value' => $p['instructions'], 'attrs' => 'data-vp="instructions" maxlength="300"' ) );
+            Ui::row( array( 'name' => 'instructions', 'type' => 'text', 'label' => __( 'What it should be like (optional)', 'davix-h2i' ), 'placeholder' => __( 'Friendly, no more than two sentences', 'davix-h2i' ), 'help' => __( 'Tell the AI in plain words how the text should sound or what to include, as you would tell a person. Leave it empty for the usual style.', 'davix-h2i' ), 'value' => $p['instructions'], 'attrs' => 'data-vp="instructions" maxlength="300"' ) );
         }
         Ui::table_close();
         echo '<p class="description">' . esc_html( in_array( $task, array( 'write', 'summarize' ), true ) ? __( 'Only a text that is empty is filled. Nothing a person wrote is replaced.', 'davix-h2i' ) : __( 'The text is changed in place. The old text is kept in History, and you can put it back from there. A text that was already done is not done again.', 'davix-h2i' ) ) . '</p></div>';

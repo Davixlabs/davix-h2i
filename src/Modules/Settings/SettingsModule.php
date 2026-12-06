@@ -53,13 +53,18 @@ final class SettingsModule extends Module {
         Ui::card_open( __( 'What is sent', 'davix-h2i' ), __( 'Files are sent to your Davix H2I service only when an action runs on them. AI features are off on upload until you turn them on in AI settings.', 'davix-h2i' ) );
         echo '<p class="description">' . esc_html__( 'Your API key is stored encrypted and is never shown or logged.', 'davix-h2i' ) . '</p>';
         Ui::card_close();
+        Ui::card_open( __( 'Files from visitors', 'davix-h2i' ), __( 'Pictures and files that visitors send through forms or front-end uploaders.', 'davix-h2i' ) );
+        Ui::rows( array(
+            array( 'name' => 'runtime.visitor_uploads', 'type' => 'switch', 'label' => __( 'Process files uploaded by visitors', 'davix-h2i' ), 'help' => __( 'Off (recommended): automatic rules never work on a file that a visitor sent, so nothing a stranger uploads is sent to Davix H2I or counted against your plan. Turn it on only if your privacy policy says that files from visitors may be processed by Davix H2I. Suggested policy wording is in Settings > Privacy of WordPress.', 'davix-h2i' ) ),
+        ) );
+        Ui::card_close();
         Ui::card_open( __( 'History', 'davix-h2i' ) );
         Ui::rows( array(
-            array( 'name' => 'runtime.history_enabled', 'type' => 'switch', 'label' => __( 'Keep a history of actions', 'davix-h2i' ) ),
+            array( 'name' => 'runtime.history_enabled', 'type' => 'switch', 'label' => __( 'Keep a history of actions', 'davix-h2i' ), 'help' => __( 'History is the list of everything you did through this plugin, with the original one click away. Turn it off and nothing new is written to it.', 'davix-h2i' ) ),
             array( 'name' => 'runtime.history_retention', 'type' => 'number', 'min' => 0, 'max' => 3650, 'label' => __( 'Keep history for (days)', 'davix-h2i' ), 'help' => __( '0 keeps it until you clear it.', 'davix-h2i' ) ),
-            array( 'name' => 'runtime.jobs_retention', 'type' => 'number', 'min' => 1, 'max' => 365, 'label' => __( 'Keep finished jobs for (days)', 'davix-h2i' ) ),
+            array( 'name' => 'runtime.jobs_retention', 'type' => 'number', 'min' => 1, 'max' => 365, 'label' => __( 'Keep finished jobs for (days)', 'davix-h2i' ), 'help' => __( 'Finished background jobs are cleared from the Activity list after this many days. Jobs that are still waiting or failed are kept.', 'davix-h2i' ) ),
             array( 'name' => 'runtime.keep_originals', 'type' => 'number', 'min' => 1, 'max' => 999, 'label' => __( 'Keep the original of a changed file for', 'davix-h2i' ), 'help' => __( 'After Davix H2I changes a file or its text, the original stays for this long and History can put it back. After that it is deleted.', 'davix-h2i' ) ),
-            array( 'name' => 'runtime.keep_originals_unit', 'type' => 'select', 'label' => __( 'Unit of that time', 'davix-h2i' ), 'options' => array( 'minutes' => __( 'Minutes', 'davix-h2i' ), 'hours' => __( 'Hours', 'davix-h2i' ) ) ),
+            array( 'name' => 'runtime.keep_originals_unit', 'type' => 'select', 'label' => __( 'Unit of that time', 'davix-h2i' ), 'help' => __( 'Whether the number above counts minutes or hours.', 'davix-h2i' ), 'options' => array( 'minutes' => __( 'Minutes', 'davix-h2i' ), 'hours' => __( 'Hours', 'davix-h2i' ) ) ),
         ) );
         Ui::card_close();
         Ui::card_open( __( 'Access', 'davix-h2i' ) );
@@ -74,7 +79,7 @@ final class SettingsModule extends Module {
         Ui::card_close();
         Ui::card_open( __( 'Plan badges and cleanup', 'davix-h2i' ) );
         Ui::rows( array(
-            array( 'name' => 'runtime.upgrade_badges', 'type' => 'switch', 'label' => __( 'Show "Upgrade" on features outside my plan', 'davix-h2i' ) ),
+            array( 'name' => 'runtime.upgrade_badges', 'type' => 'switch', 'label' => __( 'Show "Upgrade" on features outside my plan', 'davix-h2i' ), 'help' => __( 'Actions your plan does not include are shown with an Upgrade badge. Turn it off to show them without one.', 'davix-h2i' ) ),
             array( 'name' => 'runtime.uninstall_cleanup', 'type' => 'switch', 'label' => __( 'Remove all plugin data when the plugin is deleted', 'davix-h2i' ), 'help' => __( 'Settings, history, jobs and backups. Your media files are never deleted.', 'davix-h2i' ) ),
         ) );
         Ui::card_close();
@@ -91,6 +96,7 @@ final class SettingsModule extends Module {
             'render'  => array( __( 'H2I Render', 'davix-h2i' ), __( 'Your template, social card and defaults.', 'davix-h2i' ) ),
             'auto'    => array( __( 'Automatic rules', 'davix-h2i' ), __( 'What runs by itself when a new file is uploaded.', 'davix-h2i' ) ),
             'runtime' => array( __( 'Performance & privacy', 'davix-h2i' ), __( 'Timeouts, queue, history and who can use the plugin.', 'davix-h2i' ) ),
+            'recipes' => array( __( 'Recipes', 'davix-h2i' ), __( 'Your saved recipes (a named piece of work you can run by hand or in a rule).', 'davix-h2i' ) ),
         );
         $out = array();
         foreach ( Options::sections() as $section ) {

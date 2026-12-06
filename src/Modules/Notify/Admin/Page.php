@@ -29,13 +29,13 @@ final class Page {
         Ui::rows(
             array(
                 array( 'name' => 'notify.webhook.url', 'type' => 'text', 'label' => __( 'Address', 'davix-h2i' ), 'placeholder' => 'https://example.com/hooks/davix', 'help' => __( 'Leave empty to switch it off. Addresses on private networks are refused.', 'davix-h2i' ) ),
-                array( 'name' => 'notify.webhook.events', 'type' => 'checkboxes', 'label' => __( 'Tell it about', 'davix-h2i' ), 'options' => array(
+                array( 'name' => 'notify.webhook.events', 'type' => 'checkboxes', 'label' => __( 'Tell it about', 'davix-h2i' ), 'help' => __( 'Choose the events your tool wants to hear about. A signed message is sent to the address above when one of them happens.', 'davix-h2i' ), 'options' => array(
                     'usage'      => __( 'Plan nearly used up', 'davix-h2i' ),
                     'paused'     => __( 'Background work paused', 'davix-h2i' ),
                     'bulk_done'  => __( 'A bulk run finished', 'davix-h2i' ),
                     'job_failed' => __( 'A job failed (at most once a minute)', 'davix-h2i' ),
                 ) ),
-                array( 'name' => 'notify.webhook.secret', 'type' => 'text', 'readonly' => true, 'label' => __( 'Signing secret', 'davix-h2i' ), 'help' => __( 'Your tool checks the X-Davix-Signature header: "sha256=" and the HMAC-SHA256 of the body made with this secret.', 'davix-h2i' ), 'attrs' => 'data-nt-secret' ),
+                array( 'name' => 'notify.webhook.secret', 'type' => 'text', 'readonly' => true, 'label' => __( 'Signing secret', 'davix-h2i' ), 'placeholder' => __( 'Made for you when you save an address', 'davix-h2i' ), 'help' => __( 'Your tool checks the X-Davix-Signature header: "sha256=" and the HMAC-SHA256 of the body made with this secret.', 'davix-h2i' ), 'attrs' => 'data-nt-secret' ),
             )
         );
         echo '<div class="dvx-toolbar"><button type="button" class="dvs-btn" data-nt-rotate>' . esc_html__( 'Make a new secret', 'davix-h2i' ) . '</button></div>';
