@@ -139,8 +139,21 @@ final class Definition {
         return $out;
     }
 
-    /** Does a mime type fit what the operation accepts? */
-    public static function accepts( array $def, $mime ) {
+    /** Does a file fit what the operation accepts? The broad kind first (image, PDF ...), then the exact format when the file name is known (HEIC, SVG ...). */
+    public static function accepts( array $def, $mime, $filename = '' ) {
+        if ( 'none' === $def['input'] || 'text' === $def['input'] ) {
+            return false;
+        }
+        foreach ( $def['accepts'] as $prefix ) {
+            if ( '' !== $prefix && 0 === strpos( (string) $mime, $prefix ) ) {
+                return FormatFit::refine( $def, $mime, $filename );
+            }
+        }
+        return false;
+    }
+
+    /** Does the broad kind fit, whatever the exact format? (What "Show all" in the sidebar lists.) */
+    public static function accepts_kind( array $def, $mime ) {
         if ( 'none' === $def['input'] || 'text' === $def['input'] ) {
             return false;
         }

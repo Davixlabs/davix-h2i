@@ -10,7 +10,7 @@
     var oneTab = false;
     var runLabel = 'Run'; // what the main button says: an action with steps (the metadata) says Read first
     var backTo = null; // where the Back button leads: { label, run } of the sidebar that opened this one
-    var ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
+    var lastOpts = null, showAll = false, ids = [], infos = [], activeTab = null, actionOp = '', extraSel = {}, creating = false, reviewing = null, retried = false, flowCtl = null, postMode = null;   // postMode: opened for a post (the Davix H2I button of the editor), not for files
     var flows = {};        // flow id -> { mount(box, ctx) -> controller { collect(), summary() } }: an action with its own screen instead of a form   // creating: opened with no file, to make something new
 
     function mimeOk(mimes) {
@@ -18,10 +18,37 @@
         return infos.length > 0 && infos.every(function (i) { return mimes.some(function (m) { return i.mime.indexOf(m) === 0; }); });
     }
 
+    /** The actions every chosen file can use. "Show all" adds the ones that suit the kind of file but not its exact format (a HEIC photo, an SVG ...). */
+    function fitOf(i) { return showAll ? i.ops.concat(i.near || []) : i.ops; }
     function opsForAll() {
         if (!infos.length) { return []; }
-        var first = infos[0].ops;
-        return first.filter(function (op) { return infos.every(function (i) { return i.ops.indexOf(op) > -1; }); });
+        var first = fitOf(infos[0]);
+        return first.filter(function (op) { return infos.every(function (i) { return fitOf(i).indexOf(op) > -1; }); });
+    }
+    /** Actions hidden only because of the exact format of one of the chosen files: { count, formats: ['HEIC'] }. */
+    function hiddenByFormat() {
+        if (!infos.length || creating || postMode) { return { count: 0, formats: [] }; }
+        var kindFit = infos[0].ops.concat(infos[0].near || []).filter(function (op) { return infos.every(function (i) { return i.ops.indexOf(op) > -1 || (i.near || []).indexOf(op) > -1; }); });
+        var shown = infos[0].ops.filter(function (op) { return infos.every(function (i) { return i.ops.indexOf(op) > -1; }); });
+        var hidden = kindFit.filter(function (op) { return shown.indexOf(op) < 0 && allowed(op); });
+        var formats = [];
+        infos.forEach(function (i) { if ((i.near || []).length && i.format && formats.indexOf(i.format) < 0) { formats.push(i.format); } });
+        return { count: hidden.length, formats: formats };
+    }
+    /** The line under the tabs that says some actions are hidden, with the switch that shows them. */
+    function renderFitNote() {
+        var note = Dvx.qs('[data-dvx-fit-note]', drawer);
+        if (!note) { return; }
+        var h = hiddenByFormat();
+        // a plain JPEG, PNG, WebP or PDF that only misses one odd action is not worth a line: say it when many are hidden or the format is an unusual one
+        var plain = h.formats.every(function (f) { return ['JPEG', 'PNG', 'WebP', 'PDF'].indexOf(f) > -1; });
+        if ((!h.count || (h.count < 3 && plain)) && !showAll) { note.hidden = true; note.innerHTML = ''; return; }
+        var what = h.formats.length ? h.formats.join(', ') + (h.formats.length > 1 ? ' files are' : ' files are') : 'This kind of file is';
+        note.hidden = false;
+        note.innerHTML = '<span class="dvx-fit-text">' + (showAll
+            ? 'Showing every action for these files. One that cannot read the format will tell you what to do.'
+            : esc(h.count + (h.count === 1 ? ' action is' : ' actions are') + ' hidden because ' + what + ' not supported by ' + (h.count === 1 ? 'it' : 'them') + '. Convert the file to JPEG or PNG to use more actions.')) + '</span>' +
+            '<button type="button" class="dvx-fit-toggle" data-dvx-fit-toggle>' + (showAll ? 'Hide the ones that do not fit' : 'Show all') + '</button>';
     }
 
     /** How many things the open action runs for: the chosen files, the ticked posts, or one (making something new). */
@@ -52,7 +79,7 @@
         var fits = opsForAll();
         Dvx.qsa('template[data-dvx-drawer-template]', drawer).forEach(function (t) {
             var mimes = (t.getAttribute('data-mimes') || '').split(',').filter(Boolean);
-            var tab = { id: t.getAttribute('data-dvx-drawer-template'), label: t.getAttribute('data-label'), tpl: t };
+            var tab = { id: t.getAttribute('data-dvx-drawer-template'), label: t.getAttribute('data-label'), tpl: t, nofile: t.getAttribute('data-nofile') === '1' };
             var context = t.getAttribute('data-context') || 'file';
             if (postMode || context === 'post') {
                 // the sidebar of a post: only the tabs made for a post
@@ -90,7 +117,7 @@
                 var any = t.getAttribute('data-any') === '1';
                 var list = (t.getAttribute('data-ops') || '').split(',').filter(Boolean).filter(function (op) { return (any || fits.indexOf(op) > -1) && allowed(op) && countOk(op, ids.length); });
                 if (!list.length || !mimeOk(mimes)) { return; }
-                tab.ops = list; tab.tpl = null;
+                tab.ops = list; tab.tpl = null; tab.nofile = t.getAttribute('data-nofile') === '1';
             } else {
                 // a tab of its own: it needs the right kind of file, and (when it names actions) at least one the plan allows; some are for one file only
                 var needs = (t.getAttribute('data-ops') || '').split(',').filter(Boolean);
@@ -373,9 +400,22 @@
         showTabs(tabs);
     }
 
-    function showTabs(tabs) {
-        tabsBox.innerHTML = tabs.map(function (t) { return '<button type="button" role="tab" class="nav-tab dvs-drawer-tab davix-h2i-tab-btn" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>'; }).join('');
+    var nofileOpen = false;
+    function showTabs(tabs, keep) {
+        // the tabs that do not use the chosen file (Render: your own HTML) sit behind one switch, so they never crowd the ones that do
+        var withFile = tabs.filter(function (t) { return !t.nofile; });
+        var without = tabs.filter(function (t) { return t.nofile; });
+        if (!withFile.length) { without.forEach(function (t) { t.nofile = false; }); withFile = tabs; without = []; }
+        var btn = function (t) { return '<button type="button" role="tab" class="nav-tab dvs-drawer-tab davix-h2i-tab-btn' + (t.nofile ? ' is-nofile' : '') + '" data-tab="' + esc(t.id) + '">' + esc(t.label) + '</button>'; };
+        var render = function () {
+            tabsBox.innerHTML = withFile.map(btn).join('') + (without.length ? '<button type="button" class="dvx-nofile-switch' + (nofileOpen ? ' is-open' : '') + '" data-dvx-nofile aria-expanded="' + (nofileOpen ? 'true' : 'false') + '" title="Actions that do not use your file: you write the content yourself">No file needed ' + (nofileOpen ? '▴' : '▾') + '</button>' + (nofileOpen ? without.map(btn).join('') : '') : '');
+            if (activeTab) { Dvx.qsa('.dvs-drawer-tab', tabsBox).forEach(function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === activeTab.id); b.setAttribute('aria-selected', b.getAttribute('data-tab') === activeTab.id ? 'true' : 'false'); }); }
+        };
+        var active = keep && tabs.filter(function (t) { return t.id === keep; })[0];
+        if (active && active.nofile) { nofileOpen = true; }
+        render();
         tabsBox.onclick = function (e) {
+            if (e.target.closest('[data-dvx-nofile]')) { nofileOpen = !nofileOpen; render(); return; }
             var b = e.target.closest('[data-tab]');
             if (!b) { return; }
             var t = tabs.filter(function (x) { return x.id === b.getAttribute('data-tab'); })[0];
@@ -387,12 +427,15 @@
         tabsBox.classList.toggle('is-label', oneTab && !!postMode);
         tabsBox.hidden = oneTab && !postMode;
         if (oneTab && postMode) { tabsBox.innerHTML = '<h3 class="dvx-one-label">' + esc(tabs[0].label) + '</h3>'; }
-        selectTab(tabs[0]);
+        selectTab(active || withFile[0] || tabs[0]);
+        if (without.length && active && active.nofile) { render(); }
+        renderFitNote();
     }
 
     function open(list, opts) {
         ids = list.map(Number).filter(Boolean);
         if (!ids.length) { return; }
+        showAll = false; nofileOpen = false; lastOpts = opts;
         if (reviewing) { reviewing.discard(); leaveReview(false); }
         setBack(opts && opts.back);
         creating = false;
@@ -552,6 +595,14 @@
         backdrop = document.getElementById('dvx-drawer-backdrop');
         if (!drawer || !backdrop) { return; }
         tabsBox = Dvx.qs('[data-dvx-drawer-tabs]', drawer);
+        drawer.addEventListener('click', function (e) {
+            if (!e.target.closest('[data-dvx-fit-toggle]')) { return; }
+            showAll = !showAll;
+            var keep = activeTab && activeTab.id;
+            var tabs = buildTabs();
+            ((lastOpts && lastOpts.extraTabs) || []).forEach(function (t) { tabs.push({ id: t.id, label: t.label, norun: true, mount: t.mount }); });
+            if (tabs.length) { showTabs(tabs, keep); }
+        });
         panel = Dvx.qs('[data-dvx-drawer-panel]', drawer);
         new MutationObserver(function () { syncCopyName(); }).observe(panel, { childList: true, subtree: true }); // the forms arrive a moment after a tab opens
         results = Dvx.qs('[data-dvx-drawer-results]', drawer);
@@ -653,6 +704,10 @@
             var info = op && window.DvxGate ? window.DvxGate.info(op) : null;
             costEl.textContent = info ? 'Cost: ' + Dvx.units(info.cost * Math.max(1, ids.length)) : '';
         },
-        syncCopyName: syncCopyName
+        syncCopyName: syncCopyName,
+        /** What a report needs to know: the open action and the kind and size of the chosen files (never their names). */
+        reportContext: function () {
+            return { op: actionOp || '', files: infos.map(function (i) { var m = /\.([A-Za-z0-9]{1,8})$/.exec(i.filename || ''); return { ext: m ? m[1].toLowerCase() : '', type: i.mime, size: i.size }; }) };
+        }
     };
 })();

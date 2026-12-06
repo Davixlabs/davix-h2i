@@ -23,11 +23,12 @@ final class AccountArea
 {
     const STUDIO = 'studio';
     const DASHBOARD = 'dashboard';
+    const PLUGIN = 'plugin';
 
     /** @return array<int,string|int> */
     public static function values()
     {
-        return ['studio', 'dashboard'];
+        return ['studio', 'dashboard', 'plugin'];
     }
 }
 

@@ -319,7 +319,9 @@ final class CoreRoutes {
                 'mime'     => $info['mime'],
                 'size'     => $info['size'],
                 'thumb'    => $thumb ? $thumb : '',
+                'format'   => \DavixWP\Operations\FormatFit::label( $info['mime'], $info['filename'] ),
                 'ops'      => Selector::operations_for( $id, $defs ),
+                'near'     => Selector::near_operations_for( $id, $defs ),
             );
         }
         return array( 'items' => $out );

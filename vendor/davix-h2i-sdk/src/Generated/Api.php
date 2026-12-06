@@ -11594,8 +11594,9 @@ final class ApiReports
      *
      * @param-field message (required) string
      * @param-field tool string
-     * @param-field area string one of studio|dashboard
+     * @param-field area string one of studio|dashboard|plugin
      * @param-field where object
+     * @param-field env object
      * @param-field kind string one of manual|error
      * @param-field request_id string
      * @param-field error object

@@ -65,6 +65,14 @@ Add one line to `src/Modules/Tools/catalog.php`: the contract id, `kind` (image,
 - Hints: `Ui::tip()` / `Ui::label_html()` print the ? mark; `Ui::row()` turns `help` into one. Chip settings are explained in `Modules/Images/ChipHelp.php` (the test fails when one is missing).
 - Examples: the contract's `placeholder`/`example`, `Options::default_of()`, then `assets/js/core/placeholders.js` fills every empty box left.
 
+## Exact formats, and the probe
+
+`Operations\FormatFit` decides whether an action reads a file's exact format: `src/Operations/formats.php` (what the service answered), then the contract's own list for the action's file field, then the broad kind (`accepts`). `bin/probe-formats.php` builds the table: put sample files in `/tmp/fmt`, run it with `wp eval-file` on a site with a key, and turn `probe.json` into `formats.php` (an action with no usable answer, or one that accepts everything, is left out). `Selector::operations_for()` is what the sidebar shows; `near_operations_for()` is what Show all adds.
+
+## Report a problem
+
+`Modules/Report` sends `POST /v1/reports` through the SDK with `area: plugin` and an `env` block (plugin, WordPress, PHP, builder and optimizer names). `assets/js/core/report.js` builds the box and the place (`DvxDrawer.reportContext()` gives the action and the files' kind and size). Never add a file name, a URL or a typed text.
+
 ## Hooks
 
 | Hook | What it does |

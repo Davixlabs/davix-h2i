@@ -51,7 +51,22 @@ final class Selector {
         }
         $out = array();
         foreach ( $definitions as $def ) {
-            if ( Definition::accepts( $def, $info['mime'] ) ) {
+            if ( Definition::accepts( $def, $info['mime'], $info['filename'] ) ) {
+                $out[] = $def['id'];
+            }
+        }
+        return $out;
+    }
+
+    /** Actions that suit the kind of file (image, PDF ...) but not its exact format: what the sidebar hides, and "Show all" brings back. */
+    public static function near_operations_for( $attachment_id, array $definitions ) {
+        $info = self::info( $attachment_id );
+        if ( ! $info ) {
+            return array();
+        }
+        $out = array();
+        foreach ( $definitions as $def ) {
+            if ( Definition::accepts_kind( $def, $info['mime'] ) && ! Definition::accepts( $def, $info['mime'], $info['filename'] ) ) {
                 $out[] = $def['id'];
             }
         }

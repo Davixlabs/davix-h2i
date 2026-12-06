@@ -76,3 +76,26 @@ a.h2ie-btn, a.h2ie-btn:visited { color: var(--text); }
 .davix-h2i-toast.h2ie-toast .h2ie-toast-more { display: inline-block; margin-top: 4px; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, .12); text-decoration: none; font-weight: 700; }
 .davix-h2i-toast.h2ie-toast .h2ie-toast-more:hover { background: rgba(255, 255, 255, .2); }
 @media (prefers-reduced-motion: reduce) { .dvx-error-modal__box { animation: none; } .h2ie-btn { transition: none; } }
+
+/* ---- Report a problem: the flag button and its box ---- */
+.dvx-report-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border-radius: 50%; border: 1px solid var(--dvs-border, rgba(255, 255, 255, .16)); background: transparent; color: var(--dvs-text-secondary, #b7bcc8); cursor: pointer; }
+.dvx-report-btn:hover, .dvx-report-btn:focus-visible { color: var(--dvs-text-primary, #fff); background: rgba(255, 255, 255, .1); }
+.dvx-report-btn--drawer { margin-inline-start: auto; margin-inline-end: 8px; width: 30px; height: 30px; flex: none; }
+.dvx-rp-lead { margin: 0 0 10px; }
+.dvx-rp-err { margin: 0 0 10px; font-size: 12px; color: var(--dvs-text-secondary, #b7bcc8); }
+.dvx-rp-text { width: 100%; box-sizing: border-box; min-height: 110px; resize: vertical; margin-top: 6px; }
+.dvx-rp-count { text-align: right; font-size: 11px; color: var(--dvs-text-secondary, #b7bcc8); }
+.dvx-rp-bot { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.dvx-rp-what { margin-top: 8px; font-size: 12px; color: var(--dvs-text-secondary, #b7bcc8); }
+.dvx-rp-what ul { margin: 6px 0 0 18px; list-style: disc; }
+.dvx-rp-msg { min-height: 18px; margin-top: 8px; font-size: 13px; }
+.dvx-rp-msg.is-error { color: var(--dvs-danger, #f87171); }
+.dvx-rp-msg.is-ok { color: var(--dvs-success, #4ade80); font-weight: 600; }
+.dvx-rp-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.dvx-report-modal .dvx-error-modal__body { color: var(--dvs-text-primary, #fff); }
+.dvx-report-modal .davix-h2i-label { display: block; color: var(--dvs-text-primary, #fff); font-weight: 600; }
+.dvx-report-modal .dvx-rp-text { background: var(--dvs-surface-2, #1a1d24); color: var(--dvs-text-primary, #fff); border: 1px solid var(--dvs-border, rgba(255, 255, 255, .2)); border-radius: 8px; padding: 10px 12px; font: inherit; }
+.dvx-report-modal .dvx-rp-text:focus { outline: 2px solid var(--dvs-blue, #ff64b4); outline-offset: 1px; }
+.dvx-report-modal .dvs-btn { min-height: 36px; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--dvs-border, rgba(255, 255, 255, .2)); background: var(--dvs-surface-2, #1a1d24); color: var(--dvs-text-primary, #fff); font: inherit; font-weight: 600; cursor: pointer; }
+.dvx-report-modal .dvs-btn--primary { background: var(--dvs-blue, #ff64b4); border-color: var(--dvs-blue, #ff64b4); color: #fff; }
+.dvx-report-modal .dvs-btn:disabled { opacity: .6; cursor: default; }

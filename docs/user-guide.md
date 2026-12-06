@@ -103,6 +103,14 @@ The plugin explains a problem the way the Davix H2I app does. A notice says what
 
 Every setting has a **?** mark beside its label: it says what the setting does and what to type. Every empty box shows a grey example (never sent unless you type it). Leave a box empty to use the default.
 
+## Report a problem
+
+The small flag button in the header (and in the sidebar) opens a box: write a few words about what went wrong and press **Send report**. The team gets the screen, tab and action you were on, the kind and size of the chosen files (never the files or their names) and the versions of the plugin, WordPress and PHP. A report is also offered on errors that are ours to fix.
+
+## Only the actions that fit your file
+
+In the sidebar, the actions shown are the ones that can read the exact format of the file you chose. If some are hidden (for example a HEIC photo), a line says so, with **Show all**. **No file needed** holds the actions that do not use your file (Render): there, one click inserts your picture into the HTML.
+
 ## Moving around
 
 Tabs and sub-tabs open instantly, without reloading the page, and the browser's back and forward buttons work. On a phone the tabs are a bar you scroll sideways: the tab you are on is kept in the middle. On a tablet the sidebar is a narrow rail that the menu button opens; on a computer the menu button folds and unfolds the sidebar, and it remembers your choice.

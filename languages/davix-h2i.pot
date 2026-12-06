@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Davix H2I 2.3.0\n"
+"Project-Id-Version: Davix H2I 2.4.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/davix-h2i\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-06T18:10:54+00:00\n"
+"POT-Creation-Date: 2026-12-06T22:17:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: davix-h2i\n"
@@ -1371,7 +1371,7 @@ msgstr ""
 
 #: includes/shared/usage/class-davix-usage-ui.php:516
 #: src/Admin/Components/AutoPanel.php:90
-#: src/Admin/Drawer.php:123
+#: src/Admin/Drawer.php:124
 #: src/Modules/History/HistoryModule.php:97
 #: src/Modules/Library/LibraryModule.php:244
 msgid "Close"
@@ -1974,9 +1974,9 @@ msgstr ""
 #: src/Operations/Executor.php:170
 #: src/Operations/Executor.php:173
 #: src/Operations/Executor.php:179
-#: src/Operations/Executor.php:196
-#: src/Operations/Executor.php:417
-#: src/Operations/Executor.php:449
+#: src/Operations/Executor.php:207
+#: src/Operations/Executor.php:428
+#: src/Operations/Executor.php:460
 msgid "Done."
 msgstr ""
 
@@ -2610,7 +2610,7 @@ msgstr ""
 msgid "H2I"
 msgstr ""
 
-#: src/Admin/Drawer.php:141
+#: src/Admin/Drawer.php:143
 #: src/Modules/Recipes/RecipesModule.php:54
 msgid "Run"
 msgstr ""
@@ -4543,7 +4543,7 @@ msgstr ""
 #: src/Modules/History/Rest/Routes.php:229
 #: src/Modules/Integrations/Posts/AutoText.php:211
 #: src/Modules/Integrations/Rest/Routes.php:115
-#: src/Operations/Executor.php:299
+#: src/Operations/Executor.php:310
 msgid "Saved."
 msgstr ""
 
@@ -6176,50 +6176,74 @@ msgstr ""
 msgid "The chosen media title"
 msgstr ""
 
+#: src/Modules/Render/Tokens.php:50
+msgid "The chosen image width in pixels"
+msgstr ""
+
+#: src/Modules/Render/Tokens.php:51
+msgid "The chosen image height in pixels"
+msgstr ""
+
 #. translators: %d: the number of the gallery image
-#: src/Modules/Render/Tokens.php:53
-#: src/Modules/Render/Tokens.php:63
+#: src/Modules/Render/Tokens.php:55
+#: src/Modules/Render/Tokens.php:65
 msgid "WooCommerce product"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:54
+#: src/Modules/Render/Tokens.php:56
 msgid "The product name"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:55
+#: src/Modules/Render/Tokens.php:57
 msgid "The price"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:56
+#: src/Modules/Render/Tokens.php:58
 msgid "The SKU"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:57
+#: src/Modules/Render/Tokens.php:59
 msgid "The short description"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:58
+#: src/Modules/Render/Tokens.php:60
 msgid "The product image address"
 msgstr ""
 
 #. translators: %d: the number of the gallery image
-#: src/Modules/Render/Tokens.php:63
+#: src/Modules/Render/Tokens.php:65
 #, php-format
 msgid "The address of gallery image %d"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:97
+#: src/Modules/Render/Tokens.php:99
 msgid "Main image"
 msgstr ""
 
 #. translators: %d: the number of the gallery image
-#: src/Modules/Render/Tokens.php:101
+#: src/Modules/Render/Tokens.php:103
 #, php-format
 msgid "Gallery image %d"
 msgstr ""
 
-#: src/Modules/Render/Tokens.php:104
+#: src/Modules/Render/Tokens.php:106
 msgid "Featured image"
+msgstr ""
+
+#: src/Modules/Report/ReportModule.php:42
+msgid "Report a problem"
+msgstr ""
+
+#: src/Modules/Report/ReportModule.php:145
+msgid "Please write a few words about what went wrong."
+msgstr ""
+
+#: src/Modules/Report/ReportModule.php:152
+msgid "You already reported this. Thank you, we have it."
+msgstr ""
+
+#: src/Modules/Report/ReportModule.php:152
+msgid "Thank you. Your report was sent to the team."
 msgstr ""
 
 #: src/Modules/Settings/SettingsModule.php:19
@@ -7573,7 +7597,7 @@ msgstr ""
 
 #: src/Operations/Executor.php:46
 #: src/Operations/Executor.php:128
-#: src/Operations/Executor.php:288
+#: src/Operations/Executor.php:299
 msgid "This action is not available."
 msgstr ""
 
@@ -7581,39 +7605,65 @@ msgstr ""
 msgid "Processing in the background."
 msgstr ""
 
-#: src/Operations/Executor.php:176
-#: src/Operations/Executor.php:209
+#: src/Operations/Executor.php:196
+msgid "No separate photos were found in this picture. This action is for a scan or a sheet that holds several photos."
+msgstr ""
+
+#: src/Operations/Executor.php:199
+msgid "No text matching your words was found, so nothing was changed. Check the words and their spelling, or lower the minimum confidence."
+msgstr ""
+
+#: src/Operations/Executor.php:201
 msgid "No file came back."
 msgstr ""
 
-#: src/Operations/Executor.php:260
+#: src/Operations/Executor.php:271
 msgid "This result is no longer kept. Run it again."
 msgstr ""
 
-#: src/Operations/Executor.php:299
+#: src/Operations/Executor.php:310
 msgid "Some of it was not saved. Nothing was changed for those fields."
 msgstr ""
 
-#: src/Operations/Executor.php:373
+#: src/Operations/Executor.php:384
 msgid "Already as small as it can be. The original was kept."
 msgstr ""
 
-#: src/Operations/Executor.php:534
+#: src/Operations/Executor.php:545
 msgid "Choose a file first."
 msgstr ""
 
-#: src/Operations/Executor.php:543
+#: src/Operations/Executor.php:554
 msgid "The file could not be found on this site."
 msgstr ""
 
-#: src/Operations/Executor.php:546
+#: src/Operations/Executor.php:557
 msgid "This action does not work with this kind of file."
 msgstr ""
 
 #. translators: %s: size
-#: src/Operations/Executor.php:549
+#: src/Operations/Executor.php:561
 #, php-format
 msgid "This file is larger than your plan allows (%s)."
+msgstr ""
+
+#: src/Operations/FormatFit.php:107
+msgid "Convert it to JPEG or PNG first (the Convert action does it), then use this action on the copy."
+msgstr ""
+
+#: src/Operations/FormatFit.php:108
+msgid "Choose a file of a kind this action reads."
+msgstr ""
+
+#. translators: 1: action name, 2: kind of file, for example HEIC
+#: src/Operations/FormatFit.php:110
+#, php-format
+msgid "%1$s cannot read %2$s files. %3$s"
+msgstr ""
+
+#. translators: 1: action name, 2: kind of file, for example HEIC
+#: src/Operations/FormatFit.php:110
+msgid "this kind of"
 msgstr ""
 
 #: src/Operations/Preview.php:49

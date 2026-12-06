@@ -9,7 +9,7 @@
 
 `tests/integration/v23.php` (run by `run.php`; also alone with `wp eval-file`) covers the place a file came from (every source, the filter, inheritance by copies), the conditions of a rule, "stop after this rule", the test box (also through REST), recipes (saved, used by rules, run by hand, deleted), starters, names, the files of the test box, other plugins and visitor uploads.
 
-`tests/integration/v24.php` (run by `run.php`) covers the explained errors (what the mapper hands the card, the shared files and their loading) and the hint marks and examples (every chip setting has a hint, a row with help shows the ? mark and its example).
+`tests/integration/v24.php` (run by `run.php`) also covers the exact formats (what each action reads, what Show all adds), the Render group and tokens, and the report body (no names, no site address). It covers the explained errors (what the mapper hands the card, the shared files and their loading) and the hint marks and examples (every chip setting has a hint, a row with help shows the ? mark and its example).
 
 `tests/integration/v22.php` (run by `run.php`) covers modern formats (settings, copies, serving, stale copies, deleting), Bulk (scopes, chunks, cancel), the setup wizard, Notifications (levels, settings) and the plan gate. The integration test uses a fake client, restores your key, options and history afterwards, and can be run on any site. The end-to-end sweep creates media and History rows.
 

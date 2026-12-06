@@ -290,6 +290,7 @@
      */
     var varScope = null;
     function setVarScope(scope) { varScope = scope; }
+    function getVarScope() { return varScope; }
     function varVisible(v) {
         if (!varScope || !v.scope || v.scope === 'site') { return true; }
         if (v.needs && varScope.has.indexOf(v.needs) < 0) { return false; }
@@ -318,6 +319,7 @@
         config: C,
         units: units,
         setVarScope: setVarScope,
+        getVarScope: getVarScope,
         varList: varList,
         recoverButton: recoverButton,
         recoverClick: recoverClick,

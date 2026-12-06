@@ -122,6 +122,37 @@
         return out;
     }
 
+    // ------------------------------------------------------------------ your chosen picture, inside the HTML
+    /** Above the HTML box of a template run from the sidebar: one click puts the chosen picture (or file) into the HTML, so nobody has to know the variable names. */
+    function pictureChips(textarea, header) {
+        var scope = Dvx.getVarScope && Dvx.getVarScope();
+        if (!scope || scope.kind !== 'media' || !/html/i.test(String(textarea.getAttribute('data-p') || textarea.name || textarea.id || ''))) { return; }
+        var holder = header.parentNode;
+        if (!holder || Dvx.qs('.dvx-picture-chips', holder)) { return; }
+        var image = scope.has.indexOf('image') > -1, pdf = scope.has.indexOf('pdf') > -1;
+        var chips = [];
+        if (image) {
+            chips.push(['Insert the picture', '<img src="{selected_image_url}" alt="{attachment_title}" width="{selected_image_width}" height="{selected_image_height}">']);
+            chips.push(['Picture as background', 'style="background-image:url({selected_image_url});background-size:cover"']);
+        }
+        if (pdf || image) { chips.push(['Link to the file', '<a href="{selected_file_url}">{attachment_title}</a>']); }
+        if (!chips.length) { return; }
+        var row = document.createElement('div');
+        row.className = 'dvx-picture-chips';
+        row.innerHTML = '<span class="dvx-picture-chips__label">Use your ' + (image ? 'picture' : 'file') + ' here:</span>' + chips.map(function (c, i) { return '<button type="button" class="dvx-picture-chip" data-chip="' + i + '" title="' + esc(c[1]) + '">' + esc(c[0]) + '</button>'; }).join('');
+        row.addEventListener('click', function (e) {
+            var b = e.target.closest('[data-chip]');
+            if (!b) { return; }
+            var text = chips[Number(b.getAttribute('data-chip'))][1];
+            var s = textarea.selectionStart || 0, en = textarea.selectionEnd || 0;
+            textarea.value = textarea.value.slice(0, s) + text + textarea.value.slice(en);
+            textarea.selectionStart = textarea.selectionEnd = s + text.length;
+            textarea.focus();
+            textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        holder.insertBefore(row, header.nextSibling);
+    }
+
     // ------------------------------------------------------------------ site variables (the plugin fills these in)
     function wpMenu(textarea, header, before) {
         var vars = Dvx.varList((window.DavixH2I && DavixH2I.wpVars) || []);
@@ -142,6 +173,7 @@
         var btn = Dvx.qs('.dvx-wpvars__btn', wrap);
         var menu = Dvx.qs('.dvx-wpvars__menu', wrap);
         wrap.__textarea = textarea;
+        pictureChips(textarea, header);
         btn.addEventListener('click', function (e) {
             e.stopPropagation();
             var open = menu.hidden;

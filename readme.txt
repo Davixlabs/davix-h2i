@@ -4,7 +4,7 @@ Tags: image optimization, media library, pdf, alt text, ai
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -75,6 +75,13 @@ Each action shows its cost in the units of your plan before you run it.
 When a new version is out, the Plugins page shows "There is a new version of Davix H2I available. Update now". Click it. "Check for updates" next to Deactivate asks right away. You can also switch on automatic updates for it there.
 
 == Changelog ==
+
+= 2.4.0 =
+
+* New: Report a problem. A small flag button in the header of every screen and in the sidebars sends the team a short note, with the screen, tab and action you were on and the versions of the plugin, WordPress and PHP. Never your files, their names or your site address. Errors that are ours to fix also get a Report button.
+* New: the sidebar shows only the actions that can read the exact format of the file you chose (a HEIC photo, an SVG, a PDF, a Word file), checked against what the service itself accepts. When some are hidden the sidebar says why, with a Show all switch, and an action that cannot read the file explains what to do (for example convert it to JPEG first).
+* New: actions that need no file (Render: HTML to image, HTML to PDF) stay available for every kind of file, behind a "No file needed" switch. Above the HTML box, one click inserts your chosen picture, uses it as a background or links to the file; the picture's width and height are new variables.
+* Improved: the PHP SDK is the app's newest (the report endpoint).
 
 = 2.3.0 =
 * New: automatic rules know where a file came from. The place is recorded when a file is added (Media Library, post or page editor, WooCommerce product, Elementor, Bricks, another builder, Customizer, a visitor or form, REST API, import, WP-CLI) and kept on the file; copies made by the plugin inherit it. A rule can be limited to some places and some kinds of content, and a rule can be marked "stop after this rule".

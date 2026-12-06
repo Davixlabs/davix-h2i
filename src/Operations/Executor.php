@@ -553,8 +553,9 @@ final class Executor {
             if ( ! $info || ! $info['exists'] ) {
                 return array( 'error' => self::simple_error( 'missing_file', __( 'The file could not be found on this site.', 'davix-h2i' ) ) );
             }
-            if ( ! Definition::accepts( $def, $info['mime'] ) ) {
-                return array( 'error' => self::simple_error( 'unsupported_file', __( 'This action does not work with this kind of file.', 'davix-h2i' ) ) );
+            if ( ! Definition::accepts( $def, $info['mime'], $info['filename'] ) ) {
+                $message = Definition::accepts_kind( $def, $info['mime'] ) ? FormatFit::why( $def, $info['mime'], $info['filename'] ) : __( 'This action does not work with this kind of file.', 'davix-h2i' );
+                return array( 'error' => self::simple_error( 'unsupported_file', $message ) );
             }
             if ( $max > 0 && $info['size'] > $max ) {
                 return array( 'error' => self::simple_error( 'file_too_large', sprintf( /* translators: %s: size */ __( 'This file is larger than your plan allows (%s).', 'davix-h2i' ), size_format( $max ) ) ) );

@@ -47,6 +47,8 @@ final class Tokens {
                 '{selected_image_url}' => __( 'The chosen image address', 'davix-h2i' ),
                 '{selected_file_url}'  => __( 'The chosen file address (an image or a PDF)', 'davix-h2i' ),
                 '{attachment_title}'   => __( 'The chosen media title', 'davix-h2i' ),
+                '{selected_image_width}'  => __( 'The chosen image width in pixels', 'davix-h2i' ),
+                '{selected_image_height}' => __( 'The chosen image height in pixels', 'davix-h2i' ),
             ),
         );
         if ( class_exists( 'WooCommerce' ) ) {
@@ -149,6 +151,9 @@ final class Tokens {
             $values['{selected_image_url}'] = (string) wp_get_attachment_url( (int) $context['attachment_id'] );
             $values['{selected_file_url}']  = $values['{selected_image_url}'];
             $values['{attachment_title}']   = get_the_title( (int) $context['attachment_id'] );
+            $size                           = wp_get_attachment_metadata( (int) $context['attachment_id'] );
+            $values['{selected_image_width}']  = ! empty( $size['width'] ) ? (string) (int) $size['width'] : '';
+            $values['{selected_image_height}'] = ! empty( $size['height'] ) ? (string) (int) $size['height'] : '';
         }
         foreach ( array_keys( self::supported( $context ) ) as $token ) {
             if ( ! isset( $values[ $token ] ) ) {
@@ -178,7 +183,7 @@ final class Tokens {
         if ( 0 === strpos( $token, '{product_' ) ) {
             return 'product';
         }
-        if ( in_array( $token, array( '{selected_image_url}', '{selected_file_url}', '{attachment_title}' ), true ) ) {
+        if ( in_array( $token, array( '{selected_image_url}', '{selected_file_url}', '{attachment_title}', '{selected_image_width}', '{selected_image_height}' ), true ) ) {
             return 'media';
         }
         if ( in_array( $token, array( '{post_title}', '{post_excerpt}', '{post_content}', '{post_url}', '{author_name}', '{date}', '{post_categories}', '{post_tags}', '{featured_image_url}' ), true ) ) {
@@ -194,6 +199,8 @@ final class Tokens {
         '{post_tags}'          => 'tax:post_tag',
         '{featured_image_url}' => 'featured',
         '{selected_image_url}' => 'image',
+        '{selected_image_width}'  => 'image',
+        '{selected_image_height}' => 'image',
     );
 
     /** The groups for the menu in the browser: list of { group, token, label, scope, needs }. The browser shows only the ones that exist for what is open. */

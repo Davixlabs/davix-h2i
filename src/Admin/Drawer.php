@@ -120,13 +120,15 @@ final class Drawer {
                     <img class="dvs-drawer-brand-logo" src="<?php echo esc_url( Assets::url( 'image/logo/davix-h2i-logo-primary-color-transparent-128.png' ) ); ?>" alt="" />
                     <h2 class="dvs-drawer-title" id="dvx-drawer-title">Davix <span><?php esc_html_e( 'H2I', 'davix-h2i' ); ?></span></h2>
                 </div>
+                <?php do_action( 'davix_h2i_drawer_header_actions' ); // the report button ?>
                 <button type="button" class="dvs-drawer-close davix-h2i-close" data-dvx-drawer-close aria-label="<?php esc_attr_e( 'Close', 'davix-h2i' ); ?>"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
             </div>
             <div class="nav-tab-wrapper wp-clearfix davix-page-subtabs dvs-drawer-tabs davix-h2i-modal-tabs" data-dvx-drawer-tabs role="tablist"></div>
+            <div class="dvx-fit-note" data-dvx-fit-note hidden role="status"></div>
             <div class="dvs-drawer-body davix-h2i-modal-body" data-dvx-drawer-body>
                 <?php
                 foreach ( $this->context->drawer_tabs() as $tab ) {
-                    echo '<template data-dvx-drawer-template="' . esc_attr( $tab['id'] ) . '" data-label="' . esc_attr( $tab['label'] ) . '" data-mimes="' . esc_attr( implode( ',', $tab['mimes'] ) ) . '" data-ops="' . esc_attr( implode( ',', $tab['operations'] ) ) . '" data-kind="' . esc_attr( isset( $tab['kind'] ) ? $tab['kind'] : '' ) . '" data-any="' . ( ! empty( $tab['any'] ) ? '1' : '0' ) . '" data-single="' . ( ! empty( $tab['single'] ) ? '1' : '0' ) . '" data-norun="' . ( ! empty( $tab['norun'] ) ? '1' : '0' ) . '" data-create="' . esc_attr( implode( ',', $tab['create'] ) ) . '" data-post="' . esc_attr( implode( ',', $tab['post'] ) ) . '" data-context="' . esc_attr( $tab['context'] ) . '">';
+                    echo '<template data-dvx-drawer-template="' . esc_attr( $tab['id'] ) . '" data-label="' . esc_attr( $tab['label'] ) . '" data-mimes="' . esc_attr( implode( ',', $tab['mimes'] ) ) . '" data-ops="' . esc_attr( implode( ',', $tab['operations'] ) ) . '" data-kind="' . esc_attr( isset( $tab['kind'] ) ? $tab['kind'] : '' ) . '" data-any="' . ( ! empty( $tab['any'] ) ? '1' : '0' ) . '" data-nofile="' . ( ! empty( $tab['nofile'] ) ? '1' : '0' ) . '" data-single="' . ( ! empty( $tab['single'] ) ? '1' : '0' ) . '" data-norun="' . ( ! empty( $tab['norun'] ) ? '1' : '0' ) . '" data-create="' . esc_attr( implode( ',', $tab['create'] ) ) . '" data-post="' . esc_attr( implode( ',', $tab['post'] ) ) . '" data-context="' . esc_attr( $tab['context'] ) . '">';
                     if ( ! empty( $tab['render'] ) && is_callable( $tab['render'] ) ) {
                         call_user_func( $tab['render'] );
                     }
